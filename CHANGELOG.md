@@ -19,6 +19,7 @@
 - While the mouse is free (Tab), the player stands still and the arrow keys drive the menus.
 - Eye control of the room menu: looking left or right moves after a short dwell and repeats while held, closing the eyes for 0.7 s selects, with an indicator under the menu. It replaces the double blink.
 - The car is now fully driven with the eyes: by default it heads where the player looks on screen, and **G** switches to the direction mode (looking up or down shifts between Drive, Stop and Reverse, left or right steers). The keyboard stays as a fallback. The car can no longer be left, and has a body, cabin, wheels and lights instead of a box.
+- Door numbers in the room menu start at 1. The pause menu's Quit entry is now Quit game.
 - The pause menu offers Lobby only outside the hub.
 - The microphone selector opens from the pause menu instead of next to it.
 - The Maze is now a generated labyrinth with seven levels, walkable fog doors instead of teleports, and new room visuals.
