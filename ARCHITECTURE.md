@@ -8,7 +8,7 @@ The UFeel Unity Game Hub is a Unity project demonstrating the **UFeel** native l
 graph TD
     Game[Game scripts] -->|facades, rules| API[UFeelAPI · main thread]
     API -->|Latest snapshot| Session
-    Screens[UFeelScreens · F1, F7, F8, F9] -->|calibrations, microphones, camera frames| API
+    Screens[UFeelScreens · F1, F2, F3, F4] -->|calibrations, microphones, camera frames| API
     subgraph Core["Runtime/Core · UFeel.Core (engine-agnostic C# adapter)"]
         Session[UFeelSession · background thread] --> Processor[UFeelProcessor]
     end
@@ -78,7 +78,8 @@ Gameplay keys go through `KeyBinds` (`KeyAction`, saved in `PlayerPrefs`), never
 | `UiCanvas` | Screen-space canvas at 1920x1080, with the sort orders of the hub, games, pause menu and UFeel screens |
 | `UiLayout` | Anchoring helpers |
 | `UiFocus`, `MenuCover` | The open menu that receives the input. Screens below it ignore the keys, and canvases below the pause menu fade out |
-| `MenuList`, `ListScreen` | Animated list with keyboard, mouse and wheel input, and a titled list screen |
+| `MenuList`, `ListScreen` | Animated list with keyboard, mouse and wheel input, and a titled list screen with an optional header |
+| `TabStrip` | Tabs switched with Tab, Shift+Tab or a click, used by the settings |
 | `KeyBar`, `KeyHint` | Key hints at the bottom of the screen, clickable |
 | `GazeDwell`, `GazeMenuInput`, `GazeIndicator` | Gaze held to one side for a moment as a step, eye control of a menu (look left or right to move, close the eyes to select) and its feedback (`GazeDwell` and `GazeMenuInput` are in `Common/Scripts/Input`) |
 | `SliderView`, `MeterView`, `StatView`, `LineGraph` | Slider, read-only bar, value with a caption, line chart |
@@ -89,7 +90,7 @@ Gameplay keys go through `KeyBinds` (`KeyAction`, saved in `PlayerPrefs`), never
 | --- | --- |
 | Room menu (categories, then rooms) and hub key hints | `DoorSelectionManager`, `DoorPicker` (`Hub`) |
 | Pause menu (Esc) and its settings, with controls, both calibrations and the emotion calibration reset | `PauseMenu`, `SettingsPanel`, `ControlsPanel` |
-| Camera feedback and readings (F1), emotion calibration (F7), eye-tracking calibration (F8), microphone (F9) | `UFeelScreens`, created at startup. Calibration screens pause the game time while shown. |
+| Camera feedback and readings (F1), emotion calibration (F2), eye-tracking calibration (F3), microphone (F4) | `UFeelScreens`, created at startup. Calibration screens pause the game time while shown. |
 | Game HUDs | `AnimalsHud`, `MazeHud`, `CarHud`, `SpeechManager`, `StageView` (rhythm game) |
 | Maze level select | `MazeLevelMenu` |
 

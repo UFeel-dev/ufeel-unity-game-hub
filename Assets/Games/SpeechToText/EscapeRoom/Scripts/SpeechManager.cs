@@ -43,8 +43,6 @@ namespace GameHub.EscapeRoom
         [SerializeField] private GameObject windowHintText;
         [SerializeField] private GameObject windowHintTextLeft;
         [SerializeField] private GameObject windowHintTextRight;
-        [SerializeField] private float windowHintTextLeftTargetX = 22.16f;
-        [SerializeField] private float windowHintTextRightTargetX = 27.14f;
         [SerializeField] private GameObject tvHintText;
         [SerializeField] private GameObject bookHintText;
 
@@ -235,16 +233,11 @@ namespace GameHub.EscapeRoom
             if (windowController != null)
             {
                 windowController.Close();
-                StartCoroutine(SlideWindowTexts(1.5f));
+                StartCoroutine(RevealWindowHint());
             }
 
-            if (windowHintText != null)
-            {
-                StartCoroutine(FadeInText(windowHintText, 6f));
-
-                if (windAudio != null)
-                    windAudio.Stop();
-            }
+            if (windAudio != null)
+                windAudio.Stop();
 
             SetStep(EscapeStep.BlueLight);
         }
@@ -318,26 +311,18 @@ namespace GameHub.EscapeRoom
             ShowHint(text);
         }
 
-        private IEnumerator SlideWindowTexts(float duration)
+        private IEnumerator RevealWindowHint()
         {
-            if (windowHintTextLeft == null || windowHintTextRight == null)
-                yield break;
+            yield return new WaitUntil(() => windowController.IsClosed);
 
-            Vector3 leftStart = windowHintTextLeft.transform.position;
-            Vector3 rightStart = windowHintTextRight.transform.position;
-            Vector3 leftTarget = new(windowHintTextLeftTargetX, leftStart.y, leftStart.z);
-            Vector3 rightTarget = new(windowHintTextRightTargetX, rightStart.y, rightStart.z);
+            if (windowHintTextLeft != null)
+                windowHintTextLeft.SetActive(false);
 
-            for (float time = 0f; time < duration; time += Time.deltaTime)
-            {
-                float progress = time / duration;
-                windowHintTextLeft.transform.position = Vector3.Lerp(leftStart, leftTarget, progress);
-                windowHintTextRight.transform.position = Vector3.Lerp(rightStart, rightTarget, progress);
-                yield return null;
-            }
+            if (windowHintTextRight != null)
+                windowHintTextRight.SetActive(false);
 
-            windowHintTextLeft.SetActive(false);
-            windowHintTextRight.SetActive(false);
+            if (windowHintText != null && windowHintText.TryGetComponent(out TextMeshPro text))
+                text.alpha = 1f;
         }
 
         private IEnumerator FadeInTv(float duration)

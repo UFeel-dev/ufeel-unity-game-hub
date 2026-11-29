@@ -23,7 +23,7 @@
 - **Emotion not recognized?**
   - Check for sufficient front-facing light.
   - Ensure your face is fully visible in the webcam's field of view.
-  - Press **F7** to calibrate the emotions to your face: act each emotion shown on screen for a few seconds (about one minute in total). The profile is saved and reloaded at the next launch. **Settings > Reset emotion calibration** returns to the general model.
+  - Press **F2** to calibrate the emotions to your face: act each emotion shown on screen for a few seconds (about one minute in total). The profile is saved and reloaded at the next launch. **Settings > Calibration > Reset emotion calibration** returns to the general model.
 
 ## Eye Tracking Scene
 
@@ -33,7 +33,7 @@
 
 - From the hub, enter the **Car** door and walk into the vehicle.
 - Look higher on the screen to drive, left or right to steer, lower to reverse. The ring follows the gaze.
-- Press **G** to switch to the direction mode, and **F8** to calibrate eye tracking if the gaze range feels too narrow.
+- Press **G** to switch to the direction mode, and **F3** to calibrate eye tracking if the gaze range feels too narrow.
 
 ### Troubleshooting Eye Tracking
 

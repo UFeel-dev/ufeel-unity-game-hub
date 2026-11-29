@@ -23,6 +23,7 @@ You can find the website [here](https://ufeel.guitt.re).
 | [Scene Reference](Documentation/GameHub/Scenes.md) | Scene-by-scene breakdown |
 | [Testing & Debugging](Documentation/GameHub/TestingTips.md) | Testing and debugging guide |
 | [Changelog](CHANGELOG.md) | Release history |
+| [Versioning](VERSIONING.md) | Version numbers and publishing a release |
 | [Contributing](CONTRIBUTING.md) | Contribution guidelines |
 | [Disclaimer](DISCLAIMER.md) | Limitations and prohibited use |
 

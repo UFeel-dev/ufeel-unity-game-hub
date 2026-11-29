@@ -35,6 +35,12 @@ namespace GameHub.RhythmGame
             return Adjust(PeakKey, steps, fine);
         }
 
+        public static void ResetDefaults()
+        {
+            PlayerPrefs.DeleteKey(RestKey);
+            PlayerPrefs.DeleteKey(PeakKey);
+        }
+
         private static int Read(string key)
         {
             return Mathf.Clamp(PlayerPrefs.GetInt(key, DefaultPercent), MinPercent, MaxPercent);

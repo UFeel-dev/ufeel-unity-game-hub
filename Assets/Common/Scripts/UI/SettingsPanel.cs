@@ -8,18 +8,32 @@ namespace GameHub.Common
     public sealed class SettingsPanel
     {
         private const float ScrimOpacity = 0.86f;
+        private const float TabsHeight = 52f;
         private const int BackAction = 1;
 
         private static readonly KeyHint[] Hints =
         {
+            new("Category", 0, "Tab"),
             new("Select", 0, KeyHint.Up, KeyHint.Down),
             new("Adjust", 0, KeyHint.Left, KeyHint.Right),
             new("Fine", 0, "Shift"),
             new("Back", BackAction, "Esc"),
         };
 
+        private static readonly string[] CategoryNames = { "Audio", "Display", "Controls", "Calibration" };
+
+        private static readonly Row[][] Categories =
+        {
+            new[] { Row.MasterVolume, Row.MusicVolume, Row.EffectsVolume, Row.Microphone },
+            new[] { Row.Fullscreen, Row.VSync, Row.FieldOfView, Row.FlashlightIntensity },
+            new[] { Row.LookSensitivity, Row.InvertLook, Row.KeyBindings },
+            new[] { Row.EyeTrackingCalibration, Row.EmotionCalibration, Row.ResetEmotionCalibration },
+        };
+
+        private readonly UiKit kit;
         private readonly Scrim scrim;
         private readonly ListScreen screen;
+        private readonly TabStrip tabs;
         private readonly KeyBar keys;
         private readonly List<MenuEntry> entries = new();
         private readonly ControlsPanel controls;
@@ -30,8 +44,10 @@ namespace GameHub.Common
 
         public SettingsPanel(UiKit kit, Transform parent)
         {
+            this.kit = kit;
             scrim = new Scrim(kit, parent, ScrimOpacity);
-            screen = new ListScreen(kit, parent, "Settings", RowCount);
+            screen = new ListScreen(kit, parent, "Settings", RowCount, new Vector2(0.5f, 0.5f), Vector2.zero, ListScreen.DefaultWidth, ListScreen.DefaultRowHeight, TabsHeight);
+            tabs = new TabStrip(kit, screen.Header, TabsHeight, CategoryNames);
             keys = new KeyBar(kit, parent);
             keys.Set(Hints);
             keys.SetVisible(false);
@@ -43,20 +59,33 @@ namespace GameHub.Common
             MasterVolume,
             MusicVolume,
             EffectsVolume,
-            LookSensitivity,
-            FlashlightIntensity,
+            Microphone,
             Fullscreen,
             VSync,
-            Controls,
+            FieldOfView,
+            FlashlightIntensity,
+            LookSensitivity,
+            InvertLook,
+            KeyBindings,
             EyeTrackingCalibration,
             EmotionCalibration,
             ResetEmotionCalibration,
-            Back,
         }
 
-        private static int RowCount => Enum.GetValues(typeof(Row)).Length;
+        private static int RowCount
+        {
+            get
+            {
+                int count = 0;
+                foreach (Row[] category in Categories)
+                    count = Math.Max(count, category.Length);
+                return count;
+            }
+        }
 
         public bool IsVisible { get; private set; }
+
+        private Row Current => Categories[tabs.Selected][screen.List.Selected];
 
         public void Show()
         {
@@ -68,8 +97,8 @@ namespace GameHub.Common
             UiFocus.Capture(this);
             scrim.Show(true, Fader.DefaultSeconds);
             keys.SetVisible(true);
-            Rebuild();
-            screen.Show("Settings", entries, 0);
+            tabs.Select(0);
+            ShowCategory();
         }
 
         public void Hide()
@@ -90,6 +119,7 @@ namespace GameHub.Common
         {
             scrim.Tick(deltaTime);
             screen.Tick(deltaTime);
+            tabs.Tick(deltaTime);
             controls.Tick(deltaTime, mouse);
             bool onTop = IsVisible && UiFocus.IsTop(this);
             screen.SetVisible(onTop);
@@ -101,6 +131,13 @@ namespace GameHub.Common
             {
                 GameSounds.Play(SoundCue.MenuBack);
                 Hide();
+                return;
+            }
+
+            if (tabs.HandleInput(mouse))
+            {
+                resetArmed = false;
+                ShowCategory();
                 return;
             }
 
@@ -116,14 +153,14 @@ namespace GameHub.Common
                     Adjust(1);
                     break;
                 case MenuAction.Confirmed:
-                    Confirm((Row)screen.List.Selected);
+                    Confirm(Current);
                     break;
             }
 
             if (!IsVisible)
                 return;
 
-            bool disarm = resetArmed && (Row)screen.List.Selected != Row.ResetEmotionCalibration;
+            bool disarm = resetArmed && Current != Row.ResetEmotionCalibration;
             if (disarm)
                 resetArmed = false;
             if (disarm || eyeTrackingCalibrated != UFeelAPI.EyeTracking.IsCalibrated || emotionCalibrated != UFeelAPI.Emotion.IsCalibrated)
@@ -134,10 +171,10 @@ namespace GameHub.Common
         {
             switch (row)
             {
-                case Row.Back:
-                    Hide();
+                case Row.Microphone:
+                    UFeelScreens.ShowMicrophone();
                     break;
-                case Row.Controls:
+                case Row.KeyBindings:
                     controls.Show();
                     break;
                 case Row.EyeTrackingCalibration:
@@ -170,7 +207,7 @@ namespace GameHub.Common
         private void Adjust(int direction)
         {
             bool fine = MenuKeys.Fine();
-            switch ((Row)screen.List.Selected)
+            switch (Current)
             {
                 case Row.MasterVolume:
                     GameSettings.AdjustMasterVolume(direction, fine);
@@ -181,23 +218,36 @@ namespace GameHub.Common
                 case Row.EffectsVolume:
                     GameSettings.AdjustEffectsVolume(direction, fine);
                     break;
-                case Row.LookSensitivity:
-                    GameSettings.AdjustLookSensitivity(direction, fine);
-                    break;
-                case Row.FlashlightIntensity:
-                    GameSettings.AdjustFlashlightIntensity(direction, fine);
-                    break;
                 case Row.Fullscreen:
                     GameSettings.ToggleFullscreen();
                     break;
                 case Row.VSync:
                     GameSettings.ToggleVSync();
                     break;
+                case Row.FieldOfView:
+                    GameSettings.AdjustFieldOfView(direction, fine);
+                    break;
+                case Row.FlashlightIntensity:
+                    GameSettings.AdjustFlashlightIntensity(direction, fine);
+                    break;
+                case Row.LookSensitivity:
+                    GameSettings.AdjustLookSensitivity(direction, fine);
+                    break;
+                case Row.InvertLook:
+                    GameSettings.ToggleInvertLook();
+                    break;
                 default:
                     return;
             }
 
             Refresh();
+        }
+
+        private void ShowCategory()
+        {
+            Rebuild();
+            screen.Show("Settings", entries, 0);
+            tabs.Layout();
         }
 
         private void Refresh()
@@ -213,18 +263,30 @@ namespace GameHub.Common
             emotionCalibrated = UFeelAPI.Emotion.IsCalibrated;
 
             entries.Clear();
-            entries.Add(new MenuEntry("Master volume", Percent(GameSettings.MasterVolume)));
-            entries.Add(new MenuEntry("Music volume", Percent(GameSettings.MusicVolume)));
-            entries.Add(new MenuEntry("Effects volume", Percent(GameSettings.EffectsVolume)));
-            entries.Add(new MenuEntry("Mouse sensitivity", Percent(GameSettings.LookSensitivity)));
-            entries.Add(new MenuEntry("Flashlight intensity", Percent(GameSettings.FlashlightIntensity)));
-            entries.Add(new MenuEntry("Fullscreen", OnOff(GameSettings.Fullscreen)));
-            entries.Add(new MenuEntry("VSync", OnOff(GameSettings.VSync)));
-            entries.Add(new MenuEntry("Controls"));
-            entries.Add(new MenuEntry("Eye-tracking calibration", eyeTrackingCalibrated ? "Calibrated" : "Not calibrated"));
-            entries.Add(new MenuEntry("Emotion calibration", emotionCalibrated ? "Personal" : "Default"));
-            entries.Add(new MenuEntry("Reset emotion calibration", resetArmed ? "Press again" : string.Empty, isEnabled: emotionCalibrated));
-            entries.Add(new MenuEntry("Back"));
+            foreach (Row row in Categories[tabs.Selected])
+                entries.Add(Entry(row));
+        }
+
+        private MenuEntry Entry(Row row)
+        {
+            SpriteLibrary sprites = kit.Sprites;
+            return row switch
+            {
+                Row.MasterVolume => new MenuEntry("Master volume", Percent(GameSettings.MasterVolume)),
+                Row.MusicVolume => new MenuEntry("Music volume", Percent(GameSettings.MusicVolume)),
+                Row.EffectsVolume => new MenuEntry("Effects volume", Percent(GameSettings.EffectsVolume)),
+                Row.Microphone => new MenuEntry("Microphone", icon: sprites.Chevron),
+                Row.Fullscreen => new MenuEntry("Fullscreen", OnOff(GameSettings.Fullscreen)),
+                Row.VSync => new MenuEntry("VSync", OnOff(GameSettings.VSync)),
+                Row.FieldOfView => new MenuEntry("Field of view", FormattableString.Invariant($"{GameSettings.FieldOfView}°")),
+                Row.FlashlightIntensity => new MenuEntry("Flashlight intensity", Percent(GameSettings.FlashlightIntensity)),
+                Row.LookSensitivity => new MenuEntry("Mouse sensitivity", Percent(GameSettings.LookSensitivity)),
+                Row.InvertLook => new MenuEntry("Invert mouse Y", OnOff(GameSettings.InvertLook)),
+                Row.KeyBindings => new MenuEntry("Key bindings", icon: sprites.Chevron),
+                Row.EyeTrackingCalibration => new MenuEntry("Eye-tracking calibration", caption: eyeTrackingCalibrated ? "Calibrated" : "Not calibrated", icon: sprites.Play),
+                Row.EmotionCalibration => new MenuEntry("Emotion calibration", caption: emotionCalibrated ? "Personal profile" : "General model", icon: sprites.Play),
+                _ => new MenuEntry("Reset emotion calibration", caption: resetArmed ? "Press again to confirm" : "Back to the general model", icon: sprites.Reset, isEnabled: emotionCalibrated),
+            };
         }
 
         private static string Percent(int value)

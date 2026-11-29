@@ -14,7 +14,6 @@ namespace GameHub.Common
         private const float MaxFrameHeight = 420f;
         private const float ProgressWidth = 640f;
         private const float ProgressHeight = 8f;
-        private const string HintText = "Emotions use the general model: press <b>F7</b> to calibrate them to your face";
         private const string Unavailable = "UFeel is unavailable";
         private const string Failed = "Emotion calibration failed, see the console";
         private const string ResetDone = "Emotion calibration reset: emotions use the general model";
@@ -173,7 +172,7 @@ namespace GameHub.Common
                 return;
 
             hinted = true;
-            toast.ShowMessage(HintText);
+            toast.ShowMessage($"Emotions use the general model: press <b>{KeyBinds.Label(KeyAction.EmotionCalibration)}</b> to calibrate them to your face");
         }
 
         private void LayoutFrame()

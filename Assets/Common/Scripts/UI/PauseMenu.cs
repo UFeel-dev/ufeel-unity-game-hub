@@ -9,7 +9,7 @@ namespace GameHub.Common
     {
         private const int AfterEscapeHandlers = 1000;
         private const float ScrimOpacity = 0.82f;
-        private const int MaxRows = 5;
+        private const int MaxRows = 4;
 
         private static readonly KeyHint[] Hints =
         {
@@ -34,7 +34,6 @@ namespace GameHub.Common
         {
             Resume,
             Settings,
-            Microphone,
             Lobby,
             Quit,
         }
@@ -127,10 +126,9 @@ namespace GameHub.Common
             actions.Clear();
             Add("Resume", PauseAction.Resume);
             Add("Settings", PauseAction.Settings);
-            Add("Microphone", PauseAction.Microphone);
             if (SceneManager.GetActiveScene().name != SceneNames.Hub)
                 Add("Lobby", PauseAction.Lobby);
-            Add("Quit", PauseAction.Quit);
+            Add("Exit", PauseAction.Quit);
         }
 
         private void Add(string label, PauseAction action)
@@ -148,9 +146,6 @@ namespace GameHub.Common
                     break;
                 case PauseAction.Settings:
                     settings.Show();
-                    break;
-                case PauseAction.Microphone:
-                    UFeelScreens.ShowMicrophone();
                     break;
                 case PauseAction.Lobby:
                     Resume();

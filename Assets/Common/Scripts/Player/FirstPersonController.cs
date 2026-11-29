@@ -17,6 +17,7 @@ namespace GameHub.Common
 
         private CharacterController controller;
         private Footsteps footsteps;
+        private Camera? playerCamera;
         private Light? flashlight;
         private float flashlightIntensity;
         private float pitch;
@@ -31,6 +32,7 @@ namespace GameHub.Common
             if (TryGetComponent(out MeshRenderer body))
                 body.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
 
+            playerCamera = cameraRoot != null ? cameraRoot.GetComponentInChildren<Camera>(true) : null;
             flashlight = cameraRoot != null ? cameraRoot.GetComponentInChildren<Light>(true) : null;
             if (flashlight != null)
                 flashlightIntensity = flashlight.intensity;
@@ -43,6 +45,9 @@ namespace GameHub.Common
 
         private void Update()
         {
+            if (playerCamera != null)
+                playerCamera.fieldOfView = GameSettings.FieldOfView;
+
             if (UiFocus.IsCaptured)
                 return;
 
@@ -101,7 +106,7 @@ namespace GameHub.Common
         {
             Vector2 delta = LayoutInput.GetMouseDelta() * (mouseSensitivity * GameSettings.LookMultiplier);
 
-            pitch = Mathf.Clamp(pitch - delta.y, -MaxPitch, MaxPitch);
+            pitch = Mathf.Clamp(pitch - (GameSettings.InvertLook ? -delta.y : delta.y), -MaxPitch, MaxPitch);
             cameraRoot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
             transform.Rotate(Vector3.up * delta.x);
         }
