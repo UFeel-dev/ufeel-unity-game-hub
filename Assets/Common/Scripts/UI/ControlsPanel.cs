@@ -30,11 +30,13 @@ namespace GameHub.Common
         private readonly ListScreen screen;
         private readonly KeyBar keys;
         private readonly List<MenuEntry> entries = new();
+        private readonly Sprite resetIcon;
 
         private KeyAction? listening;
 
         public ControlsPanel(UiKit kit, Transform parent)
         {
+            resetIcon = kit.Sprites.Reset;
             scrim = new Scrim(kit, parent, ScrimOpacity);
             screen = new ListScreen(kit, parent, "KeyBindings", VisibleRows);
             keys = new KeyBar(kit, parent);
@@ -195,7 +197,7 @@ namespace GameHub.Common
                 entries.Add(new MenuEntry(KeyBinds.Name(action), key));
             }
 
-            entries.Add(new MenuEntry("Reset to defaults"));
+            entries.Add(new MenuEntry("Reset to defaults", icon: resetIcon));
             entries.Add(new MenuEntry("Back"));
         }
     }
