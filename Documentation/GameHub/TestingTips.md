@@ -23,7 +23,7 @@
 - **Emotion not recognized?**
   - Check for sufficient front-facing light.
   - Ensure your face is fully visible in the webcam's field of view.
-  - Press **F7** to calibrate the emotions to your face: act each emotion shown on screen for a few seconds (about one minute in total). The profile is saved and reloaded at the next launch. **Settings > Reset emotion calibration** returns to the general model.
+  - Press **F7** to calibrate the emotions to your face: act each emotion shown on screen for a few seconds (about one minute in total). The profile is saved and reloaded at the next launch. **Settings > Calibration > Reset emotion calibration** returns to the general model.
 
 ## Eye Tracking Scene
 

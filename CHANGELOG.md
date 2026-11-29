@@ -19,9 +19,9 @@
 - While the mouse is free (Tab), the player stands still and the arrow keys drive the menus.
 - Eye control of the room menu: looking left or right moves after a short dwell and repeats while held, closing the eyes for 0.7 s selects, with an indicator under the menu. It replaces the double blink.
 - The car is now fully driven with the eyes: by default it heads where the player looks on screen, and **G** switches to the direction mode (looking up or down shifts between Drive, Stop and Reverse, left or right steers). The keyboard stays as a fallback. The car can no longer be left, and has a body, cabin, wheels and lights instead of a box.
+- Settings are split into Audio, Display, Controls and Calibration tabs (Tab or click). The microphone selector moved from the pause menu to Audio, and key bindings to Controls. Submenus, calibrations and the calibration reset have their own icons. New settings: field of view and invert mouse Y.
 - Door numbers in the room menu start at 1. The pause menu's Quit entry is now Quit game.
 - The pause menu offers Lobby only outside the hub.
-- The microphone selector opens from the pause menu instead of next to it.
 - The Maze is now a generated labyrinth with seven levels, walkable fog doors instead of teleports, and new room visuals.
 - The flashlight now follows where the player looks, in the hub and the Maze.
 - The player's capsule is hidden from the camera but still casts a shadow.
@@ -34,11 +34,11 @@
 
 ### Added
 
-- **Settings > Controls**: rebind gameplay keys, with swap on conflict and reset to defaults. Key hints follow the bindings.
+- **Settings > Controls > Key bindings**: rebind gameplay keys, with swap on conflict and reset to defaults. Key hints follow the bindings.
 - Music in the Animals, Car, Survivor, Horror Room and Escape Room scenes, with a distinct track for Car (driving groove), Animals (marimba) and the Escape Room (music box melody and clock), and sound cues in Animals, Car, Survivor and the Escape Room.
 - Animals plays the Maze charge sound while the expected emotion fills the bar.
-- Emotion calibration (F7, or **Settings > Emotion calibration**): the player acts each emotion for a few seconds in front of the camera and the emotion model adapts to their face. The profile is saved and loaded at startup, and **Settings > Reset emotion calibration** returns to the general model. Emotion games hint at it once per session while the emotions are not calibrated.
-- **Settings > Eye-tracking calibration** starts the eye-tracking calibration (F8).
+- Emotion calibration (F7, or **Settings > Calibration > Emotion calibration**): the player acts each emotion for a few seconds in front of the camera and the emotion model adapts to their face. The profile is saved and loaded at startup, and **Settings > Calibration > Reset emotion calibration** returns to the general model. Emotion games hint at it once per session while the emotions are not calibrated.
+- **Settings > Calibration > Eye-tracking calibration** starts the eye-tracking calibration (F8).
 - Settings screen in the pause menu: master, music and effects volume, mouse sensitivity, flashlight intensity, fullscreen and VSync, saved between sessions. Every audio source goes through the `GameMixer` Music or Effects group.
 - Eye-tracking calibration overlay (F8) and automatic loading of the shared calibration profile.
 - Linux player builds ship `dependencies/` and `models/`.

@@ -1,0 +1,86 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace GameHub.Common
+{
+    public sealed class TabStrip
+    {
+        private const float TextInset = 22f;
+        private const float Gap = 36f;
+        private const float UnderlineHeight = 3f;
+        private const float AnimationSpeed = 18f;
+
+        private readonly List<TextMeshProUGUI> labels = new();
+        private readonly List<Image> underlines = new();
+        private readonly List<float> selection = new();
+
+        public TabStrip(UiKit kit, RectTransform parent, float height, IReadOnlyList<string> names)
+        {
+            RectTransform line = kit.NewSolid("Line", parent, Theme.Line).rectTransform;
+            line.anchorMin = Vector2.zero;
+            line.anchorMax = new Vector2(1f, 0f);
+            line.offsetMin = Vector2.zero;
+            line.offsetMax = new Vector2(0f, 1f);
+
+            float x = TextInset;
+            foreach (string name in names)
+            {
+                TextMeshProUGUI label = kit.NewText(name, parent, Theme.Body, true, TextAlignmentOptions.Center, Theme.TextDim);
+                label.text = name;
+                float width = label.GetPreferredValues(name).x;
+                UiLayout.Place(label.rectTransform, Vector2.zero, Vector2.zero, new Vector2(x, UnderlineHeight), new Vector2(width, height - UnderlineHeight));
+
+                Image underline = kit.NewSolid("Underline", parent, Theme.Accent);
+                UiLayout.Place(underline.rectTransform, Vector2.zero, Vector2.zero, new Vector2(x, 0f), new Vector2(width, UnderlineHeight));
+
+                labels.Add(label);
+                underlines.Add(underline);
+                selection.Add(0f);
+                x += width + Gap;
+            }
+
+            Animate(1f);
+        }
+
+        public int Selected { get; private set; }
+
+        public void Select(int index)
+        {
+            Selected = Mathf.Clamp(index, 0, labels.Count - 1);
+            Animate(1f);
+        }
+
+        public bool HandleInput(PointerInput mouse)
+        {
+            int next = Selected;
+            if (LayoutInput.GetKeyDown(KeyCode.Tab))
+                next = (Selected + (MenuKeys.Fine() ? labels.Count - 1 : 1)) % labels.Count;
+            else if (mouse.Pressed)
+                next = labels.FindIndex(label => mouse.IsOver(label.rectTransform)) is int index and >= 0 ? index : Selected;
+
+            if (next == Selected)
+                return false;
+
+            Selected = next;
+            GameSounds.Play(SoundCue.MenuMove);
+            return true;
+        }
+
+        public void Tick(float deltaTime)
+        {
+            Animate(1f - Mathf.Exp(-AnimationSpeed * deltaTime));
+        }
+
+        private void Animate(float blend)
+        {
+            for (int i = 0; i < labels.Count; i++)
+            {
+                selection[i] = Mathf.Lerp(selection[i], i == Selected ? 1f : 0f, blend);
+                labels[i].color = Color.Lerp(Theme.TextFaint, Theme.Text, selection[i]);
+                underlines[i].color = Theme.Fade(Theme.Accent, selection[i]);
+            }
+        }
+    }
+}

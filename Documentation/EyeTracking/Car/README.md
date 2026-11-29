@@ -32,4 +32,4 @@ Drive the vehicle to the finish line using eye tracking.
 | **A** (**Q** on AZERTY) / **D** | Steer, fallback for the eyes |
 | **G** | Switch between screen position and direction driving |
 
-Keys can be rebound in **Pause > Settings > Controls**.
+Keys can be rebound in **Pause > Settings > Controls > Key bindings**.

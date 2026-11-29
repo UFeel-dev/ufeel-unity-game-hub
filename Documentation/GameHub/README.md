@@ -24,7 +24,7 @@ Unity project showcasing the [UFeel](../../Packages/com.ufcorp.ufeel) biometric 
 
 ## Keyboard shortcuts
 
-Defaults below. Every key except Esc, Enter, arrows, digits and Backspace can be rebound in **Pause > Settings > Controls**. Binding a key already in use swaps the two. Keys are physical positions (WASD on QWERTY is ZQSD on AZERTY).
+Defaults below. Every key except Esc, Enter, arrows, digits and Backspace can be rebound in **Pause > Settings > Controls > Key bindings**. Binding a key already in use swaps the two. Keys are physical positions (WASD on QWERTY is ZQSD on AZERTY).
 
 | Key | Action |
 | --- | --- |
@@ -36,7 +36,7 @@ Defaults below. Every key except Esc, Enter, arrows, digits and Backspace can be
 | **T** | Toggle the flashlight (intensity is in the settings) |
 | **Tab** | Toggle between looking around and using the menus |
 | **0-9**, **Enter** | Go to the door with this number |
-| **Esc** | Back in the room menu, otherwise toggle the pause menu (settings, controls, both calibrations, microphone) |
+| **Esc** | Back in the room menu, otherwise toggle the pause menu and its settings (audio and microphone, display, controls and key bindings, calibrations) |
 | **F1** | Camera feedback and debug data |
 | **F7** | Emotion calibration |
 | **F8** | Eye-tracking calibration |

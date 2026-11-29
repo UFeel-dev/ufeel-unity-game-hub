@@ -36,7 +36,7 @@ namespace GameHub.Common
         public ControlsPanel(UiKit kit, Transform parent)
         {
             scrim = new Scrim(kit, parent, ScrimOpacity);
-            screen = new ListScreen(kit, parent, "Controls", VisibleRows);
+            screen = new ListScreen(kit, parent, "KeyBindings", VisibleRows);
             keys = new KeyBar(kit, parent);
             keys.SetVisible(false);
         }
@@ -59,7 +59,7 @@ namespace GameHub.Common
             keys.Set(Hints);
             keys.SetVisible(true);
             Rebuild();
-            screen.Show("Controls", entries, 0);
+            screen.Show("Key bindings", entries, 0);
             screen.SetFooter(Reserved);
         }
 
