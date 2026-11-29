@@ -247,6 +247,7 @@ namespace GameHub.Common
         {
             Rebuild();
             screen.Show("Settings", entries, 0);
+            tabs.Layout();
         }
 
         private void Refresh()

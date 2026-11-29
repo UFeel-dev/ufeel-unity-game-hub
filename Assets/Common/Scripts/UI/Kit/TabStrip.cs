@@ -15,6 +15,9 @@ namespace GameHub.Common
         private readonly List<TextMeshProUGUI> labels = new();
         private readonly List<Image> underlines = new();
         private readonly List<float> selection = new();
+        private readonly float height;
+
+        private bool isLaidOut;
 
         public TabStrip(UiKit kit, RectTransform parent, float height, IReadOnlyList<string> names)
         {
@@ -24,27 +27,36 @@ namespace GameHub.Common
             line.offsetMin = Vector2.zero;
             line.offsetMax = new Vector2(0f, 1f);
 
-            float x = TextInset;
+            this.height = height;
             foreach (string name in names)
             {
                 TextMeshProUGUI label = kit.NewText(name, parent, Theme.Body, true, TextAlignmentOptions.Center, Theme.TextDim);
                 label.text = name;
-                float width = label.GetPreferredValues(name).x;
-                UiLayout.Place(label.rectTransform, Vector2.zero, Vector2.zero, new Vector2(x, UnderlineHeight), new Vector2(width, height - UnderlineHeight));
-
-                Image underline = kit.NewSolid("Underline", parent, Theme.Accent);
-                UiLayout.Place(underline.rectTransform, Vector2.zero, Vector2.zero, new Vector2(x, 0f), new Vector2(width, UnderlineHeight));
-
                 labels.Add(label);
-                underlines.Add(underline);
+                underlines.Add(kit.NewSolid("Underline", parent, Theme.Accent));
                 selection.Add(0f);
-                x += width + Gap;
             }
 
             Animate(1f);
         }
 
         public int Selected { get; private set; }
+
+        public void Layout()
+        {
+            if (isLaidOut || !labels[0].isActiveAndEnabled)
+                return;
+
+            isLaidOut = true;
+            float x = TextInset;
+            for (int i = 0; i < labels.Count; i++)
+            {
+                float width = labels[i].GetPreferredValues(labels[i].text).x;
+                UiLayout.Place(labels[i].rectTransform, Vector2.zero, Vector2.zero, new Vector2(x, UnderlineHeight), new Vector2(width, height - UnderlineHeight));
+                UiLayout.Place(underlines[i].rectTransform, Vector2.zero, Vector2.zero, new Vector2(x, 0f), new Vector2(width, UnderlineHeight));
+                x += width + Gap;
+            }
+        }
 
         public void Select(int index)
         {
