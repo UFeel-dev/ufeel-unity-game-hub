@@ -21,7 +21,7 @@
 - The car is now fully driven with the eyes: by default it heads where the player looks on screen, and **G** switches to the direction mode (looking up or down shifts between Drive, Stop and Reverse, left or right steers). The keyboard stays as a fallback. The car can no longer be left, and has a body, cabin, wheels and lights instead of a box.
 - Settings are split into Audio, Display, Controls and Calibration tabs (Tab or click). The microphone selector moved from the pause menu to Audio, and key bindings to Controls. Submenus, calibrations and the calibration reset have their own icons. New settings: field of view and invert mouse Y.
 - Car eye driving: the car cruises toward where the player looks, the bottom of the screen brakes then reverses, and closing the eyes stops it. Gaze steering is smoothed.
-- Door numbers in the room menu start at 1. The pause menu's Quit entry is now Quit game.
+- Door numbers in the room menu start at 1. The pause menu's Quit entry is now Exit.
 - The pause menu offers Lobby only outside the hub.
 - The Maze is now a generated labyrinth with seven levels, walkable fog doors instead of teleports, and new room visuals.
 - The flashlight now follows where the player looks, in the hub and the Maze.

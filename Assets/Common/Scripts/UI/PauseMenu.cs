@@ -128,7 +128,7 @@ namespace GameHub.Common
             Add("Settings", PauseAction.Settings);
             if (SceneManager.GetActiveScene().name != SceneNames.Hub)
                 Add("Lobby", PauseAction.Lobby);
-            Add("Quit game", PauseAction.Quit);
+            Add("Exit", PauseAction.Quit);
         }
 
         private void Add(string label, PauseAction action)
