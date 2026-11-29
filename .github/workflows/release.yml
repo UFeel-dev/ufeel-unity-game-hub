@@ -33,6 +33,38 @@ jobs:
         with:
           lfs: false
 
+      - name: Read version
+        id: version
+        run: |
+          version="$(tr -d '[:space:]' < VERSION)"
+          if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error file=VERSION::'$version' is not a MAJOR.MINOR.PATCH[-PRERELEASE] version"
+            exit 1
+          fi
+          tag="v$version"
+          if [[ "$GITHUB_REF" == refs/heads/release ]]; then
+            status=0
+            git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null || status=$?
+            case "$status" in
+              0)
+                echo "::error file=VERSION::tag $tag already exists, bump VERSION"
+                exit 1
+                ;;
+              2) ;;
+              *)
+                echo "::error::cannot list the remote tags (git ls-remote exit code $status)"
+                exit 1
+                ;;
+            esac
+          fi
+          prerelease=false
+          [[ "$version" == *-* ]] && prerelease=true
+          {
+            echo "tag=$tag"
+            echo "prerelease=$prerelease"
+            echo "archive=GameHub-$tag-linux-x86_64"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Compute Git LFS cache key
         id: lfs
         run: echo "key=lfs-$(git lfs ls-files --long | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
@@ -60,14 +92,6 @@ jobs:
           path: Library
           key: library-linux-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: library-linux-
-
-      - name: Read game version
-        id: version
-        run: |
-          version="$(sed -n 's/^  bundleVersion: //p' ProjectSettings/ProjectSettings.asset)"
-          [[ -n "$version" ]] || { echo "::error::bundleVersion not found in ProjectSettings.asset"; exit 1; }
-          echo "archive=GameHub-$version-linux-x86_64" >> "$GITHUB_OUTPUT"
-          echo "tag=v$version" >> "$GITHUB_OUTPUT"
 
       - name: Build with Unity
         uses: game-ci/unity-builder@v6
@@ -107,13 +131,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
           ARCHIVE: ${{ steps.version.outputs.archive }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git tag "$TAG"
+          git tag --annotate "$TAG" --message "GameHub $TAG"
           git push origin "refs/tags/$TAG"
 
-          gh release create "$TAG" "dist/$ARCHIVE.zip" \
-            --title "GameHub $TAG" \
-            --generate-notes
+          options=(--verify-tag --title "GameHub $TAG" --generate-notes)
+          [[ "$PRERELEASE" == true ]] && options+=(--prerelease)
+          if ! gh release create "$TAG" "dist/$ARCHIVE.zip" "${options[@]}"; then
+            git push --delete origin "refs/tags/$TAG"
+            exit 1
+          fi

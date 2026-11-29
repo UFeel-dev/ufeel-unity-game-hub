@@ -38,6 +38,7 @@
 
 ### Added
 
+- `VERSION` holds the release version and sets the build version. The release workflow validates it, tags `v<VERSION>` and publishes pre-releases ([Versioning](VERSIONING.md)).
 - **Settings > Controls > Key bindings**: rebind gameplay keys, with swap on conflict and reset to defaults. Key hints follow the bindings.
 - Music in the Animals, Car, Survivor, Horror Room and Escape Room scenes, with a distinct track for Car (driving groove), Animals (marimba) and the Escape Room (music box melody and clock), and sound cues in Animals, Car, Survivor and the Escape Room.
 - Animals plays the Maze charge sound while the expected emotion fills the bar.
