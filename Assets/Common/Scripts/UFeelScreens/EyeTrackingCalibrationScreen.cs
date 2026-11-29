@@ -13,7 +13,6 @@ namespace GameHub.Common
         private const float DiscSize = 40f;
         private const float CoreSize = 10f;
         private const float PulseSpeed = 4f;
-        private const string HintText = "Eye tracking is not calibrated: press <b>F8</b>";
         private const string Unavailable = "UFeel is unavailable";
         private const string Failed = "Eye-tracking calibration failed, see the console";
 
@@ -68,7 +67,7 @@ namespace GameHub.Common
 
         public string? Hint =>
             !overlay.IsShown && UFeelAPI.IsAvailable && !UFeelAPI.EyeTracking.IsCalibrated && UFeelAPI.EyeTracking.IsInUse
-                ? HintText
+                ? $"Eye tracking is not calibrated: press <b>{KeyBinds.Label(KeyAction.EyeTrackingCalibration)}</b>"
                 : null;
 
         void IEyeTrackingCalibrationPresenter.Show() => visible = true;

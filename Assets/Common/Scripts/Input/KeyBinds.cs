@@ -150,9 +150,9 @@ namespace GameHub.Common
                 KeyAction.RestartListening => Key.V,
                 KeyAction.EyeDrivingMode => Key.G,
                 KeyAction.CameraPanel => Key.F1,
-                KeyAction.EmotionCalibration => Key.F7,
-                KeyAction.EyeTrackingCalibration => Key.F8,
-                _ => Key.F9,
+                KeyAction.EmotionCalibration => Key.F2,
+                KeyAction.EyeTrackingCalibration => Key.F3,
+                _ => Key.F4,
             };
         }
 

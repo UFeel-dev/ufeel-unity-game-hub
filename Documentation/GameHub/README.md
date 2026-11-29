@@ -38,9 +38,9 @@ Defaults below. Every key except Esc, Enter, arrows, digits and Backspace can be
 | **0-9**, **Enter** | Go to the door with this number |
 | **Esc** | Back in the room menu, otherwise toggle the pause menu and its settings (audio and microphone, display, controls and key bindings, calibrations) |
 | **F1** | Camera feedback and debug data |
-| **F7** | Emotion calibration |
-| **F8** | Eye-tracking calibration |
-| **F9** | Microphone selector |
+| **F2** | Emotion calibration |
+| **F3** | Eye-tracking calibration |
+| **F4** | Microphone selector |
 
 ## Documentation
 
