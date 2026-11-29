@@ -120,9 +120,20 @@ namespace GameHub.Common
             }
 
             string? name = KeyLayout.Character(key);
-            if (string.IsNullOrEmpty(name))
+            if (string.IsNullOrWhiteSpace(name) || HasControlCharacter(name))
                 return key.ToString();
             return name.Length == 1 ? name.ToUpperInvariant() : name;
+        }
+
+        private static bool HasControlCharacter(string text)
+        {
+            foreach (char character in text)
+            {
+                if (char.IsControl(character))
+                    return true;
+            }
+
+            return false;
         }
 
         private static KeyControl? Control(KeyAction action)
