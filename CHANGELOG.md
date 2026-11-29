@@ -22,6 +22,7 @@
 - Settings are split into Audio, Display, Controls and Calibration tabs (Tab or click). The microphone selector moved from the pause menu to Audio, and key bindings to Controls. Submenus, calibrations and the calibration reset have their own icons. New settings: field of view and invert mouse Y.
 - Car eye driving: the car cruises toward where the player looks, the bottom of the screen brakes then reverses, and closing the eyes stops it. Gaze steering is smoothed.
 - Key hints and bindings show **Tab**, **Space** and **Enter** by name instead of their invisible characters.
+- Rhythm Game hotkeys: **Page Down / Page Up** change the scroll speed and **- / =** the audio offset, clear of the F2 to F4 calibration and microphone keys.
 - Door numbers in the room menu start at 1. The pause menu's Quit entry is now Exit.
 - The pause menu offers Lobby only outside the hub.
 - The Maze is now a generated labyrinth with seven levels, walkable fog doors instead of teleports, and new room visuals.

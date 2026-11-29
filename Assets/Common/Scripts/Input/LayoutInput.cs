@@ -39,6 +39,12 @@ namespace GameHub.Common
             { KeyCode.F10, Key.F10 },
             { KeyCode.F11, Key.F11 },
             { KeyCode.F12, Key.F12 },
+            { KeyCode.PageUp, Key.PageUp },
+            { KeyCode.PageDown, Key.PageDown },
+            { KeyCode.Minus, Key.Minus },
+            { KeyCode.Equals, Key.Equals },
+            { KeyCode.KeypadMinus, Key.NumpadMinus },
+            { KeyCode.KeypadPlus, Key.NumpadPlus },
         };
 
         private static Keyboard cachedKeyboard;

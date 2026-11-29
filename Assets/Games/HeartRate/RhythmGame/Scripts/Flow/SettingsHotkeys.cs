@@ -8,13 +8,13 @@ namespace GameHub.RhythmGame
     {
         public static bool Handle(OverlayView overlay)
         {
-            if (LayoutInput.GetKeyDown(KeyCode.F3))
+            if (LayoutInput.GetKeyDown(KeyCode.PageDown))
                 return Scroll(overlay, 1);
-            if (LayoutInput.GetKeyDown(KeyCode.F4))
+            if (LayoutInput.GetKeyDown(KeyCode.PageUp))
                 return Scroll(overlay, -1);
-            if (LayoutInput.GetKeyDown(KeyCode.F5))
+            if (LayoutInput.GetKeyDown(KeyCode.Minus) || LayoutInput.GetKeyDown(KeyCode.KeypadMinus))
                 return Offset(overlay, -1);
-            return LayoutInput.GetKeyDown(KeyCode.F6) && Offset(overlay, 1);
+            return (LayoutInput.GetKeyDown(KeyCode.Equals) || LayoutInput.GetKeyDown(KeyCode.KeypadPlus)) && Offset(overlay, 1);
         }
 
         private static bool Scroll(OverlayView overlay, int steps)
