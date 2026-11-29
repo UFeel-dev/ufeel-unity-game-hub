@@ -11,7 +11,8 @@ Vehicle navigation using eye tracking.
 ## Gameplay
 
 - Walk into the vehicle to get in.
-- Look where you want to go: left or right of the centre steers, higher drives faster, around the centre brakes, lower reverses. A ring shows where you look.
+- Look where you want to go: the car drives forward and steers toward your gaze. A ring shows where you look.
+- Look below the yellow line at the bottom of the screen to brake, and keep looking there to reverse. Closing your eyes for a moment stops the car.
 - **G** switches to the direction mode: look up or down for a moment to shift between **Drive**, **Stop** and **Reverse**, left or right to steer.
 - The indicator at the bottom right shows the gear and the steering.
 - Crossing the finish line returns to the hub.
