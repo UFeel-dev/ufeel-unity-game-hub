@@ -192,7 +192,7 @@ namespace GameHub.RhythmGame
                     break;
                 case Navigation.OffsetCalibration:
                     LeaveCurrent();
-                    preview.Stop();
+                    preview.Suspend();
                     offsetCalibration.Enter();
                     state = RhythmState.OffsetCalibration;
                     break;
@@ -211,6 +211,9 @@ namespace GameHub.RhythmGame
         private void GoBack()
         {
             LeaveCurrent();
+            if (state == RhythmState.OffsetCalibration)
+                preview.Resume();
+
             if (state == RhythmState.Options)
             {
                 EnterSongSelect();
