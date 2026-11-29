@@ -23,6 +23,7 @@
 - Car eye driving: the car cruises toward where the player looks, the bottom of the screen brakes then reverses, and closing the eyes stops it. Gaze steering is smoothed.
 - Key hints and bindings show **Tab**, **Space** and **Enter** by name instead of their invisible characters.
 - Rhythm Game hotkeys: **Page Down / Page Up** change the scroll speed and **- / =** the audio offset, clear of the F2 to F4 calibration and microphone keys.
+- Rhythm Game options are split into Gameplay, Timing, Display and Heart rate tabs, with a **Reset to defaults** (press twice) that keeps the keys and HUD layout. Keys and HUD layout show a submenu arrow, Calibrate offset a play arrow.
 - Door numbers in the room menu start at 1. The pause menu's Quit entry is now Exit.
 - The pause menu offers Lobby only outside the hub.
 - The Maze is now a generated labyrinth with seven levels, walkable fog doors instead of teleports, and new room visuals.

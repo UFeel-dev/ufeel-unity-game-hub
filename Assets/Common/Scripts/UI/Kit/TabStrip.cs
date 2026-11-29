@@ -42,6 +42,8 @@ namespace GameHub.Common
 
         public int Selected { get; private set; }
 
+        public bool PlaysSounds { get; set; } = true;
+
         public void Layout()
         {
             if (isLaidOut || !labels[0].isActiveAndEnabled)
@@ -76,7 +78,8 @@ namespace GameHub.Common
                 return false;
 
             Selected = next;
-            GameSounds.Play(SoundCue.MenuMove);
+            if (PlaysSounds)
+                GameSounds.Play(SoundCue.MenuMove);
             return true;
         }
 

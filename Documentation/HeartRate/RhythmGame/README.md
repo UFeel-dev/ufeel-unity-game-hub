@@ -10,22 +10,22 @@ Four-lane rhythm game in the style of osu!mania. The heart rate sets the difficu
 
 - Pick a song, set **Base** and **Scaling**, and play.
 - Hit notes on the judge line. Hold long notes until their tail.
-- Notes are arrows or circles (Options > Note style). Keys show under the judge line (Options > Show keys).
+- Notes are arrows or circles (Options > Gameplay > Note style). Keys show under the judge line (Options > Gameplay > Show keys).
 - Level: `Base + Scaling x effort`, from 1 to 16. Effort is 0 at the resting heart rate and 1 at 50 BPM above it.
 - Upcoming notes change with the level.
 - Misses drain the health bar. An empty bar ends the run in a flatline.
-- The screen edges flash with each heartbeat (Options > Heart flash).
+- The screen edges flash with each heartbeat (Options > Display > Heart flash).
 
 ## Resting Heart Rate
 
 - Measured in song select: the lowest steady value over 30 s.
 - Measurement only lowers it, so a rising heart rate in the menus does not raise it.
-- Set it by hand in Options > Resting heart rate.
+- Set it by hand in Options > Heart rate > Resting heart rate.
 - Kept between sessions.
 
 ## Song Speed
 
-Options > **Speed at rest** and **Speed at peak**, from 50% to 200%. Both 100% by default: the song keeps its tempo.
+Options > Heart rate > **Speed at rest** and **Speed at peak**, from 50% to 200%. Both 100% by default: the song keeps its tempo.
 
 - Speed goes from rest to peak with effort, by at most 5% per second. The pitch follows.
 - Judgement windows and scroll time stay in real time.
@@ -72,13 +72,13 @@ Slider ranges, steps and the heart rate span: `DifficultySettings`.
 
 | Key | Action |
 | --- | --- |
-| **D F J K** or **← ↓ ↑ →** | Lanes (Options > Keys) |
+| **D F J K** or **← ↓ ↑ →** | Lanes (Options > Gameplay > Keys) |
 | **Tab** / **Shift + Tab** | Next / previous song |
 | **↑ ↓** | Select Base or Scaling, move in other lists |
 | **← →** | Change the selected value |
 | **Shift** | Fine steps with **← →**: 0.1 on sliders, 1 elsewhere |
 | **Enter** | Play, confirm |
-| **O** | Options |
+| **O** | Options (**Tab** switches the category) |
 | **Escape** | Back, pause in game, the hub pause menu from the song select |
 | **R** | Retry from the results |
 | **Page Down / Page Up** | Scroll slower / faster in game |

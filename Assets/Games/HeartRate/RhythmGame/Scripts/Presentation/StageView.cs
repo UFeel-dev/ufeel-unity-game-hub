@@ -21,7 +21,7 @@ namespace GameHub.RhythmGame
             scrim = new Scrim(kit, parent, ScrimAlpha);
             SongSelect = new SongSelectView(kit, parent);
             Results = new ResultsView(kit, parent);
-            Options = new ListScreen(kit, parent, "Options", OptionsController.RowCount);
+            Options = new ListScreen(kit, parent, "Options", OptionsController.RowCount, new Vector2(0.5f, 0.5f), Vector2.zero, ListScreen.DefaultWidth, ListScreen.DefaultRowHeight, OptionsController.TabsHeight);
             Options.List.PlaysSounds = false;
             Keys = new KeyBindingView(kit, parent);
             OffsetCalibration = new OffsetCalibrationView(kit, parent, OffsetCalibrationTaps);

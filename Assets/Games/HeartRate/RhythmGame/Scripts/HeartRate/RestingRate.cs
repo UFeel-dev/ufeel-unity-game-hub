@@ -56,8 +56,19 @@ namespace GameHub.RhythmGame
             Set(Mathf.Round(Bpm + (steps * (fine ? 1f : Step))));
         }
 
+        public void Reset()
+        {
+            PlayerPrefs.DeleteKey(Key);
+            Bpm = DifficultySettings.DefaultRestingBpm;
+            isSet = false;
+            samples.Clear();
+        }
+
         public void Save()
         {
+            if (!isSet)
+                return;
+
             PlayerPrefs.SetFloat(Key, Bpm);
             PlayerPrefs.Save();
         }
