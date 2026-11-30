@@ -45,6 +45,8 @@ All contributions must:
 
 Contributors are responsible for maintaining backward compatibility where applicable.
 
+Run `pre-commit install` once: the hook formats staged C# files with `dotnet format`.
+
 ## Commit Message Format
 
 We accept these commit message formats:

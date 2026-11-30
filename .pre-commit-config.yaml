@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: dotnet-format
+        name: dotnet format
+        entry: dotnet format whitespace --folder --include
+        language: system
+        types: [c#]
+        exclude: ^(Assets/ThirdParty|Packages/com\.ufcorp\.ufeel/Runtime/Core)/
