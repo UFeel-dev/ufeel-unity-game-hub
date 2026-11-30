@@ -37,6 +37,8 @@ Needs Linux x86_64, Unity 6000.0.58f2, Git LFS (native libraries and models), a 
 
 The UFeel package is embedded in `Packages/com.ufcorp.ufeel`. `tools/update-ufeel.sh` updates it from a ufeel build.
 
+Pull requests build the game with GameCI, which needs the `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD` secrets like the release workflow.
+
 ## License
 
 Apache 2.0 License - see [LICENSE](LICENSE).
