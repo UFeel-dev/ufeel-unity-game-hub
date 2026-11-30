@@ -81,6 +81,7 @@
 
 ### Fixed
 
+- Car eye driving: the car pushes with full force at the gaze cruise speed, so it no longer stays stuck where friction held the reduced force back.
 - `tools/update-ufeel.sh` removes the folders and `.meta` files of deleted models.
 - Linux-only issue: Linux builds named keys as on QWERTY whatever the layout. Key names now come from the X11 keymap.
 - Touching a closed hub door no longer hides the hub and drops the player into the void.
