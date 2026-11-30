@@ -23,6 +23,8 @@ namespace GameHub.Car
         private const float ReverseDelay = 1.2f;
         private const float ClosedEyesStop = 0.5f;
         private const float SteeringFollow = 6f;
+        private const float OverturnedUp = 0.7f;
+        private const float UprightLift = 1f;
 
         [Header("Movement")]
         [SerializeField] private float accelerationForce = 800f;
@@ -99,6 +101,11 @@ namespace GameHub.Car
                 hud.SetMode(directionMode);
             }
 
+            bool overturned = Vector3.Dot(transform.up, Vector3.up) < OverturnedUp;
+            hud.SetOverturned(overturned);
+            if (overturned && KeyBinds.Down(KeyAction.UprightCar))
+                Upright();
+
             if (directionMode)
                 ReadDirections();
             else
@@ -119,6 +126,20 @@ namespace GameHub.Car
             float revs = Mathf.Clamp01(body.linearVelocity.magnitude / maxSpeed);
             engine.volume = IdleVolume + (RevVolume * revs);
             engine.pitch = IdlePitch + (RevPitch * revs);
+        }
+
+        private void Upright()
+        {
+            Vector3 heading = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
+            if (heading.sqrMagnitude < 0.01f)
+                heading = Vector3.ProjectOnPlane(transform.up, Vector3.up);
+
+            body.linearVelocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+            body.position += Vector3.up * UprightLift;
+            body.rotation = Quaternion.LookRotation(heading.normalized, Vector3.up);
+            body.WakeUp();
+            hud.SetOverturned(false);
         }
 
         private static float Zone(float value)

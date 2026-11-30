@@ -15,6 +15,7 @@ namespace GameHub.Common
         Hint,
         RestartListening,
         EyeDrivingMode,
+        UprightCar,
         CameraPanel,
         EmotionCalibration,
         EyeTrackingCalibration,

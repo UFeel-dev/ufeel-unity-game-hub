@@ -42,6 +42,7 @@
 
 ### Added
 
+- Car: **R** puts an overturned car back on its wheels.
 - Pull requests build the game with GameCI.
 - `UFeelAPI.SpeechToText.SetVocabulary`, `ClearVocabulary` and `SetClearDelay`.
 - The camera panel outlines the detected face and shows the dominant emotion's probability.
