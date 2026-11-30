@@ -20,6 +20,16 @@ namespace GameHub.EscapeRoom
 
         private static readonly string[] LightWords = { "lumière", "lumiere", "lampe", "éclairage", "eclairage" };
 
+        private static readonly string[] Vocabulary =
+        {
+            "allume la lumière", "allumer la lumière", "allume la lampe", "allume l'éclairage", "lumière", "lampe",
+            "éteins la radio", "éteindre la radio", "coupe la radio", "arrête la radio", "radio",
+            "ferme la fenêtre", "fermer la fenêtre", "fenêtre",
+            "lumière violette", "allume la lumière violette", "la lumière violette",
+            "allume l'écran", "allumer l'écran", "allume la télé", "allume la télévision", "active l'écran", "activer l'écran",
+            "ouvre la porte", "ouvrir la porte", "porte",
+        };
+
         private static readonly WaitForSeconds HintDelay = new(60f);
         private static readonly WaitForSeconds RadioPause = new(5f);
         private static readonly WaitForSeconds EndScreenDelay = new(2f);
@@ -85,6 +95,7 @@ namespace GameHub.EscapeRoom
 
         private void Start()
         {
+            UFeelAPI.SpeechToText.SetVocabulary(Vocabulary);
             UFeelAPI.SpeechToText.StartDetection();
             radioLoopRoutine = StartCoroutine(LoopRadio());
             SetStep(EscapeStep.Light);
@@ -111,6 +122,11 @@ namespace GameHub.EscapeRoom
             lastProcessedSpeech = speech;
             GameSounds.Play(SoundCue.MenuConfirm, CommandVolume);
             ExecuteCurrentStep();
+        }
+
+        private void OnDestroy()
+        {
+            UFeelAPI.SpeechToText.ClearVocabulary();
         }
 
         private static SpeechCommand? CommandFor(EscapeStep step)
