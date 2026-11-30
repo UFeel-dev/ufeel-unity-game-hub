@@ -19,6 +19,8 @@ namespace GameHub.RhythmGame
         private const string StyleKey = "GameHub.RhythmGame.NoteStyle";
         private const string ShowKeysKey = "GameHub.RhythmGame.ShowKeys";
 
+        private static readonly string[] StoredKeys = { ScrollKey, OffsetKey, FlashKey, StyleKey, ShowKeysKey };
+
         public static int ScrollTimeMs => Mathf.Clamp(PlayerPrefs.GetInt(ScrollKey, DefaultScrollTimeMs), MinScrollTimeMs, MaxScrollTimeMs);
 
         public static int AudioOffsetMs => Mathf.Clamp(PlayerPrefs.GetInt(OffsetKey, 0), -MaxAudioOffsetMs, MaxAudioOffsetMs);
@@ -64,6 +66,12 @@ namespace GameHub.RhythmGame
         public static void ToggleShowKeys()
         {
             PlayerPrefs.SetInt(ShowKeysKey, ShowKeys ? 0 : 1);
+        }
+
+        public static void ResetDefaults()
+        {
+            foreach (string key in StoredKeys)
+                PlayerPrefs.DeleteKey(key);
         }
     }
 }

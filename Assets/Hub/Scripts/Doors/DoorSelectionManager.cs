@@ -30,7 +30,6 @@ namespace GameHub.Hub
         private HubStairs? stairs;
         private CharacterController? rider;
         private DoorCategory? openCategory;
-        private HubAtmosphere? atmosphere;
         private DoorChainController? loweredChain;
         private Coroutine? lowering;
         private string typed = string.Empty;
@@ -70,7 +69,6 @@ namespace GameHub.Hub
 
             picker = new DoorPicker(UiKit.Shared, transform, rows);
             ShowRoot(0);
-            TryGetComponent(out atmosphere);
             if (stairsRoot != null)
                 stairs = new HubStairs(stairsRoot);
         }
@@ -94,7 +92,7 @@ namespace GameHub.Hub
             if (!UiFocus.IsFree)
                 return;
 
-            if (LayoutInput.GetKeyDown(KeyCode.N))
+            if (KeyBinds.Down(KeyAction.EyeControl))
                 ToggleEyeControl();
 
             HandleDigits();
@@ -149,6 +147,7 @@ namespace GameHub.Hub
                     picker.List.Step(1);
                     break;
                 case GazeAction.Confirm:
+                    GameSounds.Play(SoundCue.MenuConfirm);
                     ConfirmSelection();
                     break;
             }
@@ -156,27 +155,21 @@ namespace GameHub.Hub
 
         private void HandleMenu(float deltaTime)
         {
+            picker.List.AllowBack = openCategory != null || typed.Length > 0;
             switch (picker.List.HandleInput(deltaTime, mouse))
             {
-                case MenuAction.Moved:
-                    atmosphere?.Audio.MenuMove();
-                    break;
                 case MenuAction.Confirmed when typed.Length > 0:
-                    atmosphere?.Audio.MenuConfirm();
                     GoToTyped();
                     break;
                 case MenuAction.Confirmed:
                 case MenuAction.Increase when openCategory == null:
-                    atmosphere?.Audio.MenuConfirm();
                     ConfirmSelection();
                     break;
                 case MenuAction.Back when typed.Length > 0:
-                    atmosphere?.Audio.MenuBack();
                     SetTyped(string.Empty);
                     break;
                 case MenuAction.Back:
                 case MenuAction.Decrease:
-                    atmosphere?.Audio.MenuBack();
                     CloseCategory();
                     break;
             }
@@ -240,7 +233,7 @@ namespace GameHub.Hub
             foreach (DoorIdentifier door in category.Doors)
             {
                 string caption = IsInProgress(door) ? InProgressCaption : string.Empty;
-                entries.Add(new MenuEntry(SplitName(door.DoorName).Room, door.DoorId.ToString(CultureInfo.InvariantCulture), caption));
+                entries.Add(new MenuEntry(SplitName(door.DoorName).Room, door.Number.ToString(CultureInfo.InvariantCulture), caption));
             }
 
             entries.Add(new MenuEntry(BackLabel));
@@ -270,17 +263,17 @@ namespace GameHub.Hub
         {
             typed = value;
             notice = null;
-            if (int.TryParse(typed, NumberStyles.None, CultureInfo.InvariantCulture, out int id))
-                Reveal(id);
+            if (int.TryParse(typed, NumberStyles.None, CultureInfo.InvariantCulture, out int number))
+                Reveal(number);
 
             RefreshFooter();
         }
 
-        private void Reveal(int id)
+        private void Reveal(int number)
         {
             foreach (DoorCategory category in categories)
             {
-                int index = category.Doors.FindIndex(door => door.DoorId == id);
+                int index = category.Doors.FindIndex(door => door.Number == number);
                 if (index < 0)
                     continue;
 
@@ -294,13 +287,13 @@ namespace GameHub.Hub
 
         private void GoToTyped()
         {
-            int id = int.Parse(typed, NumberStyles.None, CultureInfo.InvariantCulture);
+            int number = int.Parse(typed, NumberStyles.None, CultureInfo.InvariantCulture);
             typed = string.Empty;
-            DoorIdentifier? door = FindDoor(id);
+            DoorIdentifier? door = FindDoor(number);
             if (door != null)
                 GoTo(door);
             else
-                notice = $"<color=#{Theme.Hex(Theme.Danger)}>No door {id}</color>";
+                notice = $"<color=#{Theme.Hex(Theme.Danger)}>No door {number}</color>";
 
             RefreshFooter();
         }
@@ -310,11 +303,11 @@ namespace GameHub.Hub
             picker.SetFooter(typed.Length > 0 ? $"Door <b>{typed}</b>" : notice ?? string.Empty);
         }
 
-        private DoorIdentifier? FindDoor(int id)
+        private DoorIdentifier? FindDoor(int number)
         {
             foreach (Transform child in doorHoldersParent)
             {
-                if (child.TryGetComponent(out DoorIdentifier identifier) && identifier.DoorId == id)
+                if (child.TryGetComponent(out DoorIdentifier identifier) && identifier.Number == number)
                     return identifier;
             }
 

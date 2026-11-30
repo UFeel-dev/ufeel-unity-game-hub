@@ -13,6 +13,7 @@ namespace GameHub.RhythmGame
         private readonly AudioSource source;
 
         private RhythmSong? requested;
+        private RhythmSong? suspended;
         private RhythmSong? playing;
         private float windowEnd;
         private float volume;
@@ -30,6 +31,18 @@ namespace GameHub.RhythmGame
         public void Stop()
         {
             requested = null;
+        }
+
+        public void Suspend()
+        {
+            suspended = requested;
+            requested = null;
+        }
+
+        public void Resume()
+        {
+            requested = suspended;
+            suspended = null;
         }
 
         public void Tick(float deltaTime)

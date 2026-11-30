@@ -24,25 +24,28 @@ namespace GameHub.Common
         {
         }
 
-        public ListScreen(UiKit kit, Transform parent, string name, int rows, Vector2 anchor, Vector2 position, float width, float rowHeight)
+        public ListScreen(UiKit kit, Transform parent, string name, int rows, Vector2 anchor, Vector2 position, float width, float rowHeight, float headerHeight = 0f)
         {
             root = UiKit.NewRect(name, parent);
             UiLayout.Stretch(root);
 
             Column = UiKit.NewRect("Column", root);
             float listHeight = rows * rowHeight;
-            UiLayout.Place(Column, anchor, anchor, position, new Vector2(width, TitleHeight + listHeight));
+            UiLayout.Place(Column, anchor, anchor, position, new Vector2(width, TitleHeight + headerHeight + listHeight));
 
             title = kit.NewText("Title", Column, Theme.Title, true, TextAlignmentOptions.BottomLeft, Theme.Text);
             UiLayout.Row(title.rectTransform, 0f, TitleHeight - 20f);
             title.margin = new Vector4(TextInset, 0f, 0f, 0f);
 
+            Header = UiKit.NewRect("Header", Column);
+            UiLayout.Row(Header, TitleHeight, headerHeight);
+
             RectTransform list = UiKit.NewRect("List", Column);
-            UiLayout.Row(list, TitleHeight, listHeight);
+            UiLayout.Row(list, TitleHeight + headerHeight, listHeight);
             List = new MenuList(kit, list, rows, rowHeight, Theme.Heading);
 
             footer = kit.NewText("Footer", Column, Theme.Small, false, TextAlignmentOptions.TopLeft, Theme.TextDim);
-            UiLayout.Row(footer.rectTransform, TitleHeight + listHeight + FooterGap, FooterHeight);
+            UiLayout.Row(footer.rectTransform, TitleHeight + headerHeight + listHeight + FooterGap, FooterHeight);
             footer.margin = new Vector4(TextInset, 0f, 0f, 0f);
 
             root.gameObject.SetActive(false);
@@ -51,6 +54,8 @@ namespace GameHub.Common
         public MenuList List { get; }
 
         public RectTransform Column { get; }
+
+        public RectTransform Header { get; }
 
         public void Show(string heading, IReadOnlyList<MenuEntry> entries, int selected)
         {

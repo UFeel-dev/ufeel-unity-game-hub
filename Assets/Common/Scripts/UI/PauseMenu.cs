@@ -4,16 +4,18 @@ using UnityEngine.SceneManagement;
 
 namespace GameHub.Common
 {
+    [DefaultExecutionOrder(AfterEscapeHandlers)]
     public class PauseMenu : MonoBehaviour
     {
+        private const int AfterEscapeHandlers = 1000;
         private const float ScrimOpacity = 0.82f;
-        private const int MaxRows = 5;
+        private const int MaxRows = 4;
 
         private static readonly KeyHint[] Hints =
         {
             new("Select", 0, KeyHint.Up, KeyHint.Down),
             new("Confirm", 0, "Enter"),
-            new("Resume", 0, "M"),
+            new("Resume", 0, "Esc"),
         };
 
         private readonly PointerInput mouse = new();
@@ -32,7 +34,6 @@ namespace GameHub.Common
         {
             Resume,
             Settings,
-            Microphone,
             Lobby,
             Quit,
         }
@@ -70,7 +71,7 @@ namespace GameHub.Common
 
             if (!paused)
             {
-                if (UiFocus.IsFree && LayoutInput.GetKeyDown(KeyCode.M))
+                if (UiFocus.IsFree && MenuKeys.Back())
                     Pause();
                 return;
             }
@@ -80,12 +81,6 @@ namespace GameHub.Common
             keys.SetVisible(onTop);
             if (!UiFocus.Has(this))
                 return;
-
-            if (LayoutInput.GetKeyDown(KeyCode.M))
-            {
-                Resume();
-                return;
-            }
 
             switch (screen.List.HandleInput(deltaTime, mouse))
             {
@@ -112,6 +107,7 @@ namespace GameHub.Common
 
         private void Pause()
         {
+            GameSounds.Play(SoundCue.MenuConfirm);
             previousLockState = Cursor.lockState;
             previousCursorVisible = Cursor.visible;
             scrim.Show(true, Fader.DefaultSeconds);
@@ -130,10 +126,9 @@ namespace GameHub.Common
             actions.Clear();
             Add("Resume", PauseAction.Resume);
             Add("Settings", PauseAction.Settings);
-            Add("Microphone", PauseAction.Microphone);
             if (SceneManager.GetActiveScene().name != SceneNames.Hub)
                 Add("Lobby", PauseAction.Lobby);
-            Add("Quit", PauseAction.Quit);
+            Add("Exit", PauseAction.Quit);
         }
 
         private void Add(string label, PauseAction action)
@@ -151,9 +146,6 @@ namespace GameHub.Common
                     break;
                 case PauseAction.Settings:
                     settings.Show();
-                    break;
-                case PauseAction.Microphone:
-                    UFeelScreens.ShowMicrophone();
                     break;
                 case PauseAction.Lobby:
                     Resume();

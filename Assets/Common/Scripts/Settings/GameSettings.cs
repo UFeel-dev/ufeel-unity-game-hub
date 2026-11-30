@@ -14,6 +14,10 @@ namespace GameHub.Common
         private const int MinFlashlight = 10;
         private const int MaxFlashlight = 100;
         private const int FlashlightStep = 10;
+        private const int DefaultFieldOfView = 60;
+        private const int MinFieldOfView = 50;
+        private const int MaxFieldOfView = 90;
+        private const int FieldOfViewStep = 5;
 
         private const string MasterKey = "GameHub.Settings.MasterVolume";
         private const string MusicKey = "GameHub.Settings.MusicVolume";
@@ -22,6 +26,8 @@ namespace GameHub.Common
         private const string FullscreenKey = "GameHub.Settings.Fullscreen";
         private const string VSyncKey = "GameHub.Settings.VSync";
         private const string FlashlightKey = "GameHub.Settings.FlashlightIntensity";
+        private const string FieldOfViewKey = "GameHub.Settings.FieldOfView";
+        private const string InvertLookKey = "GameHub.Settings.InvertLook";
 
         public static int MasterVolume => Read(MasterKey, MaxVolume, 0, MaxVolume);
 
@@ -36,6 +42,10 @@ namespace GameHub.Common
         public static int FlashlightIntensity => Read(FlashlightKey, DefaultFlashlight, MinFlashlight, MaxFlashlight);
 
         public static float FlashlightMultiplier => FlashlightIntensity / 100f;
+
+        public static int FieldOfView => Read(FieldOfViewKey, DefaultFieldOfView, MinFieldOfView, MaxFieldOfView);
+
+        public static bool InvertLook => PlayerPrefs.GetInt(InvertLookKey, 0) != 0;
 
         public static bool Fullscreen => PlayerPrefs.GetInt(FullscreenKey, Screen.fullScreen ? 1 : 0) != 0;
 
@@ -67,6 +77,16 @@ namespace GameHub.Common
         public static void AdjustFlashlightIntensity(int steps, bool fine)
         {
             Adjust(FlashlightKey, FlashlightIntensity, steps * (fine ? 1 : FlashlightStep), MinFlashlight, MaxFlashlight);
+        }
+
+        public static void AdjustFieldOfView(int steps, bool fine)
+        {
+            Adjust(FieldOfViewKey, FieldOfView, steps * (fine ? 1 : FieldOfViewStep), MinFieldOfView, MaxFieldOfView);
+        }
+
+        public static void ToggleInvertLook()
+        {
+            PlayerPrefs.SetInt(InvertLookKey, InvertLook ? 0 : 1);
         }
 
         public static void ToggleFullscreen()
