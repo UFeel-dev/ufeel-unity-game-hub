@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Text;
 using UFeel.Interop;
 using UFeel.Native;
 
@@ -16,25 +17,24 @@ namespace UFeel
         private readonly SpeechToTextReader speechToText;
         private readonly MicrophonesReader microphones;
         private readonly HeartRateReader heartRate;
-        private readonly FrameReader frames = new FrameReader();
+        private readonly FrameReader frames = new();
 
         private IntPtr handle;
 
-        public UFeelProcessor(UFeelPackageLayout layout)
-            : this(layout.ModelDirectory, layout.SpeechModelPath)
+        public UFeelProcessor(UFeelPackageLayout layout, FrameSource? frameSource = null)
+            : this(layout.ModelDirectory, layout.SpeechModelPath, frameSource)
         {
         }
 
-        // TODO: remove the speech model path when the native library is built without speech support, or allow passing null/empty in that case
-        // * -> (currently always requires a valid path).
-        public UFeelProcessor(string modelDirectory, string speechModelPath)
+        public UFeelProcessor(string modelDirectory, string? speechModelPath, FrameSource? frameSource = null)
         {
             RequirePath(modelDirectory, nameof(modelDirectory));
-            RequirePath(speechModelPath, nameof(speechModelPath));
+            NativeVersion.EnsureCompatible();
 
-            handle = NativeMethods.ufeel_create(modelDirectory, speechModelPath);
+            FrameSource = frameSource ?? FrameSource.Camera();
+            handle = Create(modelDirectory, speechModelPath, FrameSource);
             if (handle == IntPtr.Zero)
-                throw new InvalidOperationException("Failed to create the native UFeel processor.");
+                throw new InvalidOperationException("Failed to create the native UFeel processor: check the models and the frame source.");
 
             try
             {
@@ -51,10 +51,30 @@ namespace UFeel
             }
         }
 
+        public FrameSource FrameSource { get; }
+
+        /// <summary>Gets the features this processor can run: built into the library and, for speech-to-text, created with a speech model.</summary>
+        public DetectionType SupportedFeatures
+        {
+            get
+            {
+                UFeelException.ThrowIfFailed(
+                    (UFeelStatus)NativeMethods.ufeel_get_supported_features(Handle, out int features),
+                    "read the supported features");
+                return (DetectionType)features & DetectionTypes.All;
+            }
+        }
+
         /// <summary>Image features capture a new camera frame first.</summary>
         public UFeelStatus Update(DetectionType detection)
         {
             return (UFeelStatus)NativeMethods.ufeel_update(Handle, (int)detection);
+        }
+
+        /// <summary>Image features use the frame from the last <see cref="UpdateFrame"/> without copying it.</summary>
+        public UFeelStatus UpdateFromCurrentFrame(DetectionType detection)
+        {
+            return (UFeelStatus)NativeMethods.ufeel_update_from_current_frame(Handle, (int)detection);
         }
 
         public UFeelStatus UpdateFromFrame(DetectionType detection, FrameData frame)
@@ -63,20 +83,47 @@ namespace UFeel
                 throw new ArgumentNullException(nameof(frame));
 
             IntPtr processor = Handle;
-            GCHandle pinned = GCHandle.Alloc(frame.Data, GCHandleType.Pinned);
+            GCHandle pinned = GCHandle.Alloc(frame.Buffer, GCHandleType.Pinned);
             try
             {
-                var nativeFrame = new NativeFrame
+                NativeFrame nativeFrame = new()
                 {
                     Data = pinned.AddrOfPinnedObject(),
                     Width = frame.Width,
                     Height = frame.Height,
                     Channels = frame.Channels,
                     Stride = frame.Stride,
-                    DataSize = (ulong)frame.Data.Length,
+                    DataSize = (ulong)frame.Buffer.Length,
                 };
 
                 return (UFeelStatus)NativeMethods.ufeel_update_from_frame(processor, (int)detection, in nativeFrame);
+            }
+            finally
+            {
+                pinned.Free();
+            }
+        }
+
+        /// <summary>Copies the frame into the processor, for <see cref="UpdateFromCurrentFrame"/>.</summary>
+        public UFeelStatus SetFrame(FrameData frame)
+        {
+            if (frame is null)
+                throw new ArgumentNullException(nameof(frame));
+
+            GCHandle pinned = GCHandle.Alloc(frame.Buffer, GCHandleType.Pinned);
+            try
+            {
+                NativeFrame nativeFrame = new()
+                {
+                    Data = pinned.AddrOfPinnedObject(),
+                    Width = frame.Width,
+                    Height = frame.Height,
+                    Channels = frame.Channels,
+                    Stride = frame.Stride,
+                    DataSize = (ulong)frame.Buffer.Length,
+                };
+
+                return (UFeelStatus)NativeMethods.ufeel_set_frame(Handle, in nativeFrame);
             }
             finally
             {
@@ -122,6 +169,43 @@ namespace UFeel
                 "change the speech-to-text state");
         }
 
+        /// <summary>
+        /// Restricts recognition to these phrases, lowercase words of the speech model. Empty restores free dictation.
+        /// False when no phrase can be recognized: the previous vocabulary stays.
+        /// </summary>
+        public bool SetSpeechVocabulary(IReadOnlyList<string> phrases)
+        {
+            if (phrases is null)
+                throw new ArgumentNullException(nameof(phrases));
+
+            IntPtr[] native = new IntPtr[phrases.Count];
+            try
+            {
+                for (int i = 0; i < native.Length; i++)
+                    native[i] = Utf8(phrases[i] ?? throw new ArgumentException("A phrase is null.", nameof(phrases)));
+
+                UFeelStatus status = (UFeelStatus)NativeMethods.ufeel_set_speech_vocabulary(
+                    Handle, native.Length > 0 ? native : null, native.Length);
+                return TrueUnless(status, UFeelStatus.InvalidArgument, "set the speech vocabulary");
+            }
+            finally
+            {
+                foreach (IntPtr phrase in native)
+                    Marshal.FreeHGlobal(phrase);
+            }
+        }
+
+        /// <summary>Sets how long a recognized text stays in the result after it was heard.</summary>
+        public void SetSpeechClearDelay(TimeSpan delay)
+        {
+            if (delay < TimeSpan.Zero || delay.TotalMilliseconds > int.MaxValue)
+                throw new ArgumentOutOfRangeException(nameof(delay));
+
+            UFeelException.ThrowIfFailed(
+                (UFeelStatus)NativeMethods.ufeel_set_speech_clear_delay(Handle, (int)delay.TotalMilliseconds),
+                "set the speech clear delay");
+        }
+
         public void SetEyeTrackingHeadWeight(float weight)
         {
             UFeelException.ThrowIfFailed(
@@ -135,7 +219,7 @@ namespace UFeel
         /// <summary>Null selects the default microphone. False when no listed microphone has this id.</summary>
         public bool SelectMicrophone(string? id)
         {
-            var status = (UFeelStatus)NativeMethods.ufeel_set_microphone(Handle, id);
+            UFeelStatus status = (UFeelStatus)NativeMethods.ufeel_set_microphone(Handle, id);
             if (status == UFeelStatus.InvalidArgument)
                 return false;
 
@@ -146,7 +230,7 @@ namespace UFeel
         /// <summary>True once after a microphone was added or removed, or the system default changed.</summary>
         public bool HaveMicrophonesChanged()
         {
-            var status = (UFeelStatus)NativeMethods.ufeel_get_microphones_changed(Handle, out int changed);
+            UFeelStatus status = (UFeelStatus)NativeMethods.ufeel_get_microphones_changed(Handle, out int changed);
             if (status == UFeelStatus.UnsupportedFeature)
                 return false;
 
@@ -172,7 +256,7 @@ namespace UFeel
         /// <summary>False when the samples were not good enough (see diagnostics).</summary>
         public bool FinishEyeTrackingCalibration()
         {
-            var status = (UFeelStatus)NativeMethods.ufeel_finish_eye_tracking_calibration(Handle);
+            UFeelStatus status = (UFeelStatus)NativeMethods.ufeel_finish_eye_tracking_calibration(Handle);
             if (status == UFeelStatus.EyeTrackingCalibrationFailed)
                 return false;
 
@@ -187,30 +271,30 @@ namespace UFeel
                 "cancel eye-tracking calibration");
         }
 
-        public CalibrationProgress GetEyeTrackingCalibrationProgress()
+        public EyeTrackingCalibrationProgress GetEyeTrackingCalibrationProgress()
         {
             UFeelException.ThrowIfFailed(
                 (UFeelStatus)NativeMethods.ufeel_get_eye_tracking_calibration_progress(
                     Handle, out NativeEyeTrackingCalibrationProgress progress),
                 "retrieve eye-tracking calibration progress");
 
-            return new CalibrationProgress(
+            return new EyeTrackingCalibrationProgress(
                 progress.TargetsWithEnoughSamples,
                 progress.TargetCount,
                 progress.SamplesForCurrentTarget,
                 progress.RequiredSamplesPerTarget);
         }
 
-        public CalibrationDiagnostics GetEyeTrackingCalibrationDiagnostics()
+        public EyeTrackingCalibrationDiagnostics GetEyeTrackingCalibrationDiagnostics()
         {
             UFeelException.ThrowIfFailed(
                 (UFeelStatus)NativeMethods.ufeel_get_eye_tracking_calibration_diagnostics(
                     Handle, out NativeEyeTrackingCalibrationDiagnostics d),
                 "retrieve eye-tracking calibration diagnostics");
 
-            return new CalibrationDiagnostics
+            return new EyeTrackingCalibrationDiagnostics
             {
-                FailureReason = (CalibrationFailureReason)d.FailureReason,
+                FailureReason = (EyeTrackingCalibrationFailureReason)d.FailureReason,
                 InputTargetCount = d.InputTargetCount,
                 TargetsWithEnoughRawSamples = d.TargetsWithEnoughRawSamples,
                 TargetsWithEnoughRetainedSamples = d.TargetsWithEnoughRetainedSamples,
@@ -235,8 +319,9 @@ namespace UFeel
         public bool SaveEyeTrackingCalibrationProfile(string path)
         {
             RequirePath(path, nameof(path));
-            return ProfileResult(
+            return TrueUnless(
                 (UFeelStatus)NativeMethods.ufeel_save_eye_tracking_calibration_profile(Handle, path),
+                UFeelStatus.EyeTrackingProfileFailed,
                 "save the eye-tracking calibration profile");
         }
 
@@ -244,12 +329,116 @@ namespace UFeel
         public bool LoadEyeTrackingCalibrationProfile(string path)
         {
             RequirePath(path, nameof(path));
-            return ProfileResult(
+            return TrueUnless(
                 (UFeelStatus)NativeMethods.ufeel_load_eye_tracking_calibration_profile(Handle, path),
+                UFeelStatus.EyeTrackingProfileFailed,
                 "load the eye-tracking calibration profile");
         }
 
+        /// <summary>False when the emotion model does not export the features calibration needs.</summary>
+        public bool BeginEmotionCalibration()
+        {
+            return TrueUnless(
+                (UFeelStatus)NativeMethods.ufeel_begin_emotion_calibration(Handle),
+                UFeelStatus.EmotionCalibrationFailed,
+                "begin emotion calibration");
+        }
+
+        public void SetEmotionCalibrationTarget(EmotionType emotion)
+        {
+            UFeelException.ThrowIfFailed(
+                (UFeelStatus)NativeMethods.ufeel_set_emotion_calibration_target(Handle, emotion.ToString()),
+                "set the emotion calibration target");
+        }
+
+        /// <summary>False when the recorded expressions were not good enough (see diagnostics).</summary>
+        public bool FinishEmotionCalibration()
+        {
+            return TrueUnless(
+                (UFeelStatus)NativeMethods.ufeel_finish_emotion_calibration(Handle),
+                UFeelStatus.EmotionCalibrationFailed,
+                "finish emotion calibration");
+        }
+
+        public void CancelEmotionCalibration()
+        {
+            UFeelException.ThrowIfFailed(
+                (UFeelStatus)NativeMethods.ufeel_cancel_emotion_calibration(Handle),
+                "cancel emotion calibration");
+        }
+
+        public void ClearEmotionCalibration()
+        {
+            UFeelException.ThrowIfFailed(
+                (UFeelStatus)NativeMethods.ufeel_clear_emotion_calibration(Handle),
+                "clear emotion calibration");
+        }
+
+        public EmotionCalibrationProgress GetEmotionCalibrationProgress()
+        {
+            UFeelException.ThrowIfFailed(
+                (UFeelStatus)NativeMethods.ufeel_get_emotion_calibration_progress(
+                    Handle, out NativeEmotionCalibrationProgress progress),
+                "retrieve emotion calibration progress");
+
+            return new EmotionCalibrationProgress(
+                progress.TargetsWithEnoughSamples,
+                progress.TargetCount,
+                progress.SamplesForCurrentTarget,
+                progress.RequiredSamplesPerTarget);
+        }
+
+        public EmotionCalibrationDiagnostics GetEmotionCalibrationDiagnostics()
+        {
+            UFeelException.ThrowIfFailed(
+                (UFeelStatus)NativeMethods.ufeel_get_emotion_calibration_diagnostics(
+                    Handle, out NativeEmotionCalibrationDiagnostics d),
+                "retrieve emotion calibration diagnostics");
+
+            return new EmotionCalibrationDiagnostics
+            {
+                FailureReason = (EmotionCalibrationFailureReason)d.FailureReason,
+                TargetCount = d.TargetCount,
+                TargetsWithEnoughSamples = d.TargetsWithEnoughSamples,
+                MinimumSamples = d.MinimumSamples,
+                MaximumSamples = d.MaximumSamples,
+                MeanAccuracy = d.MeanAccuracy,
+                WeakestTarget = d.WeakestTarget >= 0 ? d.WeakestTarget : null,
+                WeakestTargetAccuracy = d.WeakestTargetAccuracy,
+            };
+        }
+
+        public bool SaveEmotionCalibrationProfile(string path)
+        {
+            RequirePath(path, nameof(path));
+            return TrueUnless(
+                (UFeelStatus)NativeMethods.ufeel_save_emotion_calibration_profile(Handle, path),
+                UFeelStatus.EmotionProfileFailed,
+                "save the emotion calibration profile");
+        }
+
+        /// <summary>False when the file is missing, invalid or from another emotion model.</summary>
+        public bool LoadEmotionCalibrationProfile(string path)
+        {
+            RequirePath(path, nameof(path));
+            return TrueUnless(
+                (UFeelStatus)NativeMethods.ufeel_load_emotion_calibration_profile(Handle, path),
+                UFeelStatus.EmotionProfileFailed,
+                "load the emotion calibration profile");
+        }
+
+        ~UFeelProcessor()
+        {
+            Release();
+        }
+
         public void Dispose()
+        {
+            Release();
+            GC.SuppressFinalize(this);
+        }
+
+        private void Release()
         {
             heartRate?.Dispose();
             microphones?.Dispose();
@@ -275,9 +464,39 @@ namespace UFeel
             }
         }
 
-        private static bool ProfileResult(UFeelStatus status, string operation)
+        private static IntPtr Create(string modelDirectory, string? speechModelPath, FrameSource source)
         {
-            if (status == UFeelStatus.EyeTrackingProfileFailed)
+            IntPtr videoPath = source.VideoPath is null ? IntPtr.Zero : Utf8(source.VideoPath);
+            try
+            {
+                NativeFrameSource native = new()
+                {
+                    Kind = (int)source.Kind,
+                    CameraIndex = source.CameraIndex,
+                    VideoPath = videoPath,
+                    Loop = source.Loop ? 1 : 0,
+                };
+
+                return NativeMethods.ufeel_create(modelDirectory, speechModelPath, in native);
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(videoPath);
+            }
+        }
+
+        private static IntPtr Utf8(string text)
+        {
+            byte[] bytes = Encoding.UTF8.GetBytes(text);
+            IntPtr native = Marshal.AllocHGlobal(bytes.Length + 1);
+            Marshal.Copy(bytes, 0, native, bytes.Length);
+            Marshal.WriteByte(native, bytes.Length, 0);
+            return native;
+        }
+
+        private static bool TrueUnless(UFeelStatus status, UFeelStatus failure, string operation)
+        {
+            if (status == failure)
                 return false;
 
             UFeelException.ThrowIfFailed(status, operation);

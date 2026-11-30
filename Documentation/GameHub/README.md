@@ -9,9 +9,12 @@ Unity project showcasing the [UFeel](../../Packages/com.ufcorp.ufeel) biometric 
 ## Features
 
 - First-person hub with a door carousel leading to each game
-- Door selection with the keyboard, a dropdown or eye tracking
+- Room menu with one sub-menu per category: pick a room with the mouse, the arrow keys, its door number or the eyes
 - Games driven by emotion detection, eye tracking, speech to text and heart rate
 - Additive scene loading, one assembly per game
+- Round room with textures, floating dust and a coloured light above each room door (`Assets/Hub/Prefabs/HubRoom.prefab`)
+- The selected door stops halfway down and a staircase rises up to it, the room behind is shown through the doorway
+- Carousel sounds in `Assets/Hub/Audio` (regenerate them with **Tools > Hub > Bake Sounds**), and a welcome screen on first launch
 
 ## Technologies
 
@@ -21,26 +24,28 @@ Unity project showcasing the [UFeel](../../Packages/com.ufcorp.ufeel) biometric 
 
 ## Keyboard shortcuts
 
-Movement uses the key positions (WASD on QWERTY, ZQSD on AZERTY). Letter shortcuts follow the keyboard layout.
+Defaults below. Every key except Esc, Enter, arrows, digits and Backspace can be rebound in **Pause > Settings > Controls > Key bindings**. Binding a key already in use swaps the two. Keys are physical positions (WASD on QWERTY is ZQSD on AZERTY).
 
 | Key | Action |
 | --- | --- |
 | **WASD / ZQSD / Arrow keys** | Move around |
 | **Mouse** | Look around |
 | **E** | Enter the door in front of you |
-| **N** | Toggle door selection with the eyes (look left or right then back to the center, double blink to confirm) |
+| **N** | Toggle eye control of the room menu: look left or right to move (it repeats while you keep looking), close your eyes for a moment to select. The indicator under the menu shows both |
 | **F** | Toggle faster carousel rotation |
-| **Tab** | Toggle between looking around and using the door selection panel |
-| **M** | Toggle the pause menu |
+| **T** | Toggle the flashlight (intensity is in the settings) |
+| **Tab** | Toggle between looking around and using the menus |
+| **0-9**, **Enter** | Go to the door with this number |
+| **Esc** | Back in the room menu, otherwise toggle the pause menu and its settings (audio and microphone, display, controls and key bindings, calibrations) |
 | **F1** | Camera feedback and debug data |
-| **F8** | Eye-tracking calibration |
-| **F9** | Microphone selector |
+| **F2** | Emotion calibration |
+| **F3** | Eye-tracking calibration |
+| **F4** | Microphone selector |
 
 ## Documentation
 
 | Document | Description |
 | --- | --- |
-| [Setup Instructions](SetupInstructions.md) | How to run the project |
 | [Scene Reference](Scenes.md) | Scene-by-scene breakdown |
 | [Testing & Debugging](TestingTips.md) | Testing and debugging guide |
 | [API Reference](../../Packages/com.ufcorp.ufeel/Runtime/API.md) | UFeel Unity API |

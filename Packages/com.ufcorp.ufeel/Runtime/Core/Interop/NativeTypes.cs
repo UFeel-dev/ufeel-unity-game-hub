@@ -1,4 +1,5 @@
 #nullable enable
+#pragma warning disable SA1649
 
 using System;
 using System.Runtime.InteropServices;
@@ -26,11 +27,33 @@ namespace UFeel.Interop
     }
 
     [StructLayout(LayoutKind.Sequential)]
+    internal struct NativeFrameSource
+    {
+        public int Kind;
+        public int CameraIndex;
+        public IntPtr VideoPath;
+        public int Loop;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct NativeRect
+    {
+        public float X;
+        public float Y;
+        public float Width;
+        public float Height;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
     internal struct NativeEmotionsResult
     {
         public int Status;
         public int Count;
         public IntPtr Emotions;
+        public int ScoreCount;
+        public IntPtr Scores;
+        public int HasFace;
+        public NativeRect Face;
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -82,6 +105,28 @@ namespace UFeel.Interop
         public int InvalidTargetCount;
         public int TargetsWithInsufficientRawSamples;
         public int TargetsWithInsufficientRetainedSamples;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct NativeEmotionCalibrationProgress
+    {
+        public int TargetsWithEnoughSamples;
+        public int TargetCount;
+        public int SamplesForCurrentTarget;
+        public int RequiredSamplesPerTarget;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct NativeEmotionCalibrationDiagnostics
+    {
+        public int FailureReason;
+        public int TargetCount;
+        public int TargetsWithEnoughSamples;
+        public int MinimumSamples;
+        public int MaximumSamples;
+        public float MeanAccuracy;
+        public int WeakestTarget;
+        public float WeakestTargetAccuracy;
     }
 
     [StructLayout(LayoutKind.Sequential)]

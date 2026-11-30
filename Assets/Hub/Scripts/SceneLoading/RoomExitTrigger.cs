@@ -9,7 +9,12 @@ namespace GameHub.Hub
 
         private void OnTriggerEnter(Collider other)
         {
-            if (other.CompareTag(Tags.Player) && environmentToDisable != null)
+            SceneLoader? loader = SceneLoader.Instance;
+            if (!other.CompareTag(Tags.Player) || loader == null || !loader.HasPendingRoom)
+                return;
+
+            loader.EnterLoadedScene();
+            if (environmentToDisable != null)
                 environmentToDisable.SetActive(false);
         }
     }

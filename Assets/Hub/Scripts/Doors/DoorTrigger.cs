@@ -6,18 +6,19 @@ namespace GameHub.Hub
     [RequireComponent(typeof(DoorController))]
     public class DoorTrigger : MonoBehaviour
     {
-        public const string InProgressLabel = "In Progress";
+        public const string InProgressLabel = "In progress";
 
-        private static readonly Vector3 LoadedScenePosition = new(0f, 0f, 20f);
         private static readonly Color GizmoColor = new(0f, 1f, 0f, 0.25f);
 
         [SerializeField] private string targetSceneName;
-        [Tooltip("Shows 'In Progress' on the door and keeps it closed. Also applied when the target scene is not in the build.")]
+        [Tooltip("Shows 'In progress' on the door and keeps it closed. Also applied when the target scene is not in the build.")]
         [SerializeField] private bool inProgress;
         [SerializeField] private GameObject wallToDisable;
 
         private DoorController doorController;
         private bool playerInRange;
+
+        public static DoorTrigger? InRange { get; private set; }
 
         public string TargetSceneName => targetSceneName;
 
@@ -27,9 +28,22 @@ namespace GameHub.Hub
             inProgress ||
             (!string.IsNullOrEmpty(targetSceneName) && !Application.CanStreamedLevelBeLoaded(targetSceneName));
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticsWithoutDomainReload()
+        {
+            InRange = null;
+        }
+
         private void Awake()
         {
             doorController = GetComponent<DoorController>();
+        }
+
+        private void OnDisable()
+        {
+            playerInRange = false;
+            if (InRange == this)
+                InRange = null;
         }
 
         private void Start()
@@ -40,7 +54,8 @@ namespace GameHub.Hub
 
         private void Update()
         {
-            if (!playerInRange || SceneLoader.Instance.IsLoading || !LayoutInput.GetKeyDown(KeyCode.E))
+            SceneLoader? loader = SceneLoader.Instance;
+            if (!playerInRange || loader == null || loader.IsLoading || loader.HasPendingRoom || !UiFocus.IsFree || !KeyBinds.Down(KeyAction.Interact))
                 return;
 
             if (IsInProgress)
@@ -55,19 +70,33 @@ namespace GameHub.Hub
             if (wallToDisable != null)
                 wallToDisable.SetActive(false);
 
-            SceneLoader.Instance.LoadAdditiveSceneAtPosition(targetSceneName, LoadedScenePosition, doorController.ToggleDoor);
+            loader.LoadAdditiveSceneAtPosition(targetSceneName, HubLayout.RoomEntry, doorController.ToggleDoor, CloseRoom);
+        }
+
+        private void CloseRoom()
+        {
+            doorController.ToggleDoor();
+            if (wallToDisable != null)
+                wallToDisable.SetActive(true);
         }
 
         private void OnTriggerEnter(Collider other)
         {
-            if (other.CompareTag(Tags.Player))
-                playerInRange = true;
+            if (!other.CompareTag(Tags.Player))
+                return;
+
+            playerInRange = true;
+            InRange = this;
         }
 
         private void OnTriggerExit(Collider other)
         {
-            if (other.CompareTag(Tags.Player))
-                playerInRange = false;
+            if (!other.CompareTag(Tags.Player))
+                return;
+
+            playerInRange = false;
+            if (InRange == this)
+                InRange = null;
         }
 
         private void OnDrawGizmos()

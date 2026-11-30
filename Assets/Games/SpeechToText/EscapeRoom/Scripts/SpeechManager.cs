@@ -1,4 +1,6 @@
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using GameHub.Common;
 using TMPro;
 using UFeel;
@@ -10,10 +12,28 @@ namespace GameHub.EscapeRoom
     {
         private const float RecognitionWindowSeconds = 4f;
         private const float MinimumCommandScore = 0.75f;
-        private const float DefaultFuzzyThreshold = 0.72f;
         private const float TextFadeDelay = 3f;
+        private const float HintOffset = 120f;
+        private const float CommandVolume = 0.5f;
+        private const float EndOpacity = 0.92f;
+        private const string EndTitle = "Félicitations !";
+        private const string EndSubtitle = "Vous avez réussi à vous échapper !";
 
-        private static readonly string[] LightWords = { "lumière", "lumiere", "lampe", "éclairage", "eclairage" };
+        private static readonly string[] TurnOn = { "allume", "active", "allumer", "activer" };
+        private static readonly string[] TurnOff = { "éteins", "coupe", "arrête", "éteindre", "couper", "arrêter" };
+        private static readonly string[] Lights = { "la lumière", "la lampe", "l'éclairage" };
+
+        private static readonly Dictionary<EscapeStep, VoiceCommand> Commands = new()
+        {
+            [EscapeStep.Light] = new("LightOn", VoicePart.Of("TurnOn", TurnOn), VoicePart.Of("Light", Lights)),
+            [EscapeStep.Radio] = new("RadioOff", VoicePart.Of("TurnOff", 0.68f, TurnOff), VoicePart.Of("Radio", 0.78f, "la radio")),
+            [EscapeStep.Window] = new("WindowClose", VoicePart.Of("Close", "ferme", "fermer"), VoicePart.Of("Window", "la fenêtre")),
+            [EscapeStep.BlueLight] = new("PurpleLight", VoicePart.OptionalOf("TurnOn", TurnOn), VoicePart.Of("Light", Lights), VoicePart.Of("Purple", "violette", "violet")),
+            [EscapeStep.Tv] = new("TvOn", VoicePart.Of("TurnOn", TurnOn), VoicePart.Of("Screen", "l'écran", "la télé", "la télévision")),
+            [EscapeStep.Door] = new("DoorOpen", VoicePart.Of("Open", "ouvre", "ouvrir"), VoicePart.Of("Door", 0.78f, "la porte")),
+        };
+
+        private static readonly string[] Vocabulary = Commands.Values.SelectMany(command => command.Phrases()).Distinct().ToArray();
 
         private static readonly WaitForSeconds HintDelay = new(60f);
         private static readonly WaitForSeconds RadioPause = new(5f);
@@ -38,18 +58,11 @@ namespace GameHub.EscapeRoom
         [SerializeField] private GameObject windowHintText;
         [SerializeField] private GameObject windowHintTextLeft;
         [SerializeField] private GameObject windowHintTextRight;
-        [SerializeField] private float windowHintTextLeftTargetX = 22.16f;
-        [SerializeField] private float windowHintTextRightTargetX = 27.14f;
         [SerializeField] private GameObject tvHintText;
         [SerializeField] private GameObject bookHintText;
 
         [Header("End Game")]
-        [SerializeField] private CanvasGroup endCanvasGroup;
         [SerializeField] private float fadeDuration = 5f;
-
-        [Header("Hints")]
-        [SerializeField] private CanvasGroup hintCanvasGroup;
-        [SerializeField] private TextMeshProUGUI hintText;
 
         private readonly SpeechCommandRecognizer commandRecognizer = new(RecognitionWindowSeconds, MinimumCommandScore);
 
@@ -57,6 +70,8 @@ namespace GameHub.EscapeRoom
         private Coroutine? hintTimerRoutine;
         private Coroutine radioLoopRoutine;
         private string lastProcessedSpeech = string.Empty;
+        private Toast hint;
+        private TitleCard endCard;
 
         private enum EscapeStep
         {
@@ -69,8 +84,23 @@ namespace GameHub.EscapeRoom
             Finished,
         }
 
+        private void Awake()
+        {
+            UiKit kit = UiKit.Shared;
+            RectTransform canvas = UiCanvas.Create("EscapeRoomHud", transform, UiCanvas.GameOrder);
+            hint = new Toast(kit, canvas, new Vector2(0.5f, 0f), HintOffset, Theme.Heading);
+            endCard = new TitleCard(kit, canvas, EndOpacity);
+
+            foreach (GameObject sceneHint in new[] { radioHintText, windowHintText, windowHintTextLeft, windowHintTextRight, tvHintText, bookHintText })
+            {
+                if (sceneHint != null && sceneHint.TryGetComponent(out TMP_Text text))
+                    WorldText.Style(text, false, text.color);
+            }
+        }
+
         private void Start()
         {
+            UFeelAPI.SpeechToText.SetVocabulary(Vocabulary);
             UFeelAPI.SpeechToText.StartDetection();
             radioLoopRoutine = StartCoroutine(LoopRadio());
             SetStep(EscapeStep.Light);
@@ -78,10 +108,13 @@ namespace GameHub.EscapeRoom
 
         private void Update()
         {
-            if (LayoutInput.GetKeyUp(KeyCode.V))
+            hint.Tick(Time.deltaTime);
+            endCard.Tick(Time.deltaTime);
+
+            if (KeyBinds.Up(KeyAction.RestartListening))
                 UFeelAPI.SpeechToText.StartDetection();
 
-            if (LayoutInput.GetKeyDown(KeyCode.H))
+            if (KeyBinds.Down(KeyAction.Hint))
                 ShowHint(HintFor(currentStep));
 
             string? speech = UFeelAPI.SpeechToText.Current;
@@ -92,40 +125,23 @@ namespace GameHub.EscapeRoom
                 return;
 
             lastProcessedSpeech = speech;
+            GameSounds.Play(SoundCue.MenuConfirm, CommandVolume);
             ExecuteCurrentStep();
+        }
+
+        private void OnDestroy()
+        {
+            UFeelAPI.SpeechToText.ClearVocabulary();
         }
 
         private static SpeechCommand? CommandFor(EscapeStep step)
         {
-            return step switch
-            {
-                EscapeStep.Light => SingleWordCommand("LightOn", "Light", DefaultFuzzyThreshold, LightWords),
-                EscapeStep.Radio => SingleWordCommand("RadioOff", "Radio", 0.78f, "radio"),
-                EscapeStep.Window => SingleWordCommand("WindowClose", "Window", DefaultFuzzyThreshold, "fenêtre", "fenetre"),
-                EscapeStep.BlueLight => SingleWordCommand("PurpleLight", "Light", DefaultFuzzyThreshold, LightWords),
-                EscapeStep.Tv => SingleWordCommand("TvOn", "TurnOn", DefaultFuzzyThreshold, "allume", "allumer", "active", "activer"),
-                EscapeStep.Door => SingleWordCommand("DoorOpen", "Open", DefaultFuzzyThreshold, "ouvre", "ouvrir"),
-                _ => null,
-            };
-        }
-
-        private static SpeechCommand SingleWordCommand(string id, string conceptName, float fuzzyThreshold, params string[] words)
-        {
-            return new SpeechCommand(id, new[] { new SpeechConcept(conceptName, words, fuzzyThreshold, 1f) });
+            return Commands.TryGetValue(step, out VoiceCommand? command) ? command.ToSpeechCommand() : null;
         }
 
         private static string HintFor(EscapeStep step)
         {
-            return step switch
-            {
-                EscapeStep.Light => "Dites :\n\"allume la lumière\"",
-                EscapeStep.Radio => "Dites :\n\"éteins la radio\"",
-                EscapeStep.Window => "Dites :\n\"ferme la fenêtre\"",
-                EscapeStep.BlueLight => "Dites :\n\"lumière violette\"",
-                EscapeStep.Tv => "Dites :\n\"allume l'écran\"",
-                EscapeStep.Door => "Dites :\n\"ouvre la porte\"",
-                _ => string.Empty,
-            };
+            return Commands.TryGetValue(step, out VoiceCommand? command) ? command.Hint() : string.Empty;
         }
 
         private static IEnumerator FadeInText(GameObject textObject, float duration)
@@ -215,16 +231,11 @@ namespace GameHub.EscapeRoom
             if (windowController != null)
             {
                 windowController.Close();
-                StartCoroutine(SlideWindowTexts(1.5f));
+                StartCoroutine(RevealWindowHint());
             }
 
-            if (windowHintText != null)
-            {
-                StartCoroutine(FadeInText(windowHintText, 6f));
-
-                if (windAudio != null)
-                    windAudio.Stop();
-            }
+            if (windAudio != null)
+                windAudio.Stop();
 
             SetStep(EscapeStep.BlueLight);
         }
@@ -277,12 +288,8 @@ namespace GameHub.EscapeRoom
 
         private void ShowHint(string text)
         {
-            if (string.IsNullOrEmpty(text) || hintText == null || hintCanvasGroup == null)
-                return;
-
-            hintText.text = text;
-            hintCanvasGroup.alpha = 1f;
-            hintCanvasGroup.gameObject.SetActive(true);
+            if (!string.IsNullOrEmpty(text))
+                hint.Show(text, float.PositiveInfinity);
         }
 
         private void HideHint()
@@ -293,14 +300,7 @@ namespace GameHub.EscapeRoom
                 hintTimerRoutine = null;
             }
 
-            if (hintCanvasGroup != null)
-            {
-                hintCanvasGroup.alpha = 0f;
-                hintCanvasGroup.gameObject.SetActive(false);
-            }
-
-            if (hintText != null)
-                hintText.text = string.Empty;
+            hint.Hide();
         }
 
         private IEnumerator ShowHintAfterDelay(string text)
@@ -309,26 +309,18 @@ namespace GameHub.EscapeRoom
             ShowHint(text);
         }
 
-        private IEnumerator SlideWindowTexts(float duration)
+        private IEnumerator RevealWindowHint()
         {
-            if (windowHintTextLeft == null || windowHintTextRight == null)
-                yield break;
+            yield return new WaitUntil(() => windowController.IsClosed);
 
-            Vector3 leftStart = windowHintTextLeft.transform.position;
-            Vector3 rightStart = windowHintTextRight.transform.position;
-            Vector3 leftTarget = new(windowHintTextLeftTargetX, leftStart.y, leftStart.z);
-            Vector3 rightTarget = new(windowHintTextRightTargetX, rightStart.y, rightStart.z);
+            if (windowHintTextLeft != null)
+                windowHintTextLeft.SetActive(false);
 
-            for (float time = 0f; time < duration; time += Time.deltaTime)
-            {
-                float progress = time / duration;
-                windowHintTextLeft.transform.position = Vector3.Lerp(leftStart, leftTarget, progress);
-                windowHintTextRight.transform.position = Vector3.Lerp(rightStart, rightTarget, progress);
-                yield return null;
-            }
+            if (windowHintTextRight != null)
+                windowHintTextRight.SetActive(false);
 
-            windowHintTextLeft.SetActive(false);
-            windowHintTextRight.SetActive(false);
+            if (windowHintText != null && windowHintText.TryGetComponent(out TextMeshPro text))
+                text.alpha = 1f;
         }
 
         private IEnumerator FadeInTv(float duration)
@@ -351,18 +343,9 @@ namespace GameHub.EscapeRoom
         private IEnumerator ShowEndScreen()
         {
             yield return EndScreenDelay;
-
-            if (endCanvasGroup != null)
-            {
-                for (float time = 0f; time < fadeDuration; time += Time.deltaTime)
-                {
-                    endCanvasGroup.alpha = time / fadeDuration;
-                    yield return null;
-                }
-
-                endCanvasGroup.alpha = 1f;
-            }
-
+            GameSounds.Play(SoundCue.Win);
+            endCard.Show(EndTitle, EndSubtitle, Theme.Accent, fadeDuration);
+            yield return new WaitForSeconds(fadeDuration);
             yield return ReturnToHubDelay;
             GameFlow.ReturnToHub();
         }

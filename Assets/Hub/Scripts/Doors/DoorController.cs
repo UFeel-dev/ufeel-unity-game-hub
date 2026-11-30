@@ -1,3 +1,4 @@
+using GameHub.Common;
 using TMPro;
 using UnityEngine;
 
@@ -63,7 +64,7 @@ namespace GameHub.Hub
 
         private static void CreateLabel(string text, Transform parent, Vector3 localPosition, Quaternion localRotation, Vector2 size)
         {
-            GameObject label = new($"StatusLabel_{text}", typeof(RectTransform));
+            GameObject label = new($"StatusLabel_{text}", typeof(RectTransform)) { layer = parent.gameObject.layer };
             label.transform.SetParent(parent, false);
             label.transform.SetLocalPositionAndRotation(localPosition, localRotation);
 
@@ -73,9 +74,9 @@ namespace GameHub.Hub
             mesh.enableAutoSizing = true;
             mesh.fontSizeMin = 0.1f;
             mesh.fontSizeMax = 2f;
-            mesh.color = Color.red;
+            WorldText.Style(mesh, true, Theme.Danger);
             mesh.outlineWidth = 0.2f;
-            mesh.outlineColor = Color.black;
+            mesh.outlineColor = Theme.Backdrop;
             mesh.rectTransform.sizeDelta = size;
         }
     }

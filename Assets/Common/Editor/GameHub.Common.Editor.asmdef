@@ -1,0 +1,10 @@
+{
+    "name": "GameHub.Common.Editor",
+    "rootNamespace": "GameHub.Common.Editor",
+    "references": [
+        "GameHub.Common"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ]
+}

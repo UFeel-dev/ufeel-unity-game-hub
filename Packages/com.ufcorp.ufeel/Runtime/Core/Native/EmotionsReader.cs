@@ -11,17 +11,17 @@ namespace UFeel.Native
     {
         private static readonly int ItemSize = Marshal.SizeOf<NativeEmotion>();
 
-        private readonly NativeResultBuffer buffer = new NativeResultBuffer(
+        private readonly NativeResultBuffer buffer = new(
             NativeMethods.ufeel_create_emotions_result,
             NativeMethods.ufeel_free_emotions_result,
             "emotions");
 
         public EmotionResult Read(IntPtr processor)
         {
-            var status = (UFeelStatus)NativeMethods.ufeel_get_emotions_result(processor, buffer.Pointer);
-            if (status != UFeelStatus.Ok &&
-                status != UFeelStatus.NoEmotions &&
-                status != UFeelStatus.InvalidFrame)
+            UFeelStatus status = (UFeelStatus)NativeMethods.ufeel_get_emotions_result(processor, buffer.Pointer);
+            if (status is not UFeelStatus.Ok and
+                not UFeelStatus.NoEmotions and
+                not UFeelStatus.InvalidFrame)
             {
                 throw new UFeelException(status, "retrieve emotion estimates");
             }
@@ -31,22 +31,33 @@ namespace UFeel.Native
             if (!Enum.IsDefined(typeof(EmotionStatus), result.Status))
                 throw new InvalidOperationException($"Unknown native emotion status ({result.Status}).");
 
-            if (result.Count < 0 || (result.Count > 0 && result.Emotions == IntPtr.Zero))
+            Dictionary<string, float> scores = ReadPairs(result.Emotions, result.Count);
+            Dictionary<string, float> probabilities = ReadPairs(result.Scores, result.ScoreCount);
+            FaceBox? face = result.HasFace != 0
+                ? new FaceBox(result.Face.X, result.Face.Y, result.Face.Width, result.Face.Height)
+                : null;
+
+            return new EmotionResult((EmotionStatus)result.Status, scores, probabilities, face);
+        }
+
+        private static Dictionary<string, float> ReadPairs(IntPtr pairs, int count)
+        {
+            if (count < 0 || (count > 0 && pairs == IntPtr.Zero))
                 throw new InvalidOperationException("The native emotion result has an invalid score buffer.");
 
-            var scores = new Dictionary<string, float>(result.Count);
-            for (int i = 0; i < result.Count; i++)
+            Dictionary<string, float> values = new(count);
+            for (int i = 0; i < count; i++)
             {
                 NativeEmotion item = Marshal.PtrToStructure<NativeEmotion>(
-                    IntPtr.Add(result.Emotions, checked(i * ItemSize)));
+                    IntPtr.Add(pairs, checked(i * ItemSize)));
 
                 string name = Marshal.PtrToStringUTF8(item.Name) ??
                     throw new InvalidOperationException("The native emotion result has a null label.");
 
-                scores[name] = item.Value;
+                values[name] = item.Value;
             }
 
-            return new EmotionResult((EmotionStatus)result.Status, scores);
+            return values;
         }
 
         public void Dispose() => buffer.Dispose();

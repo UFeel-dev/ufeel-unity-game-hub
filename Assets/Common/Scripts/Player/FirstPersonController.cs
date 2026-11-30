@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace GameHub.Common
 {
@@ -15,6 +16,10 @@ namespace GameHub.Common
         [SerializeField] private float mouseSensitivity = 2f;
 
         private CharacterController controller;
+        private Footsteps footsteps;
+        private Camera? playerCamera;
+        private Light? flashlight;
+        private float flashlightIntensity;
         private float pitch;
         private float verticalVelocity;
         private bool isMouseLookEnabled = true;
@@ -23,6 +28,14 @@ namespace GameHub.Common
         {
             if (!TryGetComponent(out controller))
                 controller = gameObject.AddComponent<CharacterController>();
+            footsteps = new Footsteps(gameObject);
+            if (TryGetComponent(out MeshRenderer body))
+                body.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+
+            playerCamera = cameraRoot != null ? cameraRoot.GetComponentInChildren<Camera>(true) : null;
+            flashlight = cameraRoot != null ? cameraRoot.GetComponentInChildren<Light>(true) : null;
+            if (flashlight != null)
+                flashlightIntensity = flashlight.intensity;
         }
 
         private void Start()
@@ -32,15 +45,23 @@ namespace GameHub.Common
 
         private void Update()
         {
-            if (PauseMenu.IsPaused)
+            if (playerCamera != null)
+                playerCamera.fieldOfView = GameSettings.FieldOfView;
+
+            if (UiFocus.IsCaptured)
                 return;
 
-            Move();
+            UpdateFlashlight();
+            if (isMouseLookEnabled && Application.isFocused && Cursor.lockState != CursorLockMode.Locked)
+                SetCursorLocked(true);
 
             if (isMouseLookEnabled)
+            {
+                Move();
                 Look();
+            }
 
-            if (LayoutInput.GetKeyDown(KeyCode.Tab))
+            if (KeyBinds.Down(KeyAction.FreeMouse))
             {
                 isMouseLookEnabled = !isMouseLookEnabled;
                 SetCursorLocked(isMouseLookEnabled);
@@ -60,6 +81,17 @@ namespace GameHub.Common
             Cursor.visible = !locked;
         }
 
+        private void UpdateFlashlight()
+        {
+            if (flashlight == null)
+                return;
+
+            if (KeyBinds.Down(KeyAction.Flashlight))
+                flashlight.enabled = !flashlight.enabled;
+
+            flashlight.intensity = flashlightIntensity * GameSettings.FlashlightMultiplier;
+        }
+
         private void Move()
         {
             Vector3 move = (transform.right * LayoutInput.GetHorizontalAxis()) + (transform.forward * LayoutInput.GetVerticalAxis());
@@ -67,13 +99,14 @@ namespace GameHub.Common
             move.y = verticalVelocity;
 
             controller.Move(moveSpeed * Time.deltaTime * move);
+            footsteps.Tick(transform.position, controller.isGrounded);
         }
 
         private void Look()
         {
-            Vector2 delta = LayoutInput.GetMouseDelta() * mouseSensitivity;
+            Vector2 delta = LayoutInput.GetMouseDelta() * (mouseSensitivity * GameSettings.LookMultiplier);
 
-            pitch = Mathf.Clamp(pitch - delta.y, -MaxPitch, MaxPitch);
+            pitch = Mathf.Clamp(pitch - (GameSettings.InvertLook ? -delta.y : delta.y), -MaxPitch, MaxPitch);
             cameraRoot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
             transform.Rotate(Vector3.up * delta.x);
         }

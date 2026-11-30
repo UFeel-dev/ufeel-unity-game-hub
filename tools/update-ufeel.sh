@@ -29,10 +29,21 @@ else
     printf 'warning: no C# adapter in the package (build it with --adapter csharp), Runtime/Core left unchanged\n' >&2
 fi
 
-find "$plugins_dir" "$core_dir" -name '*.meta' -print0 2>/dev/null |
+remove_orphans()
+{
+    local removed=0 meta
     while IFS= read -r -d '' meta; do
-        asset="${meta%.meta}"
-        [[ -e "$asset" || -L "$asset" ]] || rm -- "$meta"
-    done
+        [[ -e "${meta%.meta}" || -L "${meta%.meta}" ]] && continue
+        rm -- "$meta"
+        removed=1
+    done < <(find "$plugins_dir" "$core_dir" -name '*.meta' -print0 2>/dev/null)
+    while IFS= read -r -d '' directory; do
+        rmdir -- "$directory"
+        removed=1
+    done < <(find "$plugins_dir" "$core_dir" -mindepth 1 -depth -type d -empty -print0 2>/dev/null)
+    ((removed))
+}
+
+while remove_orphans; do :; done
 
 printf 'Updated %s from %s\n' "$package_dir" "$source_dir"

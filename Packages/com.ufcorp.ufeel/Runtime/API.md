@@ -11,7 +11,22 @@ A feature runs only while it is read (stops ~2 s after the last read). Speech ru
 ```csharp
 EmotionType? dominant = UFeelAPI.Emotion.Dominant; // null without a face
 EmotionResult current = UFeelAPI.Emotion.Current;  // Status, Scores ("happy" = 0.82, ...)
+FaceBox? face = current.Face;                      // normalized to the camera frame, null without a face
+float happy = current.Probabilities["happy"];      // every emotion's probability for the frame
 ```
+
+Emotions come from a general model until the player calibrates them. The calibration records the player acting each emotion for a few seconds (about one minute in total) and adapts the model to their face. The saved profile (`~/.local/share/UFeel/emotion-profile-v1.txt`) loads at startup. A profile recorded with another emotion model is ignored. Run a calibration with a presenter that shows the camera, the emotion to act and its texts:
+
+```csharp
+EmotionCalibrationResult result = await UFeelAPI.Emotion.CalibrateAsync(presenter); // IEmotionCalibrationPresenter, saves the profile on success
+UFeelAPI.Emotion.CancelCalibration();
+bool profileRemoved = await UFeelAPI.Emotion.ResetCalibrationAsync(); // back to the general model, false when the profile could not be deleted
+bool calibrated = UFeelAPI.Emotion.IsCalibrated;
+bool running = UFeelAPI.Emotion.IsCalibrating;
+bool inUse = UFeelAPI.Emotion.IsInUse; // read during the last second
+```
+
+While it runs, `Current.Status` is `EmotionStatus.Calibrating` and no emotion is reported. Cancelling or failing keeps the previous calibration. `result.HardestEmotion` names an emotion that was hard to tell apart, so the player can recalibrate with a clearer expression.
 
 ## Eye tracking
 
@@ -26,17 +41,27 @@ uint blinks = UFeelAPI.EyeTracking.BlinkCount;    // +1 per blink, compare with 
 Vector2 position = UFeelAPI.EyeTracking.Position; // 0..1, origin top-left
 ```
 
-Blinking and gaze direction work without calibration. Calibration refines the gaze range. The screen position needs a calibration. The saved profile (`~/.local/share/UFeel/eyeTracking-profile-v3.txt`, shared with the ufeel test harness) loads at startup. Otherwise press **F8** (`UFeelAPI.EyeTracking.CalibrationKey`) or call `UFeelAPI.EyeTracking.Calibrate()`. **Escape** cancels.
+Blinking and gaze direction work without calibration. Eye-tracking calibration refines the gaze range. The screen position needs a calibration. The saved profile (`~/.local/share/UFeel/eyeTracking-profile-v4.txt`, shared with the ufeel test harnesses) loads at startup. Otherwise run a calibration with a presenter that shows its targets and texts:
+
+```csharp
+EyeTrackingCalibrationResult result = await UFeelAPI.EyeTracking.CalibrateAsync(presenter); // IEyeTrackingCalibrationPresenter, saves the profile on success
+UFeelAPI.EyeTracking.CancelCalibration();
+bool calibrated = UFeelAPI.EyeTracking.IsCalibrated;
+bool running = UFeelAPI.EyeTracking.IsCalibrating;
+bool inUse = UFeelAPI.EyeTracking.IsInUse; // read during the last second
+```
 
 ## Speech to text (French model)
 
 ```csharp
+UFeelAPI.SpeechToText.SetVocabulary(new[] { "ouvre la porte", "allume la lumière" }); // only these phrases, ClearVocabulary() restores dictation
+UFeelAPI.SpeechToText.SetClearDelay(TimeSpan.FromSeconds(1)); // how long Current keeps a text (3 s by default)
 UFeelAPI.SpeechToText.StartDetection();
 string? text = UFeelAPI.SpeechToText.Current; // null while stopped
 UFeelAPI.SpeechToText.StopDetection();
 ```
 
-The system default microphone is used until another one is selected. **F9** (`UFeelAPI.SpeechToText.MicrophoneSelectorKey`) opens the microphone selector, which is also shown in the pause menu. From code:
+The system default microphone is used until another one is selected:
 
 ```csharp
 IReadOnlyList<MicrophoneDevice> microphones = await UFeelAPI.SpeechToText.GetMicrophonesAsync();
@@ -44,7 +69,14 @@ await UFeelAPI.SpeechToText.SelectMicrophoneAsync(microphones[0].Id); // null: d
 string? selected = UFeelAPI.SpeechToText.SelectedMicrophoneId; // null: default microphone
 ```
 
-The choice is saved in `PlayerPrefs` and restored at startup. Listing restarts a running detection to rescan the devices. `UFeelAPI.SpeechToText.MicrophonesChanged` is raised when a microphone is plugged, unplugged or becomes the system default, and the selector refreshes itself. A selected microphone that disappears falls back to the default one until it comes back.
+The choice is saved in `PlayerPrefs` and restored at startup. Listing restarts a running detection to rescan the devices. `UFeelAPI.SpeechToText.MicrophonesChanged` is raised when a microphone is plugged, unplugged or becomes the system default. A selected microphone that disappears falls back to the default one until it comes back.
+
+## Camera feed
+
+```csharp
+UFeelAPI.CameraFeed.IsCapturing = true;
+Texture2D? frame = UFeelAPI.CameraFeed.Frame; // null until the first frame, top row first: flip it vertically to display it
+```
 
 ## Heart rate
 
@@ -69,7 +101,7 @@ UFeelAPI.RemoveRule(key);
 ## Updating the native library
 
 ```bash
-tools/update-ufeel.sh ../ufeel/package/release # package built with ./build.sh all --adapter csharp
+tools/update-ufeel.sh ../ufeel/package/release # package built with ./build.sh all --adapter csharp --speech-language fr
 ```
 
 This syncs `libufeel_wrapper.so`, `dependencies/`, `models/` and the C# adapter (`Runtime/Core`). Linux player builds get `dependencies/` and `models/` copied automatically.
