@@ -6,6 +6,7 @@
 
 ### Changed
 
+- Car eye driving: the car only turns when the player looks far left or far right, and goes straight around the middle of the screen.
 - Escape Room commands need full sentences again (an action and an object, e.g. "allume la lumière" or "active la lampe"). One table defines each command's alternatives, and the recognition, the speech vocabulary and the hints come from it.
 - UFeel 2.0: the Escape Room only recognizes its commands, which makes it more accurate. The package ships only the French speech model and a library without debug info (116 MB instead of 417 MB).
 - UFeel library updated to the latest release, used through the shared `UFeel.Core` C# adapter (`Runtime/Core`).

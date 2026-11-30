@@ -18,7 +18,7 @@ namespace GameHub.Car
         private const float MarkerOpacity = 0.5f;
         private const float MarkerFollow = 8f;
         private const string DirectionInstructions = "Look up or down to shift, left or right to steer";
-        private const string ScreenInstructions = "Look where you want to go, close your eyes to stop";
+        private const string ScreenInstructions = "Look far left or right to turn, close your eyes to stop";
         private const string BrakeLabel = "Look here to brake, keep looking to reverse";
         private const float BrakeLabelInset = 10f;
         private const float BrakeLineOpacity = 0.35f;

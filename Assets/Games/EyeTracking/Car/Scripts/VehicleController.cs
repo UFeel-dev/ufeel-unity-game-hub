@@ -17,8 +17,8 @@ namespace GameHub.Car
         private const float RevVolume = 0.25f;
         private const float IdlePitch = 0.8f;
         private const float RevPitch = 0.9f;
-        private const float GazeDeadZone = 0.15f;
-        private const float GazeFullAt = 0.7f;
+        private const float GazeDeadZone = 0.5f;
+        private const float GazeFullAt = 0.85f;
         private const float CruiseShare = 0.6f;
         private const float ReverseDelay = 1.2f;
         private const float ClosedEyesStop = 0.5f;
