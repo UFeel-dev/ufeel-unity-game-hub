@@ -174,7 +174,7 @@ namespace GameHub.Car
             if (throttleInput == 0f)
                 body.AddForce(-BrakeStrength * new Vector3(velocity.x, 0f, velocity.z), ForceMode.Acceleration);
             else if (throttleInput > 0f ? speed < maxSpeed * throttleInput : speed > maxSpeed * ReverseSpeedShare * throttleInput)
-                body.AddForce(accelerationForce * throttleInput * Time.fixedDeltaTime * transform.forward);
+                body.AddForce(accelerationForce * Mathf.Sign(throttleInput) * Time.fixedDeltaTime * transform.forward);
 
             Quaternion turn = Quaternion.Euler(0f, steeringInput * steeringTorque * Time.fixedDeltaTime, 0f);
             body.MoveRotation(body.rotation * turn);

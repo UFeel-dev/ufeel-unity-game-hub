@@ -1,4 +1,6 @@
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using GameHub.Common;
 using TMPro;
 using UFeel;
@@ -10,7 +12,6 @@ namespace GameHub.EscapeRoom
     {
         private const float RecognitionWindowSeconds = 4f;
         private const float MinimumCommandScore = 0.75f;
-        private const float DefaultFuzzyThreshold = 0.72f;
         private const float TextFadeDelay = 3f;
         private const float HintOffset = 120f;
         private const float CommandVolume = 0.5f;
@@ -18,7 +19,21 @@ namespace GameHub.EscapeRoom
         private const string EndTitle = "Félicitations !";
         private const string EndSubtitle = "Vous avez réussi à vous échapper !";
 
-        private static readonly string[] LightWords = { "lumière", "lumiere", "lampe", "éclairage", "eclairage" };
+        private static readonly string[] TurnOn = { "allume", "active", "allumer", "activer" };
+        private static readonly string[] TurnOff = { "éteins", "coupe", "arrête", "éteindre", "couper", "arrêter" };
+        private static readonly string[] Lights = { "la lumière", "la lampe", "l'éclairage" };
+
+        private static readonly Dictionary<EscapeStep, VoiceCommand> Commands = new()
+        {
+            [EscapeStep.Light] = new("LightOn", VoicePart.Of("TurnOn", TurnOn), VoicePart.Of("Light", Lights)),
+            [EscapeStep.Radio] = new("RadioOff", VoicePart.Of("TurnOff", 0.68f, TurnOff), VoicePart.Of("Radio", 0.78f, "la radio")),
+            [EscapeStep.Window] = new("WindowClose", VoicePart.Of("Close", "ferme", "fermer"), VoicePart.Of("Window", "la fenêtre")),
+            [EscapeStep.BlueLight] = new("PurpleLight", VoicePart.OptionalOf("TurnOn", TurnOn), VoicePart.Of("Light", Lights), VoicePart.Of("Purple", "violette", "violet")),
+            [EscapeStep.Tv] = new("TvOn", VoicePart.Of("TurnOn", TurnOn), VoicePart.Of("Screen", "l'écran", "la télé", "la télévision")),
+            [EscapeStep.Door] = new("DoorOpen", VoicePart.Of("Open", "ouvre", "ouvrir"), VoicePart.Of("Door", 0.78f, "la porte")),
+        };
+
+        private static readonly string[] Vocabulary = Commands.Values.SelectMany(command => command.Phrases()).Distinct().ToArray();
 
         private static readonly WaitForSeconds HintDelay = new(60f);
         private static readonly WaitForSeconds RadioPause = new(5f);
@@ -85,6 +100,7 @@ namespace GameHub.EscapeRoom
 
         private void Start()
         {
+            UFeelAPI.SpeechToText.SetVocabulary(Vocabulary);
             UFeelAPI.SpeechToText.StartDetection();
             radioLoopRoutine = StartCoroutine(LoopRadio());
             SetStep(EscapeStep.Light);
@@ -113,37 +129,19 @@ namespace GameHub.EscapeRoom
             ExecuteCurrentStep();
         }
 
-        private static SpeechCommand? CommandFor(EscapeStep step)
+        private void OnDestroy()
         {
-            return step switch
-            {
-                EscapeStep.Light => SingleWordCommand("LightOn", "Light", DefaultFuzzyThreshold, LightWords),
-                EscapeStep.Radio => SingleWordCommand("RadioOff", "Radio", 0.78f, "radio"),
-                EscapeStep.Window => SingleWordCommand("WindowClose", "Window", DefaultFuzzyThreshold, "fenêtre", "fenetre"),
-                EscapeStep.BlueLight => SingleWordCommand("PurpleLight", "Light", DefaultFuzzyThreshold, LightWords),
-                EscapeStep.Tv => SingleWordCommand("TvOn", "TurnOn", DefaultFuzzyThreshold, "allume", "allumer", "active", "activer"),
-                EscapeStep.Door => SingleWordCommand("DoorOpen", "Open", DefaultFuzzyThreshold, "ouvre", "ouvrir"),
-                _ => null,
-            };
+            UFeelAPI.SpeechToText.ClearVocabulary();
         }
 
-        private static SpeechCommand SingleWordCommand(string id, string conceptName, float fuzzyThreshold, params string[] words)
+        private static SpeechCommand? CommandFor(EscapeStep step)
         {
-            return new SpeechCommand(id, new[] { new SpeechConcept(conceptName, words, fuzzyThreshold, 1f) });
+            return Commands.TryGetValue(step, out VoiceCommand? command) ? command.ToSpeechCommand() : null;
         }
 
         private static string HintFor(EscapeStep step)
         {
-            return step switch
-            {
-                EscapeStep.Light => "Dites :\n\"allume la lumière\"",
-                EscapeStep.Radio => "Dites :\n\"éteins la radio\"",
-                EscapeStep.Window => "Dites :\n\"ferme la fenêtre\"",
-                EscapeStep.BlueLight => "Dites :\n\"lumière violette\"",
-                EscapeStep.Tv => "Dites :\n\"allume l'écran\"",
-                EscapeStep.Door => "Dites :\n\"ouvre la porte\"",
-                _ => string.Empty,
-            };
+            return Commands.TryGetValue(step, out VoiceCommand? command) ? command.Hint() : string.Empty;
         }
 
         private static IEnumerator FadeInText(GameObject textObject, float duration)

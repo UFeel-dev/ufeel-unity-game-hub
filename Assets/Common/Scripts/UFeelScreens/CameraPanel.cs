@@ -13,9 +13,11 @@ namespace GameHub.Common
         private const float PanelOpacity = 0.96f;
         private const float Inner = Width - (2f * Padding);
         private const float Column = (Inner - Gap) / 2f;
+        private const float FaceLine = 2f;
 
         private readonly RectTransform root;
         private readonly RawImage image;
+        private readonly RectTransform face;
         private readonly StatView emotion;
         private readonly StatView eyes;
         private readonly StatView speech;
@@ -33,6 +35,7 @@ namespace GameHub.Common
             image = UiKit.NewRect("Frame", root).gameObject.AddComponent<RawImage>();
             image.raycastTarget = false;
             image.uvRect = new Rect(0f, 1f, 1f, -1f);
+            face = FaceOutline(kit, image.rectTransform);
 
             emotion = Stat(kit, "Emotion");
             eyes = Stat(kit, "Eye tracking");
@@ -64,7 +67,9 @@ namespace GameHub.Common
                 Layout();
             }
 
-            emotion.Set(UFeelAPI.Emotion.Dominant?.ToString() ?? "None");
+            EmotionResult emotions = UFeelAPI.Emotion.Current;
+            emotion.Set(EmotionText(emotions));
+            ShowFace(emotions.Face);
             eyes.Set(UFeelAPI.EyeTracking.Directions.ToString());
             speech.Set(SpeechText());
             uint bpm = UFeelAPI.HeartRate.Current;
@@ -78,6 +83,54 @@ namespace GameHub.Common
 
             string? current = UFeelAPI.SpeechToText.Current;
             return string.IsNullOrEmpty(current) ? "..." : current;
+        }
+
+        private static string EmotionText(EmotionResult emotions)
+        {
+            if (emotions.Dominant is not EmotionType dominant)
+                return "None";
+
+            string label = dominant.ToString().ToLowerInvariant();
+            return emotions.Probabilities.TryGetValue(label, out float probability)
+                ? $"{dominant} {probability:P0}"
+                : dominant.ToString();
+        }
+
+        private static RectTransform FaceOutline(UiKit kit, Transform parent)
+        {
+            RectTransform outline = UiKit.NewRect("Face", parent);
+            (Vector2 Min, Vector2 Max, Vector2 Size)[] edges =
+            {
+                (new Vector2(0f, 1f), Vector2.one, new Vector2(0f, FaceLine)),
+                (Vector2.zero, new Vector2(1f, 0f), new Vector2(0f, FaceLine)),
+                (Vector2.zero, new Vector2(0f, 1f), new Vector2(FaceLine, 0f)),
+                (new Vector2(1f, 0f), Vector2.one, new Vector2(FaceLine, 0f)),
+            };
+
+            foreach ((Vector2 min, Vector2 max, Vector2 size) in edges)
+            {
+                Image edge = kit.NewSolid("Edge", outline, Theme.Accent);
+                edge.raycastTarget = false;
+                edge.rectTransform.anchorMin = min;
+                edge.rectTransform.anchorMax = max;
+                edge.rectTransform.anchoredPosition = Vector2.zero;
+                edge.rectTransform.sizeDelta = size;
+            }
+
+            outline.gameObject.SetActive(false);
+            return outline;
+        }
+
+        private void ShowFace(FaceBox? box)
+        {
+            face.gameObject.SetActive(box.HasValue && image.enabled);
+            if (box is not FaceBox value)
+                return;
+
+            face.anchorMin = new Vector2(value.X, 1f - value.Y - value.Height);
+            face.anchorMax = new Vector2(value.X + value.Width, 1f - value.Y);
+            face.offsetMin = Vector2.zero;
+            face.offsetMax = Vector2.zero;
         }
 
         private StatView Stat(UiKit kit, string caption)
