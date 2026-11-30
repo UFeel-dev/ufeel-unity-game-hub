@@ -6,6 +6,7 @@
 
 ### Changed
 
+- UFeel 2.0: the Escape Room only recognizes its commands, which makes it more accurate. The package ships only the French speech model and a library without debug info (116 MB instead of 417 MB).
 - UFeel library updated to the latest release, used through the shared `UFeel.Core` C# adapter (`Runtime/Core`).
 - UFeel library update: camera frames are processed without copying them through C#, and an exception in a `SnapshotPublished` handler no longer stops the UFeel thread.
 - Native processing runs on a background thread. Features run only while read.
@@ -39,6 +40,9 @@
 
 ### Added
 
+- Pull requests build the game with GameCI.
+- `UFeelAPI.SpeechToText.SetVocabulary`, `ClearVocabulary` and `SetClearDelay`.
+- The camera panel outlines the detected face and shows the dominant emotion's probability.
 - `VERSION` holds the release version and sets the build version. The release workflow validates it, tags `v<VERSION>` and publishes pre-releases ([Versioning](VERSIONING.md)).
 - **Settings > Controls > Key bindings**: rebind gameplay keys, with swap on conflict and reset to defaults. Key hints follow the bindings.
 - Music in the Animals, Car, Survivor, Horror Room and Escape Room scenes, with a distinct track for Car (driving groove), Animals (marimba) and the Escape Room (music box melody and clock), and sound cues in Animals, Car, Survivor and the Escape Room.
@@ -77,6 +81,7 @@
 
 ### Fixed
 
+- `tools/update-ufeel.sh` removes the folders and `.meta` files of deleted models.
 - Linux-only issue: Linux builds named keys as on QWERTY whatever the layout. Key names now come from the X11 keymap.
 - Touching a closed hub door no longer hides the hub and drops the player into the void.
 - UFeel kept the camera open after a script reload in Play mode until Unity was closed. It now stops before the reload and starts again after.
