@@ -154,10 +154,13 @@ namespace GameHub.Common
             mouse.Tick();
             recorder.Tick();
 
-            if (consent.IsVisible)
+            bool consenting = consent.IsVisible;
+            if (consent.Tick(deltaTime, mouse))
             {
-                if (consent.Tick(deltaTime, mouse))
-                    ShowStartupCheckOnce();
+                ShowStartupCheckOnce();
+            }
+            else if (consenting)
+            {
             }
             else if (KeyBinds.Down(KeyAction.CameraPanel))
             {

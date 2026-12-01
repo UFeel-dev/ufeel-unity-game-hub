@@ -20,7 +20,7 @@ namespace GameHub.Common
         private static readonly KeyHint[] Hints =
         {
             new("Select", 0, KeyHint.Up, KeyHint.Down),
-            new("Fix", 0, "Enter"),
+            new("Open", 0, "Enter"),
             new("Continue", ContinueAction, "Esc"),
         };
 
@@ -147,8 +147,8 @@ namespace GameHub.Common
             entries.Add(Lighting());
             entries.Add(Microphone());
             entries.Add(HeartRate());
-            entries.Add(Calibration("Eye-tracking calibration", UFeelAPI.EyeTracking.IsCalibrated, KeyAction.EyeTrackingCalibration));
-            entries.Add(Calibration("Emotion calibration", UFeelAPI.Emotion.IsCalibrated, KeyAction.EmotionCalibration));
+            entries.Add(Calibration("Eye-tracking calibration", UFeelAPI.EyeTracking.IsCalibrated));
+            entries.Add(Calibration("Emotion calibration", UFeelAPI.Emotion.IsCalibrated));
             entries.Add(new MenuEntry("Continue"));
         }
 
@@ -159,9 +159,9 @@ namespace GameHub.Common
 
             return UFeelAPI.FrameStatus switch
             {
-                UFeelStatus.Ok => new MenuEntry("Camera", "OK", UFeelAPI.DemoVideo is null ? "Enter to pick another camera" : "Demo video"),
-                UFeelStatus.CameraUnavailable => new MenuEntry("Camera", "Missing", "Plug in a camera or close the app using it, or Enter to pick one"),
-                _ => new MenuEntry("Camera", "...", "Waiting for the first frame, Enter to pick a camera"),
+                UFeelStatus.Ok => new MenuEntry("Camera", "OK", UFeelAPI.DemoVideo is null ? string.Empty : "Demo video"),
+                UFeelStatus.CameraUnavailable => new MenuEntry("Camera", "Missing", "Plug it in, or close the app using it"),
+                _ => new MenuEntry("Camera", "..."),
             };
         }
 
@@ -169,7 +169,7 @@ namespace GameHub.Common
         {
             return UFeelAPI.Emotion.Current.FacePresent
                 ? new MenuEntry("Face", "OK")
-                : new MenuEntry("Face", "Not found", "Sit facing the camera, about 60 cm away");
+                : new MenuEntry("Face", "Not found", "Face the camera");
         }
 
         private static MenuEntry Lighting()
@@ -180,7 +180,7 @@ namespace GameHub.Common
             if (brightness < DarkFrame)
                 return new MenuEntry("Lighting", "Too dark", "Light your face from the front");
             if (brightness > BrightFrame)
-                return new MenuEntry("Lighting", "Too bright", "Move away from a lamp or window facing the camera");
+                return new MenuEntry("Lighting", "Too bright", "Avoid lights facing the camera");
             return new MenuEntry("Lighting", "OK");
         }
 
@@ -190,11 +190,9 @@ namespace GameHub.Common
             if (!string.IsNullOrEmpty(current))
                 heard = current;
 
-            if (heard.Length > 0)
-                return new MenuEntry("Microphone", "OK", $"Heard \"{heard}\"");
-
-            string change = $"Say something. Nothing heard? Pick a microphone with {KeyBinds.Label(KeyAction.Microphone)}";
-            return new MenuEntry("Microphone", "...", change);
+            return heard.Length > 0
+                ? new MenuEntry("Microphone", "OK", $"\"{heard}\"")
+                : new MenuEntry("Microphone", "...", "Say something");
         }
 
         private static MenuEntry HeartRate()
@@ -202,14 +200,12 @@ namespace GameHub.Common
             uint bpm = UFeelAPI.HeartRate.Current;
             return bpm > 0
                 ? new MenuEntry("Heart rate", $"{bpm} BPM")
-                : new MenuEntry("Heart rate", "None", $"Optional: wear a paired Bluetooth strap, or start the watch app with code {UFeelAPI.HeartRate.PairingCode}");
+                : new MenuEntry("Heart rate", "None", $"Optional: Bluetooth strap, or watch app with code {UFeelAPI.HeartRate.PairingCode}");
         }
 
-        private static MenuEntry Calibration(string label, bool calibrated, KeyAction key)
+        private static MenuEntry Calibration(string label, bool calibrated)
         {
-            return calibrated
-                ? new MenuEntry(label, "Done", $"Enter or {KeyBinds.Label(key)} to redo it")
-                : new MenuEntry(label, "To do", $"Enter or {KeyBinds.Label(key)}");
+            return new MenuEntry(label, calibrated ? "Done" : "To do");
         }
     }
 }

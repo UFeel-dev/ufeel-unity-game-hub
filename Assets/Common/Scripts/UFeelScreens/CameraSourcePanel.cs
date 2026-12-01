@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UFeel;
 using UnityEngine;
 
@@ -12,6 +13,7 @@ namespace GameHub.Common
         private const int RefreshAction = 1;
         private const int CloseAction = 2;
         private const string InUse = "In use";
+        private const string HighResolution = "1280×720";
 
         private static readonly KeyHint[] Hints =
         {
@@ -119,27 +121,34 @@ namespace GameHub.Common
                 return;
 
             string? selectedId = UFeelAPI.Cameras.SelectedId;
+            bool selectedListed = cameras.Any(camera => camera.Id == selectedId);
+            int inUse = -1;
             entries.Clear();
             ids.Clear();
-            AddEntry("Camera 0", "The system's first camera", null, selectedId);
             foreach (CameraDevice camera in cameras)
-                AddEntry(camera.Name, camera.IsInfrared ? "Infrared: no emotions or colors" : string.Empty, camera.Id, selectedId);
+            {
+                bool used = selectedId is null ? camera.IsDefault : camera.Id == selectedId;
+                inUse = used ? entries.Count : inUse;
+                entries.Add(new MenuEntry(camera.Name, used ? InUse : string.Empty, CameraCaption(camera)));
+                ids.Add(camera.IsDefault ? null : camera.Id);
+            }
 
-            entries.Add(new MenuEntry(
-                "Resolution",
-                UFeelAPI.Cameras.IsHighResolution ? "1280×720" : "Default",
-                "1280×720 (MJPG) sharpens the eyes but uses more processor"));
+            entries.Add(new MenuEntry("Resolution", UFeelAPI.Cameras.IsHighResolution ? HighResolution : "Default"));
 
-            int selected = resetSelection ? Math.Max(0, ids.IndexOf(selectedId)) : Math.Min(screen.List.Selected, entries.Count - 1);
+            int selected = resetSelection ? Math.Max(0, inUse) : Math.Min(screen.List.Selected, entries.Count - 1);
             screen.Show("Camera", entries, selected);
-            string footer = UFeelAPI.DemoVideo != null ? "Demo video playing instead of the camera" : message ?? string.Empty;
-            screen.SetFooter(loading ? "Loading..." : footer);
+            string? unplugged = selectedId != null && !selectedListed && cameras.Count > 0 ? "The chosen camera is unplugged" : null;
+            string? footer = UFeelAPI.DemoVideo != null ? "Demo video instead of the camera" : message ?? unplugged;
+            screen.SetFooter(loading ? "Loading..." : footer ?? string.Empty);
         }
 
-        private void AddEntry(string label, string caption, string? id, string? selectedId)
+        private static string CameraCaption(CameraDevice camera)
         {
-            entries.Add(new MenuEntry(label, id == selectedId ? InUse : string.Empty, caption));
-            ids.Add(id);
+            if (camera.IsDefault && camera.IsInfrared)
+                return "Default, infrared";
+            if (camera.IsDefault)
+                return "Default";
+            return camera.IsInfrared ? "Infrared" : string.Empty;
         }
 
         private async void Refresh(string? notice = null)

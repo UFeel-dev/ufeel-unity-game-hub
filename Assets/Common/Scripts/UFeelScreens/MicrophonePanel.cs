@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UFeel;
 using UnityEngine;
 
@@ -12,6 +13,7 @@ namespace GameHub.Common
         private const int RefreshAction = 1;
         private const int CloseAction = 2;
         private const string InUse = "In use";
+        private const string SystemDefault = "Default";
 
         private static readonly KeyHint[] Hints =
         {
@@ -115,7 +117,7 @@ namespace GameHub.Common
                 case MenuAction.Back:
                     Hide();
                     break;
-                case MenuAction.Confirmed when !loading && UFeelAPI.IsAvailable:
+                case MenuAction.Confirmed when !loading && UFeelAPI.IsAvailable && entries.Count > 0:
                     Select(ids[screen.List.Selected], entries[screen.List.Selected].Label);
                     break;
             }
@@ -127,21 +129,22 @@ namespace GameHub.Common
                 return;
 
             string? selectedId = UFeelAPI.SpeechToText.SelectedMicrophoneId;
+            bool selectedListed = microphones.Any(microphone => microphone.Id == selectedId);
+            int inUse = -1;
             entries.Clear();
             ids.Clear();
-            AddEntry(UFeelText.DefaultMicrophone(microphones), null, selectedId);
             foreach (MicrophoneDevice microphone in microphones)
-                AddEntry(microphone.Name, microphone.Id, selectedId);
+            {
+                bool used = selectedListed ? microphone.Id == selectedId : microphone.IsDefault;
+                inUse = used ? entries.Count : inUse;
+                entries.Add(new MenuEntry(microphone.Name, used ? InUse : string.Empty, microphone.IsDefault ? SystemDefault : string.Empty));
+                ids.Add(microphone.IsDefault ? null : microphone.Id);
+            }
 
-            int selected = resetSelection ? Math.Max(0, ids.IndexOf(selectedId)) : Math.Min(screen.List.Selected, entries.Count - 1);
+            int selected = resetSelection ? Math.Max(0, inUse) : Math.Min(screen.List.Selected, Math.Max(0, entries.Count - 1));
             screen.Show("Microphone", entries, selected);
-            screen.SetFooter(loading ? "Loading..." : message ?? string.Empty);
-        }
-
-        private void AddEntry(string label, string? id, string? selectedId)
-        {
-            entries.Add(new MenuEntry(label, id == selectedId ? InUse : string.Empty));
-            ids.Add(id);
+            string? unplugged = selectedId != null && !selectedListed && microphones.Count > 0 ? "The chosen microphone is unplugged, the default one is used" : null;
+            screen.SetFooter(loading ? "Loading..." : message ?? unplugged ?? string.Empty);
         }
 
         private async void Refresh(string? notice = null)

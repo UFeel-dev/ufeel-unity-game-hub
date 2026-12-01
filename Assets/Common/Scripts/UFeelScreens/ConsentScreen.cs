@@ -15,10 +15,9 @@ namespace GameHub.Common
         private const int AcceptRow = 0;
 
         private const string Notice =
-            "The games read your camera, microphone and heart rate to react to your emotions, gaze, voice and pulse.\n\n" +
-            "Everything is processed on this computer. No image, sound or measurement is stored or sent. " +
-            "Only your calibrations are saved, on this computer.\n\n" +
-            "You can review this choice in Settings > Sensors.";
+            "The games react to your emotions, gaze, voice and heart rate through your camera, microphone and heart-rate sensor.\n\n" +
+            "Everything stays on this computer: nothing is sent, and no image or sound is saved.\n\n" +
+            "Settings > Sensors > Privacy shows this again.";
 
         private static readonly KeyHint[] Hints =
         {
@@ -31,8 +30,8 @@ namespace GameHub.Common
         private readonly KeyBar keys;
         private readonly List<MenuEntry> entries = new()
         {
-            new MenuEntry("Accept", caption: "Use the camera, microphone and heart rate"),
-            new MenuEntry("Decline and quit", caption: "Nothing is opened"),
+            new MenuEntry("Accept"),
+            new MenuEntry("Decline and quit"),
         };
 
         private CursorLockMode previousLockState;
