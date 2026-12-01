@@ -1,0 +1,83 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using UFeel;
+
+namespace GameHub.Platform
+{
+    /// <summary>UFeel before the engine installs its own: every feature reports no result.</summary>
+    public sealed class StoppedUFeel : IUFeel
+    {
+        public bool IsAvailable => false;
+
+        public string? StartError => null;
+
+        public string? DemoVideo => null;
+
+        public UFeelStatus FrameStatus => UFeelStatus.InvalidFrame;
+
+        public string? StatusMessage => null;
+
+        public UFeelSnapshot? Latest => null;
+
+        public EmotionResult Emotions => UFeelSnapshot.Initial.Emotions;
+
+        public bool IsEmotionCalibrated => false;
+
+        public EyeTrackingResult EyeTracking => UFeelSnapshot.Initial.EyeTracking;
+
+        public bool IsEyeTrackingCalibrated => false;
+
+        public bool IsSpeechRunning => false;
+
+        public string? Speech => null;
+
+        public string? SelectedMicrophoneId => null;
+
+        public uint HeartRate => 0;
+
+        public float? HeartRateVariability => null;
+
+        public string PairingCode => string.Empty;
+
+        public string? SelectedCameraId => null;
+
+        public bool IsHighResolution => false;
+
+        public float CameraBrightness => -1f;
+
+        public bool HasConsent => false;
+
+        public FeatureTiming Timing(DetectionType feature) => default;
+
+        public void CorrectEyeTrackingDrift(float x, float y)
+        {
+        }
+
+        public void StartSpeech()
+        {
+        }
+
+        public void StopSpeech()
+        {
+        }
+
+        public Task<IReadOnlyList<MicrophoneDevice>> GetMicrophonesAsync() => Task.FromResult<IReadOnlyList<MicrophoneDevice>>(Array.Empty<MicrophoneDevice>());
+
+        public Task<bool> SelectMicrophoneAsync(string? id) => Task.FromResult(false);
+
+        public string RenewPairingCode() => string.Empty;
+
+        public Task<IReadOnlyList<CameraDevice>> GetCamerasAsync() => Task.FromResult<IReadOnlyList<CameraDevice>>(Array.Empty<CameraDevice>());
+
+        public Task<bool> SelectCameraAsync(string? id, bool highResolution) => Task.FromResult(false);
+
+        public void GiveConsent()
+        {
+        }
+
+        public void WithdrawConsent()
+        {
+        }
+    }
+}

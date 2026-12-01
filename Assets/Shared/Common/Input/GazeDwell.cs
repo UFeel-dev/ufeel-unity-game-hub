@@ -1,4 +1,4 @@
-using UnityEngine;
+using System;
 
 namespace GameHub.Common
 {
@@ -12,7 +12,7 @@ namespace GameHub.Common
 
         public int Direction { get; private set; }
 
-        public float Progress => Direction == 0 ? 0f : Mathf.Clamp01(lookTime / lookTarget);
+        public float Progress => Direction == 0 ? 0f : Math.Clamp(lookTime / lookTarget, 0f, 1f);
 
         public int Tick(int direction, float deltaTime)
         {

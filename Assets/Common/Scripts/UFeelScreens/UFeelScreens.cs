@@ -1,3 +1,5 @@
+using System.IO;
+using GameHub.Sessions;
 using UFeel;
 using UnityEngine;
 
@@ -11,7 +13,7 @@ namespace GameHub.Common
         private static bool startupCheckShown;
 
         private readonly PointerInput mouse = new();
-        private readonly SessionRecorder recorder = new();
+        private readonly SessionRecorder recorder = new(Path.Combine(Application.persistentDataPath, "Sessions"), () => PlayerScene.Name);
 
         private CameraPanel cameraPanel;
         private ConsentScreen consent;

@@ -1,4 +1,5 @@
-using UnityEngine;
+using System;
+using GameHub.Platform;
 
 namespace GameHub.RhythmGame
 {
@@ -16,18 +17,18 @@ namespace GameHub.RhythmGame
 
         public static float Y(HudElement element)
         {
-            return Mathf.Clamp(PlayerPrefs.GetFloat(Prefix + element, Defaults[(int)element]), MinY, MaxY);
+            return Math.Clamp(HubServices.Preferences.GetFloat(Prefix + element, Defaults[(int)element]), MinY, MaxY);
         }
 
         public static void SetY(HudElement element, float y)
         {
-            PlayerPrefs.SetFloat(Prefix + element, Mathf.Clamp(y, MinY, MaxY));
+            HubServices.Preferences.SetFloat(Prefix + element, Math.Clamp(y, MinY, MaxY));
         }
 
         public static void Reset()
         {
             for (int i = 0; i < ElementCount; i++)
-                PlayerPrefs.DeleteKey(Prefix + (HudElement)i);
+                HubServices.Preferences.Delete(Prefix + (HudElement)i);
         }
 
         public static string Label(HudElement element)

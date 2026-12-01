@@ -1,5 +1,5 @@
+using System;
 using GameHub.Common;
-using UnityEngine;
 
 namespace GameHub.RhythmGame
 {
@@ -35,8 +35,8 @@ namespace GameHub.RhythmGame
 
             float bpm = HasReading ? SmoothedBpm : FallbackBpm;
             phase += deltaTime * bpm / 60f;
-            phase -= Mathf.Floor(phase);
-            Pulse = Mathf.Exp(-phase * PulseDecay);
+            phase -= MathF.Floor(phase);
+            Pulse = MathF.Exp(-phase * PulseDecay);
         }
 
         private void Poll()
@@ -54,7 +54,7 @@ namespace GameHub.RhythmGame
                 return;
             }
 
-            float blend = 1f - Mathf.Exp(-PollInterval / SmoothingTime);
+            float blend = 1f - MathF.Exp(-PollInterval / SmoothingTime);
             SmoothedBpm += blend * (bpm - SmoothedBpm);
         }
     }

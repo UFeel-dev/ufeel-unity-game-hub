@@ -1,0 +1,73 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using GameHub.Platform;
+using UFeel;
+using UnityEngine;
+
+namespace GameHub.Common
+{
+    public sealed class UFeelPort : IUFeel
+    {
+        public bool IsAvailable => UFeelAPI.IsAvailable;
+
+        public string? StartError => UFeelAPI.StartError;
+
+        public string? DemoVideo => UFeelAPI.DemoVideo;
+
+        public UFeelStatus FrameStatus => UFeelAPI.FrameStatus;
+
+        public string? StatusMessage => UFeelAPI.StatusMessage;
+
+        public UFeelSnapshot? Latest => UFeelAPI.Session?.Latest;
+
+        public EmotionResult Emotions => UFeelAPI.Emotion.Current;
+
+        public bool IsEmotionCalibrated => UFeelAPI.Emotion.IsCalibrated;
+
+        public EyeTrackingResult EyeTracking => UFeelAPI.EyeTracking.Current;
+
+        public bool IsEyeTrackingCalibrated => UFeelAPI.EyeTracking.IsCalibrated;
+
+        public bool IsSpeechRunning => UFeelAPI.SpeechToText.IsRunning;
+
+        public string? Speech => UFeelAPI.SpeechToText.Current;
+
+        public string? SelectedMicrophoneId => UFeelAPI.SpeechToText.SelectedMicrophoneId;
+
+        public uint HeartRate => UFeelAPI.HeartRate.Current;
+
+        public float? HeartRateVariability => UFeelAPI.HeartRate.Variability;
+
+        public string PairingCode => UFeelAPI.HeartRate.PairingCode;
+
+        public string? SelectedCameraId => UFeelAPI.Cameras.SelectedId;
+
+        public bool IsHighResolution => UFeelAPI.Cameras.IsHighResolution;
+
+        public float CameraBrightness => UFeelAPI.CameraFeed.Brightness;
+
+        public bool HasConsent => UFeelAPI.Consent.IsGiven;
+
+        public FeatureTiming Timing(DetectionType feature) => UFeelAPI.Timing(feature);
+
+        public void CorrectEyeTrackingDrift(float x, float y) => UFeelAPI.EyeTracking.CorrectDrift(new Vector2(x, y));
+
+        public void StartSpeech() => UFeelAPI.SpeechToText.StartDetection();
+
+        public void StopSpeech() => UFeelAPI.SpeechToText.StopDetection();
+
+        public Task<IReadOnlyList<MicrophoneDevice>> GetMicrophonesAsync() => UFeelAPI.SpeechToText.GetMicrophonesAsync();
+
+        public Task<bool> SelectMicrophoneAsync(string? id) => UFeelAPI.SpeechToText.SelectMicrophoneAsync(id);
+
+        public string RenewPairingCode() => UFeelAPI.HeartRate.RenewPairingCode();
+
+        public Task<IReadOnlyList<CameraDevice>> GetCamerasAsync() => UFeelAPI.Cameras.GetAsync();
+
+        public Task<bool> SelectCameraAsync(string? id, bool highResolution) => UFeelAPI.Cameras.SelectAsync(id, highResolution);
+
+        public void GiveConsent() => UFeelAPI.Consent.Give();
+
+        public void WithdrawConsent() => UFeelAPI.Consent.Withdraw();
+    }
+}

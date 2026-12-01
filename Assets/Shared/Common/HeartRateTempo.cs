@@ -1,5 +1,5 @@
 using System;
-using UFeel;
+using GameHub.Platform;
 
 namespace GameHub.Common
 {
@@ -10,7 +10,7 @@ namespace GameHub.Common
 
         public static bool TryGetBpm(out uint bpm)
         {
-            uint current = UFeelAPI.HeartRate.Current;
+            uint current = HubServices.UFeel.HeartRate;
             bpm = current == 0 ? 0 : Math.Clamp(current, MinBpm, MaxBpm);
             return current != 0;
         }

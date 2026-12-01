@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace GameHub.Common
 {
-    public sealed class MenuList
+    public sealed class MenuList : IGazeRows
     {
         private const float RepeatDelay = 0.35f;
         private const float RepeatInterval = 0.07f;
@@ -72,10 +72,9 @@ namespace GameHub.Common
             Refresh(false);
         }
 
-        /// <param name="point">Normalized screen point, origin top-left.</param>
-        public int RowAt(Vector2 point)
+        public int RowAt(float x, float y)
         {
-            Vector2 screenPoint = new(point.x * Screen.width, (1f - point.y) * Screen.height);
+            Vector2 screenPoint = new(x * Screen.width, (1f - y) * Screen.height);
             for (int i = 0; i < rows.Count && windowStart + i < items.Count; i++)
             {
                 RectTransform rect = rows[i].Rect;
@@ -86,13 +85,14 @@ namespace GameHub.Common
             return -1;
         }
 
-        /// <returns>Normalized screen point, origin top-left.</returns>
-        public Vector2 RowCenter(int index)
+        void IGazeRows.SelectRow(int row) => Select(row);
+
+        public (float X, float Y) RowCenter(int index)
         {
             Vector3[] corners = new Vector3[4];
             rows[Mathf.Clamp(index - windowStart, 0, rows.Count - 1)].Rect.GetWorldCorners(corners);
             Vector3 center = (corners[0] + corners[2]) / 2f;
-            return new Vector2(center.x / Screen.width, 1f - (center.y / Screen.height));
+            return (center.x / Screen.width, 1f - (center.y / Screen.height));
         }
 
         public MenuAction Step(int step)

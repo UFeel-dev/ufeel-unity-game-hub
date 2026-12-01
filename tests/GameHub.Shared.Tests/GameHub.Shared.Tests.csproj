@@ -7,10 +7,12 @@
     <IsPackable>false</IsPackable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <RunAnalyzers>false</RunAnalyzers>
+    <NoWarn>$(NoWarn);CS8600</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Include="../../Assets/Shared/**/*.cs" LinkBase="Shared" />
+    <Compile Include="../../Packages/com.ufcorp.ufeel/Runtime/Core/**/*.cs" LinkBase="UFeel.Core" />
 
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />

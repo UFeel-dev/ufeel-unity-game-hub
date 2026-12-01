@@ -1,14 +1,14 @@
 using System.Collections.Generic;
-using UnityEngine;
+using GameHub.Platform;
 
 namespace GameHub.Common
 {
     public static class UiFocus
     {
         private static readonly List<object> Owners = new();
-        private static int changedFrame = -1;
+        private static long changedFrame = -1;
 
-        public static bool IsFree => Owners.Count == 0 && Time.frameCount != changedFrame;
+        public static bool IsFree => Owners.Count == 0 && HubServices.Clock.Frame != changedFrame;
 
         public static bool IsCaptured => Owners.Count > 0;
 
@@ -17,13 +17,13 @@ namespace GameHub.Common
             if (Owners.Contains(owner))
                 return;
             Owners.Add(owner);
-            changedFrame = Time.frameCount;
+            changedFrame = HubServices.Clock.Frame;
         }
 
         public static void Release(object owner)
         {
             if (Owners.Remove(owner))
-                changedFrame = Time.frameCount;
+                changedFrame = HubServices.Clock.Frame;
         }
 
         public static void KeepOnTop(object owner)
@@ -42,11 +42,10 @@ namespace GameHub.Common
 
         public static bool Has(object owner)
         {
-            return IsTop(owner) && Time.frameCount != changedFrame;
+            return IsTop(owner) && HubServices.Clock.Frame != changedFrame;
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Reset()
+        public static void Reset()
         {
             Owners.Clear();
             changedFrame = -1;

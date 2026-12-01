@@ -2,6 +2,7 @@
     "name": "GameHub.Survivor",
     "rootNamespace": "GameHub.Survivor",
     "references": [
+        "GameHub.Shared",
         "GameHub.Common",
         "UFeel",
         "UFeel.Core",

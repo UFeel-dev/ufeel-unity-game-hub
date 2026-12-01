@@ -1,10 +1,9 @@
 using System;
 using System.IO;
-using GameHub.Sessions;
+using GameHub.Platform;
 using UFeel;
-using UnityEngine;
 
-namespace GameHub.Common
+namespace GameHub.Sessions
 {
     /// <summary>Saves what UFeel measured during each scene, when the player turned it on.</summary>
     public sealed class SessionRecorder
@@ -12,36 +11,44 @@ namespace GameHub.Common
         private const string EnabledKey = "GameHub.Sessions.Record";
         private const float SampleSeconds = 0.1f;
 
+        private readonly string folder;
+        private readonly Func<string> scene;
+
         private SessionRecording? recording;
         private float startTime;
         private float nextSample;
 
+        public SessionRecorder(string folder, Func<string> scene)
+        {
+            this.folder = folder;
+            this.scene = scene;
+        }
+
         public static bool IsEnabled
         {
-            get => PlayerPrefs.GetInt(EnabledKey, 0) == 1;
+            get => HubServices.Preferences.GetInt(EnabledKey, 0) == 1;
             set
             {
-                PlayerPrefs.SetInt(EnabledKey, value ? 1 : 0);
-                PlayerPrefs.Save();
+                HubServices.Preferences.SetInt(EnabledKey, value ? 1 : 0);
+                HubServices.Preferences.Save();
             }
         }
 
-        public static string Folder => Path.Combine(Application.persistentDataPath, "Sessions");
-
         public void Tick()
         {
-            UFeelSession? session = UFeelAPI.Session;
-            if (!IsEnabled || session is null)
+            UFeelSnapshot? snapshot = HubServices.UFeel.Latest;
+            if (!IsEnabled || snapshot is null)
             {
                 Finish();
                 return;
             }
 
-            float now = Time.unscaledTime;
-            if (recording == null || recording.Scene != PlayerScene.Name)
+            float now = HubServices.Clock.UnscaledTime;
+            string current = scene();
+            if (recording == null || recording.Scene != current)
             {
                 Finish();
-                recording = new SessionRecording(PlayerScene.Name, DateTime.Now);
+                recording = new SessionRecording(current, DateTime.Now);
                 startTime = now;
                 nextSample = now;
             }
@@ -50,7 +57,7 @@ namespace GameHub.Common
                 return;
 
             nextSample = now + SampleSeconds;
-            recording.Add(Sample(session.Latest, now - startTime));
+            recording.Add(Sample(snapshot, now - startTime));
         }
 
         public void Finish()
@@ -62,15 +69,15 @@ namespace GameHub.Common
 
             try
             {
-                Debug.Log($"Session saved: {finished.Save(Folder)}");
+                HubServices.Log.Info($"Session saved: {finished.Save(folder)}");
             }
             catch (IOException exception)
             {
-                Debug.LogException(exception);
+                HubServices.Log.Exception(exception);
             }
             catch (UnauthorizedAccessException exception)
             {
-                Debug.LogException(exception);
+                HubServices.Log.Exception(exception);
             }
         }
 

@@ -1,4 +1,4 @@
-using UnityEngine;
+using System;
 
 namespace GameHub.Common
 {
@@ -21,7 +21,12 @@ namespace GameHub.Common
 
         public void Tick(float deltaTime)
         {
-            Value = seconds > 0f ? Mathf.MoveTowards(Value, target, deltaTime / seconds) : target;
+            Value = seconds > 0f ? MoveTowards(Value, target, deltaTime / seconds) : target;
+        }
+
+        private static float MoveTowards(float current, float target, float step)
+        {
+            return current < target ? Math.Min(current + step, target) : Math.Max(current - step, target);
         }
     }
 }

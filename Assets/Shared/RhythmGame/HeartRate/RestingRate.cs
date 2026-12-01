@@ -1,5 +1,6 @@
+using System;
 using System.Collections.Generic;
-using UnityEngine;
+using GameHub.Platform;
 
 namespace GameHub.RhythmGame
 {
@@ -21,8 +22,8 @@ namespace GameHub.RhythmGame
 
         public RestingRate()
         {
-            isSet = PlayerPrefs.HasKey(Key);
-            Bpm = PlayerPrefs.GetFloat(Key, DifficultySettings.DefaultRestingBpm);
+            isSet = HubServices.Preferences.Has(Key);
+            Bpm = HubServices.Preferences.GetFloat(Key, DifficultySettings.DefaultRestingBpm);
         }
 
         public float Bpm { get; private set; }
@@ -53,12 +54,12 @@ namespace GameHub.RhythmGame
 
         public void Adjust(int steps, bool fine)
         {
-            Set(Mathf.Round(Bpm + (steps * (fine ? 1f : Step))));
+            Set(MathF.Round(Bpm + (steps * (fine ? 1f : Step))));
         }
 
         public void Reset()
         {
-            PlayerPrefs.DeleteKey(Key);
+            HubServices.Preferences.Delete(Key);
             Bpm = DifficultySettings.DefaultRestingBpm;
             isSet = false;
             samples.Clear();
@@ -69,13 +70,13 @@ namespace GameHub.RhythmGame
             if (!isSet)
                 return;
 
-            PlayerPrefs.SetFloat(Key, Bpm);
-            PlayerPrefs.Save();
+            HubServices.Preferences.SetFloat(Key, Bpm);
+            HubServices.Preferences.Save();
         }
 
         private void Set(float bpm)
         {
-            Bpm = Mathf.Clamp(bpm, MinBpm, MaxBpm);
+            Bpm = Math.Clamp(bpm, MinBpm, MaxBpm);
             isSet = true;
         }
     }

@@ -1,4 +1,5 @@
-using UnityEngine;
+using System;
+using GameHub.Platform;
 
 namespace GameHub.RhythmGame
 {
@@ -22,7 +23,7 @@ namespace GameHub.RhythmGame
 
         public static float Rate(float exertion)
         {
-            return Mathf.Lerp(RestPercent, PeakPercent, exertion) / 100f;
+            return (RestPercent + ((PeakPercent - RestPercent) * Math.Clamp(exertion, 0f, 1f))) / 100f;
         }
 
         public static int AdjustRest(int steps, bool fine)
@@ -37,19 +38,19 @@ namespace GameHub.RhythmGame
 
         public static void ResetDefaults()
         {
-            PlayerPrefs.DeleteKey(RestKey);
-            PlayerPrefs.DeleteKey(PeakKey);
+            HubServices.Preferences.Delete(RestKey);
+            HubServices.Preferences.Delete(PeakKey);
         }
 
         private static int Read(string key)
         {
-            return Mathf.Clamp(PlayerPrefs.GetInt(key, DefaultPercent), MinPercent, MaxPercent);
+            return Math.Clamp(HubServices.Preferences.GetInt(key, DefaultPercent), MinPercent, MaxPercent);
         }
 
         private static int Adjust(string key, int steps, bool fine)
         {
-            int value = Mathf.Clamp(Read(key) + (steps * (fine ? 1 : StepPercent)), MinPercent, MaxPercent);
-            PlayerPrefs.SetInt(key, value);
+            int value = Math.Clamp(Read(key) + (steps * (fine ? 1 : StepPercent)), MinPercent, MaxPercent);
+            HubServices.Preferences.SetInt(key, value);
             return value;
         }
     }

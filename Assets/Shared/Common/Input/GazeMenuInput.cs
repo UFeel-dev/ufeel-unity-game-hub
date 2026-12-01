@@ -1,5 +1,6 @@
+using System;
+using GameHub.Platform;
 using UFeel;
-using UnityEngine;
 
 namespace GameHub.Common
 {
@@ -17,20 +18,22 @@ namespace GameHub.Common
 
         public int Direction => look.Direction;
 
-        public float StepProgress => Mathf.Max(look.Progress, dwellRow >= 0 && dwellTime < RowDwellSeconds ? dwellTime / RowDwellSeconds : 0f);
+        public float StepProgress => Math.Max(look.Progress, dwellRow >= 0 && dwellTime < RowDwellSeconds ? dwellTime / RowDwellSeconds : 0f);
 
-        public float ConfirmProgress => confirmed ? 0f : Mathf.Clamp01(closedTime / CloseSeconds);
+        public float ConfirmProgress => confirmed ? 0f : Math.Clamp(closedTime / CloseSeconds, 0f, 1f);
 
-        /// <param name="list">Rows the calibrated gaze selects by looking at them, which also corrects the eye-tracking drift.</param>
-        public GazeAction Tick(float deltaTime, MenuList? list = null)
+        /// <param name="rows">Rows the calibrated gaze selects by looking at them, which also corrects the eye-tracking drift.</param>
+        public GazeAction Tick(float deltaTime, IGazeRows? rows = null)
         {
-            if (UFeelAPI.EyeTracking.IsBlinking)
+            IUFeel ufeel = HubServices.UFeel;
+            EyeTrackingResult gaze = ufeel.EyeTracking;
+            if (gaze.AreEyesClosed)
                 return TickClosed(deltaTime);
 
             closedTime = 0f;
             confirmed = false;
-            if (list != null)
-                TickRowDwell(list, deltaTime);
+            if (rows != null)
+                TickRowDwell(ufeel, gaze, rows, deltaTime);
 
             return look.Tick(GazeInput.HorizontalDirection(), deltaTime) switch
             {
@@ -49,18 +52,9 @@ namespace GameHub.Common
             dwellTime = 0f;
         }
 
-        private static int RowLookedAt(MenuList list)
+        private void TickRowDwell(IUFeel ufeel, EyeTrackingResult gaze, IGazeRows rows, float deltaTime)
         {
-            if (!UFeelAPI.EyeTracking.IsCalibrated)
-                return -1;
-
-            EyeTrackingResult gaze = UFeelAPI.EyeTracking.Current;
-            return gaze.IsValid ? list.RowAt(new Vector2(gaze.EstimatedX, gaze.EstimatedY)) : -1;
-        }
-
-        private void TickRowDwell(MenuList list, float deltaTime)
-        {
-            int row = RowLookedAt(list);
+            int row = ufeel.IsEyeTrackingCalibrated && gaze.IsValid ? rows.RowAt(gaze.EstimatedX, gaze.EstimatedY) : -1;
             if (row != dwellRow)
             {
                 dwellRow = row;
@@ -75,11 +69,12 @@ namespace GameHub.Common
             if (dwellTime < RowDwellSeconds)
                 return;
 
-            if (list.Selected != row)
-                GameSounds.Play(SoundCue.MenuMove);
+            if (rows.Selected != row)
+                HubServices.Sounds.Play(SoundCue.MenuMove);
 
-            list.Select(row);
-            UFeelAPI.EyeTracking.CorrectDrift(list.RowCenter(row));
+            rows.SelectRow(row);
+            (float x, float y) = rows.RowCenter(row);
+            ufeel.CorrectEyeTrackingDrift(x, y);
         }
 
         private GazeAction TickClosed(float deltaTime)
