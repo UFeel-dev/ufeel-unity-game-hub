@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using GameHub.Platform;
@@ -24,9 +25,17 @@ namespace GameHub.Common
 
         public bool IsEmotionCalibrated => UFeelAPI.Emotion.IsCalibrated;
 
+        public bool IsEmotionCalibrating => UFeelAPI.Emotion.IsCalibrating;
+
+        public bool IsEmotionInUse => UFeelAPI.Emotion.IsInUse;
+
         public EyeTrackingResult EyeTracking => UFeelAPI.EyeTracking.Current;
 
         public bool IsEyeTrackingCalibrated => UFeelAPI.EyeTracking.IsCalibrated;
+
+        public bool IsEyeTrackingCalibrating => UFeelAPI.EyeTracking.IsCalibrating;
+
+        public bool IsEyeTrackingInUse => UFeelAPI.EyeTracking.IsInUse;
 
         public bool IsSpeechRunning => UFeelAPI.SpeechToText.IsRunning;
 
@@ -46,11 +55,33 @@ namespace GameHub.Common
 
         public float CameraBrightness => UFeelAPI.CameraFeed.Brightness;
 
+        public bool IsCapturingCamera
+        {
+            get => UFeelAPI.CameraFeed.IsCapturing;
+            set => UFeelAPI.CameraFeed.IsCapturing = value;
+        }
+
         public bool HasConsent => UFeelAPI.Consent.IsGiven;
+
+        public event Action? MicrophonesChanged
+        {
+            add => UFeelAPI.SpeechToText.MicrophonesChanged += value;
+            remove => UFeelAPI.SpeechToText.MicrophonesChanged -= value;
+        }
 
         public FeatureTiming Timing(DetectionType feature) => UFeelAPI.Timing(feature);
 
         public void CorrectEyeTrackingDrift(float x, float y) => UFeelAPI.EyeTracking.CorrectDrift(new Vector2(x, y));
+
+        public Task<EyeTrackingCalibrationResult> CalibrateEyeTrackingAsync(IEyeTrackingCalibrationPresenter presenter) => UFeelAPI.EyeTracking.CalibrateAsync(presenter);
+
+        public void CancelEyeTrackingCalibration() => UFeelAPI.EyeTracking.CancelCalibration();
+
+        public Task<EmotionCalibrationResult> CalibrateEmotionsAsync(IEmotionCalibrationPresenter presenter) => UFeelAPI.Emotion.CalibrateAsync(presenter);
+
+        public void CancelEmotionCalibration() => UFeelAPI.Emotion.CancelCalibration();
+
+        public Task<bool> ResetEmotionCalibrationAsync() => UFeelAPI.Emotion.ResetCalibrationAsync();
 
         public void StartSpeech() => UFeelAPI.SpeechToText.StartDetection();
 

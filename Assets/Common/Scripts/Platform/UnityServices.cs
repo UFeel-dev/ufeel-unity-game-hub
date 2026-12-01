@@ -1,6 +1,9 @@
 using System;
 using GameHub.Platform;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
+using UnityEngine.SceneManagement;
 
 namespace GameHub.Common
 {
@@ -9,7 +12,8 @@ namespace GameHub.Common
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Install()
         {
-            HubServices.Install(new Preferences(), new Clock(), new Log(), new UFeelPort(), new Sounds());
+            HubServices.Install(new Preferences(), new Clock(), new Log(), new UFeelPort(), new Sounds(), new Keys(), new Display(), new Flow());
+            UFeelOverlay.ResetSession();
             UiFocus.Reset();
         }
 
@@ -45,6 +49,12 @@ namespace GameHub.Common
             public float ScaledTime => Time.time;
 
             public long Frame => Time.frameCount;
+
+            public float TimeScale
+            {
+                get => Time.timeScale;
+                set => Time.timeScale = value;
+            }
         }
 
         private sealed class Log : IHubLog
@@ -61,6 +71,105 @@ namespace GameHub.Common
         private sealed class Sounds : IHubSounds
         {
             public void Play(SoundCue cue) => GameSounds.Play(cue);
+
+            public void SetVolumes(float master, float music, float effects) => GameAudio.SetVolumes(master, music, effects);
+        }
+
+        private sealed class Keys : IHubKeys
+        {
+            public bool IsCapturing
+            {
+                get => KeyBinds.IsCapturing;
+                set => KeyBinds.IsCapturing = value;
+            }
+
+            public bool Down(KeyAction action) => KeyBinds.Down(action);
+
+            public bool Held(KeyAction action) => KeyBinds.Held(action);
+
+            public string Label(KeyAction action) => KeyBinds.Label(action);
+
+            public bool Down(MenuKey key)
+            {
+                return key == MenuKey.Confirm
+                    ? LayoutInput.GetKeyDown(KeyCode.Return) || LayoutInput.GetKeyDown(KeyCode.KeypadEnter)
+                    : LayoutInput.GetKeyDown(Code(key));
+            }
+
+            public bool Held(MenuKey key)
+            {
+                return key == MenuKey.Shift
+                    ? LayoutInput.GetKey(KeyCode.LeftShift) || LayoutInput.GetKey(KeyCode.RightShift)
+                    : LayoutInput.GetKey(Code(key));
+            }
+
+            public bool LetterDown(char letter) => LayoutInput.GetKeyDown((KeyCode)char.ToLowerInvariant(letter));
+
+            public KeyBindResult? BindPressedKey(KeyAction action)
+            {
+                Key key = PressedKey();
+                if (key == Key.None)
+                    return null;
+
+                return KeyBinds.IsReserved(key)
+                    ? new KeyBindResult(KeyBinds.KeyLabel(key), true, null)
+                    : new KeyBindResult(KeyBinds.KeyLabel(key), false, KeyBinds.Set(action, key));
+            }
+
+            public void ResetBindings() => KeyBinds.Reset();
+
+            private static Key PressedKey()
+            {
+                Keyboard? keyboard = Keyboard.current;
+                if (keyboard == null)
+                    return Key.None;
+
+                foreach (KeyControl control in keyboard.allKeys)
+                {
+                    if (control != null && control.wasPressedThisFrame)
+                        return control.keyCode;
+                }
+
+                return Key.None;
+            }
+
+            private static KeyCode Code(MenuKey key)
+            {
+                return key switch
+                {
+                    MenuKey.Confirm => KeyCode.Return,
+                    MenuKey.Back => KeyCode.Escape,
+                    MenuKey.Up => KeyCode.UpArrow,
+                    MenuKey.Down => KeyCode.DownArrow,
+                    MenuKey.Left => KeyCode.LeftArrow,
+                    MenuKey.Right => KeyCode.RightArrow,
+                    _ => KeyCode.LeftShift,
+                };
+            }
+        }
+
+        private sealed class Display : IHubDisplay
+        {
+            public bool IsFullscreen => Screen.fullScreen;
+
+            public void Apply(bool fullscreen, bool vsync)
+            {
+                QualitySettings.vSyncCount = vsync ? 1 : 0;
+                FullScreenMode mode = fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
+                if (Screen.fullScreenMode != mode)
+                    Screen.fullScreenMode = mode;
+            }
+        }
+
+        private sealed class Flow : IHubFlow
+        {
+            public string Scene => PlayerScene.Name;
+
+            public bool IsInHub => SceneManager.GetActiveScene().name == SceneNames.Hub;
+
+            public void ReturnToHub() => GameFlow.ReturnToHub();
+
+            public void Quit() => GameFlow.Quit();
         }
     }
 }

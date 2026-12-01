@@ -1,0 +1,89 @@
+using GameHub.Common;
+using UFeel;
+
+namespace GameHub.Shared.Tests;
+
+[Collection(HubServicesCollection.Name)]
+public class SharedScreenTests
+{
+    private readonly FakeServices services = new();
+
+    [Theory]
+    [InlineData(-1f, "...")]
+    [InlineData(0.1f, "Too dark")]
+    [InlineData(0.5f, "OK")]
+    [InlineData(0.9f, "Too bright")]
+    public void LightingFollowsTheFrameBrightness(float brightness, string detail)
+    {
+        Assert.Equal(detail, StartupCheckScreen.Lighting(brightness).Detail);
+    }
+
+    [Fact]
+    public void TheCameraRowExplainsAMissingCamera()
+    {
+        services.UFeel.FrameStatus = UFeelStatus.CameraUnavailable;
+        Assert.Equal("Missing", StartupCheckScreen.Camera(services.UFeel).Detail);
+
+        services.UFeel.FrameStatus = UFeelStatus.Ok;
+        services.UFeel.DemoVideo = "demo.mp4";
+        Assert.Equal("Demo video", StartupCheckScreen.Camera(services.UFeel).Caption);
+
+        services.UFeel.IsAvailable = false;
+        Assert.Equal("Off", StartupCheckScreen.Camera(services.UFeel).Detail);
+    }
+
+    [Fact]
+    public void WithoutHeartRateThePairingCodeIsShown()
+    {
+        Assert.Contains("4821", StartupCheckScreen.HeartRate(services.UFeel).Caption, StringComparison.Ordinal);
+        Assert.Equal("Code 4821", CameraReadout.HeartRate(services.UFeel));
+
+        services.UFeel.HeartRate = 72;
+        Assert.Equal("72 BPM", CameraReadout.HeartRate(services.UFeel));
+    }
+
+    [Fact]
+    public void TheDetailsListTheTimingsAndTheVariability()
+    {
+        services.UFeel.Timings[DetectionType.Emotions] = new FeatureTiming(1, TimeSpan.FromMilliseconds(12));
+        services.UFeel.HeartRateVariability = 41.6f;
+
+        Assert.Equal("Emotions 12 ms  ·  HRV 42 ms", CameraReadout.Details(services.UFeel));
+    }
+
+    [Fact]
+    public void TheEmotionReadoutShowsTheDominantProbability()
+    {
+        Dictionary<string, float> scores = new() { ["happy"] = 0.7f };
+        services.UFeel.Emotions = new EmotionResult(EmotionStatus.Valid, scores, scores);
+
+        Assert.Equal("None", CameraReadout.Emotion(EmotionResult.Unavailable(EmotionStatus.FaceUnavailable)));
+        Assert.StartsWith("Happy 70", CameraReadout.Emotion(services.UFeel.Emotions), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void SettingsAreClampedSavedAndApplied()
+    {
+        GameSettings.AdjustMasterVolume(-3, false);
+        GameSettings.AdjustMasterVolume(-1, true);
+        GameSettings.AdjustLookSensitivity(-100, false);
+        GameSettings.ToggleVSync();
+
+        Assert.Equal(84, GameSettings.MasterVolume);
+        Assert.Equal(25, GameSettings.LookSensitivity);
+        Assert.Equal((0.84f, 1f, 1f), services.Sounds.Volumes);
+        Assert.Equal((false, false), services.Display.Applied);
+    }
+
+    [Fact]
+    public void BackIsReadOncePerFrame()
+    {
+        services.Keys.Down.Add(MenuKey.Back);
+
+        Assert.True(MenuKeys.Back());
+        Assert.False(MenuKeys.Back());
+
+        services.Clock.Frame++;
+        Assert.True(MenuKeys.Back());
+    }
+}

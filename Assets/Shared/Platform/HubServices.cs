@@ -13,13 +13,22 @@ namespace GameHub.Platform
 
         public static IHubSounds Sounds { get; private set; } = new SilentSounds();
 
-        public static void Install(IPreferences preferences, IGameClock clock, IHubLog log, IUFeel ufeel, IHubSounds sounds)
+        public static IHubKeys Keys { get; private set; } = new NoKeys();
+
+        public static IHubDisplay Display { get; private set; } = new NoDisplay();
+
+        public static IHubFlow Flow { get; private set; } = new NoFlow();
+
+        public static void Install(IPreferences preferences, IGameClock clock, IHubLog log, IUFeel ufeel, IHubSounds sounds, IHubKeys keys, IHubDisplay display, IHubFlow flow)
         {
             Preferences = preferences;
             Clock = clock;
             Log = log;
             UFeel = ufeel;
             Sounds = sounds;
+            Keys = keys;
+            Display = display;
+            Flow = flow;
         }
     }
 }

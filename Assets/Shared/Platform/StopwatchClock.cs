@@ -11,5 +11,7 @@ namespace GameHub.Platform
         public float ScaledTime => UnscaledTime;
 
         public long Frame => 0;
+
+        public float TimeScale { get; set; } = 1f;
     }
 }

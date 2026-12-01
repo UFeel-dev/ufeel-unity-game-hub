@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace GameHub.Common
 {
-    public sealed class ListScreen
+    public sealed class ListScreen : IListScreen
     {
         public const float DefaultWidth = 640f;
 
@@ -18,6 +18,9 @@ namespace GameHub.Common
         private readonly RectTransform root;
         private readonly TextMeshProUGUI title;
         private readonly TextMeshProUGUI footer;
+        private readonly UiKit kit;
+
+        private TextMeshProUGUI? headerText;
 
         public ListScreen(UiKit kit, Transform parent, string name, int rows)
             : this(kit, parent, name, rows, new Vector2(0.5f, 0.5f), Vector2.zero, DefaultWidth, DefaultRowHeight)
@@ -26,6 +29,7 @@ namespace GameHub.Common
 
         public ListScreen(UiKit kit, Transform parent, string name, int rows, Vector2 anchor, Vector2 position, float width, float rowHeight, float headerHeight = 0f)
         {
+            this.kit = kit;
             root = UiKit.NewRect(name, parent);
             UiLayout.Stretch(root);
 
@@ -53,6 +57,8 @@ namespace GameHub.Common
 
         public MenuList List { get; }
 
+        IMenuList IListScreen.List => List;
+
         public RectTransform Column { get; }
 
         public RectTransform Header { get; }
@@ -73,6 +79,18 @@ namespace GameHub.Common
         public void SetFooter(string text)
         {
             footer.text = text;
+        }
+
+        public void SetHeaderText(string text)
+        {
+            if (headerText == null)
+            {
+                headerText = kit.NewText("HeaderText", Header, Theme.Body, false, TextAlignmentOptions.TopLeft, Theme.TextDim);
+                UiLayout.Stretch(headerText.rectTransform);
+                headerText.margin = new Vector4(TextInset, 0f, TextInset, 0f);
+            }
+
+            headerText.text = text;
         }
 
         public void Hide()

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using UFeel;
@@ -24,9 +25,19 @@ namespace GameHub.Platform
 
         bool IsEmotionCalibrated { get; }
 
+        bool IsEmotionCalibrating { get; }
+
+        /// <summary>Gets whether a game read the emotions in the last seconds.</summary>
+        bool IsEmotionInUse { get; }
+
         EyeTrackingResult EyeTracking { get; }
 
         bool IsEyeTrackingCalibrated { get; }
+
+        bool IsEyeTrackingCalibrating { get; }
+
+        /// <summary>Gets whether a game read the eye tracking in the last seconds.</summary>
+        bool IsEyeTrackingInUse { get; }
 
         bool IsSpeechRunning { get; }
 
@@ -47,11 +58,27 @@ namespace GameHub.Platform
 
         float CameraBrightness { get; }
 
+        /// <summary>Gets or sets whether the camera frames are copied for display.</summary>
+        bool IsCapturingCamera { get; set; }
+
         bool HasConsent { get; }
+
+        event Action? MicrophonesChanged;
 
         FeatureTiming Timing(DetectionType feature);
 
         void CorrectEyeTrackingDrift(float x, float y);
+
+        Task<EyeTrackingCalibrationResult> CalibrateEyeTrackingAsync(IEyeTrackingCalibrationPresenter presenter);
+
+        void CancelEyeTrackingCalibration();
+
+        Task<EmotionCalibrationResult> CalibrateEmotionsAsync(IEmotionCalibrationPresenter presenter);
+
+        void CancelEmotionCalibration();
+
+        /// <summary>Returns false when the calibration was reset but its profile could not be deleted.</summary>
+        Task<bool> ResetEmotionCalibrationAsync();
 
         void StartSpeech();
 

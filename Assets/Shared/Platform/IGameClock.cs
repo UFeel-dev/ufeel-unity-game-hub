@@ -9,5 +9,7 @@ namespace GameHub.Platform
         float ScaledTime { get; }
 
         long Frame { get; }
+
+        float TimeScale { get; set; }
     }
 }

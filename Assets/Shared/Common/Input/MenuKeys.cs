@@ -1,0 +1,37 @@
+using GameHub.Platform;
+
+namespace GameHub.Common
+{
+    public static class MenuKeys
+    {
+        private static long backFrame = -1;
+
+        public static bool Fine() => HubServices.Keys.Held(MenuKey.Shift);
+
+        public static bool Confirm() => HubServices.Keys.Down(MenuKey.Confirm);
+
+        public static bool Back()
+        {
+            long frame = HubServices.Clock.Frame;
+            if (backFrame == frame || !HubServices.Keys.Down(MenuKey.Back))
+                return false;
+
+            backFrame = frame;
+            return true;
+        }
+
+        public static bool Up(bool held) => Pressed(MenuKey.Up, KeyAction.MoveForward, held);
+
+        public static bool Down(bool held) => Pressed(MenuKey.Down, KeyAction.MoveBack, held);
+
+        public static bool Left() => Pressed(MenuKey.Left, KeyAction.MoveLeft, true);
+
+        public static bool Right() => Pressed(MenuKey.Right, KeyAction.MoveRight, true);
+
+        private static bool Pressed(MenuKey key, KeyAction action, bool held)
+        {
+            IHubKeys keys = HubServices.Keys;
+            return held ? keys.Held(key) || keys.Held(action) : keys.Down(key) || keys.Down(action);
+        }
+    }
+}

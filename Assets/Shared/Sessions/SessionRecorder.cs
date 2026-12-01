@@ -12,16 +12,14 @@ namespace GameHub.Sessions
         private const float SampleSeconds = 0.1f;
 
         private readonly string folder;
-        private readonly Func<string> scene;
 
         private SessionRecording? recording;
         private float startTime;
         private float nextSample;
 
-        public SessionRecorder(string folder, Func<string> scene)
+        public SessionRecorder(string folder)
         {
             this.folder = folder;
-            this.scene = scene;
         }
 
         public static bool IsEnabled
@@ -44,7 +42,7 @@ namespace GameHub.Sessions
             }
 
             float now = HubServices.Clock.UnscaledTime;
-            string current = scene();
+            string current = HubServices.Flow.Scene;
             if (recording == null || recording.Scene != current)
             {
                 Finish();

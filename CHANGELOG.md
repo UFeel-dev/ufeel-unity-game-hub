@@ -19,8 +19,9 @@
 
 ### Changed
 
-- The engine-free code of the Rhythm Game and the Escape Room speech matching is shared by both game hubs (`Shared/`, from the Unity hub), with unit tests run in CI.
+- Both game hubs share their engine-free code (`Shared/`, from the Unity hub), with unit tests run in CI: the Rhythm Game logic, the Escape Room speech matching, the pause menu, settings, key bindings and UFeel screens. The engine parts are injected (`HubServices`, `IHubUi`, `IUFeelViews`).
 - Escape Room: words spoken more than 4 s apart no longer combine into a command.
+- The pause menu opens when the game window loses focus.
 - UFeel 2.2: an unplugged or busy camera is reopened without restarting the game. Eye-tracking calibrations from UFeel 2.0 no longer load: players calibrate again.
 
 ### Fixed

@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 namespace GameHub.Common
 {
-    public sealed class PointerInput
+    public sealed class PointerInput : IPointer
     {
         private const float MoveThreshold = 0.5f;
 

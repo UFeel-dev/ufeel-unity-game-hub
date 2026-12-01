@@ -24,9 +24,17 @@ namespace GameHub.Platform
 
         public bool IsEmotionCalibrated => false;
 
+        public bool IsEmotionCalibrating => false;
+
+        public bool IsEmotionInUse => false;
+
         public EyeTrackingResult EyeTracking => UFeelSnapshot.Initial.EyeTracking;
 
         public bool IsEyeTrackingCalibrated => false;
+
+        public bool IsEyeTrackingCalibrating => false;
+
+        public bool IsEyeTrackingInUse => false;
 
         public bool IsSpeechRunning => false;
 
@@ -46,13 +54,37 @@ namespace GameHub.Platform
 
         public float CameraBrightness => -1f;
 
+        public bool IsCapturingCamera { get; set; }
+
         public bool HasConsent => false;
+
+        public event Action? MicrophonesChanged
+        {
+            add { }
+            remove { }
+        }
 
         public FeatureTiming Timing(DetectionType feature) => default;
 
         public void CorrectEyeTrackingDrift(float x, float y)
         {
         }
+
+        public Task<EyeTrackingCalibrationResult> CalibrateEyeTrackingAsync(IEyeTrackingCalibrationPresenter presenter) =>
+            Task.FromException<EyeTrackingCalibrationResult>(new InvalidOperationException("UFeel is not running."));
+
+        public void CancelEyeTrackingCalibration()
+        {
+        }
+
+        public Task<EmotionCalibrationResult> CalibrateEmotionsAsync(IEmotionCalibrationPresenter presenter) =>
+            Task.FromException<EmotionCalibrationResult>(new InvalidOperationException("UFeel is not running."));
+
+        public void CancelEmotionCalibration()
+        {
+        }
+
+        public Task<bool> ResetEmotionCalibrationAsync() => Task.FromResult(false);
 
         public void StartSpeech()
         {
