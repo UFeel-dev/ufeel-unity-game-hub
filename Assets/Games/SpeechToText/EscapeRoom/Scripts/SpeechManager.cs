@@ -69,6 +69,7 @@ namespace GameHub.EscapeRoom
         private EscapeStep currentStep;
         private Coroutine? hintTimerRoutine;
         private Coroutine radioLoopRoutine;
+        private bool started;
         private string lastProcessedSpeech = string.Empty;
         private Toast hint;
         private TitleCard endCard;
@@ -98,16 +99,16 @@ namespace GameHub.EscapeRoom
             }
         }
 
-        private void Start()
-        {
-            UFeelAPI.SpeechToText.SetVocabulary(Vocabulary);
-            UFeelAPI.SpeechToText.StartDetection();
-            radioLoopRoutine = StartCoroutine(LoopRadio());
-            SetStep(EscapeStep.Light);
-        }
-
         private void Update()
         {
+            if (!started)
+            {
+                if (PlayerScene.Name == SceneNames.Hub)
+                    return;
+
+                Begin();
+            }
+
             hint.Tick(Time.deltaTime);
             endCard.Tick(Time.deltaTime);
 
@@ -158,6 +159,15 @@ namespace GameHub.EscapeRoom
             }
 
             text.alpha = 1f;
+        }
+
+        private void Begin()
+        {
+            started = true;
+            UFeelAPI.SpeechToText.SetVocabulary(Vocabulary);
+            UFeelAPI.SpeechToText.StartDetection();
+            radioLoopRoutine = StartCoroutine(LoopRadio());
+            SetStep(EscapeStep.Light);
         }
 
         private void SetStep(EscapeStep step)

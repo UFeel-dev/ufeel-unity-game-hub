@@ -11,6 +11,8 @@ namespace GameHub.Hub
     {
         private const string SceneRootName = "Root";
 
+        private static readonly Vector3 PendingRoomOffset = new(0f, 0f, -2000f);
+
         private readonly List<GameObject> deferredCameras = new();
         private RenderSettingsSnapshot? loadedSceneSettings;
         private RoomPortal? portal;
@@ -121,6 +123,9 @@ namespace GameHub.Hub
             else
             {
                 root.transform.position = position;
+                foreach (GameObject rootObject in rootObjects)
+                    rootObject.transform.position += PendingRoomOffset;
+
                 pendingScene = sceneName;
                 PlayerScene.Pinned = hubScene.name;
                 onPendingUnloaded = onUnloaded;
@@ -133,7 +138,7 @@ namespace GameHub.Hub
 
                 portal = FindAnyObjectByType<RoomPortal>();
                 if (portal != null)
-                    portal.Open(position, rootObjects, hubSettings, loadedSceneSettings);
+                    portal.Open(position + PendingRoomOffset, rootObjects, hubSettings, loadedSceneSettings);
             }
 
             onLoaded?.Invoke();

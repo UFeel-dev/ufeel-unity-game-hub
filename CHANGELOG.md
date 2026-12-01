@@ -8,6 +8,7 @@
 
 - Car: the car no longer falls through the terrain or drives off the edge of the map. A car that still ends up under the terrain is put back on the surface.
 - Hub: a game that finishes loading after another door was picked no longer replaces the hub.
+- Hub: the Car and Escape Room no longer act inside the hub while their door is open. They load away from the hub, and the Escape Room starts its radio, hints and speech detection once the player walks in.
 
 ## [2026-11]
 

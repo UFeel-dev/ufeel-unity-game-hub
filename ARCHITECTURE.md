@@ -57,7 +57,7 @@ Each feature compiles into its own assembly, named after its root namespace. Gam
 
 ## Scene flow
 
-The hub loads a game additively when the player enters a door. A game whose root object is named `Root` is placed behind the door, otherwise the hub player and environment are hidden. Games return to the hub with `GameFlow.ReturnToHub()`, which reloads the `GameHub` scene and stops speech detection. A door shows "In progress" when flagged so or when its scene is not in the build settings.
+The hub loads a game additively when the player enters a door. A game whose root object is named `Root` is loaded 2 km from the hub and shown through the doorway until the player walks in. Until then `PlayerScene.Name` is `GameHub`, so the game should wait for it to change before starting, like the Escape Room. Otherwise the hub player and environment are hidden. Games return to the hub with `GameFlow.ReturnToHub()`, which reloads the `GameHub` scene and stops speech detection. A door shows "In progress" when flagged so or when its scene is not in the build settings.
 
 ## Settings and audio
 
