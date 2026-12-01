@@ -43,12 +43,16 @@ public class SharedScreenTests
     }
 
     [Fact]
-    public void TheDetailsListTheTimingsAndTheVariability()
+    public void TheReadoutListsTheProcessingTimesAndTheVariability()
     {
+        Assert.Equal("None", CameraReadout.ProcessingTime(services.UFeel));
+        Assert.Null(CameraReadout.HeartRateVariability(services.UFeel));
+
         services.UFeel.Timings[DetectionType.Emotions] = new FeatureTiming(1, TimeSpan.FromMilliseconds(12));
         services.UFeel.HeartRateVariability = 41.6f;
 
-        Assert.Equal("Emotions 12 ms  ·  HRV 42 ms", CameraReadout.Details(services.UFeel));
+        Assert.Equal("Emotions 12 ms", CameraReadout.ProcessingTime(services.UFeel));
+        Assert.Equal("42 ms", CameraReadout.HeartRateVariability(services.UFeel));
     }
 
     [Fact]

@@ -33,15 +33,17 @@ namespace GameHub.Common
             return bpm == 0 ? $"Code {ufeel.PairingCode}" : $"{bpm} BPM";
         }
 
-        public static string Details(IUFeel ufeel)
+        public static string ProcessingTime(IUFeel ufeel)
         {
             List<string> parts = new();
             AddTiming(parts, ufeel, "Emotions", DetectionType.Emotions);
             AddTiming(parts, ufeel, "Eyes", DetectionType.EyeTracking);
-            if (ufeel.HeartRateVariability is float rmssd)
-                parts.Add($"HRV {rmssd:0} ms");
+            return parts.Count == 0 ? "None" : string.Join(" · ", parts);
+        }
 
-            return string.Join("  ·  ", parts);
+        public static string? HeartRateVariability(IUFeel ufeel)
+        {
+            return ufeel.HeartRateVariability is float rmssd ? $"{rmssd:0} ms" : null;
         }
 
         public static string Status(IUFeel ufeel)
