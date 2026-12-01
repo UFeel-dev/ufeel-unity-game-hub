@@ -20,5 +20,6 @@ namespace GameHub.Common
         EmotionCalibration,
         EyeTrackingCalibration,
         Microphone,
+        StartupCheck,
     }
 }

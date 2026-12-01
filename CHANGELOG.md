@@ -4,6 +4,19 @@
 
 ## [2026-12]
 
+### Added
+
+- A privacy screen at the first launch: UFeel opens no camera or microphone before the player accepts. **Settings > Sensors > Privacy** shows it again. [Privacy](PRIVACY.md) page.
+- A startup check after it, and on **F5**: camera, face, lighting, microphone and heart rate, each with its fix, then both calibrations.
+- Demo mode: `--ufeel-video PATH` or `UFEEL_VIDEO=PATH` plays a video instead of the camera.
+- The watch is paired with the code shown in the F1 panel and the startup check. Packets without it are ignored, so the watch app needs the code.
+- The F1 panel shows the processing time of emotions and eye tracking, and why the camera is unavailable.
+- UFeel messages go to the game log instead of stderr.
+
+### Changed
+
+- UFeel 2.2: an unplugged or busy camera is reopened without restarting the game. Eye-tracking calibrations from UFeel 2.0 no longer load: players calibrate again.
+
 ### Fixed
 
 - Car: the car no longer falls through the terrain or drives off the edge of the map. A car that still ends up under the terrain is put back on the surface.

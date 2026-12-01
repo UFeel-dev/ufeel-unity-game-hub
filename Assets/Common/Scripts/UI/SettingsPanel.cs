@@ -20,14 +20,14 @@ namespace GameHub.Common
             new("Back", BackAction, "Esc"),
         };
 
-        private static readonly string[] CategoryNames = { "Audio", "Display", "Controls", "Calibration" };
+        private static readonly string[] CategoryNames = { "Audio", "Display", "Controls", "Sensors" };
 
         private static readonly Row[][] Categories =
         {
             new[] { Row.MasterVolume, Row.MusicVolume, Row.EffectsVolume, Row.Microphone },
             new[] { Row.Fullscreen, Row.VSync, Row.FieldOfView, Row.FlashlightIntensity },
             new[] { Row.LookSensitivity, Row.InvertLook, Row.KeyBindings },
-            new[] { Row.EyeTrackingCalibration, Row.EmotionCalibration, Row.ResetEmotionCalibration },
+            new[] { Row.EyeTrackingCalibration, Row.EmotionCalibration, Row.ResetEmotionCalibration, Row.StartupCheck, Row.Privacy },
         };
 
         private readonly UiKit kit;
@@ -70,6 +70,8 @@ namespace GameHub.Common
             EyeTrackingCalibration,
             EmotionCalibration,
             ResetEmotionCalibration,
+            StartupCheck,
+            Privacy,
         }
 
         private static int RowCount
@@ -186,6 +188,14 @@ namespace GameHub.Common
                 case Row.ResetEmotionCalibration:
                     ConfirmEmotionReset();
                     break;
+                case Row.StartupCheck:
+                    Hide();
+                    UFeelScreens.ShowStartupCheck();
+                    break;
+                case Row.Privacy:
+                    Hide();
+                    UFeelScreens.ShowConsent();
+                    break;
                 default:
                     Adjust(1);
                     break;
@@ -285,6 +295,8 @@ namespace GameHub.Common
                 Row.KeyBindings => new MenuEntry("Key bindings", icon: sprites.Chevron),
                 Row.EyeTrackingCalibration => new MenuEntry("Eye-tracking calibration", caption: eyeTrackingCalibrated ? "Calibrated" : "Not calibrated", icon: sprites.Play),
                 Row.EmotionCalibration => new MenuEntry("Emotion calibration", caption: emotionCalibrated ? "Personal profile" : "General model", icon: sprites.Play),
+                Row.StartupCheck => new MenuEntry("Startup check", caption: "Camera, face, lighting, microphone, heart rate", icon: sprites.Chevron),
+                Row.Privacy => new MenuEntry("Privacy", caption: "Camera and microphone consent", icon: sprites.Chevron),
                 _ => new MenuEntry("Reset emotion calibration", caption: resetArmed ? "Press again to confirm" : "Back to the general model", icon: sprites.Reset, isEnabled: emotionCalibrated),
             };
         }

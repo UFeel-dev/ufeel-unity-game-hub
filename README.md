@@ -25,6 +25,7 @@ You can find the website [here](https://ufeel.guitt.re).
 | [Changelog](CHANGELOG.md) | Release history |
 | [Versioning](VERSIONING.md) | Version numbers and publishing a release |
 | [Contributing](CONTRIBUTING.md) | Contribution guidelines |
+| [Privacy](PRIVACY.md) | Camera, microphone and heart-rate data |
 | [Disclaimer](DISCLAIMER.md) | Limitations and prohibited use |
 
 ## Quick Start

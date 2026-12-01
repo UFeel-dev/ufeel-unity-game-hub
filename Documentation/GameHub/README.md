@@ -41,6 +41,7 @@ Defaults below. Every key except Esc, Enter, arrows, digits and Backspace can be
 | **F2** | Emotion calibration |
 | **F3** | Eye-tracking calibration |
 | **F4** | Microphone selector |
+| **F5** | Startup check |
 
 ## Documentation
 

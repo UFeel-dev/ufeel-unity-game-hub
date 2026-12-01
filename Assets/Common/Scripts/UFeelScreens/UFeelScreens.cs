@@ -8,10 +8,13 @@ namespace GameHub.Common
         private const float ToastOffset = 40f;
 
         private static UFeelScreens? instance;
+        private static bool startupCheckShown;
 
         private readonly PointerInput mouse = new();
 
         private CameraPanel cameraPanel;
+        private ConsentScreen consent;
+        private StartupCheckScreen startupCheck;
         private MicrophonePanel microphone;
         private EyeTrackingCalibrationScreen eyeTrackingCalibration;
         private EmotionCalibrationScreen emotionCalibration;
@@ -25,16 +28,37 @@ namespace GameHub.Common
                 instance.microphone.Show();
         }
 
+        public static void ShowStartupCheck()
+        {
+            if (instance != null && !IsCalibrating && !instance.consent.IsVisible)
+                instance.startupCheck.Show();
+        }
+
+        public static void ShowConsent()
+        {
+            if (instance == null || IsCalibrating)
+                return;
+
+            instance.startupCheck.Hide();
+            instance.consent.Show();
+        }
+
         public static void BeginEyeTrackingCalibration()
         {
-            if (instance != null && !IsCalibrating)
-                instance.eyeTrackingCalibration.Begin();
+            if (instance == null || IsCalibrating || instance.consent.IsVisible)
+                return;
+
+            instance.startupCheck.Hide();
+            instance.eyeTrackingCalibration.Begin();
         }
 
         public static void BeginEmotionCalibration()
         {
-            if (instance != null && !IsCalibrating)
-                instance.emotionCalibration.Begin();
+            if (instance == null || IsCalibrating || instance.consent.IsVisible)
+                return;
+
+            instance.startupCheck.Hide();
+            instance.emotionCalibration.Begin();
         }
 
         public static void ResetEmotionCalibration()
@@ -64,10 +88,32 @@ namespace GameHub.Common
             UiKit kit = UiKit.Shared;
             RectTransform canvas = UiCanvas.Create("UFeelScreens", transform, UiCanvas.SystemOrder);
             cameraPanel = new CameraPanel(kit, canvas);
+            startupCheck = new StartupCheckScreen(kit, canvas);
             microphone = new MicrophonePanel(kit, canvas);
             toast = new CalibrationToast(new Toast(kit, canvas, new Vector2(0.5f, 1f), ToastOffset));
             eyeTrackingCalibration = new EyeTrackingCalibrationScreen(kit, canvas, toast);
             emotionCalibration = new EmotionCalibrationScreen(kit, canvas, toast);
+            consent = new ConsentScreen(kit, canvas);
+
+            if (!UFeelAPI.Consent.IsGiven)
+                consent.Show();
+            else
+                ShowStartupCheckOnce();
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStartupCheck()
+        {
+            startupCheckShown = false;
+        }
+
+        private void ShowStartupCheckOnce()
+        {
+            if (startupCheckShown)
+                return;
+
+            startupCheckShown = true;
+            startupCheck.Show();
         }
 
         private void OnEnable()
@@ -86,6 +132,7 @@ namespace GameHub.Common
                 return;
 
             microphone.Hide();
+            startupCheck.Hide();
             UFeelAPI.CameraFeed.IsCapturing = false;
             instance = null;
         }
@@ -95,17 +142,38 @@ namespace GameHub.Common
             float deltaTime = Time.unscaledDeltaTime;
             mouse.Tick();
 
-            if (KeyBinds.Down(KeyAction.CameraPanel))
+            if (consent.IsVisible)
+            {
+                if (consent.Tick(deltaTime, mouse))
+                    ShowStartupCheckOnce();
+            }
+            else if (KeyBinds.Down(KeyAction.CameraPanel))
+            {
                 cameraPanel.Toggle();
-            if (KeyBinds.Down(KeyAction.EmotionCalibration))
+            }
+            else if (KeyBinds.Down(KeyAction.EmotionCalibration))
+            {
                 BeginEmotionCalibration();
+            }
             else if (KeyBinds.Down(KeyAction.EyeTrackingCalibration))
+            {
                 BeginEyeTrackingCalibration();
+            }
             else if (!IsCalibrating && KeyBinds.Down(KeyAction.Microphone))
+            {
                 microphone.Toggle();
+            }
+            else if (KeyBinds.Down(KeyAction.StartupCheck))
+            {
+                if (startupCheck.IsVisible)
+                    startupCheck.Hide();
+                else
+                    ShowStartupCheck();
+            }
 
-            UFeelAPI.CameraFeed.IsCapturing = cameraPanel.IsVisible || emotionCalibration.IsShown;
+            UFeelAPI.CameraFeed.IsCapturing = cameraPanel.IsVisible || emotionCalibration.IsShown || startupCheck.IsVisible;
             cameraPanel.Tick();
+            startupCheck.Tick(deltaTime, mouse, !microphone.IsVisible);
             microphone.Tick(deltaTime, mouse);
             eyeTrackingCalibration.Tick(deltaTime);
             emotionCalibration.Tick();

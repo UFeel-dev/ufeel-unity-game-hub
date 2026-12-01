@@ -1,3 +1,5 @@
+using System.IO;
+using TMPro;
 using UFeel;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,6 +16,7 @@ namespace GameHub.Common
         private const float Inner = Width - (2f * Padding);
         private const float Column = (Inner - Gap) / 2f;
         private const float FaceLine = 2f;
+        private const float StatusHeight = 30f;
 
         private readonly RectTransform root;
         private readonly RawImage image;
@@ -22,6 +25,7 @@ namespace GameHub.Common
         private readonly StatView eyes;
         private readonly StatView speech;
         private readonly StatView heartRate;
+        private readonly TextMeshProUGUI status;
 
         private Vector2Int frameSize;
 
@@ -41,6 +45,8 @@ namespace GameHub.Common
             eyes = Stat(kit, "Eye tracking");
             speech = Stat(kit, "Speech");
             heartRate = Stat(kit, "Heart rate");
+            status = kit.NewText("Status", root, Theme.Small, false, TextAlignmentOptions.MidlineLeft, Theme.Warning);
+            status.overflowMode = TextOverflowModes.Ellipsis;
 
             Layout();
             root.gameObject.SetActive(false);
@@ -68,12 +74,28 @@ namespace GameHub.Common
             }
 
             EmotionResult emotions = UFeelAPI.Emotion.Current;
-            emotion.Set(EmotionText(emotions));
+            emotion.Set(WithTiming(EmotionText(emotions), DetectionType.Emotions));
             ShowFace(emotions.Face);
-            eyes.Set(UFeelAPI.EyeTracking.Directions.ToString());
+            eyes.Set(WithTiming(UFeelAPI.EyeTracking.Directions.ToString(), DetectionType.EyeTracking));
             speech.Set(SpeechText());
             uint bpm = UFeelAPI.HeartRate.Current;
-            heartRate.Set(bpm == 0 ? "--" : $"{bpm} BPM");
+            heartRate.Set(bpm == 0 ? $"-- (code {UFeelAPI.HeartRate.PairingCode})" : $"{bpm} BPM");
+            status.text = StatusText();
+        }
+
+        private static string WithTiming(string text, DetectionType feature)
+        {
+            FeatureTiming timing = UFeelAPI.Timing(feature);
+            return timing.HasResult ? $"{text}  {timing.ProcessingTime.TotalMilliseconds:0} ms" : text;
+        }
+
+        private static string StatusText()
+        {
+            if (!UFeelAPI.IsAvailable)
+                return $"UFeel is unavailable: {UFeelAPI.StartError ?? "no consent"}";
+
+            return UFeelAPI.StatusMessage
+                ?? (UFeelAPI.DemoVideo is null ? string.Empty : $"Demo video: {Path.GetFileName(UFeelAPI.DemoVideo)}");
         }
 
         private static string SpeechText()
@@ -156,7 +178,10 @@ namespace GameHub.Common
                 UiLayout.Place(stats[i].Root, topLeft, topLeft, new Vector2(x, -y), stats[i].Root.sizeDelta);
             }
 
-            float height = top + (2f * emotion.Height) + Gap + Padding;
+            float statusTop = top + (2f * emotion.Height) + Gap;
+            UiLayout.Place(status.rectTransform, topLeft, topLeft, new Vector2(Padding, -statusTop), new Vector2(Inner, StatusHeight));
+
+            float height = statusTop + StatusHeight + Padding;
             UiLayout.Place(root, Vector2.one, Vector2.one, new Vector2(-Offset, -Offset), new Vector2(Width, height));
         }
     }

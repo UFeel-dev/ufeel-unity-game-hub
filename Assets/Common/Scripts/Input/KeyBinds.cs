@@ -41,7 +41,8 @@ namespace GameHub.Common
                 KeyAction.CameraPanel => "Camera panel",
                 KeyAction.EmotionCalibration => "Emotion calibration",
                 KeyAction.EyeTrackingCalibration => "Eye-tracking calibration",
-                _ => "Microphone",
+                KeyAction.Microphone => "Microphone",
+                _ => "Startup check",
             };
         }
 
@@ -165,7 +166,8 @@ namespace GameHub.Common
                 KeyAction.CameraPanel => Key.F1,
                 KeyAction.EmotionCalibration => Key.F2,
                 KeyAction.EyeTrackingCalibration => Key.F3,
-                _ => Key.F4,
+                KeyAction.Microphone => Key.F4,
+                _ => Key.F5,
             };
         }
 

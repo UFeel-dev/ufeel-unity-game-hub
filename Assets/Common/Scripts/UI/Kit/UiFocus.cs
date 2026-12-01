@@ -26,6 +26,15 @@ namespace GameHub.Common
                 changedFrame = Time.frameCount;
         }
 
+        public static void KeepOnTop(object owner)
+        {
+            if (IsTop(owner))
+                return;
+
+            Owners.Remove(owner);
+            Capture(owner);
+        }
+
         public static bool IsTop(object owner)
         {
             return Owners.Count > 0 && Owners[^1] == owner;
