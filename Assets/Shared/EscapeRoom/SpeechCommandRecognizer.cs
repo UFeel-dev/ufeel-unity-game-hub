@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
 
 namespace GameHub.EscapeRoom
 {
@@ -39,7 +38,7 @@ namespace GameHub.EscapeRoom
             lastSpeechChangeTime = 0f;
         }
 
-        public SpeechRecognitionResult ProcessSpeech(string speech)
+        public SpeechRecognitionResult ProcessSpeech(string speech, float time)
         {
             if (currentCommand == null)
                 return CreateEmptyResult();
@@ -49,17 +48,20 @@ namespace GameHub.EscapeRoom
 
             if (!string.Equals(speech, lastSpeech, StringComparison.Ordinal))
             {
+                if (time - lastSpeechChangeTime > recognitionWindowSeconds)
+                    Reset();
+
                 lastSpeech = speech;
-                lastSpeechChangeTime = Time.time;
+                lastSpeechChangeTime = time;
 
                 ProcessTokens(SpeechNormalizer.Tokenize(speech));
             }
 
-            if (Time.time - lastSpeechChangeTime > recognitionWindowSeconds)
+            if (time - lastSpeechChangeTime > recognitionWindowSeconds)
             {
                 Reset();
                 lastSpeech = speech;
-                lastSpeechChangeTime = Time.time;
+                lastSpeechChangeTime = time;
 
                 ProcessTokens(SpeechNormalizer.Tokenize(speech));
             }
@@ -77,20 +79,20 @@ namespace GameHub.EscapeRoom
 
         private void TryMatchToken(string token)
         {
-            SpeechConcept[] concepts = currentCommand.RequiredConcepts;
+            IReadOnlyList<SpeechConcept> concepts = currentCommand.RequiredConcepts;
 
-            for (int i = 0; i < concepts.Length; i++)
+            for (int i = 0; i < concepts.Count; i++)
             {
                 SpeechConcept concept = concepts[i];
 
                 if (matchedConcepts.ContainsKey(concept.Name))
                     continue;
 
-                string[] expectedWords = concept.Words;
+                IReadOnlyList<string> expectedWords = concept.Words;
 
                 SpeechWordMatch bestMatch = default;
 
-                for (int j = 0; j < expectedWords.Length; j++)
+                for (int j = 0; j < expectedWords.Count; j++)
                 {
                     SpeechWordMatch match = SpeechMatcher.Match(
                         token,
@@ -123,7 +125,7 @@ namespace GameHub.EscapeRoom
         private SpeechRecognitionResult BuildResult()
         {
             if (currentCommand.RequiredConcepts == null ||
-                currentCommand.RequiredConcepts.Length == 0)
+                currentCommand.RequiredConcepts.Count == 0)
             {
                 return CreateEmptyResult();
             }
@@ -131,7 +133,7 @@ namespace GameHub.EscapeRoom
             float totalWeight = 0f;
             float matchedWeight = 0f;
 
-            for (int i = 0; i < currentCommand.RequiredConcepts.Length; i++)
+            for (int i = 0; i < currentCommand.RequiredConcepts.Count; i++)
             {
                 SpeechConcept concept = currentCommand.RequiredConcepts[i];
 
@@ -150,7 +152,7 @@ namespace GameHub.EscapeRoom
                 : matchedWeight / totalWeight;
 
             bool allConceptsMatched =
-                matchedConcepts.Count == currentCommand.RequiredConcepts.Length;
+                matchedConcepts.Count == currentCommand.RequiredConcepts.Count;
 
             bool valid =
                 allConceptsMatched &&

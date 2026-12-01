@@ -2,6 +2,7 @@
     "name": "GameHub.RhythmGame",
     "rootNamespace": "GameHub.RhythmGame",
     "references": [
+        "GameHub.Shared",
         "GameHub.Common",
         "UFeel",
         "UFeel.Core",

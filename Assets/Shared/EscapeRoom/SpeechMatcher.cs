@@ -1,4 +1,4 @@
-using UnityEngine;
+using System;
 
 namespace GameHub.EscapeRoom
 {
@@ -37,13 +37,13 @@ namespace GameHub.EscapeRoom
             string expected,
             float threshold)
         {
-            int length = Mathf.Max(spoken.Length, expected.Length);
+            int length = Math.Max(spoken.Length, expected.Length);
 
             if (length <= 3)
-                return Mathf.Max(threshold, 0.88f);
+                return Math.Max(threshold, 0.88f);
 
             if (length <= 5)
-                return Mathf.Max(threshold, 0.80f);
+                return Math.Max(threshold, 0.80f);
 
             return threshold;
         }
@@ -51,7 +51,7 @@ namespace GameHub.EscapeRoom
         private static float CalculateSimilarity(string first, string second)
         {
             int distance = DamerauLevenshteinDistance(first, second);
-            int maxLength = Mathf.Max(first.Length, second.Length);
+            int maxLength = Math.Max(first.Length, second.Length);
 
             if (maxLength == 0)
                 return 1f;
@@ -75,9 +75,8 @@ namespace GameHub.EscapeRoom
                 {
                     int substitutionCost = first[i - 1] == second[j - 1] ? 0 : 1;
 
-                    matrix[i, j] = Mathf.Min(
-                        matrix[i - 1, j] + 1,
-                        matrix[i, j - 1] + 1,
+                    matrix[i, j] = Math.Min(
+                        Math.Min(matrix[i - 1, j] + 1, matrix[i, j - 1] + 1),
                         matrix[i - 1, j - 1] + substitutionCost);
 
                     if (i > 1 &&
@@ -85,7 +84,7 @@ namespace GameHub.EscapeRoom
                         first[i - 1] == second[j - 2] &&
                         first[i - 2] == second[j - 1])
                     {
-                        matrix[i, j] = Mathf.Min(
+                        matrix[i, j] = Math.Min(
                             matrix[i, j],
                             matrix[i - 2, j - 2] + substitutionCost);
                     }

@@ -1,0 +1,6 @@
+{
+    "name": "GameHub.Shared",
+    "rootNamespace": "GameHub",
+    "references": [],
+    "noEngineReferences": true
+}
