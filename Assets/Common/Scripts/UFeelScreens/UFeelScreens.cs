@@ -11,6 +11,7 @@ namespace GameHub.Common
         private static bool startupCheckShown;
 
         private readonly PointerInput mouse = new();
+        private readonly SessionRecorder recorder = new();
 
         private CameraPanel cameraPanel;
         private ConsentScreen consent;
@@ -139,6 +140,7 @@ namespace GameHub.Common
             if (instance != this)
                 return;
 
+            recorder.Finish();
             microphone.Hide();
             cameraSource.Hide();
             startupCheck.Hide();
@@ -150,6 +152,7 @@ namespace GameHub.Common
         {
             float deltaTime = Time.unscaledDeltaTime;
             mouse.Tick();
+            recorder.Tick();
 
             if (consent.IsVisible)
             {
@@ -188,6 +191,11 @@ namespace GameHub.Common
             eyeTrackingCalibration.Tick(deltaTime);
             emotionCalibration.Tick();
             toast.Tick(deltaTime, eyeTrackingCalibration.Hint);
+        }
+
+        private void OnApplicationQuit()
+        {
+            recorder.Finish();
         }
 
         private void OnMicrophonesChanged()

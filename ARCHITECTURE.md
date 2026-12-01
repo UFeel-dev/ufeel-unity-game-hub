@@ -40,7 +40,7 @@ graph TD
 | `Hub/` | `GameHub` scene: first-person lobby with the door carousel, room menu (mouse, keys, door number or eyes) and additive loading of the games. `Hub/Editor/` holds the carousel builder (**Tools > Game Hub > Carousel Builder**) and its `CarouselLayout.json`. |
 | `Common/` | Code shared by the hub and the games: UI kit, pause menu, settings, UFeel screens, keyboard-layout-aware input, gaze direction, first-person controller, return to the hub, heart rate tempo, tags and scene names. `Common/Resources/Fonts` holds the Barlow Semi Condensed font assets, `Common/Resources/Audio/GameMixer` the audio mixer. |
 | `Games/<Category>/<Game>/` | One folder per game (`Scenes`, `Scripts`, and the game's own `Prefabs`, `Materials`, `Audio`, `Sprites`, `Textures` or `Models`). |
-| `Shared/` | Engine-free game logic shared with the Godot game hub: rhythm analysis, charts, judging and grading, speech matching. The Godot hub copies it with `tools/update-shared.sh`. Tested by `tests/GameHub.Shared.Tests` (`dotnet test tests/GameHub.Shared.Tests`). |
+| `Shared/` | Engine-free game logic shared with the Godot game hub: rhythm analysis, charts, judging and grading, speech matching, session recordings. The Godot hub copies it with `tools/update-shared.sh`. Tested by `tests/GameHub.Shared.Tests` (`dotnet test tests/GameHub.Shared.Tests`). |
 | `ThirdParty/` | Imported packs and models, kept as distributed. |
 | `Settings/` | URP assets and the Input System actions. |
 

@@ -27,7 +27,7 @@ namespace GameHub.Common
             new[] { Row.MasterVolume, Row.MusicVolume, Row.EffectsVolume, Row.Microphone },
             new[] { Row.Fullscreen, Row.VSync, Row.FieldOfView, Row.FlashlightIntensity },
             new[] { Row.LookSensitivity, Row.InvertLook, Row.KeyBindings },
-            new[] { Row.Camera, Row.EyeTrackingCalibration, Row.EmotionCalibration, Row.ResetEmotionCalibration, Row.StartupCheck, Row.Privacy },
+            new[] { Row.Camera, Row.EyeTrackingCalibration, Row.EmotionCalibration, Row.ResetEmotionCalibration, Row.StartupCheck, Row.Privacy, Row.RecordSessions },
         };
 
         private readonly UiKit kit;
@@ -73,6 +73,7 @@ namespace GameHub.Common
             StartupCheck,
             Privacy,
             Camera,
+            RecordSessions,
         }
 
         private static int RowCount
@@ -250,6 +251,9 @@ namespace GameHub.Common
                 case Row.InvertLook:
                     GameSettings.ToggleInvertLook();
                     break;
+                case Row.RecordSessions:
+                    SessionRecorder.IsEnabled = !SessionRecorder.IsEnabled;
+                    break;
                 default:
                     return;
             }
@@ -300,6 +304,7 @@ namespace GameHub.Common
                 Row.EyeTrackingCalibration => new MenuEntry("Eye-tracking calibration", caption: eyeTrackingCalibrated ? "Calibrated" : "Not calibrated", icon: sprites.Play),
                 Row.EmotionCalibration => new MenuEntry("Emotion calibration", caption: emotionCalibrated ? "Personal profile" : "General model", icon: sprites.Play),
                 Row.Camera => new MenuEntry("Camera", icon: sprites.Chevron),
+                Row.RecordSessions => new MenuEntry("Record sessions", OnOff(SessionRecorder.IsEnabled), "Measurements of each scene, saved on this computer"),
                 Row.StartupCheck => new MenuEntry("Startup check", caption: "Camera, face, lighting, microphone, heart rate", icon: sprites.Chevron),
                 Row.Privacy => new MenuEntry("Privacy", caption: "Camera and microphone consent", icon: sprites.Chevron),
                 _ => new MenuEntry("Reset emotion calibration", caption: resetArmed ? "Press again to confirm" : "Back to the general model", icon: sprites.Reset, isEnabled: emotionCalibrated),
