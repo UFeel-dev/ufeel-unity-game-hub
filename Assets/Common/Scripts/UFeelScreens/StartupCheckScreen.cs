@@ -202,7 +202,7 @@ namespace GameHub.Common
             uint bpm = UFeelAPI.HeartRate.Current;
             return bpm > 0
                 ? new MenuEntry("Heart rate", $"{bpm} BPM")
-                : new MenuEntry("Heart rate", "None", $"Optional: start the watch app with code {UFeelAPI.HeartRate.PairingCode}");
+                : new MenuEntry("Heart rate", "None", $"Optional: wear a paired Bluetooth strap, or start the watch app with code {UFeelAPI.HeartRate.PairingCode}");
         }
 
         private static MenuEntry Calibration(string label, bool calibrated, KeyAction key)

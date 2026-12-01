@@ -32,7 +32,7 @@
 <script>
 const EMOTIONS = ["angry", "disgusted", "fearful", "happy", "neutral", "sad", "surprised"];
 const COLORS = { angry: "#d64545", disgusted: "#6a994e", fearful: "#7b5ea7", happy: "#e9a23b", neutral: "#8a9599", sad: "#3a7bd5", surprised: "#e05fae",
-                 x: "#2f9e6e", y: "#3a7bd5", bpm: "#d64545", closed: "#8a9599" };
+                 x: "#2f9e6e", y: "#3a7bd5", bpm: "#d64545", hrv: "#7b5ea7", closed: "#8a9599" };
 
 function parse(text) {
   const [header, ...lines] = text.trim().split(/\r?\n/);
@@ -115,6 +115,10 @@ function show(text) {
   const highest = beats.length ? Math.max(...beats) : 120;
   const lowest = beats.length ? Math.min(...beats) : 40;
   chart("Heart rate (BPM)", rows, [{ label: "bpm", color: COLORS.bpm, value: row => number(row.bpm) > 0 ? number(row.bpm) : NaN }], [lowest - 5, highest + 5]);
+  const variability = rows.map(row => number(row.hrv_ms)).filter(value => !Number.isNaN(value));
+  if (variability.length) {
+    chart("Heart-rate variability (RMSSD, ms): lower under stress", rows, [{ label: "rmssd", color: COLORS.hrv, value: row => number(row.hrv_ms) }], [0, Math.max(...variability) + 10]);
+  }
 }
 
 function open(file) {

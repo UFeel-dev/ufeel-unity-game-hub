@@ -91,7 +91,8 @@ namespace GameHub.Common
                 snapshot.HeartRate.Status.ToString(),
                 snapshot.HeartRate.IsValid ? snapshot.HeartRate.Bpm : 0,
                 Milliseconds(snapshot.EmotionsTiming),
-                Milliseconds(snapshot.EyeTrackingTiming));
+                Milliseconds(snapshot.EyeTrackingTiming),
+                snapshot.HeartRate.VariabilityMilliseconds ?? double.NaN);
         }
 
         private static double Milliseconds(FeatureTiming timing)

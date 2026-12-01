@@ -78,9 +78,16 @@ namespace GameHub.Common
             ShowFace(emotions.Face);
             eyes.Set(WithTiming(UFeelAPI.EyeTracking.Directions.ToString(), DetectionType.EyeTracking));
             speech.Set(SpeechText());
-            uint bpm = UFeelAPI.HeartRate.Current;
-            heartRate.Set(bpm == 0 ? $"-- (code {UFeelAPI.HeartRate.PairingCode})" : $"{bpm} BPM");
+            heartRate.Set(HeartRateText(UFeelAPI.HeartRate.Current));
             status.text = StatusText();
+        }
+
+        private static string HeartRateText(uint bpm)
+        {
+            if (bpm == 0)
+                return $"-- (code {UFeelAPI.HeartRate.PairingCode})";
+
+            return UFeelAPI.HeartRate.Variability is float rmssd ? $"{bpm} BPM  HRV {rmssd:0} ms" : $"{bpm} BPM";
         }
 
         private static string WithTiming(string text, DetectionType feature)

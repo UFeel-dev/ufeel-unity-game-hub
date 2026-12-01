@@ -39,7 +39,7 @@ namespace GameHub.Sessions
             csv.Append("time_s,emotion_status,dominant_emotion");
             foreach (string emotion in Emotions)
                 csv.Append(",p_").Append(emotion);
-            csv.Append(",gaze_status,gaze_x,gaze_y,eyes_closed,blink_count,heart_rate_status,bpm,emotions_ms,eye_tracking_ms\n");
+            csv.Append(",gaze_status,gaze_x,gaze_y,eyes_closed,blink_count,heart_rate_status,bpm,hrv_ms,emotions_ms,eye_tracking_ms\n");
 
             foreach (SessionSample sample in samples)
             {
@@ -58,6 +58,7 @@ namespace GameHub.Sessions
                     .Append(',').Append(sample.BlinkCount.ToString(CultureInfo.InvariantCulture))
                     .Append(',').Append(sample.HeartRateStatus)
                     .Append(',').Append(sample.Bpm.ToString(CultureInfo.InvariantCulture))
+                    .Append(',').Append(Number(sample.VariabilityMs))
                     .Append(',').Append(Number(sample.EmotionsProcessingMs))
                     .Append(',').Append(Number(sample.EyeTrackingProcessingMs))
                     .Append('\n');
@@ -70,6 +71,7 @@ namespace GameHub.Sessions
         {
             double duration = samples.Count == 0 ? 0d : samples[samples.Count - 1].Time - samples[0].Time;
             uint[] beats = samples.Where(sample => sample.Bpm > 0).Select(sample => sample.Bpm).ToArray();
+            double[] variability = samples.Select(sample => sample.VariabilityMs).Where(value => !double.IsNaN(value)).ToArray();
             int[] dominant = Emotions.Select(emotion => samples.Count(sample => sample.DominantEmotion == emotion)).ToArray();
             int withEmotion = dominant.Sum();
             uint blinks = samples.Count < 2 ? 0 : samples[samples.Count - 1].BlinkCount - samples[0].BlinkCount;
@@ -90,7 +92,8 @@ namespace GameHub.Sessions
             json.Append(" },\n")
                 .Append("  \"blinks\": ").Append(blinks.ToString(CultureInfo.InvariantCulture)).Append(",\n")
                 .Append("  \"bpm_mean\": ").Append(beats.Length == 0 ? "null" : Number(beats.Average(beat => (double)beat))).Append(",\n")
-                .Append("  \"bpm_max\": ").Append(beats.Length == 0 ? "null" : beats.Max().ToString(CultureInfo.InvariantCulture)).Append('\n')
+                .Append("  \"bpm_max\": ").Append(beats.Length == 0 ? "null" : beats.Max().ToString(CultureInfo.InvariantCulture)).Append(",\n")
+                .Append("  \"hrv_mean_ms\": ").Append(variability.Length == 0 ? "null" : Number(variability.Average())).Append('\n')
                 .Append("}\n");
             return json.ToString();
         }

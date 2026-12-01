@@ -17,7 +17,8 @@ namespace GameHub.Sessions
             string heartRateStatus,
             uint bpm,
             double emotionsProcessingMs,
-            double eyeTrackingProcessingMs)
+            double eyeTrackingProcessingMs,
+            double variabilityMs = double.NaN)
         {
             Time = time;
             EmotionStatus = emotionStatus;
@@ -32,6 +33,7 @@ namespace GameHub.Sessions
             Bpm = bpm;
             EmotionsProcessingMs = emotionsProcessingMs;
             EyeTrackingProcessingMs = eyeTrackingProcessingMs;
+            VariabilityMs = variabilityMs;
         }
 
         public double Time { get; }
@@ -59,5 +61,7 @@ namespace GameHub.Sessions
         public double EmotionsProcessingMs { get; }
 
         public double EyeTrackingProcessingMs { get; }
+
+        public double VariabilityMs { get; }
     }
 }

@@ -12,6 +12,7 @@
 - The watch is paired with the code shown in the F1 panel and the startup check. Packets without it are ignored, so the watch app needs the code.
 - The F1 panel shows the processing time of emotions and eye tracking, and why the camera is unavailable.
 - UFeel messages go to the game log instead of stderr.
+- UFeel reads paired Bluetooth heart-rate straps and watches. Their heart-rate variability is shown in the F1 panel, recorded with the sessions, and gives `UFeelAPI.HeartRate.Stress`.
 - **Settings > Sensors > Record sessions** (off by default) saves what UFeel measured in each scene: a CSV of the emotion probabilities, gaze, blinks and heart rate 10 times per second, and a JSON summary. `tools/session-viewer.html` shows them as timelines.
 - **Settings > Sensors > Camera** and the startup check pick the camera, and 1280×720 in MJPG for sharper eyes. The choice is saved. An infrared first camera is skipped by default.
 - Room menu eye control: once eye tracking is calibrated, looking at a room for a second selects it and corrects the eye-tracking drift (`UFeelAPI.EyeTracking.CorrectDrift`).
