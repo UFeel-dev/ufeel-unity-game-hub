@@ -12,6 +12,7 @@ namespace GameHub.Common
         private const float DarkFrame = 0.22f;
         private const float BrightFrame = 0.85f;
         private const int ContinueAction = 1;
+        private const int CameraRow = 0;
         private const int EyeTrackingRow = 5;
         private const int EmotionRow = 6;
         private const int ContinueRow = 7;
@@ -19,7 +20,7 @@ namespace GameHub.Common
         private static readonly KeyHint[] Hints =
         {
             new("Select", 0, KeyHint.Up, KeyHint.Down),
-            new("Calibrate", 0, "Enter"),
+            new("Fix", 0, "Enter"),
             new("Continue", ContinueAction, "Esc"),
         };
 
@@ -121,6 +122,9 @@ namespace GameHub.Common
         {
             switch (row)
             {
+                case CameraRow:
+                    UFeelScreens.ShowCameraSource();
+                    break;
                 case EyeTrackingRow:
                     Hide();
                     UFeelScreens.BeginEyeTrackingCalibration();
@@ -155,9 +159,9 @@ namespace GameHub.Common
 
             return UFeelAPI.FrameStatus switch
             {
-                UFeelStatus.Ok => new MenuEntry("Camera", "OK", UFeelAPI.DemoVideo is null ? string.Empty : "Demo video"),
-                UFeelStatus.CameraUnavailable => new MenuEntry("Camera", "Missing", "Plug in a camera, or close the app using it"),
-                _ => new MenuEntry("Camera", "...", "Waiting for the first frame"),
+                UFeelStatus.Ok => new MenuEntry("Camera", "OK", UFeelAPI.DemoVideo is null ? "Enter to pick another camera" : "Demo video"),
+                UFeelStatus.CameraUnavailable => new MenuEntry("Camera", "Missing", "Plug in a camera or close the app using it, or Enter to pick one"),
+                _ => new MenuEntry("Camera", "...", "Waiting for the first frame, Enter to pick a camera"),
             };
         }
 
