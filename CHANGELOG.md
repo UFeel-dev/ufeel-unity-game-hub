@@ -12,6 +12,7 @@
 - The watch is paired with the code shown in the F1 panel and the startup check. Packets without it are ignored, so the watch app needs the code.
 - The F1 panel shows the processing time of emotions and eye tracking, and why the camera is unavailable.
 - UFeel messages go to the game log instead of stderr.
+- Room menu eye control: once eye tracking is calibrated, looking at a room for a second selects it and corrects the eye-tracking drift (`UFeelAPI.EyeTracking.CorrectDrift`).
 
 ### Changed
 

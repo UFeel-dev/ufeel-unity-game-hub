@@ -31,7 +31,7 @@ Defaults below. Every key except Esc, Enter, arrows, digits and Backspace can be
 | **WASD / ZQSD / Arrow keys** | Move around |
 | **Mouse** | Look around |
 | **E** | Enter the door in front of you |
-| **N** | Toggle eye control of the room menu: look left or right to move (it repeats while you keep looking), close your eyes for a moment to select. The indicator under the menu shows both |
+| **N** | Toggle eye control of the room menu: look left or right to move (it repeats while you keep looking), close your eyes for a moment to select. Once eye tracking is calibrated, looking at a room for a second also selects it and corrects the eye-tracking drift. The indicator under the menu shows both |
 | **F** | Toggle faster carousel rotation |
 | **T** | Toggle the flashlight (intensity is in the settings) |
 | **Tab** | Toggle between looking around and using the menus |

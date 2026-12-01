@@ -138,7 +138,7 @@ namespace GameHub.Hub
 
         private void HandleGaze(float deltaTime)
         {
-            switch (gaze.Tick(deltaTime))
+            switch (gaze.Tick(deltaTime, picker.List))
             {
                 case GazeAction.Previous:
                     picker.List.Step(-1);
