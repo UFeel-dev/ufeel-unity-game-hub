@@ -2,6 +2,12 @@
 
 > [<- Back to README](README.md)
 
+## [2026-12]
+
+### Fixed
+
+- Car: the car no longer falls through the terrain or drives off the edge of the map. A car that still ends up under the terrain is put back on the surface.
+
 ## [2026-11]
 
 ### Changed
