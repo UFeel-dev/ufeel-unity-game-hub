@@ -17,6 +17,7 @@ namespace GameHub.Hub
         private string? pendingScene;
         private Action? onPendingUnloaded;
         private Scene hubScene;
+        private bool loadCancelled;
 
         public static SceneLoader? Instance { get; private set; }
 
@@ -74,8 +75,10 @@ namespace GameHub.Hub
 
         public void UnloadPendingRoom()
         {
-            if (IsLoading || HasPendingRoom)
-                StartCoroutine(UnloadWhenLoaded());
+            if (IsLoading)
+                loadCancelled = true;
+            else if (HasPendingRoom)
+                StartCoroutine(UnloadPending());
         }
 
         private static void HideHub()
@@ -92,12 +95,23 @@ namespace GameHub.Hub
         private IEnumerator LoadAdditiveScene(string sceneName, Vector3 position, Action? onLoaded, Action? onUnloaded)
         {
             IsLoading = true;
+            loadCancelled = false;
             hubScene = SceneManager.GetActiveScene();
 
             yield return SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
 
             Scene loadedScene = SceneManager.GetSceneByName(sceneName);
             GameObject[] rootObjects = loadedScene.GetRootGameObjects();
+            if (loadCancelled)
+            {
+                foreach (GameObject rootObject in rootObjects)
+                    rootObject.SetActive(false);
+
+                yield return SceneManager.UnloadSceneAsync(loadedScene);
+                IsLoading = false;
+                yield break;
+            }
+
             GameObject root = Array.Find(rootObjects, rootObject => rootObject.name == SceneRootName);
             if (root == null)
             {
@@ -127,9 +141,8 @@ namespace GameHub.Hub
             IsLoading = false;
         }
 
-        private IEnumerator UnloadWhenLoaded()
+        private IEnumerator UnloadPending()
         {
-            yield return new WaitWhile(() => IsLoading);
             if (pendingScene == null)
                 yield break;
 
