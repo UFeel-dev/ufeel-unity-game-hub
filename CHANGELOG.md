@@ -10,8 +10,9 @@
 - A startup check after it, and on **F5**: camera, face, lighting, microphone and heart rate, each with its fix, then both calibrations.
 - Demo mode: `--ufeel-video PATH` or `UFEEL_VIDEO=PATH` plays a video instead of the camera.
 - The watch is paired with the code shown in the F1 panel and the startup check. Packets without it are ignored, so the watch app needs the code. **Settings > Sensors > Watch code** draws a new one.
-- The F1 panel shows the processing time of emotions and eye tracking on its own line, and why the camera is unavailable.
+- The F1 panel shows the processing time of emotions and eye tracking, and why the camera is unavailable.
 - UFeel messages go to the game log instead of stderr.
+- The UFeel license, its third-party notices and licenses ship with the game.
 - UFeel reads paired Bluetooth heart-rate straps and watches. Their heart-rate variability is shown in the F1 panel, recorded with the sessions, and gives `UFeelAPI.HeartRate.Stress`.
 - **Settings > Sensors > Record sessions** (off by default) saves what UFeel measured in each scene: a CSV of the emotion probabilities, gaze, blinks and heart rate 10 times per second, and a JSON summary. `tools/session-viewer.html` shows them as timelines.
 - **Settings > Sensors > Camera** and the startup check pick the camera, and 1280×720 in MJPG for sharper eyes. The choice is saved. An infrared default camera is skipped. Each camera and microphone is listed once, with the default one marked.

@@ -24,8 +24,8 @@ graph TD
 | `Runtime/UFeelAPI.cs` | Unity host: starts the session, loads the eye-tracking and emotion calibration profiles, evaluates rules in `Update`, disposes on quit. |
 | `Runtime/Facades/` | `UFeelAPI.Emotion`, `.EyeTracking`, `.SpeechToText`, `.HeartRate`, `.CameraFeed`: read the per-frame snapshot and keep the read features running. |
 | `Runtime/CameraFeed/` | Copies the webcam frames for `UFeelAPI.CameraFeed` while capturing. |
-| `Runtime/Plugins/Linux-x86_64/` | Native library, `dependencies/` (found through RUNPATH) and `models/`. |
-| `Editor/` | Plugin import settings, and the Linux post-build step copying `dependencies/` and `models/` (to `StreamingAssets/UFeel`). |
+| `Runtime/Plugins/Linux-x86_64/` | Native library, `dependencies/` (found through RUNPATH), `models/` and the licenses. |
+| `Editor/` | Plugin import settings, and the Linux post-build step copying `dependencies/`, and `models/` with the licenses (to `StreamingAssets/UFeel`). |
 
 ## Threading
 
