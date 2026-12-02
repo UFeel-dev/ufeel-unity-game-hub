@@ -38,11 +38,6 @@ namespace GameHub.Common
                 flashlightIntensity = flashlight.intensity;
         }
 
-        private void Start()
-        {
-            SetCursorLocked(true);
-        }
-
         private void Update()
         {
             if (playerCamera != null)
