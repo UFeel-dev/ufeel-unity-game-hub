@@ -34,6 +34,7 @@
 - Hub: the Car and Escape Room no longer act inside the hub while their door is open. They load away from the hub, and the Escape Room starts its radio, hints and speech detection once the player walks in.
 - Hub: pressing Interact while standing in a doorway enters the room instead of letting the player walk out of the hub.
 - Hub: closing a calibration started from the startup check, or finishing it, returns to the check.
+- The UFeel screens no longer fail at startup with "get_persistentDataPath is not allowed to be called from a MonoBehaviour constructor".
 
 ## [2026-11]
 

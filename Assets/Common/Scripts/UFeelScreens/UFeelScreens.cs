@@ -9,8 +9,7 @@ namespace GameHub.Common
         private static UFeelScreens? instance;
 
         private readonly PointerInput mouse = new();
-        private readonly SessionRecorder recorder = new(Path.Combine(Application.persistentDataPath, "Sessions"));
-
+        private SessionRecorder recorder;
         private UFeelOverlay overlay;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -30,6 +29,7 @@ namespace GameHub.Common
 
             instance = this;
             DontDestroyOnLoad(gameObject);
+            recorder = new SessionRecorder(Path.Combine(Application.persistentDataPath, "Sessions"));
 
             UiKit kit = UiKit.Shared;
             RectTransform canvas = UiCanvas.Create("UFeelScreens", transform, UiCanvas.SystemOrder);
@@ -49,6 +49,9 @@ namespace GameHub.Common
 
         private void Update()
         {
+            if (instance != this)
+                return;
+
             mouse.Tick();
             recorder.Tick();
             overlay.Tick(Time.unscaledDeltaTime, mouse);
@@ -56,7 +59,8 @@ namespace GameHub.Common
 
         private void OnApplicationQuit()
         {
-            recorder.Finish();
+            if (instance == this)
+                recorder.Finish();
         }
     }
 }
