@@ -111,7 +111,7 @@ public sealed class FakeUFeel : IUFeel
 
     public bool IsEmotionInUse => false;
 
-    public EyeTrackingResult EyeTracking => UFeelSnapshot.Initial.EyeTracking;
+    public EyeTrackingResult EyeTracking { get; set; } = UFeelSnapshot.Initial.EyeTracking;
 
     public bool IsEyeTrackingCalibrated => false;
 

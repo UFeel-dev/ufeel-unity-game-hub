@@ -96,11 +96,6 @@ public sealed class FakeMenuList : IMenuList
     {
     }
 
-    public int RowAt(float x, float y) => -1;
-
-    public (float X, float Y) RowCenter(int row) => (0f, 0f);
-
-    public void SelectRow(int row) => Selected = row;
 }
 
 public sealed class FakeScrim : IScrim

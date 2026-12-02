@@ -74,29 +74,6 @@ namespace GameHub.Common
             Refresh(false);
         }
 
-        public int RowAt(float x, float y)
-        {
-            Vector2 screenPoint = new(x * Screen.width, (1f - y) * Screen.height);
-            for (int i = 0; i < rows.Count && windowStart + i < items.Count; i++)
-            {
-                RectTransform rect = rows[i].Rect;
-                if (rect.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(rect, screenPoint, null))
-                    return windowStart + i;
-            }
-
-            return -1;
-        }
-
-        void IGazeRows.SelectRow(int row) => Select(row);
-
-        public (float X, float Y) RowCenter(int index)
-        {
-            Vector3[] corners = new Vector3[4];
-            rows[Mathf.Clamp(index - windowStart, 0, rows.Count - 1)].Rect.GetWorldCorners(corners);
-            Vector3 center = (corners[0] + corners[2]) / 2f;
-            return (center.x / Screen.width, 1f - (center.y / Screen.height));
-        }
-
         public MenuAction Step(int step)
         {
             MenuAction action = Move(step);

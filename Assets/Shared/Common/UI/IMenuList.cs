@@ -1,7 +1,9 @@
 namespace GameHub.Common
 {
-    public interface IMenuList : IGazeRows
+    public interface IMenuList
     {
+        int Selected { get; }
+
         bool AllowBack { get; set; }
 
         void SetItem(int index, MenuEntry item);

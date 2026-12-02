@@ -5,6 +5,6 @@ namespace GameHub.Common
         None,
         Previous,
         Next,
-        Confirm,
+        Open,
     }
 }

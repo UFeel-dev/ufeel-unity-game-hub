@@ -6,89 +6,85 @@ namespace GameHub.Common
 {
     public sealed class GazeMenuInput
     {
-        private const float CloseSeconds = 0.7f;
-        private const float RowDwellSeconds = 1f;
+        public const float SideZone = 0.5f;
+        public const float OpenSeconds = 2f;
+        public const float BlinkSeconds = 0.3f;
+        public const float RestSeconds = 0.6f;
 
-        private readonly GazeDwell look = new();
+        private readonly GazeDwell step = new();
 
-        private float closedTime;
-        private bool confirmed;
-        private int dwellRow = -1;
-        private float dwellTime;
+        private float openTime;
+        private float lostTime;
+        private float restTime;
 
-        public int Direction => look.Direction;
+        public bool IsOn { get; private set; }
 
-        public float StepProgress => Math.Max(look.Progress, dwellRow >= 0 && dwellTime < RowDwellSeconds ? dwellTime / RowDwellSeconds : 0f);
+        /// <summary>The gaze the menu follows, normalized to the screen with the origin top-left.</summary>
+        public (float X, float Y)? Point { get; private set; }
 
-        public float ConfirmProgress => confirmed ? 0f : Math.Clamp(closedTime / CloseSeconds, 0f, 1f);
+        public int Direction => step.Direction;
 
-        /// <param name="rows">Rows the calibrated gaze selects by looking at them, which also corrects the eye-tracking drift.</param>
-        public GazeAction Tick(float deltaTime, IGazeRows? rows = null)
+        public float StepProgress => step.Progress;
+
+        public float OpenProgress => openTime / OpenSeconds;
+
+        public void Toggle()
         {
-            IUFeel ufeel = HubServices.UFeel;
-            EyeTrackingResult gaze = ufeel.EyeTracking;
-            if (gaze.AreEyesClosed)
-                return TickClosed(deltaTime);
-
-            closedTime = 0f;
-            confirmed = false;
-            if (rows != null)
-                TickRowDwell(ufeel, gaze, rows, deltaTime);
-
-            return look.Tick(GazeInput.HorizontalDirection(), deltaTime) switch
-            {
-                < 0 => GazeAction.Previous,
-                > 0 => GazeAction.Next,
-                _ => GazeAction.None,
-            };
+            IsOn = !IsOn;
+            Point = null;
+            step.Reset();
+            openTime = 0f;
+            lostTime = 0f;
+            restTime = 0f;
         }
 
-        public void Reset()
+        public GazeAction Tick(float deltaTime)
         {
-            look.Reset();
-            closedTime = 0f;
-            confirmed = false;
-            dwellRow = -1;
-            dwellTime = 0f;
-        }
+            if (!IsOn)
+                return GazeAction.None;
 
-        private void TickRowDwell(IUFeel ufeel, EyeTrackingResult gaze, IGazeRows rows, float deltaTime)
-        {
-            int row = ufeel.IsEyeTrackingCalibrated && gaze.IsValid ? rows.RowAt(gaze.EstimatedX, gaze.EstimatedY) : -1;
-            if (row != dwellRow)
+            EyeTrackingResult eyes = HubServices.UFeel.EyeTracking;
+            if (!eyes.IsTracked || eyes.AreEyesClosed)
             {
-                dwellRow = row;
-                dwellTime = 0f;
-                return;
+                Point = null;
+                lostTime += deltaTime;
+                if (lostTime >= BlinkSeconds)
+                {
+                    step.Reset();
+                    openTime = 0f;
+                }
+
+                return GazeAction.None;
             }
 
-            if (row < 0 || dwellTime >= RowDwellSeconds)
-                return;
+            lostTime = 0f;
+            Point = (0.5f + (eyes.GazeX * 0.5f), 0.5f + (eyes.GazeY * 0.5f));
+            if (restTime > 0f)
+            {
+                restTime -= deltaTime;
+                return GazeAction.None;
+            }
 
-            dwellTime += deltaTime;
-            if (dwellTime < RowDwellSeconds)
-                return;
+            int side = Math.Abs(eyes.GazeX) >= SideZone ? Math.Sign(eyes.GazeX) : 0;
+            int moved = step.Tick(side, deltaTime);
+            if (side != 0)
+            {
+                openTime = 0f;
+                return moved switch
+                {
+                    < 0 => GazeAction.Previous,
+                    > 0 => GazeAction.Next,
+                    _ => GazeAction.None,
+                };
+            }
 
-            if (rows.Selected != row)
-                HubServices.Sounds.Play(SoundCue.MenuMove);
-
-            rows.SelectRow(row);
-            (float x, float y) = rows.RowCenter(row);
-            ufeel.CorrectEyeTrackingDrift(x, y);
-        }
-
-        private GazeAction TickClosed(float deltaTime)
-        {
-            if (confirmed)
+            openTime += deltaTime;
+            if (openTime < OpenSeconds)
                 return GazeAction.None;
 
-            closedTime += deltaTime;
-            if (closedTime < CloseSeconds)
-                return GazeAction.None;
-
-            confirmed = true;
-            look.Reset();
-            return GazeAction.Confirm;
+            openTime = 0f;
+            restTime = RestSeconds;
+            return GazeAction.Open;
         }
     }
 }
