@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using GameHub.Platform;
-using GameHub.Sessions;
 
 namespace GameHub.Common
 {
@@ -27,7 +26,7 @@ namespace GameHub.Common
             new[] { Row.MasterVolume, Row.MusicVolume, Row.EffectsVolume, Row.Microphone },
             new[] { Row.Fullscreen, Row.VSync, Row.FieldOfView, Row.FlashlightIntensity },
             new[] { Row.LookSensitivity, Row.InvertLook, Row.KeyBindings },
-            new[] { Row.Camera, Row.EyeTrackingCalibration, Row.EmotionCalibration, Row.ResetEmotionCalibration, Row.StartupCheck, Row.Privacy, Row.RecordSessions, Row.WatchCode },
+            new[] { Row.Camera, Row.EyeTrackingCalibration, Row.EmotionCalibration, Row.ResetEmotionCalibration, Row.StartupCheck, Row.Privacy, Row.WatchCode },
         };
 
         private readonly IHubUi ui;
@@ -73,7 +72,6 @@ namespace GameHub.Common
             StartupCheck,
             Privacy,
             Camera,
-            RecordSessions,
             WatchCode,
         }
 
@@ -254,9 +252,6 @@ namespace GameHub.Common
                 case Row.InvertLook:
                     GameSettings.ToggleInvertLook();
                     break;
-                case Row.RecordSessions:
-                    SessionRecorder.IsEnabled = !SessionRecorder.IsEnabled;
-                    break;
                 default:
                     return;
             }
@@ -306,7 +301,6 @@ namespace GameHub.Common
                 Row.EyeTrackingCalibration => new MenuEntry("Eye-tracking calibration", caption: eyeTrackingCalibrated ? "Calibrated" : "Not calibrated", icon: ui.PlayIcon),
                 Row.EmotionCalibration => new MenuEntry("Emotion calibration", caption: emotionCalibrated ? "Personal profile" : "General model", icon: ui.PlayIcon),
                 Row.Camera => new MenuEntry("Camera", icon: ui.ChevronIcon),
-                Row.RecordSessions => new MenuEntry("Record sessions", OnOff(SessionRecorder.IsEnabled)),
                 Row.WatchCode => new MenuEntry("Watch code", HubServices.UFeel.PairingCode, "Enter: new code"),
                 Row.StartupCheck => new MenuEntry("Startup check", icon: ui.ChevronIcon),
                 Row.Privacy => new MenuEntry("Privacy", icon: ui.ChevronIcon),

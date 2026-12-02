@@ -13,8 +13,7 @@
 - The F1 panel shows the processing time of emotions and eye tracking, and why the camera is unavailable.
 - UFeel messages go to the game log instead of stderr.
 - The UFeel license, its third-party notices and licenses ship with the game.
-- UFeel reads paired Bluetooth heart-rate straps and watches. Their heart-rate variability is shown in the F1 panel, recorded with the sessions, and gives `UFeelAPI.HeartRate.Stress`.
-- **Settings > Sensors > Record sessions** (off by default) saves what UFeel measured in each scene: a CSV of the emotion probabilities, gaze, blinks and heart rate 10 times per second, and a JSON summary. `tools/session-viewer.html` shows them as timelines.
+- UFeel reads paired Bluetooth heart-rate straps and watches. Their heart-rate variability is shown in the F1 panel, and gives `UFeelAPI.HeartRate.Stress`.
 - **Settings > Sensors > Camera** and the startup check pick the camera, and 1280×720 in MJPG for sharper eyes. The choice is saved. An infrared default camera is skipped. Each camera and microphone is listed once, with the default one marked.
 - Room menu eye control (**N**) shows the selected room on a large card, with the previous and next rooms on the sides of the screen. Looking at a side changes room, looking at the card for 2 s opens it. A ring like in the Car shows the gaze and fills while opening. It needs no calibration. Closing the eyes no longer selects.
 
@@ -36,7 +35,6 @@
 - Hub: the camera picker opened from the startup check hides the check until it closes.
 - The mouse stays free under the startup check. Starting a scene no longer locks it, which lost it when the window lost focus.
 - Car: the car starts on the ground under the arrow, also when the game is entered from the hub.
-- The UFeel screens no longer fail at startup with "get_persistentDataPath is not allowed to be called from a MonoBehaviour constructor".
 
 ## [2026-11]
 
