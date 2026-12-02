@@ -166,11 +166,9 @@ namespace GameHub.Common
                     openCamera();
                     break;
                 case EyeTrackingRow:
-                    Hide();
                     calibrateEyeTracking();
                     break;
                 case EmotionRow:
-                    Hide();
                     calibrateEmotions();
                     break;
                 case ContinueRow:

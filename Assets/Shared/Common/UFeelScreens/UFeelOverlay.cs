@@ -15,6 +15,7 @@ namespace GameHub.Common
         private readonly EyeTrackingCalibrationScreen eyeTrackingCalibration;
         private readonly EmotionCalibrationScreen emotionCalibration;
         private readonly CalibrationToast toast;
+        private bool returnToStartupCheck;
 
         public UFeelOverlay(IHubUi ui, IUFeelViews views)
         {
@@ -32,8 +33,8 @@ namespace GameHub.Common
 
         public static bool IsShowingStartup =>
             current != null &&
-            (current.consent.IsVisible || current.startupCheck.IsVisible || current.cameraSource.IsVisible ||
-             current.microphone.IsVisible || IsCalibrating);
+            (current.consent.IsVisible || current.startupCheck.IsVisible || current.returnToStartupCheck ||
+             current.cameraSource.IsVisible || current.microphone.IsVisible || IsCalibrating);
 
         public static void ShowMicrophone() => current?.microphone.Show();
 
@@ -63,6 +64,7 @@ namespace GameHub.Common
             if (current == null || IsCalibrating || current.consent.IsVisible)
                 return;
 
+            current.returnToStartupCheck = current.startupCheck.IsVisible;
             current.startupCheck.Hide();
             current.eyeTrackingCalibration.Begin();
         }
@@ -72,6 +74,7 @@ namespace GameHub.Common
             if (current == null || IsCalibrating || current.consent.IsVisible)
                 return;
 
+            current.returnToStartupCheck = current.startupCheck.IsVisible;
             current.startupCheck.Hide();
             current.emotionCalibration.Begin();
         }
@@ -100,6 +103,7 @@ namespace GameHub.Common
             microphone.Hide();
             cameraSource.Hide();
             startupCheck.Hide();
+            returnToStartupCheck = false;
             HubServices.UFeel.IsCapturingCamera = false;
             current = null;
         }
@@ -137,6 +141,12 @@ namespace GameHub.Common
                     startupCheck.Hide();
                 else
                     ShowStartupCheck();
+            }
+
+            if (returnToStartupCheck && !IsCalibrating)
+            {
+                returnToStartupCheck = false;
+                startupCheck.Show();
             }
 
             HubServices.UFeel.IsCapturingCamera = cameraPanel.IsVisible || emotionCalibration.IsShown || startupCheck.IsVisible;

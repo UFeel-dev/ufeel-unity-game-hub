@@ -88,6 +88,9 @@ public sealed class FakeKeys : IHubKeys
 
 public sealed class FakeUFeel : IUFeel
 {
+    private TaskCompletionSource<EyeTrackingCalibrationResult>? eyeTrackingCalibration;
+    private TaskCompletionSource<EmotionCalibrationResult>? emotionCalibration;
+
     public bool IsAvailable { get; set; } = true;
 
     public string? StartError { get; set; }
@@ -104,7 +107,7 @@ public sealed class FakeUFeel : IUFeel
 
     public bool IsEmotionCalibrated => false;
 
-    public bool IsEmotionCalibrating => false;
+    public bool IsEmotionCalibrating => emotionCalibration is { Task.IsCompleted: false };
 
     public bool IsEmotionInUse => false;
 
@@ -112,7 +115,7 @@ public sealed class FakeUFeel : IUFeel
 
     public bool IsEyeTrackingCalibrated => false;
 
-    public bool IsEyeTrackingCalibrating => false;
+    public bool IsEyeTrackingCalibrating => eyeTrackingCalibration is { Task.IsCompleted: false };
 
     public bool IsEyeTrackingInUse => false;
 
@@ -152,17 +155,21 @@ public sealed class FakeUFeel : IUFeel
     {
     }
 
-    public Task<EyeTrackingCalibrationResult> CalibrateEyeTrackingAsync(IEyeTrackingCalibrationPresenter presenter) => throw new NotSupportedException();
-
-    public void CancelEyeTrackingCalibration()
+    public Task<EyeTrackingCalibrationResult> CalibrateEyeTrackingAsync(IEyeTrackingCalibrationPresenter presenter)
     {
+        eyeTrackingCalibration = new TaskCompletionSource<EyeTrackingCalibrationResult>();
+        return eyeTrackingCalibration.Task;
     }
 
-    public Task<EmotionCalibrationResult> CalibrateEmotionsAsync(IEmotionCalibrationPresenter presenter) => throw new NotSupportedException();
+    public void CancelEyeTrackingCalibration() => eyeTrackingCalibration?.TrySetResult(EyeTrackingCalibrationResult.Cancel());
 
-    public void CancelEmotionCalibration()
+    public Task<EmotionCalibrationResult> CalibrateEmotionsAsync(IEmotionCalibrationPresenter presenter)
     {
+        emotionCalibration = new TaskCompletionSource<EmotionCalibrationResult>();
+        return emotionCalibration.Task;
     }
+
+    public void CancelEmotionCalibration() => emotionCalibration?.TrySetResult(EmotionCalibrationResult.Cancel());
 
     public Task<bool> ResetEmotionCalibrationAsync() => Task.FromResult(true);
 
