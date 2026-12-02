@@ -30,6 +30,11 @@ namespace GameHub.Common
 
         private static bool IsCalibrating => HubServices.UFeel.IsEyeTrackingCalibrating || HubServices.UFeel.IsEmotionCalibrating;
 
+        public static bool IsShowingStartup =>
+            current != null &&
+            (current.consent.IsVisible || current.startupCheck.IsVisible || current.cameraSource.IsVisible ||
+             current.microphone.IsVisible || IsCalibrating);
+
         public static void ShowMicrophone() => current?.microphone.Show();
 
         public static void ShowCameraSource()
