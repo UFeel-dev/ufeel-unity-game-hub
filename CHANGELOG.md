@@ -36,6 +36,7 @@
 - Hub: closing a calibration started from the startup check, or finishing it, returns to the check.
 - Hub: the camera picker opened from the startup check hides the check until it closes.
 - The mouse stays free under the startup check. Starting a scene no longer locks it, which lost it when the window lost focus.
+- Car: the car starts on the ground under the arrow, also when the game is entered from the hub.
 - The UFeel screens no longer fail at startup with "get_persistentDataPath is not allowed to be called from a MonoBehaviour constructor".
 
 ## [2026-11]

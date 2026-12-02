@@ -125,6 +125,7 @@ namespace GameHub.Hub
                 root.transform.position = position;
                 foreach (GameObject rootObject in rootObjects)
                     rootObject.transform.position += PendingRoomOffset;
+                Physics.SyncTransforms();
 
                 pendingScene = sceneName;
                 PlayerScene.Pinned = hubScene.name;

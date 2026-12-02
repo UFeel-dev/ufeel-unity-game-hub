@@ -11,12 +11,12 @@ namespace GameHub.Car
 
         private void Start()
         {
-            startPosition = transform.position;
+            startPosition = transform.localPosition;
         }
 
         private void Update()
         {
-            transform.position = startPosition + (amplitude * Mathf.Sin(Time.time * frequency) * Vector3.up);
+            transform.localPosition = startPosition + (amplitude * Mathf.Sin(Time.time * frequency) * Vector3.up);
         }
     }
 }
