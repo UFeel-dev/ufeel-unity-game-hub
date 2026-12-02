@@ -47,6 +47,26 @@ public sealed class StartupCheckTests : IDisposable
         Assert.False(UFeelOverlay.IsShowingStartup);
     }
 
+    [Fact]
+    public void TheCameraPickerHidesTheCheckUntilItCloses()
+    {
+        FakeListScreen check = ui.Screens["Startup check"];
+        FakeListScreen camera = ui.Screens["Camera"];
+
+        Tick();
+        check.Menu.Confirm(check.Row("Camera"));
+        Tick();
+        Assert.True(camera.IsVisible);
+        Tick();
+        Assert.False(check.IsVisible);
+
+        Tick();
+        camera.Menu.Back();
+        Tick();
+        Assert.False(camera.IsVisible);
+        Assert.True(check.IsVisible);
+    }
+
     private void Tick()
     {
         services.Clock.Frame++;

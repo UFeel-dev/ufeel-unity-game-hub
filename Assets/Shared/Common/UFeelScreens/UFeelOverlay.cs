@@ -151,9 +151,9 @@ namespace GameHub.Common
 
             HubServices.UFeel.IsCapturingCamera = cameraPanel.IsVisible || emotionCalibration.IsShown || startupCheck.IsVisible;
             cameraPanel.Tick();
-            startupCheck.Tick(deltaTime, mouse, !microphone.IsVisible && !cameraSource.IsVisible);
             microphone.Tick(deltaTime, mouse);
             cameraSource.Tick(deltaTime, mouse);
+            startupCheck.Tick(deltaTime, mouse, !microphone.IsVisible && !cameraSource.IsVisible);
             eyeTrackingCalibration.Tick(deltaTime);
             emotionCalibration.Tick();
             toast.Tick(deltaTime, eyeTrackingCalibration.Hint);

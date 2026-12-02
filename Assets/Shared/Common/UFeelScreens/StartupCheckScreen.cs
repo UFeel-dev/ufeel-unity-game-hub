@@ -101,6 +101,9 @@ namespace GameHub.Common
 
             if (keepOnTop)
                 UiFocus.KeepOnTop(this);
+            bool onTop = UiFocus.IsTop(this);
+            screen.SetVisible(onTop);
+            keys.SetVisible(onTop);
             Build();
             for (int i = 0; i < entries.Count; i++)
                 screen.List.SetItem(i, entries[i]);

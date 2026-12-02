@@ -83,6 +83,8 @@ public sealed class FakeMenuList : IMenuList
         next = MenuAction.Confirmed;
     }
 
+    public void Back() => next = MenuAction.Back;
+
     public MenuAction HandleInput(float deltaTime, IPointer mouse)
     {
         MenuAction action = next;
