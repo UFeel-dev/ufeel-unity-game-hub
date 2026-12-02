@@ -8,7 +8,7 @@
 
 - A privacy screen at the first launch: UFeel opens no camera or microphone before the player accepts. **Settings > Sensors > Privacy** shows it again. [Privacy](PRIVACY.md) page.
 - A startup check after it, and on **F5**: camera, face, lighting, microphone and heart rate, each with its fix, then both calibrations.
-- Demo mode: `--ufeel-video PATH` or `UFEEL_VIDEO=PATH` plays a video instead of the camera.
+- Demo mode: `--ufeel-video PATH` or `UFEEL_VIDEO=PATH` plays a video instead of the camera: an MJPEG .avi video or an image sequence (see the UFeel API page to convert a video).
 - The watch is paired with the code shown in the F1 panel and the startup check. Packets without it are ignored, so the watch app needs the code. **Settings > Sensors > Watch code** draws a new one.
 - The F1 panel shows the processing time of emotions and eye tracking, and why the camera is unavailable.
 - UFeel messages go to the game log instead of stderr.
