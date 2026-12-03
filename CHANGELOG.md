@@ -15,7 +15,7 @@
 - The UFeel license, its third-party notices and licenses ship with the game.
 - UFeel reads paired Bluetooth heart-rate straps and watches. Their heart-rate variability is shown in the F1 panel, and gives `UFeelAPI.HeartRate.Stress`.
 - **Settings > Sensors > Camera** and the startup check pick the camera, and 1280×720 in MJPG for sharper eyes. The choice is saved. An infrared default camera is skipped. Each camera and microphone is listed once, with the default one marked.
-- Room menu eye control (**N**) shows the selected room on a large card, with the previous and next rooms on the sides of the screen. Looking at a side changes room, looking at the card for 2 s opens it. A ring like in the Car shows the gaze and fills while opening. It needs no calibration. Closing the eyes no longer selects.
+- Room menu eye control (**N**) shows the selected room on a large card, with the previous and next rooms on the sides of the screen. A quick glance to a side and back changes room, and keeping the eyes closed for 1 s opens it. Slow eye-tracking drift and blinks do nothing. A ring like in the Car shows the glance and fills while the eyes are closed. It needs no calibration.
 
 ### Changed
 

@@ -104,8 +104,8 @@ namespace GameHub.Hub
             menuRoot.gameObject.SetActive(input == null);
             carousel.SetVisible(input != null);
             if (input != null)
-                carousel.Set(title, entries, screen.List.Selected, input.Direction, input.StepProgress);
-            gazeMarker.Set(tracking ? input?.Point : null, input?.OpenProgress ?? 0f, deltaTime);
+                carousel.Set(title, entries, screen.List.Selected, input.Direction);
+            gazeMarker.Set(tracking ? input?.Point : null, input?.CloseProgress ?? 0f, deltaTime);
         }
 
         public void Tick(float deltaTime, bool active)

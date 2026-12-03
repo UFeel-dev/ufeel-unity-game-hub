@@ -6,36 +6,37 @@ namespace GameHub.Common
 {
     public sealed class GazeMenuInput
     {
-        public const float SideZone = 0.5f;
-        public const float OpenSeconds = 2f;
-        public const float BlinkSeconds = 0.3f;
-        public const float RestSeconds = 0.6f;
+        public const float GlanceOffset = 0.35f;
+        public const float ReturnOffset = 0.15f;
+        public const float GlanceSeconds = 1.2f;
+        public const float CooldownSeconds = 0.5f;
+        public const float SettleSeconds = 0.2f;
+        public const float BaselineSeconds = 1.5f;
+        public const float CloseSeconds = 1f;
 
-        private readonly GazeDwell step = new();
-
-        private float openTime;
-        private float lostTime;
-        private float restTime;
+        private float? baseline;
+        private float settleTime;
+        private float glanceTime;
+        private float cooldown;
+        private float closedTime;
+        private bool opened;
 
         public bool IsOn { get; private set; }
 
-        /// <summary>The gaze the menu follows, normalized to the screen with the origin top-left.</summary>
+        /// <summary>The gaze relative to where the eyes rest, normalized to the screen with the origin top-left.</summary>
         public (float X, float Y)? Point { get; private set; }
 
-        public int Direction => step.Direction;
+        public int Direction { get; private set; }
 
-        public float StepProgress => step.Progress;
-
-        public float OpenProgress => openTime / OpenSeconds;
+        public float CloseProgress => Math.Min(closedTime / CloseSeconds, 1f);
 
         public void Toggle()
         {
             IsOn = !IsOn;
             Point = null;
-            step.Reset();
-            openTime = 0f;
-            lostTime = 0f;
-            restTime = 0f;
+            closedTime = 0f;
+            opened = false;
+            Restart();
         }
 
         public GazeAction Tick(float deltaTime)
@@ -44,47 +45,91 @@ namespace GameHub.Common
                 return GazeAction.None;
 
             EyeTrackingResult eyes = HubServices.UFeel.EyeTracking;
-            if (!eyes.IsTracked || eyes.AreEyesClosed)
+            if (!eyes.IsTracked)
             {
                 Point = null;
-                lostTime += deltaTime;
-                if (lostTime >= BlinkSeconds)
-                {
-                    step.Reset();
-                    openTime = 0f;
-                }
-
+                closedTime = 0f;
+                opened = false;
+                Restart();
                 return GazeAction.None;
             }
 
-            lostTime = 0f;
-            Point = (0.5f + (eyes.GazeX * 0.5f), 0.5f + (eyes.GazeY * 0.5f));
-            if (restTime > 0f)
+            if (eyes.AreEyesClosed)
             {
-                restTime -= deltaTime;
-                return GazeAction.None;
+                Restart();
+                return TickClosed(deltaTime);
             }
 
-            int side = Math.Abs(eyes.GazeX) >= SideZone ? Math.Sign(eyes.GazeX) : 0;
-            int moved = step.Tick(side, deltaTime);
-            if (side != 0)
+            closedTime = 0f;
+            opened = false;
+            if (settleTime < SettleSeconds)
             {
-                openTime = 0f;
-                return moved switch
-                {
-                    < 0 => GazeAction.Previous,
-                    > 0 => GazeAction.Next,
-                    _ => GazeAction.None,
-                };
+                settleTime += deltaTime;
+                Point = (0.5f, 0.5f + (eyes.GazeY * 0.5f));
+                return GazeAction.None;
             }
 
-            openTime += deltaTime;
-            if (openTime < OpenSeconds)
+            float rest = baseline ?? eyes.GazeX;
+            float offset = eyes.GazeX - rest;
+            Point = (0.5f + (offset * 0.5f), 0.5f + (eyes.GazeY * 0.5f));
+            if (cooldown > 0f)
+            {
+                cooldown -= deltaTime;
+                return GazeAction.None;
+            }
+
+            if (Direction != 0)
+                return TickGlance(eyes.GazeX, offset, deltaTime);
+
+            if (Math.Abs(offset) >= GlanceOffset)
+            {
+                Direction = Math.Sign(offset);
+                glanceTime = 0f;
+                baseline = rest;
+                return GazeAction.None;
+            }
+
+            baseline = rest + (offset * (1f - MathF.Exp(-deltaTime / BaselineSeconds)));
+            return GazeAction.None;
+        }
+
+        private GazeAction TickGlance(float gazeX, float offset, float deltaTime)
+        {
+            glanceTime += deltaTime;
+            if (offset * Direction <= ReturnOffset)
+            {
+                int side = Direction;
+                Direction = 0;
+                cooldown = CooldownSeconds;
+                return side < 0 ? GazeAction.Previous : GazeAction.Next;
+            }
+
+            if (glanceTime > GlanceSeconds)
+            {
+                Direction = 0;
+                baseline = gazeX;
+            }
+
+            return GazeAction.None;
+        }
+
+        private GazeAction TickClosed(float deltaTime)
+        {
+            closedTime += deltaTime;
+            if (opened || closedTime < CloseSeconds)
                 return GazeAction.None;
 
-            openTime = 0f;
-            restTime = RestSeconds;
+            opened = true;
             return GazeAction.Open;
+        }
+
+        private void Restart()
+        {
+            baseline = null;
+            settleTime = 0f;
+            glanceTime = 0f;
+            cooldown = 0f;
+            Direction = 0;
         }
     }
 }

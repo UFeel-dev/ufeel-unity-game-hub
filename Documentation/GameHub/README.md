@@ -31,7 +31,7 @@ Defaults below. Every key except Esc, Enter, arrows, digits and Backspace can be
 | **WASD / ZQSD / Arrow keys** | Move around |
 | **Mouse** | Look around |
 | **E** | Enter the door in front of you |
-| **N** | Toggle eye control of the room menu: the selected room shows on a large card. Look at the left or right side of the screen to change room (it repeats while you keep looking), look at the card for 2 s to open it. A ring shows where you look and fills while opening |
+| **N** | Toggle eye control of the room menu: the selected room shows on a large card. Glance at the left or right side of the screen and back to change room, keep your eyes closed for 1 s to open it. A ring shows the glance and fills while your eyes are closed |
 | **F** | Toggle faster carousel rotation |
 | **T** | Toggle the flashlight (intensity is in the settings) |
 | **Tab** | Toggle between looking around and using the menus |

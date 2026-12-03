@@ -95,7 +95,7 @@ Gameplay keys go through `KeyBinds` (`KeyAction`, saved in `PlayerPrefs`), never
 | `MenuList`, `ListScreen` | Animated list with keyboard, mouse and wheel input, and a titled list screen with an optional header |
 | `TabStrip` | Tabs switched with Tab, Shift+Tab or a click, used by the settings |
 | `KeyBar`, `KeyHint` | Key hints at the bottom of the screen, clickable |
-| `GazeDwell`, `GazeMenuInput`, `GazeMarker` | Gaze held to one side for a moment as a step, eye control of a menu that needs only a coarse gaze (a side of the screen steps, the middle opens after 2 s) and the ring showing the gaze, filled with the progress (`GazeDwell` and `GazeMenuInput` are in `Shared/Common/Input`) |
+| `GazeDwell`, `GazeMenuInput`, `GazeMarker` | Gaze held to one side for a moment as a step, eye control of a menu that ignores drift (a glance to a side and back steps, eyes closed for 1 s open) and the ring showing the gaze, filled with the progress (`GazeDwell` and `GazeMenuInput` are in `Shared/Common/Input`) |
 | `SliderView`, `MeterView`, `StatView`, `LineGraph` | Slider, read-only bar, value with a caption, line chart |
 | `Scrim`, `Toast`, `TitleCard`, `Fader` | Dimmed background, short message, large centred title, fade |
 | `WorldText` | Applies the font and a theme colour to 3D TextMesh Pro texts |
