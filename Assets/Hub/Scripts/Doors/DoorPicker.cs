@@ -15,16 +15,19 @@ namespace GameHub.Hub
         private const float KeyShadeOpacity = 0.6f;
         private const float IdleAlpha = 0.55f;
         private const float FadeSpeed = 6f;
-        private const float GazeOffset = 60f;
 
         private readonly RectTransform canvas;
         private readonly CanvasGroup menu;
         private readonly ListScreen screen;
         private readonly KeyBar keys;
-        private readonly GazeIndicator gaze;
+        private readonly RectTransform menuRoot;
+        private readonly DoorCarousel carousel;
+        private readonly GazeMarker gazeMarker;
         private readonly List<KeyHint> hints = new();
 
         private (bool UsingMenu, bool InCategory, bool EyeControl, string? EnterLabel, int KeysVersion)? shownHints;
+        private string title = string.Empty;
+        private IReadOnlyList<MenuEntry> entries = new List<MenuEntry>();
 
         public DoorPicker(UiKit kit, Transform owner, int rows)
         {
@@ -32,7 +35,7 @@ namespace GameHub.Hub
             kit.NewShade("Shade", canvas, RectTransform.Edge.Left, ShadeDepth, ShadeOpacity);
             kit.NewShade("KeyShade", canvas, RectTransform.Edge.Bottom, KeyShadeDepth, KeyShadeOpacity);
 
-            RectTransform menuRoot = UiKit.NewRect("Menu", canvas);
+            menuRoot = UiKit.NewRect("Menu", canvas);
             UiLayout.Stretch(menuRoot);
             menu = menuRoot.gameObject.AddComponent<CanvasGroup>();
             menu.interactable = false;
@@ -41,15 +44,16 @@ namespace GameHub.Hub
             screen = new ListScreen(kit, menuRoot, "Doors", Mathf.Clamp(rows, 1, MaxRows), new Vector2(0f, 0.5f), new Vector2(Theme.Margin - 22f, 0f), Width, RowHeight);
             keys = new KeyBar(kit, canvas);
 
-            gaze = new GazeIndicator(kit, screen.Column);
-            UiLayout.Place(gaze.Root, Vector2.zero, new Vector2(0f, 1f), new Vector2(22f, -GazeOffset), gaze.Root.sizeDelta);
-            gaze.Root.gameObject.SetActive(false);
+            carousel = new DoorCarousel(kit, canvas);
+            gazeMarker = new GazeMarker(kit, canvas);
         }
 
         public MenuList List => screen.List;
 
         public void Show(string title, IReadOnlyList<MenuEntry> entries, int selected)
         {
+            this.title = title;
+            this.entries = entries;
             screen.Show(title, entries, selected);
         }
 
@@ -95,11 +99,13 @@ namespace GameHub.Hub
             keys.Set(hints);
         }
 
-        public void SetGaze(GazeMenuInput? input)
+        public void SetGaze(GazeMenuInput? input, bool tracking, float deltaTime)
         {
-            gaze.Root.gameObject.SetActive(input != null);
+            menuRoot.gameObject.SetActive(input == null);
+            carousel.SetVisible(input != null);
             if (input != null)
-                gaze.Set(input.Direction, input.StepProgress, input.ConfirmProgress);
+                carousel.Set(title, entries, screen.List.Selected, input.Direction);
+            gazeMarker.Set(tracking ? input?.Point : null, input?.CloseProgress ?? 0f, deltaTime);
         }
 
         public void Tick(float deltaTime, bool active)

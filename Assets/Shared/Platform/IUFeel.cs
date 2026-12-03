@@ -1,0 +1,110 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using UFeel;
+
+namespace GameHub.Platform
+{
+    /// <summary>The engine's UFeelAPI. Reading a result keeps its feature running.</summary>
+    public interface IUFeel
+    {
+        bool IsAvailable { get; }
+
+        string? StartError { get; }
+
+        string? DemoVideo { get; }
+
+        UFeelStatus FrameStatus { get; }
+
+        string? StatusMessage { get; }
+
+        /// <summary>Gets the newest snapshot without keeping any feature running, null while UFeel is stopped.</summary>
+        UFeelSnapshot? Latest { get; }
+
+        EmotionResult Emotions { get; }
+
+        bool IsEmotionCalibrated { get; }
+
+        bool IsEmotionCalibrating { get; }
+
+        /// <summary>Gets whether a game read the emotions in the last seconds.</summary>
+        bool IsEmotionInUse { get; }
+
+        EyeTrackingResult EyeTracking { get; }
+
+        bool IsEyeTrackingCalibrated { get; }
+
+        bool IsEyeTrackingCalibrating { get; }
+
+        /// <summary>Gets whether a game read the eye tracking in the last seconds.</summary>
+        bool IsEyeTrackingInUse { get; }
+
+        bool IsSpeechRunning { get; }
+
+        /// <summary>Gets the recognized text, null while speech detection is stopped.</summary>
+        string? Speech { get; }
+
+        string? SelectedMicrophoneId { get; }
+
+        SpeechLanguage SpeechLanguage { get; }
+
+        uint HeartRate { get; }
+
+        float? HeartRateVariability { get; }
+
+        string PairingCode { get; }
+
+        string? SelectedCameraId { get; }
+
+        bool IsHighResolution { get; }
+
+        float CameraBrightness { get; }
+
+        /// <summary>Gets the size of the frames the camera delivers, which can differ from the requested one.</summary>
+        /// <remarks>Updated while <see cref="IsCapturingCamera"/> is true.</remarks>
+        (int Width, int Height)? CameraFrameSize { get; }
+
+        /// <summary>Gets or sets whether the camera frames are copied for display.</summary>
+        bool IsCapturingCamera { get; set; }
+
+        bool HasConsent { get; }
+
+        event Action? MicrophonesChanged;
+
+        FeatureTiming Timing(DetectionType feature);
+
+        void CorrectEyeTrackingDrift(float x, float y);
+
+        Task<EyeTrackingCalibrationResult> CalibrateEyeTrackingAsync(IEyeTrackingCalibrationPresenter presenter);
+
+        void CancelEyeTrackingCalibration();
+
+        Task<EmotionCalibrationResult> CalibrateEmotionsAsync(IEmotionCalibrationPresenter presenter);
+
+        void CancelEmotionCalibration();
+
+        /// <summary>Returns false when the calibration was reset but its profile could not be deleted.</summary>
+        Task<bool> ResetEmotionCalibrationAsync();
+
+        void StartSpeech();
+
+        void StopSpeech();
+
+        Task<IReadOnlyList<MicrophoneDevice>> GetMicrophonesAsync();
+
+        Task<bool> SelectMicrophoneAsync(string? id);
+
+        /// <summary>Loads the speech model of the language, false when it is missing or failed to load.</summary>
+        Task<bool> SetSpeechLanguageAsync(SpeechLanguage language);
+
+        string RenewPairingCode();
+
+        Task<IReadOnlyList<CameraDevice>> GetCamerasAsync();
+
+        Task<bool> SelectCameraAsync(string? id, bool highResolution);
+
+        void GiveConsent();
+
+        void WithdrawConsent();
+    }
+}

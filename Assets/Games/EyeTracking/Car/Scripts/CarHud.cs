@@ -14,11 +14,9 @@ namespace GameHub.Car
         private const float Bottom = 84f;
         private const float ShadeDepth = 320f;
         private const float ShadeOpacity = 0.6f;
-        private const float MarkerSize = 36f;
-        private const float MarkerOpacity = 0.5f;
-        private const float MarkerFollow = 8f;
+        private const float OverlayOpacity = 0.5f;
         private const string DirectionInstructions = "Look up or down to shift, left or right to steer";
-        private const string ScreenInstructions = "Look where you want to go, close your eyes to stop";
+        private const string ScreenInstructions = "Look far left or right to turn, close your eyes to stop";
         private const string BrakeLabel = "Look here to brake, keep looking to reverse";
         private const float BrakeLabelInset = 10f;
         private const float BrakeLineOpacity = 0.35f;
@@ -32,9 +30,10 @@ namespace GameHub.Car
         private readonly Image left;
         private readonly Image right;
         private readonly TextMeshProUGUI caption;
-        private readonly Image marker;
+        private readonly GazeMarker marker;
         private readonly RectTransform brakeZone;
-        private Vector2 markerAnchor = new(0.5f, 0.5f);
+        private bool directions;
+        private bool overturned;
 
         public CarHud(UiKit kit, Transform owner)
         {
@@ -71,12 +70,11 @@ namespace GameHub.Car
             brakeLine.anchorMax = Vector2.one;
             brakeLine.offsetMin = new Vector2(0f, -2f);
             brakeLine.offsetMax = Vector2.zero;
-            TextMeshProUGUI brakeText = kit.NewText("Label", brakeZone, Theme.Small, true, TextAlignmentOptions.TopLeft, Theme.Fade(Theme.Warning, MarkerOpacity));
+            TextMeshProUGUI brakeText = kit.NewText("Label", brakeZone, Theme.Small, true, TextAlignmentOptions.TopLeft, Theme.Fade(Theme.Warning, OverlayOpacity));
             UiLayout.Place(brakeText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(Theme.Margin, -BrakeLabelInset), new Vector2(Width * 2f, RowHeight));
             brakeText.text = BrakeLabel;
 
-            marker = UiKit.NewImage("Gaze", canvas, kit.Sprites.Ring, Theme.Fade(Theme.Accent, MarkerOpacity));
-            marker.rectTransform.sizeDelta = Vector2.one * MarkerSize;
+            marker = new GazeMarker(kit, canvas);
 
             SetVisible(false);
         }
@@ -88,22 +86,31 @@ namespace GameHub.Car
 
         public void SetMode(bool directions)
         {
-            caption.text = directions ? DirectionInstructions : ScreenInstructions;
+            this.directions = directions;
+            ShowCaption();
             brakeZone.gameObject.SetActive(!directions);
+        }
+
+        public void SetOverturned(bool overturned)
+        {
+            if (this.overturned == overturned)
+                return;
+
+            this.overturned = overturned;
+            ShowCaption();
+        }
+
+        private void ShowCaption()
+        {
+            if (overturned)
+                caption.text = $"Press {KeyBinds.Label(KeyAction.UprightCar)} to put the car back on its wheels";
+            else
+                caption.text = directions ? DirectionInstructions : ScreenInstructions;
         }
 
         public void Set(Gear gear, int shiftDirection, float shiftProgress, int steering, Vector2? gaze, float deltaTime)
         {
-            bool wasShown = marker.gameObject.activeSelf;
-            marker.gameObject.SetActive(gaze.HasValue);
-            if (gaze.HasValue)
-            {
-                Vector2 target = new(0.5f + (gaze.Value.x * 0.5f), 0.5f - (gaze.Value.y * 0.5f));
-                markerAnchor = wasShown ? Vector2.Lerp(markerAnchor, target, 1f - Mathf.Exp(-MarkerFollow * deltaTime)) : target;
-                marker.rectTransform.anchorMin = markerAnchor;
-                marker.rectTransform.anchorMax = markerAnchor;
-                marker.rectTransform.anchoredPosition = Vector2.zero;
-            }
+            marker.Set(gaze.HasValue ? (0.5f + (gaze.Value.x * 0.5f), 0.5f + (gaze.Value.y * 0.5f)) : null, 0f, deltaTime);
 
             for (int i = 0; i < gears.Length; i++)
                 gears[i].color = i == Row(gear) ? Theme.Accent : Theme.TextFaint;

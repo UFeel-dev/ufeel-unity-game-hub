@@ -2,6 +2,7 @@
     "name": "GameHub.Maze",
     "rootNamespace": "GameHub.Maze",
     "references": [
+        "GameHub.Shared",
         "GameHub.Common",
         "UFeel",
         "UFeel.Core",

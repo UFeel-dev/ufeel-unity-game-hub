@@ -69,3 +69,21 @@ jobs:
 
       - name: Check the build
         run: test -x build/StandaloneLinux64/GameHub.x86_64
+
+  shared-tests:
+    name: Shared game logic tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          lfs: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Run the tests
+        run: dotnet test tests/GameHub.Shared.Tests

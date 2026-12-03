@@ -2,6 +2,7 @@
     "name": "GameHub.Hub",
     "rootNamespace": "GameHub.Hub",
     "references": [
+        "GameHub.Shared",
         "GameHub.Common",
         "UFeel",
         "UFeel.Core",

@@ -2,6 +2,7 @@
     "name": "GameHub.Car",
     "rootNamespace": "GameHub.Car",
     "references": [
+        "GameHub.Shared",
         "GameHub.Common",
         "UFeel",
         "UFeel.Core",

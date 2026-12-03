@@ -17,12 +17,15 @@ namespace GameHub.Car
         private const float RevVolume = 0.25f;
         private const float IdlePitch = 0.8f;
         private const float RevPitch = 0.9f;
-        private const float GazeDeadZone = 0.15f;
-        private const float GazeFullAt = 0.7f;
+        private const float GazeDeadZone = 0.5f;
+        private const float GazeFullAt = 0.85f;
         private const float CruiseShare = 0.6f;
         private const float ReverseDelay = 1.2f;
         private const float ClosedEyesStop = 0.5f;
         private const float SteeringFollow = 6f;
+        private const float OverturnedUp = 0.7f;
+        private const float UprightLift = 1f;
+        private const float SunkDepth = 0.5f;
 
         [Header("Movement")]
         [SerializeField] private float accelerationForce = 800f;
@@ -31,6 +34,7 @@ namespace GameHub.Car
 
         [Header("References")]
         [SerializeField] private Transform centerOfMass;
+        [SerializeField] private Terrain terrain;
 
         private readonly GazeDwell shift = new();
 
@@ -99,6 +103,11 @@ namespace GameHub.Car
                 hud.SetMode(directionMode);
             }
 
+            bool overturned = Vector3.Dot(transform.up, Vector3.up) < OverturnedUp;
+            hud.SetOverturned(overturned);
+            if (overturned && KeyBinds.Down(KeyAction.UprightCar))
+                Upright();
+
             if (directionMode)
                 ReadDirections();
             else
@@ -119,6 +128,27 @@ namespace GameHub.Car
             float revs = Mathf.Clamp01(body.linearVelocity.magnitude / maxSpeed);
             engine.volume = IdleVolume + (RevVolume * revs);
             engine.pitch = IdlePitch + (RevPitch * revs);
+        }
+
+        private void Upright()
+        {
+            Vector3 heading = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
+            if (heading.sqrMagnitude < 0.01f)
+                heading = Vector3.ProjectOnPlane(transform.up, Vector3.up);
+
+            Vector3 position = body.position;
+            position.y = Mathf.Max(position.y, GroundHeight()) + UprightLift;
+            body.linearVelocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+            body.position = position;
+            body.rotation = Quaternion.LookRotation(heading.normalized, Vector3.up);
+            body.WakeUp();
+            hud.SetOverturned(false);
+        }
+
+        private float GroundHeight()
+        {
+            return terrain.SampleHeight(body.position) + terrain.GetPosition().y;
         }
 
         private static float Zone(float value)
@@ -169,6 +199,12 @@ namespace GameHub.Car
 
         private void FixedUpdate()
         {
+            if (body.position.y < GroundHeight() - SunkDepth)
+            {
+                Upright();
+                return;
+            }
+
             Vector3 velocity = body.linearVelocity;
             float speed = Vector3.Dot(velocity, transform.forward);
             if (throttleInput == 0f)
@@ -176,8 +212,9 @@ namespace GameHub.Car
             else if (throttleInput > 0f ? speed < maxSpeed * throttleInput : speed > maxSpeed * ReverseSpeedShare * throttleInput)
                 body.AddForce(accelerationForce * Mathf.Sign(throttleInput) * Time.fixedDeltaTime * transform.forward);
 
-            Quaternion turn = Quaternion.Euler(0f, steeringInput * steeringTorque * Time.fixedDeltaTime, 0f);
-            body.MoveRotation(body.rotation * turn);
+            Vector3 up = body.rotation * Vector3.up;
+            float turnRate = steeringInput * steeringTorque * Mathf.Deg2Rad;
+            body.angularVelocity += up * (turnRate - Vector3.Dot(body.angularVelocity, up));
         }
     }
 }

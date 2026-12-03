@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace GameHub.Common
 {
-    public sealed class MenuList
+    public sealed class MenuList : IMenuList
     {
         private const float RepeatDelay = 0.35f;
         private const float RepeatInterval = 0.07f;
@@ -55,6 +55,8 @@ namespace GameHub.Common
             items[index] = item;
             Refresh(false);
         }
+
+        MenuAction IMenuList.HandleInput(float deltaTime, IPointer mouse) => HandleInput(deltaTime, (PointerInput)mouse);
 
         public MenuAction HandleInput(float deltaTime, PointerInput mouse)
         {
@@ -267,7 +269,7 @@ namespace GameHub.Common
                 detail.text = item.Value.Detail;
                 icon.gameObject.SetActive(item.Value.Icon != null);
                 if (item.Value.Icon != null)
-                    icon.sprite = item.Value.Icon;
+                    icon.sprite = (Sprite)item.Value.Icon;
                 detail.margin = new Vector4(0f, 0f, item.Value.Icon != null ? IconSize + IconGap : 0f, 0f);
                 label.alignment = hasCaption ? TextAlignmentOptions.BottomLeft : TextAlignmentOptions.MidlineLeft;
                 UiLayout.Stretch(label.rectTransform);

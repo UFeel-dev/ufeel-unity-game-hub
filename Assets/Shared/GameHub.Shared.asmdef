@@ -1,0 +1,8 @@
+{
+    "name": "GameHub.Shared",
+    "rootNamespace": "GameHub",
+    "references": [
+        "UFeel.Core"
+    ],
+    "noEngineReferences": true
+}

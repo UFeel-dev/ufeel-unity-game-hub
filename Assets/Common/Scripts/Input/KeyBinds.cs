@@ -16,33 +16,7 @@ namespace GameHub.Common
 
         public static int Version => version + KeyLayout.Version;
 
-        public static int Count => AllActions.Length;
-
         public static bool IsCapturing { get; set; }
-
-        public static string Name(KeyAction action)
-        {
-            return action switch
-            {
-                KeyAction.MoveForward => "Move forward",
-                KeyAction.MoveBack => "Move back",
-                KeyAction.MoveLeft => "Move left",
-                KeyAction.MoveRight => "Move right",
-                KeyAction.Interact => "Interact",
-                KeyAction.Flashlight => "Flashlight",
-                KeyAction.FreeMouse => "Free the mouse",
-                KeyAction.EyeControl => "Eye control (hub)",
-                KeyAction.FastCarousel => "Fast carousel (hub)",
-                KeyAction.LevelSelect => "Level select (Maze)",
-                KeyAction.Hint => "Hint (Escape Room)",
-                KeyAction.RestartListening => "Listen again (Escape Room)",
-                KeyAction.EyeDrivingMode => "Eye driving mode (Car)",
-                KeyAction.CameraPanel => "Camera panel",
-                KeyAction.EmotionCalibration => "Emotion calibration",
-                KeyAction.EyeTrackingCalibration => "Eye-tracking calibration",
-                _ => "Microphone",
-            };
-        }
 
         public static Key Get(KeyAction action)
         {
@@ -160,10 +134,12 @@ namespace GameHub.Common
                 KeyAction.Hint => Key.H,
                 KeyAction.RestartListening => Key.V,
                 KeyAction.EyeDrivingMode => Key.G,
+                KeyAction.UprightCar => Key.R,
                 KeyAction.CameraPanel => Key.F1,
                 KeyAction.EmotionCalibration => Key.F2,
                 KeyAction.EyeTrackingCalibration => Key.F3,
-                _ => Key.F4,
+                KeyAction.Microphone => Key.F4,
+                _ => Key.F5,
             };
         }
 

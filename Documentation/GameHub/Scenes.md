@@ -54,7 +54,7 @@ Scenes live in `Assets/Hub/Scenes` and `Assets/Games/<Category>/<Game>/Scenes`. 
 
 ### Escape Room
 
-**Role:** Voice-controlled escape room (French commands).
+**Role:** Voice-controlled escape room (French or English commands).
 
 **Main script:** `SpeechManager`
 

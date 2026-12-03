@@ -2,6 +2,7 @@
     "name": "GameHub.RhythmGame.Editor",
     "rootNamespace": "GameHub.RhythmGame.Editor",
     "references": [
+        "GameHub.Shared",
         "GameHub.RhythmGame"
     ],
     "includePlatforms": [

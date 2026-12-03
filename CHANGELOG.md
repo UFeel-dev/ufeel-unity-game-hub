@@ -2,10 +2,47 @@
 
 > [<- Back to README](README.md)
 
+## [2026-12]
+
+### Added
+
+- A privacy screen at the first launch: UFeel opens no camera or microphone before the player accepts. **Settings > Sensors > Privacy** shows it again. [Privacy](PRIVACY.md) page.
+- A startup check after it, and on **F5**: camera, face, lighting, microphone and heart rate, each with its fix, then both calibrations. It opens by itself at the first launch only, unless **Hide at startup** is unticked in it.
+- Demo mode: `--ufeel-video PATH` or `UFEEL_VIDEO=PATH` plays a video instead of the camera: an MJPEG .avi video or an image sequence (see the UFeel API page to convert a video).
+- The watch is paired with the code shown in the F1 panel and the startup check. Packets without it are ignored, so the watch app needs the code. **Settings > Sensors > Watch code** draws a new one.
+- The F1 panel shows the processing time of emotions and eye tracking, and why the camera is unavailable.
+- UFeel messages go to the game log instead of stderr.
+- The UFeel license, its third-party notices and licenses ship with the game.
+- UFeel reads paired Bluetooth heart-rate straps and watches. Their heart-rate variability is shown in the F1 panel, and gives `UFeelAPI.HeartRate.Stress`.
+- **Settings > Sensors > Camera** and the startup check pick the camera, and can ask it for 1280x720 in MJPG for sharper eyes. The menu shows the size the camera delivers. The choice is saved. An infrared default camera is skipped. Each camera and microphone is listed once, with the default one marked.
+- Room menu eye control (**N**) shows the selected room on a large card, with the previous and next rooms on the sides of the screen. A quick glance to a side and back changes room, and keeping the eyes closed for 1 s opens it. Slow eye-tracking drift and blinks do nothing. A ring like in the Car shows the glance and fills while the eyes are closed. It needs no calibration.
+- **Settings > Audio > Speech language** switches speech recognition between French (default) and English without restarting. The Escape Room commands, hints, clues and end card follow it. The game ships the English speech model next to the French one.
+
+### Changed
+
+- Both game hubs share their engine-free code (`Shared/`, from the Unity hub), with unit tests run in CI: the Rhythm Game logic, the Escape Room speech matching, the pause menu, settings, key bindings and UFeel screens. The engine parts are injected (`HubServices`, `IHubUi`, `IUFeelViews`).
+- Escape Room: words spoken more than 4 s apart no longer combine into a command.
+- The hub welcome screen waits until the privacy screen, the startup check and the calibrations started from it are closed.
+- The pause menu opens when the game window loses focus.
+- UFeel 2.2: an unplugged or busy camera is reopened without restarting the game. Eye-tracking calibrations from UFeel 2.0 no longer load: players calibrate again.
+- UFeel carries its own D-Bus client, so Bluetooth heart rate needs no `libdbus` on the player's system, only BlueZ.
+
+### Fixed
+
+- Car: the car no longer falls through the terrain or drives off the edge of the map. A car that still ends up under the terrain is put back on the surface.
+- Hub: a game that finishes loading after another door was picked no longer replaces the hub.
+- Hub: the Car and Escape Room no longer act inside the hub while their door is open. They load away from the hub, and the Escape Room starts its radio, hints and speech detection once the player walks in.
+- Hub: pressing Interact while standing in a doorway enters the room instead of letting the player walk out of the hub.
+- Hub: closing a calibration started from the startup check, or finishing it, returns to the check.
+- Hub: the camera picker opened from the startup check hides the check until it closes.
+- The mouse stays free under the startup check. Starting a scene no longer locks it, which lost it when the window lost focus.
+- Car: the car starts on the ground under the arrow, also when the game is entered from the hub.
+
 ## [2026-11]
 
 ### Changed
 
+- Car eye driving: the car only turns when the player looks far left or far right, and goes straight around the middle of the screen.
 - Escape Room commands need full sentences again (an action and an object, e.g. "allume la lumière" or "active la lampe"). One table defines each command's alternatives, and the recognition, the speech vocabulary and the hints come from it.
 - UFeel 2.0: the Escape Room only recognizes its commands, which makes it more accurate. The package ships only the French speech model and a library without debug info (116 MB instead of 417 MB).
 - UFeel library updated to the latest release, used through the shared `UFeel.Core` C# adapter (`Runtime/Core`).
@@ -41,6 +78,7 @@
 
 ### Added
 
+- Car: **R** puts an overturned car back on its wheels.
 - Pull requests build the game with GameCI.
 - `UFeelAPI.SpeechToText.SetVocabulary`, `ClearVocabulary` and `SetClearDelay`.
 - The camera panel outlines the detected face and shows the dominant emotion's probability.
@@ -189,7 +227,7 @@
 - Heart rate sensor (Python) and Unity API receiver.
 - Frame text rendering for debugging.
 
-## [2025-10 – 2025-11]
+## [2025-10 - 2025-11]
 
 ### Added
 

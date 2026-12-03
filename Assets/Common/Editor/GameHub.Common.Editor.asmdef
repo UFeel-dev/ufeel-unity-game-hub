@@ -2,6 +2,7 @@
     "name": "GameHub.Common.Editor",
     "rootNamespace": "GameHub.Common.Editor",
     "references": [
+        "GameHub.Shared",
         "GameHub.Common"
     ],
     "includePlatforms": [

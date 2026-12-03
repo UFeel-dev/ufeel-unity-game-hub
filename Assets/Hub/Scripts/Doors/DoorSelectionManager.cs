@@ -15,7 +15,7 @@ namespace GameHub.Hub
         private const string RootTitle = "Rooms";
         private const string BackLabel = "Back";
         private const string InProgressCaption = "In progress";
-        private const string RoomSeparator = "  ·  ";
+        private const string RoomSeparator = "  -  ";
 
         [SerializeField] private CarouselRotator carouselRotator;
         [SerializeField] private Transform doorHoldersParent;
@@ -34,7 +34,6 @@ namespace GameHub.Hub
         private Coroutine? lowering;
         private string typed = string.Empty;
         private string? notice;
-        private bool eyeControl;
         private DoorTrigger? labelledTrigger;
         private string? enterLabel;
 
@@ -85,19 +84,18 @@ namespace GameHub.Hub
             mouse.Tick();
             bool usingMenu = Cursor.lockState != CursorLockMode.Locked;
             picker.List.UseVerticalKeys = usingMenu;
-            picker.Tick(deltaTime, usingMenu || eyeControl);
-            picker.SetHints(usingMenu, openCategory != null, eyeControl, CurrentEnterLabel());
-            picker.SetGaze(eyeControl ? gaze : null);
+            picker.Tick(deltaTime, usingMenu || gaze.IsOn);
+            picker.SetHints(usingMenu, openCategory != null, gaze.IsOn, CurrentEnterLabel());
+            picker.SetGaze(gaze.IsOn ? gaze : null, UiFocus.IsFree, deltaTime);
 
             if (!UiFocus.IsFree)
                 return;
 
             if (KeyBinds.Down(KeyAction.EyeControl))
-                ToggleEyeControl();
+                gaze.Toggle();
 
             HandleDigits();
-            if (eyeControl)
-                HandleGaze(deltaTime);
+            HandleGaze(deltaTime);
 
             if (usingMenu)
                 HandleMenu(deltaTime);
@@ -130,27 +128,30 @@ namespace GameHub.Hub
             return enterLabel;
         }
 
-        private void ToggleEyeControl()
-        {
-            eyeControl = !eyeControl;
-            gaze.Reset();
-        }
-
         private void HandleGaze(float deltaTime)
         {
             switch (gaze.Tick(deltaTime))
             {
                 case GazeAction.Previous:
-                    picker.List.Step(-1);
+                    StepAround(-1);
                     break;
                 case GazeAction.Next:
-                    picker.List.Step(1);
+                    StepAround(1);
                     break;
-                case GazeAction.Confirm:
+                case GazeAction.Open:
                     GameSounds.Play(SoundCue.MenuConfirm);
                     ConfirmSelection();
                     break;
             }
+        }
+
+        private void StepAround(int step)
+        {
+            if (entries.Count < 2)
+                return;
+
+            GameSounds.Play(SoundCue.MenuMove);
+            picker.List.Select((picker.List.Selected + step + entries.Count) % entries.Count);
         }
 
         private void HandleMenu(float deltaTime)
