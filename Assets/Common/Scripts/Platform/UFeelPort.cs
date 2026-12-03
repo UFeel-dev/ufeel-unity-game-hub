@@ -43,6 +43,8 @@ namespace GameHub.Common
 
         public string? SelectedMicrophoneId => UFeelAPI.SpeechToText.SelectedMicrophoneId;
 
+        public SpeechLanguage SpeechLanguage => UFeelAPI.SpeechToText.Language;
+
         public uint HeartRate => UFeelAPI.HeartRate.Current;
 
         public float? HeartRateVariability => UFeelAPI.HeartRate.Variability;
@@ -92,6 +94,8 @@ namespace GameHub.Common
         public Task<IReadOnlyList<MicrophoneDevice>> GetMicrophonesAsync() => UFeelAPI.SpeechToText.GetMicrophonesAsync();
 
         public Task<bool> SelectMicrophoneAsync(string? id) => UFeelAPI.SpeechToText.SelectMicrophoneAsync(id);
+
+        public Task<bool> SetSpeechLanguageAsync(SpeechLanguage language) => UFeelAPI.SpeechToText.SetLanguageAsync(language);
 
         public string RenewPairingCode() => UFeelAPI.HeartRate.RenewPairingCode();
 

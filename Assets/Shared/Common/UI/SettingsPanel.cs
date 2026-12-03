@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using GameHub.Platform;
+using UFeel;
 
 namespace GameHub.Common
 {
@@ -23,7 +25,7 @@ namespace GameHub.Common
 
         private static readonly Row[][] Categories =
         {
-            new[] { Row.MasterVolume, Row.MusicVolume, Row.EffectsVolume, Row.Microphone },
+            new[] { Row.MasterVolume, Row.MusicVolume, Row.EffectsVolume, Row.Microphone, Row.SpeechLanguage },
             new[] { Row.Fullscreen, Row.VSync, Row.FieldOfView, Row.FlashlightIntensity },
             new[] { Row.LookSensitivity, Row.InvertLook, Row.KeyBindings },
             new[] { Row.Camera, Row.EyeTrackingCalibration, Row.EmotionCalibration, Row.ResetEmotionCalibration, Row.StartupCheck, Row.Privacy, Row.WatchCode },
@@ -40,6 +42,7 @@ namespace GameHub.Common
         private bool eyeTrackingCalibrated;
         private bool emotionCalibrated;
         private bool resetArmed;
+        private Task<bool>? languageSwitch;
 
         public SettingsPanel(IHubUi ui)
         {
@@ -59,6 +62,7 @@ namespace GameHub.Common
             MusicVolume,
             EffectsVolume,
             Microphone,
+            SpeechLanguage,
             Fullscreen,
             VSync,
             FieldOfView,
@@ -124,6 +128,13 @@ namespace GameHub.Common
             screen.Tick(deltaTime);
             tabs.Tick(deltaTime);
             controls.Tick(deltaTime, mouse);
+            if (languageSwitch is { IsCompleted: true })
+            {
+                languageSwitch = null;
+                if (IsVisible)
+                    Refresh();
+            }
+
             bool onTop = IsVisible && UiFocus.IsTop(this);
             screen.SetVisible(onTop);
             keys.SetVisible(onTop);
@@ -252,11 +263,23 @@ namespace GameHub.Common
                 case Row.InvertLook:
                     GameSettings.ToggleInvertLook();
                     break;
+                case Row.SpeechLanguage:
+                    SwitchSpeechLanguage();
+                    break;
                 default:
                     return;
             }
 
             Refresh();
+        }
+
+        private void SwitchSpeechLanguage()
+        {
+            if (languageSwitch != null)
+                return;
+
+            SpeechLanguage next = HubServices.UFeel.SpeechLanguage == SpeechLanguage.English ? SpeechLanguage.French : SpeechLanguage.English;
+            languageSwitch = HubServices.UFeel.SetSpeechLanguageAsync(next);
         }
 
         private void ShowCategory()
@@ -291,6 +314,7 @@ namespace GameHub.Common
                 Row.MusicVolume => new MenuEntry("Music volume", Percent(GameSettings.MusicVolume)),
                 Row.EffectsVolume => new MenuEntry("Effects volume", Percent(GameSettings.EffectsVolume)),
                 Row.Microphone => new MenuEntry("Microphone", icon: ui.ChevronIcon),
+                Row.SpeechLanguage => new MenuEntry("Speech language", SpeechLanguageName(), "Escape Room commands follow it"),
                 Row.Fullscreen => new MenuEntry("Fullscreen", OnOff(GameSettings.Fullscreen)),
                 Row.VSync => new MenuEntry("VSync", OnOff(GameSettings.VSync)),
                 Row.FieldOfView => new MenuEntry("Field of view", FormattableString.Invariant($"{GameSettings.FieldOfView}°")),
@@ -306,6 +330,14 @@ namespace GameHub.Common
                 Row.Privacy => new MenuEntry("Privacy", icon: ui.ChevronIcon),
                 _ => new MenuEntry("Reset emotion calibration", caption: resetArmed ? "Press again to confirm" : "Back to the general model", icon: ui.ResetIcon, isEnabled: emotionCalibrated),
             };
+        }
+
+        private string SpeechLanguageName()
+        {
+            if (languageSwitch != null)
+                return "Loading...";
+
+            return HubServices.UFeel.SpeechLanguage == SpeechLanguage.English ? "English" : "Français";
         }
 
         private static string Percent(int value)

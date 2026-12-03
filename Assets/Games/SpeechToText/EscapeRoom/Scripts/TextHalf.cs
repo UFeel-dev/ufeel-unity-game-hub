@@ -13,14 +13,32 @@ namespace GameHub.EscapeRoom
         [SerializeField] private float splitX;
         [SerializeField] private bool keepRight;
 
+        private string? source;
+        private bool started;
+
+        public void ChangeText(string value)
+        {
+            source = value;
+            if (started)
+                Split();
+        }
+
         private void Start()
         {
+            started = true;
+            source ??= GetComponent<TMP_Text>().text;
+            Split();
+        }
+
+        private void Split()
+        {
             TMP_Text text = GetComponent<TMP_Text>();
-            string source = text.text;
-            text.ForceMeshUpdate();
+            string whole = source ?? string.Empty;
+            text.text = whole;
+            text.ForceMeshUpdate(true, true);
 
             TMP_TextInfo info = text.textInfo;
-            StringBuilder builder = new(source.Length * 2);
+            StringBuilder builder = new(whole.Length * 2);
             bool hidden = false;
             for (int i = 0; i < info.characterCount; i++)
             {
@@ -33,7 +51,7 @@ namespace GameHub.EscapeRoom
                     hidden = hide;
                 }
 
-                builder.Append(source[character.index]);
+                builder.Append(whole[character.index]);
             }
 
             text.text = builder.ToString();

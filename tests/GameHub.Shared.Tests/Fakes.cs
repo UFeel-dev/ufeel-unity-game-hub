@@ -125,6 +125,8 @@ public sealed class FakeUFeel : IUFeel
 
     public string? SelectedMicrophoneId => null;
 
+    public SpeechLanguage SpeechLanguage { get; set; }
+
     public uint HeartRate { get; set; }
 
     public float? HeartRateVariability { get; set; }
@@ -186,6 +188,12 @@ public sealed class FakeUFeel : IUFeel
     public Task<IReadOnlyList<MicrophoneDevice>> GetMicrophonesAsync() => Task.FromResult<IReadOnlyList<MicrophoneDevice>>(Array.Empty<MicrophoneDevice>());
 
     public Task<bool> SelectMicrophoneAsync(string? id) => Task.FromResult(true);
+
+    public Task<bool> SetSpeechLanguageAsync(SpeechLanguage language)
+    {
+        SpeechLanguage = language;
+        return Task.FromResult(true);
+    }
 
     public string RenewPairingCode() => PairingCode;
 

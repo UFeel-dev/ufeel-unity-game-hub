@@ -36,7 +36,7 @@ Defaults below. Every key except Esc, Enter, arrows, digits and Backspace can be
 | **T** | Toggle the flashlight (intensity is in the settings) |
 | **Tab** | Toggle between looking around and using the menus |
 | **0-9**, **Enter** | Go to the door with this number |
-| **Esc** | Back in the room menu, otherwise toggle the pause menu and its settings (audio and microphone, display, controls and key bindings, calibrations) |
+| **Esc** | Back in the room menu, otherwise toggle the pause menu and its settings (audio, microphone and speech language, display, controls and key bindings, calibrations) |
 | **F1** | Camera feedback and debug data |
 | **F2** | Emotion calibration |
 | **F3** | Eye-tracking calibration |

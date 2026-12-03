@@ -22,7 +22,10 @@ namespace GameHub.EscapeRoom
             "des",
             "du",
             "de",
-            "d"
+            "d",
+            "the",
+            "a",
+            "an",
         };
 
         public static string Normalize(string text)
