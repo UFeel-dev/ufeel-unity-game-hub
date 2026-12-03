@@ -20,6 +20,10 @@ namespace GameHub.Common
 
         public object ResetIcon => kit.Sprites.Reset;
 
+        public object CheckedIcon => kit.Sprites.Checked;
+
+        public object UncheckedIcon => kit.Sprites.Unchecked;
+
         public IScrim Scrim(float opacity) => new Scrim(kit, canvas, opacity);
 
         public IListScreen ListScreen(string name, int rows, float width = global::GameHub.Common.ListScreen.DefaultWidth, float headerHeight = 0f)

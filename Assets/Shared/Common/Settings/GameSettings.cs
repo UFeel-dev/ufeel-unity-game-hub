@@ -29,6 +29,7 @@ namespace GameHub.Common
         private const string FlashlightKey = "GameHub.Settings.FlashlightIntensity";
         private const string FieldOfViewKey = "GameHub.Settings.FieldOfView";
         private const string InvertLookKey = "GameHub.Settings.InvertLook";
+        private const string HideStartupCheckKey = "GameHub.Settings.HideStartupCheck";
 
         public static int MasterVolume => Read(MasterKey, MaxVolume, 0, MaxVolume);
 
@@ -51,6 +52,10 @@ namespace GameHub.Common
         public static bool Fullscreen => HubServices.Preferences.GetInt(FullscreenKey, HubServices.Display.IsFullscreen ? 1 : 0) != 0;
 
         public static bool VSync => HubServices.Preferences.GetInt(VSyncKey, 1) != 0;
+
+        public static bool IsStartupCheckSeen => HubServices.Preferences.Has(HideStartupCheckKey);
+
+        public static bool HideStartupCheck => HubServices.Preferences.GetInt(HideStartupCheckKey, 1) != 0;
 
         public static void AdjustMasterVolume(int steps, bool fine)
         {
@@ -100,6 +105,12 @@ namespace GameHub.Common
         {
             HubServices.Preferences.SetInt(VSyncKey, VSync ? 0 : 1);
             ApplyDisplay();
+        }
+
+        public static void SetHideStartupCheck(bool hide)
+        {
+            HubServices.Preferences.SetInt(HideStartupCheckKey, hide ? 1 : 0);
+            Save();
         }
 
         public static void Save()

@@ -10,19 +10,27 @@ namespace GameHub.Common
         public const float DarkFrame = 0.22f;
         public const float BrightFrame = 0.85f;
 
-        private const int Rows = 8;
+        private const int Rows = 9;
         private const float ScrimOpacity = 0.9f;
         private const float Width = 860f;
         private const int ContinueAction = 1;
         private const int CameraRow = 0;
         private const int EyeTrackingRow = 5;
         private const int EmotionRow = 6;
-        private const int ContinueRow = 7;
+        private const int HideRow = 7;
+        private const int ContinueRow = 8;
 
         private static readonly KeyHint[] Hints =
         {
             new("Select", 0, KeyHint.Up, KeyHint.Down),
             new("Open", 0, "Enter"),
+            new("Continue", ContinueAction, "Esc"),
+        };
+
+        private static readonly KeyHint[] HideHints =
+        {
+            new("Select", 0, KeyHint.Up, KeyHint.Down),
+            new("Toggle", 0, "Enter"),
             new("Continue", ContinueAction, "Esc"),
         };
 
@@ -38,6 +46,7 @@ namespace GameHub.Common
         private bool startedSpeech;
         private string heard = string.Empty;
         private object? cursor;
+        private bool showingHideHints;
 
         public StartupCheckScreen(IHubUi ui, Action openCamera, Action calibrateEyeTracking, Action calibrateEmotions)
         {
@@ -108,6 +117,13 @@ namespace GameHub.Common
             for (int i = 0; i < entries.Count; i++)
                 screen.List.SetItem(i, entries[i]);
 
+            bool onHideRow = screen.List.Selected == HideRow;
+            if (onHideRow != showingHideHints)
+            {
+                showingHideHints = onHideRow;
+                keys.SetHints(onHideRow ? HideHints : Hints);
+            }
+
             if (!UiFocus.Has(this))
                 return;
 
@@ -125,6 +141,9 @@ namespace GameHub.Common
                     break;
                 case MenuAction.Confirmed:
                     Confirm(screen.List.Selected);
+                    break;
+                case MenuAction.Decrease or MenuAction.Increase when onHideRow:
+                    GameSettings.SetHideStartupCheck(!GameSettings.HideStartupCheck);
                     break;
             }
         }
@@ -158,7 +177,7 @@ namespace GameHub.Common
             uint bpm = ufeel.HeartRate;
             return bpm > 0
                 ? new MenuEntry("Heart rate", $"{bpm} BPM")
-                : new MenuEntry("Heart rate", "None", $"Optional: Bluetooth strap, or watch app with code {ufeel.PairingCode}");
+                : new MenuEntry("Heart rate", "None", $"Optional: Bluetooth strap or watch, or watch app with code {ufeel.PairingCode}");
         }
 
         private void Confirm(int row)
@@ -173,6 +192,9 @@ namespace GameHub.Common
                     break;
                 case EmotionRow:
                     calibrateEmotions();
+                    break;
+                case HideRow:
+                    GameSettings.SetHideStartupCheck(!GameSettings.HideStartupCheck);
                     break;
                 case ContinueRow:
                     Hide();
@@ -191,6 +213,10 @@ namespace GameHub.Common
             entries.Add(HeartRate(ufeel));
             entries.Add(new MenuEntry("Eye-tracking calibration", ufeel.IsEyeTrackingCalibrated ? "Done" : "To do"));
             entries.Add(new MenuEntry("Emotion calibration", ufeel.IsEmotionCalibrated ? "Done" : "To do"));
+            entries.Add(new MenuEntry(
+                "Hide at startup",
+                caption: $"{HubServices.Keys.Label(KeyAction.StartupCheck)} opens it anytime",
+                icon: GameSettings.HideStartupCheck ? ui.CheckedIcon : ui.UncheckedIcon));
             entries.Add(new MenuEntry("Continue"));
         }
 
