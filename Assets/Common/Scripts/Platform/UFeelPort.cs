@@ -55,6 +55,8 @@ namespace GameHub.Common
 
         public float CameraBrightness => UFeelAPI.CameraFeed.Brightness;
 
+        public (int Width, int Height)? CameraFrameSize => UFeelAPI.CameraFeed.FrameSize;
+
         public bool IsCapturingCamera
         {
             get => UFeelAPI.CameraFeed.IsCapturing;

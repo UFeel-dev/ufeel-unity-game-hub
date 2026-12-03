@@ -9,6 +9,7 @@ namespace GameHub.Common
     public sealed class CameraSourcePanel : DevicePanel
     {
         private IReadOnlyList<CameraDevice> cameras = Array.Empty<CameraDevice>();
+        private (int Width, int Height)? shownSize;
 
         public CameraSourcePanel(IHubUi ui)
             : base(ui, "Camera")
@@ -31,8 +32,12 @@ namespace GameHub.Common
 
         protected override IEnumerable<MenuEntry> ExtraRows()
         {
-            yield return new MenuEntry("Resolution", HubServices.UFeel.IsHighResolution ? "High resolution" : "Default");
+            shownSize = HubServices.UFeel.CameraFrameSize;
+            string mode = HubServices.UFeel.IsHighResolution ? "High" : "Default";
+            yield return new MenuEntry("Resolution", shownSize is (int width, int height) ? $"{mode} ({width}x{height})" : mode);
         }
+
+        protected override bool ExtraRowsChanged() => HubServices.UFeel.CameraFrameSize != shownSize;
 
         protected override Task<bool> UseExtraRowAsync(int row) =>
             HubServices.UFeel.SelectCameraAsync(HubServices.UFeel.SelectedCameraId, !HubServices.UFeel.IsHighResolution);

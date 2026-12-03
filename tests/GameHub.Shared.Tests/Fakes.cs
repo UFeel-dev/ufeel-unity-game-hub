@@ -137,6 +137,8 @@ public sealed class FakeUFeel : IUFeel
 
     public float CameraBrightness => -1f;
 
+    public (int Width, int Height)? CameraFrameSize { get; set; }
+
     public bool IsCapturingCamera { get; set; }
 
     public bool HasConsent => true;

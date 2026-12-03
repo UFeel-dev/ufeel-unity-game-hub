@@ -46,6 +46,8 @@ public sealed class FakeListScreen : IListScreen
 
     public int Row(string label) => entries.ToList().FindIndex(entry => entry.Label == label);
 
+    public string Detail(string label) => entries.First(entry => entry.Label == label).Detail;
+
     public void Show(string heading, IReadOnlyList<MenuEntry> entries, int selected)
     {
         this.entries = entries;

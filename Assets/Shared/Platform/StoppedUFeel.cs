@@ -54,6 +54,8 @@ namespace GameHub.Platform
 
         public float CameraBrightness => -1f;
 
+        public (int Width, int Height)? CameraFrameSize => null;
+
         public bool IsCapturingCamera { get; set; }
 
         public bool HasConsent => false;

@@ -58,6 +58,10 @@ namespace GameHub.Platform
 
         float CameraBrightness { get; }
 
+        /// <summary>Gets the size of the frames the camera delivers, which can differ from the requested one.</summary>
+        /// <remarks>Updated while <see cref="IsCapturingCamera"/> is true.</remarks>
+        (int Width, int Height)? CameraFrameSize { get; }
+
         /// <summary>Gets or sets whether the camera frames are copied for display.</summary>
         bool IsCapturingCamera { get; set; }
 

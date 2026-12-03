@@ -99,6 +99,9 @@ namespace GameHub.Common
             if (!IsVisible || !UiFocus.Has(this))
                 return;
 
+            if (!loading && ExtraRowsChanged())
+                Render(false);
+
             int clicked = keys.Clicked(mouse);
             if (clicked == CloseAction)
             {
@@ -132,6 +135,8 @@ namespace GameHub.Common
         protected abstract Task<bool> UseDeviceAsync(string? id);
 
         protected virtual IEnumerable<MenuEntry> ExtraRows() => Array.Empty<MenuEntry>();
+
+        protected virtual bool ExtraRowsChanged() => false;
 
         protected virtual Task<bool> UseExtraRowAsync(int row) => Task.FromResult(true);
 
