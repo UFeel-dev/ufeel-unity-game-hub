@@ -23,7 +23,7 @@
 - **Emotion not recognized?**
   - Check for sufficient front-facing light.
   - Ensure your face is fully visible in the webcam's field of view.
-  - Press **F2** to calibrate the emotions to your face: act each emotion shown on screen for a few seconds (about one minute in total). The profile is saved and reloaded at the next launch. **Settings > Calibration > Reset emotion calibration** returns to the general model.
+  - Press **F2** to calibrate the emotions to your face: act each emotion shown on screen for a few seconds (about one minute in total). The profile is saved and reloaded at the next launch. **Settings > Sensors > Reset emotion calibration** returns to the general model.
 
 ## Eye Tracking Scene
 
@@ -53,6 +53,12 @@
 
 ### Troubleshooting the Game Hub
 
+- **Camera, microphone or heart rate not working?**
+  - Press **F5** (or **Settings > Sensors > Startup check**) to check the camera, face, lighting, microphone and heart rate, each with its fix.
+  - It opens by itself at the first launch only. Untick **Hide at startup** in it to see it at every launch.
+- **No heart rate?**
+  - A Bluetooth strap or watch must be paired in the system Bluetooth settings. A watch needs its built-in heart-rate broadcast turned on, or a heart-rate broadcast app from its store ([details](https://github.com/UFeel-dev/ufeel/blob/main/docs/heart-rate.md#bluetooth-strap-or-watch)).
+  - The UFeel watch app needs the code from **Settings > Sensors > Watch code**.
 - **A door shows "In progress"**
   - Its game is flagged as in progress, or its scene is missing from the build settings.
 
