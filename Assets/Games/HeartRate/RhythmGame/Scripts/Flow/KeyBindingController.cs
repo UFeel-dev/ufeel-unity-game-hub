@@ -199,7 +199,7 @@ namespace GameHub.RhythmGame
             for (int i = 0; i < LaneMask.LaneCount * KeyBindings.SlotCount; i++)
             {
                 string label = KeyBindings.Label(KeyBindings.Get(Lane(i), Slot(i)));
-                View.SetLabel(i, string.IsNullOrEmpty(label) ? "–" : label);
+                View.SetLabel(i, string.IsNullOrEmpty(label) ? "-" : label);
             }
         }
     }

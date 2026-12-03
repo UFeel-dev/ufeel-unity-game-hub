@@ -6,11 +6,11 @@ The UFeel Unity Game Hub is a Unity project demonstrating the **UFeel** native l
 
 ```mermaid
 graph TD
-    Game[Game scripts] -->|facades, rules| API[UFeelAPI · main thread]
+    Game[Game scripts] -->|facades, rules| API[UFeelAPI - main thread]
     API -->|Latest snapshot| Session
-    Screens[UFeelScreens · F1, F2, F3, F4] -->|calibrations, microphones, camera frames| API
-    subgraph Core["Runtime/Core · UFeel.Core (engine-agnostic C# adapter)"]
-        Session[UFeelSession · background thread] --> Processor[UFeelProcessor]
+    Screens[UFeelScreens - F1, F2, F3, F4] -->|calibrations, microphones, camera frames| API
+    subgraph Core["Runtime/Core - UFeel.Core (engine-agnostic C# adapter)"]
+        Session[UFeelSession - background thread] --> Processor[UFeelProcessor]
     end
     Processor -->|C ABI| Native[libufeel_wrapper.so + dependencies/]
     Native --> Devices[(Webcam, microphone, heart-rate source)]

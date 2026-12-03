@@ -54,15 +54,15 @@ Slider ranges, steps and the heart rate span: `DifficultySettings`.
 
 | Judgement | Window | Accuracy | Points |
 | --- | --- | --- | --- |
-| Perfect | ±35 ms | 100% | 300 |
-| Great | ±70 ms | 67% | 200 |
-| Good | ±110 ms | 33% | 100 |
-| Meh | ±150 ms | 17% | 50 |
+| Perfect | +/-35 ms | 100% | 300 |
+| Great | +/-70 ms | 67% | 200 |
+| Good | +/-110 ms | 33% | 100 |
+| Meh | +/-150 ms | 17% | 50 |
 | Miss | over 150 ms late | 0% | 0 |
 
 - Hold tails: windows x1.5. Early release is a Miss.
 - Points x combo tier (x2 from 25, x3 from 50, x4 from 100) x `1 + 0.1 x (level - 1)`.
-- Grades: SS ≥ 98%, S ≥ 94%, A ≥ 88%, B ≥ 78%, C ≥ 65%, D below, F on flatline.
+- Grades: SS >= 98%, S >= 94%, A >= 88%, B >= 78%, C >= 65%, D below, F on flatline.
 
 ## Main Script
 

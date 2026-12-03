@@ -15,7 +15,7 @@ namespace GameHub.Hub
         private const string RootTitle = "Rooms";
         private const string BackLabel = "Back";
         private const string InProgressCaption = "In progress";
-        private const string RoomSeparator = "  ·  ";
+        private const string RoomSeparator = "  -  ";
 
         [SerializeField] private CarouselRotator carouselRotator;
         [SerializeField] private Transform doorHoldersParent;

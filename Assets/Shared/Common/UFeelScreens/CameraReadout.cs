@@ -38,7 +38,7 @@ namespace GameHub.Common
             List<string> parts = new();
             AddTiming(parts, ufeel, "Emotions", DetectionType.Emotions);
             AddTiming(parts, ufeel, "Eyes", DetectionType.EyeTracking);
-            return parts.Count == 0 ? "None" : string.Join(" · ", parts);
+            return parts.Count == 0 ? "None" : string.Join(" - ", parts);
         }
 
         public static string? HeartRateVariability(IUFeel ufeel)

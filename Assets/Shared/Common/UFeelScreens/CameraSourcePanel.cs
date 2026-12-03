@@ -31,7 +31,7 @@ namespace GameHub.Common
 
         protected override IEnumerable<MenuEntry> ExtraRows()
         {
-            yield return new MenuEntry("Resolution", HubServices.UFeel.IsHighResolution ? "1280×720" : "Default");
+            yield return new MenuEntry("Resolution", HubServices.UFeel.IsHighResolution ? "High resolution" : "Default");
         }
 
         protected override Task<bool> UseExtraRowAsync(int row) =>

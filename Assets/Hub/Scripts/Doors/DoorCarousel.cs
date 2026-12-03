@@ -65,7 +65,7 @@ namespace GameHub.Hub
 
         private static string DoorCaption(MenuEntry entry)
         {
-            return string.IsNullOrEmpty(entry.Caption) ? $"Door {entry.Detail}" : $"Door {entry.Detail} · {entry.Caption}";
+            return string.IsNullOrEmpty(entry.Caption) ? $"Door {entry.Detail}" : $"Door {entry.Detail} - {entry.Caption}";
         }
 
         private sealed class Side
