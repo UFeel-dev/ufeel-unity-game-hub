@@ -6,8 +6,8 @@ namespace GameHub.Shared.Tests;
 public sealed class StartupCheckTests : IDisposable
 {
     private readonly FakeServices services = new();
-    private readonly FakeHubUi ui = new();
-    private readonly UFeelOverlay overlay;
+    private FakeHubUi ui = new();
+    private UFeelOverlay overlay;
 
     public StartupCheckTests()
     {
@@ -65,6 +65,72 @@ public sealed class StartupCheckTests : IDisposable
         Tick();
         Assert.False(camera.IsVisible);
         Assert.True(check.IsVisible);
+    }
+
+    [Fact]
+    public void TheCheckOpensAtTheFirstStartOnly()
+    {
+        Assert.True(ui.Screens["Startup check"].IsVisible);
+        Assert.Same(ui.CheckedIcon, ui.Screens["Startup check"].Icon("Hide at startup"));
+
+        Restart();
+        Tick();
+        Assert.False(ui.Screens["Startup check"].IsVisible);
+        Assert.False(UFeelOverlay.IsShowingStartup);
+    }
+
+    [Fact]
+    public void UntickingHideAtStartupOpensTheCheckAtEveryStart()
+    {
+        FakeListScreen check = ui.Screens["Startup check"];
+        Tick();
+        check.Menu.Confirm(check.Row("Hide at startup"));
+        Tick();
+        Tick();
+        Assert.Same(ui.UncheckedIcon, check.Icon("Hide at startup"));
+        Assert.True(check.IsVisible);
+
+        Restart();
+        Assert.True(ui.Screens["Startup check"].IsVisible);
+        Restart();
+        Assert.True(ui.Screens["Startup check"].IsVisible);
+    }
+
+    [Theory]
+    [InlineData(MenuAction.Decrease)]
+    [InlineData(MenuAction.Increase)]
+    public void LeftAndRightToggleHideAtStartup(MenuAction action)
+    {
+        FakeListScreen check = ui.Screens["Startup check"];
+        Tick();
+        check.Menu.Press(check.Row("Hide at startup"), action);
+        Tick();
+        Assert.False(GameSettings.HideStartupCheck);
+
+        check.Menu.Press(check.Row("Hide at startup"), action);
+        Tick();
+        Assert.True(GameSettings.HideStartupCheck);
+    }
+
+    [Fact]
+    public void TheSettingsOpenTheCheckHiddenAtStartup()
+    {
+        Restart();
+        Assert.False(ui.Screens["Startup check"].IsVisible);
+
+        UFeelOverlay.ShowStartupCheck();
+        Tick();
+        Assert.True(ui.Screens["Startup check"].IsVisible);
+    }
+
+    private void Restart()
+    {
+        overlay.Stop();
+        UiFocus.Reset();
+        UFeelOverlay.ResetSession();
+        ui = new FakeHubUi();
+        overlay = new UFeelOverlay(ui, new FakeUFeelViews());
+        overlay.Start();
     }
 
     private void Tick()

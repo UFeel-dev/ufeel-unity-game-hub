@@ -46,6 +46,8 @@ namespace GameHub.Platform
 
         string? SelectedMicrophoneId { get; }
 
+        SpeechLanguage SpeechLanguage { get; }
+
         uint HeartRate { get; }
 
         float? HeartRateVariability { get; }
@@ -91,6 +93,9 @@ namespace GameHub.Platform
         Task<IReadOnlyList<MicrophoneDevice>> GetMicrophonesAsync();
 
         Task<bool> SelectMicrophoneAsync(string? id);
+
+        /// <summary>Loads the speech model of the language, false when it is missing or failed to load.</summary>
+        Task<bool> SetSpeechLanguageAsync(SpeechLanguage language);
 
         string RenewPairingCode();
 

@@ -10,6 +10,10 @@ namespace GameHub.Common
 
         object ResetIcon { get; }
 
+        object CheckedIcon { get; }
+
+        object UncheckedIcon { get; }
+
         IScrim Scrim(float opacity);
 
         IListScreen ListScreen(string name, int rows, float width = 640f, float headerHeight = 0f);

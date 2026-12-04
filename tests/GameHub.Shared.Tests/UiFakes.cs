@@ -12,6 +12,10 @@ public sealed class FakeHubUi : IHubUi
 
     public object ResetIcon { get; } = new();
 
+    public object CheckedIcon { get; } = new();
+
+    public object UncheckedIcon { get; } = new();
+
     public IScrim Scrim(float opacity) => new FakeScrim();
 
     public IListScreen ListScreen(string name, int rows, float width = 640f, float headerHeight = 0f)
@@ -48,6 +52,12 @@ public sealed class FakeListScreen : IListScreen
 
     public string Detail(string label) => entries.First(entry => entry.Label == label).Detail;
 
+    public object? Icon(string label)
+    {
+        int row = Row(label);
+        return Menu.Items.TryGetValue(row, out MenuEntry item) ? item.Icon : entries[row].Icon;
+    }
+
     public void Show(string heading, IReadOnlyList<MenuEntry> entries, int selected)
     {
         this.entries = entries;
@@ -79,10 +89,14 @@ public sealed class FakeMenuList : IMenuList
 
     public int Selected { get; private set; }
 
-    public void Confirm(int row)
+    public Dictionary<int, MenuEntry> Items { get; } = new();
+
+    public void Confirm(int row) => Press(row, MenuAction.Confirmed);
+
+    public void Press(int row, MenuAction action)
     {
         Selected = row;
-        next = MenuAction.Confirmed;
+        next = action;
     }
 
     public void Back() => next = MenuAction.Back;
@@ -94,10 +108,7 @@ public sealed class FakeMenuList : IMenuList
         return action;
     }
 
-    public void SetItem(int index, MenuEntry item)
-    {
-    }
-
+    public void SetItem(int index, MenuEntry item) => Items[index] = item;
 }
 
 public sealed class FakeScrim : IScrim

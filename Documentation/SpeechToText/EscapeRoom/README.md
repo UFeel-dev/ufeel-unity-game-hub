@@ -10,7 +10,7 @@ Voice-controlled escape room experience.
 
 ## Gameplay
 
-- The player interacts with the environment using spoken French commands.
+- The player interacts with the environment using spoken commands, in French by default or in English (**Settings > Audio > Speech language**).
 - Different actions must be performed in the correct order.
 - Progress depends on successful speech recognition.
 

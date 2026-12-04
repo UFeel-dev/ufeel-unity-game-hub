@@ -19,7 +19,7 @@ Unity project showcasing the [UFeel](../../Packages/com.ufcorp.ufeel) biometric 
 ## Technologies
 
 - Unity 6000.0.58f2 (URP)
-- UFeel (emotion detection, eye tracking and speech to text through the webcam and microphone, heart rate through a sensor)
+- UFeel (emotion detection, eye tracking and speech to text through the webcam and microphone, heart rate through a Bluetooth strap or watch, the watch app or a sensor)
 - C#, Unity Physics and the Input System
 
 ## Keyboard shortcuts
@@ -36,12 +36,12 @@ Defaults below. Every key except Esc, Enter, arrows, digits and Backspace can be
 | **T** | Toggle the flashlight (intensity is in the settings) |
 | **Tab** | Toggle between looking around and using the menus |
 | **0-9**, **Enter** | Go to the door with this number |
-| **Esc** | Back in the room menu, otherwise toggle the pause menu and its settings (audio and microphone, display, controls and key bindings, calibrations) |
+| **Esc** | Back in the room menu, otherwise toggle the pause menu and its settings (audio, microphone and speech language, display, controls and key bindings, calibrations) |
 | **F1** | Camera feedback and debug data |
 | **F2** | Emotion calibration |
 | **F3** | Eye-tracking calibration |
 | **F4** | Microphone selector |
-| **F5** | Startup check |
+| **F5** | Startup check (opens by itself at the first launch) |
 
 ## Gamepad
 

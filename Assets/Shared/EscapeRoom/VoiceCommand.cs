@@ -41,16 +41,16 @@ namespace GameHub.EscapeRoom
         }
 
         /// <summary>Gets the main phrase and one alternative.</summary>
-        public string Hint()
+        public string Hint(string say, string or)
         {
             VoicePart[] required = parts.Where(part => !part.Optional).ToArray();
             VoicePart? varied = Array.Find(required, part => part.Phrases.Count > 1);
             string main = string.Join(" ", required.Select(part => part.Phrases[0]));
             if (varied == null)
-                return $"Dites :\n\"{main}\"";
+                return $"{say}\n\"{main}\"";
 
             string alternative = string.Join(" ", required.Select(part => part.Phrases[part == varied ? 1 : 0]));
-            return $"Dites :\n\"{main}\"\nou \"{alternative}\"";
+            return $"{say}\n\"{main}\"\n{or} \"{alternative}\"";
         }
 
         private static string Join(string start, string next)

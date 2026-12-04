@@ -165,6 +165,12 @@ namespace GameHub.Common
                 return;
 
             startupCheckShown = true;
+            if (GameSettings.IsStartupCheckSeen && GameSettings.HideStartupCheck)
+                return;
+
+            if (!GameSettings.IsStartupCheckSeen)
+                GameSettings.SetHideStartupCheck(true);
+
             startupCheck.Show();
         }
     }

@@ -8,7 +8,7 @@
 
 - Gamepad support, wired Switch pads included: movement, look, game actions, menus and settings. **+** pauses. On-screen hints follow the device used last. See the controls page.
 - A privacy screen at the first launch: UFeel opens no camera or microphone before the player accepts. **Settings > Sensors > Privacy** shows it again. [Privacy](PRIVACY.md) page.
-- A startup check after it, and on **F5**: camera, face, lighting, microphone and heart rate, each with its fix, then both calibrations.
+- A startup check after it, and on **F5**: camera, face, lighting, microphone and heart rate, each with its fix, then both calibrations. It opens by itself at the first launch only, unless **Hide at startup** is unticked in it.
 - Demo mode: `--ufeel-video PATH` or `UFEEL_VIDEO=PATH` plays a video instead of the camera: an MJPEG .avi video or an image sequence (see the UFeel API page to convert a video).
 - The watch is paired with the code shown in the F1 panel and the startup check. Packets without it are ignored, so the watch app needs the code. **Settings > Sensors > Watch code** draws a new one.
 - The F1 panel shows the processing time of emotions and eye tracking, and why the camera is unavailable.
@@ -17,6 +17,7 @@
 - UFeel reads paired Bluetooth heart-rate straps and watches. Their heart-rate variability is shown in the F1 panel, and gives `UFeelAPI.HeartRate.Stress`.
 - **Settings > Sensors > Camera** and the startup check pick the camera, and can ask it for 1280x720 in MJPG for sharper eyes. The menu shows the size the camera delivers. The choice is saved. An infrared default camera is skipped. Each camera and microphone is listed once, with the default one marked.
 - Room menu eye control (**N**) shows the selected room on a large card, with the previous and next rooms on the sides of the screen. A quick glance to a side and back changes room, and keeping the eyes closed for 1 s opens it. Slow eye-tracking drift and blinks do nothing. A ring like in the Car shows the glance and fills while the eyes are closed. It needs no calibration.
+- **Settings > Audio > Speech language** switches speech recognition between French (default) and English without restarting. The Escape Room commands, hints, clues and end card follow it. The game ships the English speech model next to the French one.
 
 ### Changed
 
@@ -25,6 +26,7 @@
 - The hub welcome screen waits until the privacy screen, the startup check and the calibrations started from it are closed.
 - The pause menu opens when the game window loses focus.
 - UFeel 2.2: an unplugged or busy camera is reopened without restarting the game. Eye-tracking calibrations from UFeel 2.0 no longer load: players calibrate again.
+- UFeel carries its own D-Bus client, so Bluetooth heart rate needs no `libdbus` on the player's system, only BlueZ.
 
 ### Fixed
 

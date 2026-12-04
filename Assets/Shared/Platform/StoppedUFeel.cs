@@ -42,6 +42,8 @@ namespace GameHub.Platform
 
         public string? SelectedMicrophoneId => null;
 
+        public SpeechLanguage SpeechLanguage => SpeechLanguage.French;
+
         public uint HeartRate => 0;
 
         public float? HeartRateVariability => null;
@@ -99,6 +101,8 @@ namespace GameHub.Platform
         public Task<IReadOnlyList<MicrophoneDevice>> GetMicrophonesAsync() => Task.FromResult<IReadOnlyList<MicrophoneDevice>>(Array.Empty<MicrophoneDevice>());
 
         public Task<bool> SelectMicrophoneAsync(string? id) => Task.FromResult(false);
+
+        public Task<bool> SetSpeechLanguageAsync(SpeechLanguage language) => Task.FromResult(false);
 
         public string RenewPairingCode() => string.Empty;
 
