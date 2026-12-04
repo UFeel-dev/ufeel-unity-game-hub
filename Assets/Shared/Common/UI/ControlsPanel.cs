@@ -14,14 +14,14 @@ namespace GameHub.Common
         private static readonly KeyHint[] Hints =
         {
             new("Select", 0, KeyHint.Up, KeyHint.Down),
-            new("Change", 0, "Enter"),
-            new("Back", BackAction, "Esc"),
+            new("Change", 0, HintKey.Confirm),
+            new("Back", BackAction, HintKey.Back),
         };
 
         private static readonly KeyHint[] ListeningHints =
         {
             new("Press a key", 0),
-            new("Cancel", CancelAction, "Esc"),
+            new("Cancel", CancelAction, HintKey.Back),
         };
 
         private readonly IHubUi ui;

@@ -11,7 +11,7 @@ namespace GameHub.Common
         private const float DiscSize = 40f;
         private const float CoreSize = 10f;
 
-        private static readonly KeyHint[] Hints = { new("Cancel", 0, "Esc") };
+        private static readonly KeyHint[] Hints = { new("Cancel", 0, HintKey.Back) };
 
         private readonly GameObject root;
         private readonly RectTransform target;

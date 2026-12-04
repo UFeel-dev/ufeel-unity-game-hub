@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GameHub.Platform;
 
 namespace GameHub.Common
 {
@@ -9,7 +10,7 @@ namespace GameHub.Common
         public const string Left = "←";
         public const string Right = "→";
 
-        public KeyHint(string label, int action, params string[] keys)
+        public KeyHint(string label, int action, params HintKey[] keys)
         {
             Label = label;
             Action = action;
@@ -20,6 +21,32 @@ namespace GameHub.Common
 
         public int Action { get; }
 
-        public IReadOnlyList<string> Keys { get; }
+        public IReadOnlyList<HintKey> Keys { get; }
+
+        /// <summary>Adds the caps of the keys for the device used last. A gamepad shows the arrow keys as one stick.</summary>
+        public void AddCaps(IHubKeys keys, List<HintCap> caps)
+        {
+            int stickIndex = -1;
+            CapDirections stick = CapDirections.None;
+            foreach (HintKey key in Keys)
+            {
+                if (keys.UsesGamepad && key.Direction != CapDirections.None)
+                {
+                    if (stickIndex < 0)
+                    {
+                        stickIndex = caps.Count;
+                        caps.Add(default);
+                    }
+
+                    stick |= key.Direction;
+                    continue;
+                }
+
+                key.AddCaps(keys, caps);
+            }
+
+            if (stickIndex >= 0)
+                caps[stickIndex] = new HintCap(CapShape.Stick, string.Empty, stick);
+        }
     }
 }

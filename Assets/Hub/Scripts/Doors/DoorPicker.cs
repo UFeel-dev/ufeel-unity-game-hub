@@ -77,25 +77,25 @@ namespace GameHub.Hub
             shownHints = wanted;
             hints.Clear();
             if (enterLabel != null)
-                hints.Add(new KeyHint(enterLabel, 0, KeyBinds.Label(KeyAction.Interact)));
+                hints.Add(new KeyHint(enterLabel, 0, HintKey.Of(KeyAction.Interact)));
 
             if (usingMenu)
             {
                 hints.Add(new KeyHint("Select", 0, KeyHint.Up, KeyHint.Down));
-                hints.Add(new KeyHint(inCategory ? "Go" : "Open", 0, "Enter"));
+                hints.Add(new KeyHint(inCategory ? "Go" : "Open", 0, HintKey.Confirm));
                 if (inCategory)
-                    hints.Add(new KeyHint("Back", 0, "Esc"));
-                hints.Add(new KeyHint("Look around", 0, KeyBinds.Label(KeyAction.FreeMouse)));
+                    hints.Add(new KeyHint("Back", 0, HintKey.Back));
+                hints.Add(new KeyHint("Look around", 0, HintKey.Of(KeyAction.FreeMouse)));
             }
             else
             {
-                hints.Add(new KeyHint("Use the menu", 0, KeyBinds.Label(KeyAction.FreeMouse)));
+                hints.Add(new KeyHint("Use the menu", 0, HintKey.Of(KeyAction.FreeMouse)));
             }
 
             hints.Add(new KeyHint("Door number", 0, "0-9"));
             string state = eyeControl ? $"<color=#{Theme.Hex(Theme.Accent)}>on</color>" : "off";
-            hints.Add(new KeyHint($"Eye control {state}", 0, KeyBinds.Label(KeyAction.EyeControl)));
-            hints.Add(new KeyHint("Pause", 0, "Esc"));
+            hints.Add(new KeyHint($"Eye control {state}", 0, HintKey.Of(KeyAction.EyeControl)));
+            hints.Add(new KeyHint("Pause", 0, HintKey.Pause));
             keys.Set(hints);
         }
 

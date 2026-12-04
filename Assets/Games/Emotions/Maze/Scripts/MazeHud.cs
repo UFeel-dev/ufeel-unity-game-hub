@@ -97,7 +97,7 @@ namespace GameHub.Maze
             if (keysVersion != KeyBinds.Version)
             {
                 keysVersion = KeyBinds.Version;
-                keys.Set(new[] { new KeyHint("Level select", 0, KeyBinds.Label(KeyAction.LevelSelect)) });
+                keys.Set(new[] { new KeyHint("Level select", 0, HintKey.Of(KeyAction.LevelSelect)) });
             }
 
             foreach (MeterView view in views.Values)

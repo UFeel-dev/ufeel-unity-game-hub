@@ -15,10 +15,10 @@ namespace GameHub.RhythmGame
 
         private static readonly KeyHint[] Hints =
         {
-            new("Song", NextSongAction, "Tab"),
+            new("Song", NextSongAction, HintKey.Tabs),
             new("Base / Scaling", 0, KeyHint.Up, KeyHint.Down),
             new("Adjust", 0, KeyHint.Left, KeyHint.Right),
-            new("Play", PlayAction, "Enter"),
+            new("Play", PlayAction, HintKey.Confirm),
             new("Options", OptionsAction, "O"),
         };
 

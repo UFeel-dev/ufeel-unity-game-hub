@@ -12,11 +12,11 @@ namespace GameHub.Common
 
         private static readonly KeyHint[] Hints =
         {
-            new("Category", 0, "Tab"),
+            new("Category", 0, HintKey.Tabs),
             new("Select", 0, KeyHint.Up, KeyHint.Down),
             new("Adjust", 0, KeyHint.Left, KeyHint.Right),
-            new("Fine", 0, "Shift"),
-            new("Back", BackAction, "Esc"),
+            new("Fine", 0, HintKey.Fine),
+            new("Back", BackAction, HintKey.Back),
         };
 
         private static readonly string[] CategoryNames = { "Audio", "Display", "Controls", "Sensors" };

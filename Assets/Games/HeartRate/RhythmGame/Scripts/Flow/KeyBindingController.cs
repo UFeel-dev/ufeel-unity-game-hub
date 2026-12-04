@@ -15,16 +15,16 @@ namespace GameHub.RhythmGame
         private static readonly KeyHint[] Hints =
         {
             new("Select", 0, KeyHint.Left, KeyHint.Right, KeyHint.Up, KeyHint.Down),
-            new("Change", 0, "Enter"),
+            new("Change", 0, HintKey.Confirm),
             new("Clear", ClearAction, "Backspace"),
             new("Defaults", ResetAction, "R"),
-            new("Back", BackAction, "Esc"),
+            new("Back", BackAction, HintKey.Back),
         };
 
         private static readonly KeyHint[] ListeningHints =
         {
             new("Press a key", 0),
-            new("Cancel", CancelAction, "Esc"),
+            new("Cancel", CancelAction, HintKey.Back),
         };
 
         private readonly SessionContext context;
