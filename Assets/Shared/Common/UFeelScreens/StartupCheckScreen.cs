@@ -30,8 +30,8 @@ namespace GameHub.Common
         private static readonly KeyHint[] HideHints =
         {
             new("Select", 0, KeyHint.Up, KeyHint.Down),
-            new("Toggle", 0, "Enter"),
-            new("Continue", ContinueAction, "Esc"),
+            new("Toggle", 0, HintKey.Confirm),
+            new("Continue", ContinueAction, HintKey.Back),
         };
 
         private readonly IHubUi ui;
