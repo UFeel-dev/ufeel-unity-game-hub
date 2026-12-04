@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using GameHub.Speech;
 
 namespace GameHub.EscapeRoom
 {
@@ -16,6 +17,14 @@ namespace GameHub.EscapeRoom
         {
             this.id = id;
             this.parts = parts;
+        }
+
+        public string Id => id;
+
+        /// <summary>Gets every phrase the command accepts, for a <see cref="VoiceVocabulary"/>.</summary>
+        public IEnumerable<VoicePhrase> VoicePhrases()
+        {
+            return Phrases().Select(phrase => new VoicePhrase(id, phrase));
         }
 
         public SpeechCommand ToSpeechCommand()

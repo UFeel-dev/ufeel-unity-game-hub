@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using GameHub.Common;
 using GameHub.Platform;
 using UFeel;
@@ -194,6 +195,19 @@ public sealed class FakeUFeel : IUFeel
         SpeechLanguage = language;
         return Task.FromResult(true);
     }
+
+    public Queue<SpeechUtterance> Utterances { get; } = new();
+
+    public SpeechEndpointer? Endpointer { get; private set; }
+
+    public bool TryDequeueSpeechUtterance([NotNullWhen(true)] out SpeechUtterance? utterance) =>
+        Utterances.TryDequeue(out utterance);
+
+    public void ClearSpeechUtterances() => Utterances.Clear();
+
+    public void SetSpeechEndpointer(SpeechEndpointer endpointer) => Endpointer = endpointer;
+
+    public Task<bool> IsSpeechWordKnownAsync(string word) => Task.FromResult(true);
 
     public string RenewPairingCode() => PairingCode;
 

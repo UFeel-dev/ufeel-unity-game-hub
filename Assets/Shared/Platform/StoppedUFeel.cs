@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 using UFeel;
 
@@ -103,6 +104,22 @@ namespace GameHub.Platform
         public Task<bool> SelectMicrophoneAsync(string? id) => Task.FromResult(false);
 
         public Task<bool> SetSpeechLanguageAsync(SpeechLanguage language) => Task.FromResult(false);
+
+        public bool TryDequeueSpeechUtterance([NotNullWhen(true)] out SpeechUtterance? utterance)
+        {
+            utterance = null;
+            return false;
+        }
+
+        public void ClearSpeechUtterances()
+        {
+        }
+
+        public void SetSpeechEndpointer(SpeechEndpointer endpointer)
+        {
+        }
+
+        public Task<bool> IsSpeechWordKnownAsync(string word) => Task.FromResult(false);
 
         public string RenewPairingCode() => string.Empty;
 
