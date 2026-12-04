@@ -81,7 +81,7 @@ The hub loads a game additively when the player enters a door. A game whose root
 
 ## Input
 
-Gameplay keys go through `KeyBinds` (`KeyAction`, saved in `PlayerPrefs`), never hardcoded keys. Menu keys (arrows, Enter, Esc) are fixed in `MenuKeys`. Bindings are key positions. `KeyLayout` names them for the current layout (from the X11 keymap in Linux builds, where the Input System only reports US names). `MenuKeys.Back()` consumes Escape for the frame: menus handle it first, and `PauseMenu` runs last and opens only if Escape is unused and no UI holds focus. A `MenuList` whose `AllowBack` is false lets Escape through.
+Gameplay keys go through `KeyBinds` (`KeyAction`, saved in `PlayerPrefs`), never hardcoded keys. Menu keys (arrows, Enter, Esc) are fixed in `MenuKeys`. Bindings are key positions. `KeyLayout` names them for the current layout (from the X11 keymap in Linux builds, where the Input System only reports US names). `MenuKeys.Back()` and `MenuKeys.Pause()` consume Escape for the frame: menus handle it first, and `PauseMenu` runs last and opens only if Escape is unused and no UI holds focus. Gamepads go through `PadInput` with the fixed layout of `PadBindings`, which `KeyBinds`, `LayoutInput` and `MenuKeys` read next to the keys. B goes back in menus. **+** pauses and goes back, like Esc. A `MenuList` whose `AllowBack` is false lets Escape through.
 
 ## UI
 
