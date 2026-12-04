@@ -2,7 +2,6 @@ using System.Collections.Generic;
 
 namespace GameHub.Speech
 {
-    /// <summary>Turns the commands of each utterance into actions: one command, or one combo.</summary>
     public sealed class VoiceSequenceResolver
     {
         private readonly List<VoiceCombo> combos = new();
@@ -15,10 +14,8 @@ namespace GameHub.Speech
 
         public float GraceSeconds { get; set; }
 
-        /// <summary>Gets the command waiting for the second command of a combo.</summary>
         public string? Held { get; private set; }
 
-        /// <summary>Sets the combos that can be cast now.</summary>
         public void SetCombos(IEnumerable<VoiceCombo> available)
         {
             combos.Clear();

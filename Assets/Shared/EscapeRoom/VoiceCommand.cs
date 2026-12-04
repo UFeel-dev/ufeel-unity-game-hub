@@ -10,27 +10,25 @@ namespace GameHub.EscapeRoom
     {
         private const string ElidedArticle = "l'";
 
-        private readonly string id;
         private readonly VoicePart[] parts;
 
         public VoiceCommand(string id, params VoicePart[] parts)
         {
-            this.id = id;
+            Id = id;
             this.parts = parts;
         }
 
-        public string Id => id;
+        public string Id { get; }
 
-        /// <summary>Gets every phrase the command accepts, for a <see cref="VoiceVocabulary"/>.</summary>
         public IEnumerable<VoicePhrase> VoicePhrases()
         {
-            return Phrases().Select(phrase => new VoicePhrase(id, phrase));
+            return Phrases().Select(phrase => new VoicePhrase(Id, phrase));
         }
 
         public SpeechCommand ToSpeechCommand()
         {
             return new SpeechCommand(
-                id,
+                Id,
                 parts.Where(part => !part.Optional)
                     .Select(part => new SpeechConcept(part.Name, Words(part), part.Threshold, 1f))
                     .ToArray());

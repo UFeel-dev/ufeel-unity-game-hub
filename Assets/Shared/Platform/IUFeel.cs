@@ -98,15 +98,13 @@ namespace GameHub.Platform
         /// <summary>Loads the speech model of the language, false when it is missing or failed to load.</summary>
         Task<bool> SetSpeechLanguageAsync(SpeechLanguage language);
 
-        /// <summary>Takes the oldest utterance event heard while speech detection runs.</summary>
         bool TryDequeueSpeechUtterance([NotNullWhen(true)] out SpeechUtterance? utterance);
 
         void ClearSpeechUtterances();
 
-        /// <summary>Sets how fast an utterance ends once the player stops speaking.</summary>
         void SetSpeechEndpointer(SpeechEndpointer endpointer);
 
-        /// <summary>Whether the speech model of the current language can recognize this lowercase word.</summary>
+        /// <summary>Expects a lowercase word.</summary>
         Task<bool> IsSpeechWordKnownAsync(string word);
 
         string RenewPairingCode();

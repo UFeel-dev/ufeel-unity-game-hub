@@ -24,7 +24,6 @@ namespace GameHub.Speech
             Rejection = rejection;
         }
 
-        /// <summary>Gets the commands heard, in speaking order. Empty when rejected.</summary>
         public IReadOnlyList<VoiceHit> Hits { get; }
 
         public int ExtraWords { get; }

@@ -3,7 +3,6 @@ using UFeel;
 
 namespace GameHub.Speech
 {
-    /// <summary>Finds the commands of one utterance.</summary>
     public sealed class VoiceUtteranceParser
     {
         private readonly List<Token> tokens = new();

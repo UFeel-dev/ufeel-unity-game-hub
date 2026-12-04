@@ -4,7 +4,6 @@ using GameHub.EscapeRoom;
 
 namespace GameHub.Speech
 {
-    /// <summary>A phrase that triggers a command. Every significant word is required, in order.</summary>
     public sealed class VoicePhrase
     {
         public VoicePhrase(string commandId, string text)
@@ -18,7 +17,6 @@ namespace GameHub.Speech
 
         public string CommandId { get; }
 
-        /// <summary>Gets the phrase for the speech vocabulary.</summary>
         public string Text { get; }
 
         public IReadOnlyList<string> Words { get; }

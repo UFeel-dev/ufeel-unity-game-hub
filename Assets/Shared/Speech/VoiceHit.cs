@@ -14,7 +14,6 @@ namespace GameHub.Speech
 
         public VoicePhrase Phrase { get; }
 
-        /// <summary>Gets the mean confidence of the phrase words.</summary>
         public float Confidence { get; }
 
         public float StartSeconds { get; }

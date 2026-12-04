@@ -4,7 +4,6 @@ using UFeel;
 
 namespace GameHub.Speech
 {
-    /// <summary>Turns utterance events into actions. A final utterance, or stable partials when enabled, act once.</summary>
     public sealed class VoiceListener
     {
         private readonly VoiceUtteranceParser parser;

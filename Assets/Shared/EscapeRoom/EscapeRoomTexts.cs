@@ -79,7 +79,6 @@ namespace GameHub.EscapeRoom
         /// <summary>Gets the phrases of every step, so the other steps' commands are not heard as the current one.</summary>
         public VoiceVocabulary Voice { get; }
 
-        /// <summary>Gets the speech vocabulary: every command phrase and the filler words.</summary>
         public IReadOnlyList<string> Vocabulary { get; }
 
         public string EndTitle { get; }

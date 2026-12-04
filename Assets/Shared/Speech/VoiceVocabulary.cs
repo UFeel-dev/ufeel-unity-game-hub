@@ -4,7 +4,6 @@ using GameHub.EscapeRoom;
 
 namespace GameHub.Speech
 {
-    /// <summary>The phrases of every command, and the filler words that absorb other speech.</summary>
     public sealed class VoiceVocabulary
     {
         private const float ConfusableSimilarity = 0.7f;
@@ -27,13 +26,10 @@ namespace GameHub.Speech
                 .ToArray();
         }
 
-        /// <summary>Gets the phrases, longest first.</summary>
         public IReadOnlyList<VoicePhrase> Phrases { get; }
 
-        /// <summary>Gets the fillers that sound like no command word.</summary>
         public IReadOnlyList<string> Fillers { get; }
 
-        /// <summary>Gets the phrases and fillers for the speech vocabulary.</summary>
         public IReadOnlyList<string> GrammarPhrases()
         {
             return Phrases.Select(phrase => phrase.Text).Concat(Fillers).Distinct().ToArray();

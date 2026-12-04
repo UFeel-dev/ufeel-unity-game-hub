@@ -5,7 +5,7 @@ namespace GameHub.Speech
 {
     public static class VoiceWords
     {
-        /// <summary>Gets the comparison form of a word: lowercase, without accents nor elided article, empty for an article.</summary>
+        /// <summary>Empty for an article.</summary>
         public static string Key(string word)
         {
             string normalized = SpeechNormalizer.NormalizeForComparison(word);

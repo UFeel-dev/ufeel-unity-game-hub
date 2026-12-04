@@ -1,9 +1,5 @@
 namespace GameHub.Speech
 {
-    /// <summary>
-    /// Two commands said together. In one utterance their order is free. Across utterances the first one is
-    /// held for a short time, waiting for the second.
-    /// </summary>
     public sealed class VoiceCombo
     {
         public VoiceCombo(string id, string first, string second)
