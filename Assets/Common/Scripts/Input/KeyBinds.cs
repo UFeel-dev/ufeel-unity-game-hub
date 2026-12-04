@@ -14,7 +14,8 @@ namespace GameHub.Common
         private static Key[]? keys;
         private static int version;
 
-        public static int Version => version + KeyLayout.Version;
+        /// <summary>Gets a number that changes with the bindings, the keyboard layout and the device used last.</summary>
+        public static int Version => version + KeyLayout.Version + PadInput.ActiveVersion;
 
         public static bool IsCapturing { get; set; }
 
@@ -59,22 +60,38 @@ namespace GameHub.Common
 
         public static bool Down(KeyAction action)
         {
-            return Control(action)?.wasPressedThisFrame == true;
+            return Control(action)?.wasPressedThisFrame == true || (BoundButton(action) is PadButton button && PadInput.Down(button));
         }
 
         public static bool Held(KeyAction action)
         {
-            return Control(action)?.isPressed == true;
+            return KeyboardHeld(action) || (BoundButton(action) is PadButton button && PadInput.Held(button));
         }
 
         public static bool Up(KeyAction action)
         {
-            return Control(action)?.wasReleasedThisFrame == true;
+            return Control(action)?.wasReleasedThisFrame == true || (BoundButton(action) is PadButton button && PadInput.Up(button));
         }
 
+        public static bool KeyboardHeld(KeyAction action)
+        {
+            return Control(action)?.isPressed == true;
+        }
+
+        /// <summary>Gets the label for the device used last: the gamepad button when bound, otherwise the key.</summary>
         public static string Label(KeyAction action)
         {
+            return PadInput.IsActive && PadBindings.Of(action) is PadButton button ? PadInput.Label(button) : KeyLabel(action);
+        }
+
+        public static string KeyLabel(KeyAction action)
+        {
             return KeyLabel(Get(action));
+        }
+
+        public static string PadLabel(KeyAction action)
+        {
+            return PadInput.IsConnected && PadBindings.Of(action) is PadButton button ? PadInput.Label(button) : string.Empty;
         }
 
         public static string KeyLabel(Key key)
@@ -108,6 +125,11 @@ namespace GameHub.Common
             }
 
             return false;
+        }
+
+        private static PadButton? BoundButton(KeyAction action)
+        {
+            return IsCapturing ? null : PadBindings.Of(action);
         }
 
         private static KeyControl? Control(KeyAction action)

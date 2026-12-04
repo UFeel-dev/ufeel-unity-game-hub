@@ -10,7 +10,15 @@ namespace GameHub.Platform
 
         public bool Held(KeyAction action) => false;
 
+        public bool UsesGamepad => false;
+
+        public PadStyle PadStyle => PadStyle.Xbox;
+
         public string Label(KeyAction action) => string.Empty;
+
+        public string KeyLabel(KeyAction action) => string.Empty;
+
+        public string PadLabel(KeyAction action) => string.Empty;
 
         public bool Down(MenuKey key) => false;
 

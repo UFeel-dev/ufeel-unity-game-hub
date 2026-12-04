@@ -73,8 +73,9 @@ namespace GameHub.Common
         public bool HandleInput(PointerInput mouse)
         {
             int next = Selected;
-            if (LayoutInput.GetKeyDown(KeyCode.Tab))
-                next = (Selected + (MenuKeys.Fine() ? labels.Count - 1 : 1)) % labels.Count;
+            bool previous = PadInput.Down(PadBindings.PreviousTab) || (LayoutInput.GetKeyDown(KeyCode.Tab) && MenuKeys.Fine());
+            if (previous || LayoutInput.GetKeyDown(KeyCode.Tab) || PadInput.Down(PadBindings.NextTab))
+                next = (Selected + (previous ? labels.Count - 1 : 1)) % labels.Count;
             else if (mouse.Pressed)
                 next = labels.FindIndex(label => mouse.IsOver(label.rectTransform)) is int index and >= 0 ? index : Selected;
 

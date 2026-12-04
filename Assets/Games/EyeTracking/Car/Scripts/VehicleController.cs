@@ -117,6 +117,8 @@ namespace GameHub.Car
             steeringInput = (keySteering != 0f ? keySteering : gazeSteering) * SteeringScale;
 
             float keyThrottle = LayoutInput.GetVerticalAxis();
+            if (keyThrottle == 0f)
+                keyThrottle = PadInput.RightTrigger - PadInput.LeftTrigger;
             throttleInput = keyThrottle != 0f ? keyThrottle : gazeThrottle;
 
             if (directionMode)
