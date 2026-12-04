@@ -13,6 +13,10 @@ namespace GameHub.Platform
 
         string Label(KeyAction action);
 
+        /// <summary>Gets the label of the gamepad button bound to the action.</summary>
+        /// <returns>An empty string when no gamepad is connected or the action has no button.</returns>
+        string PadLabel(KeyAction action);
+
         bool Down(MenuKey key);
 
         bool Held(MenuKey key);

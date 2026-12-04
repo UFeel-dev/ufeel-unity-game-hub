@@ -73,6 +73,8 @@ public sealed class FakeKeys : IHubKeys
 
     public string Label(KeyAction action) => action.ToString();
 
+    public string PadLabel(KeyAction action) => string.Empty;
+
     bool IHubKeys.Down(MenuKey key) => Down.Contains(key);
 
     public bool Held(MenuKey key) => Down.Contains(key);

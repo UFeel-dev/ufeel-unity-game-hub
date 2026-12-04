@@ -1,3 +1,4 @@
+using GameHub.Common;
 using UnityEngine;
 
 namespace GameHub.Survivor
@@ -22,10 +23,10 @@ namespace GameHub.Survivor
 
             Vector3 move = Vector3.forward * forwardSpeed;
 
-            if (EyeInput.Instance != null && EyeInput.Instance.LeftPressed)
+            if ((EyeInput.Instance != null && EyeInput.Instance.LeftPressed) || PadInput.Down(PadButton.Left))
                 move += Vector3.left * lateralSpeed;
 
-            if (EyeInput.Instance != null && EyeInput.Instance.RightPressed)
+            if ((EyeInput.Instance != null && EyeInput.Instance.RightPressed) || PadInput.Down(PadButton.Right))
                 move += Vector3.right * lateralSpeed;
 
             controller.Move(move * Time.deltaTime);

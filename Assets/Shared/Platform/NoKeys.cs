@@ -12,6 +12,8 @@ namespace GameHub.Platform
 
         public string Label(KeyAction action) => string.Empty;
 
+        public string PadLabel(KeyAction action) => string.Empty;
+
         public bool Down(MenuKey key) => false;
 
         public bool Held(MenuKey key) => false;

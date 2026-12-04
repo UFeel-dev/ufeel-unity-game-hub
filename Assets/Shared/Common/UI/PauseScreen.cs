@@ -53,7 +53,7 @@ namespace GameHub.Common
 
             if (!paused)
             {
-                if (UiFocus.IsFree && MenuKeys.Back())
+                if (UiFocus.IsFree && MenuKeys.Pause())
                     Pause();
                 return;
             }

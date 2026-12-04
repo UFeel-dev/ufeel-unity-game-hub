@@ -297,7 +297,7 @@ namespace GameHub.RhythmGame
         {
             if (session == null)
                 return;
-            if (MenuKeys.Back())
+            if (MenuKeys.Pause())
             {
                 Pause();
                 return;
@@ -368,7 +368,7 @@ namespace GameHub.RhythmGame
 
         private void UpdateResuming(float deltaTime)
         {
-            if (MenuKeys.Back())
+            if (MenuKeys.Pause())
             {
                 Pause();
                 return;

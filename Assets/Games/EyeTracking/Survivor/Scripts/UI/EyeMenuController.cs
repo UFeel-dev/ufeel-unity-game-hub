@@ -25,21 +25,21 @@ namespace GameHub.Survivor
             if (SurvivorGameManager.Instance == null || !SurvivorGameManager.Instance.IsPlaying)
                 return;
 
-            if (EyeInput.Instance != null && EyeInput.Instance.RightPressed)
+            if ((EyeInput.Instance != null && EyeInput.Instance.RightPressed) || PadInput.Down(PadButton.Right))
             {
                 focusedIndex = (focusedIndex + 1) % buttons.Length;
                 GameSounds.Play(SoundCue.MenuMove);
                 UpdateFocus();
             }
 
-            if (EyeInput.Instance != null && EyeInput.Instance.LeftPressed)
+            if ((EyeInput.Instance != null && EyeInput.Instance.LeftPressed) || PadInput.Down(PadButton.Left))
             {
                 focusedIndex = (focusedIndex - 1 + buttons.Length) % buttons.Length;
                 GameSounds.Play(SoundCue.MenuMove);
                 UpdateFocus();
             }
 
-            if (BlinkDetector.Instance != null && BlinkDetector.Instance.DoubleBlinkPressed)
+            if ((BlinkDetector.Instance != null && BlinkDetector.Instance.DoubleBlinkPressed) || PadInput.Down(PadBindings.Confirm))
             {
                 GameSounds.Play(SoundCue.MenuConfirm);
                 buttons[focusedIndex].Select();

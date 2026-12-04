@@ -170,14 +170,20 @@ namespace GameHub.Common
             screen.SetFooter(footer);
         }
 
+        private static string Keys(KeyAction action)
+        {
+            string key = HubServices.Keys.Label(action);
+            string button = HubServices.Keys.PadLabel(action);
+            return button.Length == 0 ? key : $"{key}   {button}";
+        }
+
         private void Rebuild()
         {
             entries.Clear();
             for (int i = 0; i < KeyActionNames.Count; i++)
             {
                 KeyAction action = (KeyAction)i;
-                string key = listening == action ? "Press a key" : HubServices.Keys.Label(action);
-                entries.Add(new MenuEntry(KeyActionNames.Of(action), key));
+                entries.Add(new MenuEntry(KeyActionNames.Of(action), listening == action ? "Press a key" : Keys(action)));
             }
 
             entries.Add(new MenuEntry("Reset to defaults", icon: ui.ResetIcon));
