@@ -150,7 +150,7 @@ namespace GameHub.Common
 
             HubServices.Sounds.Play(SoundCue.MenuConfirm);
             StopListening(result.Swapped is KeyAction swapped
-                ? $"{KeyActionNames.Of(swapped)} moved to {HubServices.Keys.Label(swapped)}"
+                ? $"{KeyActionNames.Of(swapped)} moved to {HubServices.Keys.KeyLabel(swapped)}"
                 : Reserved);
         }
 
@@ -172,7 +172,7 @@ namespace GameHub.Common
 
         private static string Keys(KeyAction action)
         {
-            string key = HubServices.Keys.Label(action);
+            string key = HubServices.Keys.KeyLabel(action);
             string button = HubServices.Keys.PadLabel(action);
             return button.Length == 0 ? key : $"{key}   {button}";
         }

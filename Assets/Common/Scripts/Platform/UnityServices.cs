@@ -87,7 +87,13 @@ namespace GameHub.Common
 
             public bool Held(KeyAction action) => KeyBinds.Held(action);
 
+            public bool UsesGamepad => PadInput.IsActive;
+
+            public PadStyle PadStyle => PadInput.Style;
+
             public string Label(KeyAction action) => KeyBinds.Label(action);
+
+            public string KeyLabel(KeyAction action) => KeyBinds.KeyLabel(action);
 
             public string PadLabel(KeyAction action) => KeyBinds.PadLabel(action);
 

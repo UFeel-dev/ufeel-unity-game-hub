@@ -14,7 +14,8 @@ namespace GameHub.Common
         private static Key[]? keys;
         private static int version;
 
-        public static int Version => version + KeyLayout.Version;
+        /// <summary>Gets a number that changes with the bindings, the keyboard layout and the device used last.</summary>
+        public static int Version => version + KeyLayout.Version + PadInput.ActiveVersion;
 
         public static bool IsCapturing { get; set; }
 
@@ -77,7 +78,13 @@ namespace GameHub.Common
             return Control(action)?.isPressed == true;
         }
 
+        /// <summary>Gets the label for the device used last: the gamepad button when bound, otherwise the key.</summary>
         public static string Label(KeyAction action)
+        {
+            return PadInput.IsActive && PadBindings.Of(action) is PadButton button ? PadInput.Label(button) : KeyLabel(action);
+        }
+
+        public static string KeyLabel(KeyAction action)
         {
             return KeyLabel(Get(action));
         }

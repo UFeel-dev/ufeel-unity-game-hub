@@ -71,7 +71,13 @@ public sealed class FakeKeys : IHubKeys
 
     public bool Held(KeyAction action) => false;
 
+    public bool UsesGamepad => false;
+
+    public PadStyle PadStyle => PadStyle.Xbox;
+
     public string Label(KeyAction action) => action.ToString();
+
+    public string KeyLabel(KeyAction action) => action.ToString();
 
     public string PadLabel(KeyAction action) => string.Empty;
 

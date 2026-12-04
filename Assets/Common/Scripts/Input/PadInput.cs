@@ -3,15 +3,26 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
+using UnityEngine.InputSystem.Utilities;
 
 namespace GameHub.Common
 {
     /// <summary>Gamepad state merged across connected pads, read from the Input System.</summary>
     public static class PadInput
     {
+        private const float MouseSwitchDistance = 8f;
+
         private static readonly Dictionary<int, PadStyle> Styles = new();
 
+        public static event Action? ActiveChanged;
+
         public static bool IsConnected => Gamepad.all.Count > 0;
+
+        /// <summary>Gets whether the last input came from a gamepad rather than the keyboard or mouse.</summary>
+        public static bool IsActive { get; private set; }
+
+        /// <summary>Gets a number that changes each time <see cref="IsActive"/> does, so labels know to refresh.</summary>
+        public static int ActiveVersion { get; private set; }
 
         /// <summary>Gets the label layout of the pad used last.</summary>
         public static PadStyle Style => Gamepad.current is Gamepad pad ? StyleOf(pad) : PadStyle.Xbox;
@@ -58,6 +69,40 @@ namespace GameHub.Common
         public static bool Up(PadButton button) => Any(button, control => control.wasReleasedThisFrame);
 
         public static string Label(PadButton button) => PadBindings.Label(button, Style);
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void Initialize()
+        {
+            IsActive = false;
+            InputSystem.onAnyButtonPress.Call(control => SetActive(control.device is Gamepad));
+            InputSystem.onDeviceChange += OnDeviceChange;
+            InputSystem.onAfterUpdate += OnAfterUpdate;
+        }
+
+        private static void OnDeviceChange(InputDevice device, InputDeviceChange change)
+        {
+            if (change == InputDeviceChange.Removed && Gamepad.all.Count == 0)
+                SetActive(false);
+        }
+
+        /// <summary>Switches to the gamepad when a stick moves, and back to the keyboard when the mouse moves.</summary>
+        private static void OnAfterUpdate()
+        {
+            if (Mouse.current is Mouse mouse && mouse.delta.ReadValue().sqrMagnitude > MouseSwitchDistance * MouseSwitchDistance)
+                SetActive(false);
+            else if (Move != Vector2.zero || Look != Vector2.zero)
+                SetActive(true);
+        }
+
+        private static void SetActive(bool active)
+        {
+            if (IsActive == active)
+                return;
+
+            IsActive = active;
+            ActiveVersion++;
+            ActiveChanged?.Invoke();
+        }
 
         private static bool Any(PadButton button, Func<ButtonControl, bool> test)
         {

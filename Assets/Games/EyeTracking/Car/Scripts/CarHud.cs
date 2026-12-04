@@ -34,6 +34,7 @@ namespace GameHub.Car
         private readonly RectTransform brakeZone;
         private bool directions;
         private bool overturned;
+        private int captionKeysVersion;
 
         public CarHud(UiKit kit, Transform owner)
         {
@@ -93,7 +94,7 @@ namespace GameHub.Car
 
         public void SetOverturned(bool overturned)
         {
-            if (this.overturned == overturned)
+            if (this.overturned == overturned && captionKeysVersion == KeyBinds.Version)
                 return;
 
             this.overturned = overturned;
@@ -102,6 +103,7 @@ namespace GameHub.Car
 
         private void ShowCaption()
         {
+            captionKeysVersion = KeyBinds.Version;
             if (overturned)
                 caption.text = $"Press {KeyBinds.Label(KeyAction.UprightCar)} to put the car back on its wheels";
             else
