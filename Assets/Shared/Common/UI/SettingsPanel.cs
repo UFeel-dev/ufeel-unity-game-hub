@@ -314,7 +314,7 @@ namespace GameHub.Common
                 Row.MusicVolume => new MenuEntry("Music volume", Percent(GameSettings.MusicVolume)),
                 Row.EffectsVolume => new MenuEntry("Effects volume", Percent(GameSettings.EffectsVolume)),
                 Row.Microphone => new MenuEntry("Microphone", icon: ui.ChevronIcon),
-                Row.SpeechLanguage => new MenuEntry("Speech language", SpeechLanguageName(), "Escape Room commands follow it"),
+                Row.SpeechLanguage => new MenuEntry("Speech language", SpeechLanguageName()),
                 Row.Fullscreen => new MenuEntry("Fullscreen", OnOff(GameSettings.Fullscreen)),
                 Row.VSync => new MenuEntry("VSync", OnOff(GameSettings.VSync)),
                 Row.FieldOfView => new MenuEntry("Field of view", FormattableString.Invariant($"{GameSettings.FieldOfView}°")),
