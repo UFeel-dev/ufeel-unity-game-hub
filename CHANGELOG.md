@@ -37,6 +37,7 @@
 - Hub: the camera picker opened from the startup check hides the check until it closes.
 - The mouse stays free under the startup check. Starting a scene no longer locks it, which lost it when the window lost focus.
 - Car: the car starts on the ground under the arrow, also when the game is entered from the hub.
+- Escape Room: a command acts only when its whole phrase is said in one breath. A single word, talk around the command or speech the room does not know no longer opens the next step. UFeel 2.3 gives each spoken word with its confidence.
 
 ## [2026-11]
 
