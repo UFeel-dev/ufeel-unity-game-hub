@@ -134,7 +134,7 @@ namespace GameHub.Common
 
             TextMeshProUGUI label = kit.NewText("Label", item, Theme.Small, false, TextAlignmentOptions.MidlineLeft, Theme.TextDim);
             label.text = hint.Label;
-            float labelWidth = label.GetPreferredValues(hint.Label).x;
+            float labelWidth = kit.TextWidth(hint.Label, Theme.Small, false);
             float labelX = x - CapGap + LabelGap;
             UiLayout.Place(label.rectTransform, Vector2.zero, Vector2.zero, new Vector2(labelX, 0f), new Vector2(labelWidth + 4f, CapHeight));
             return labelX + labelWidth;
@@ -233,7 +233,7 @@ namespace GameHub.Common
             text.text = value;
             UiLayout.Stretch(text.rectTransform);
             text.rectTransform.offsetMax = new Vector2(0f, -topInset);
-            return text.GetPreferredValues(value).x;
+            return kit.TextWidth(value, Theme.Tiny, true);
         }
 
         private void AddArrows(RectTransform cap, CapDirections directions, float offset)
