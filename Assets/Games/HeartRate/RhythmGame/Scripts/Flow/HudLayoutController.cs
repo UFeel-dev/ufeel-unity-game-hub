@@ -96,7 +96,7 @@ namespace GameHub.RhythmGame
                 return Navigation.Back;
             }
 
-            if (LayoutInput.GetKeyDown(KeyCode.Tab))
+            if (LayoutInput.GetKeyDown(KeyCode.Tab) || PadInput.Down(PadBindings.NextTab))
                 Next();
             else if (LayoutInput.GetKeyDown(KeyCode.R))
                 ResetLayout();

@@ -100,7 +100,8 @@ namespace GameHub.RhythmGame
 
             HandleSliderPointer();
             HandleFocusKeys();
-            if (LayoutInput.GetKeyDown(KeyCode.Tab) && View.List.Step(MenuKeys.Fine() ? -1 : 1) == MenuAction.Moved)
+            int songStep = SongStep();
+            if (songStep != 0 && View.List.Step(songStep) == MenuAction.Moved)
                 OnMoved();
             if (LayoutInput.GetKeyDown(KeyCode.O))
             {
@@ -328,6 +329,18 @@ namespace GameHub.RhythmGame
                 failed.Add(wanted);
                 analyzer = null;
             }
+        }
+
+        private static int SongStep()
+        {
+            if (PadInput.Down(PadBindings.NextTab))
+                return 1;
+            if (PadInput.Down(PadBindings.PreviousTab))
+                return -1;
+            if (!LayoutInput.GetKeyDown(KeyCode.Tab))
+                return 0;
+
+            return MenuKeys.Fine() ? -1 : 1;
         }
     }
 }
