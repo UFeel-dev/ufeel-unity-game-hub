@@ -3826,6 +3826,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveSpeed: 5
   gravity: -9.81
+  jumpHeight: 1
   cameraRoot: {fileID: 1126030246}
   mouseSensitivity: 2
 --- !u!136 &943825819

@@ -86,6 +86,7 @@ namespace GameHub.Hub
             return new[]
             {
                 (move, "Move"),
+                (KeyBinds.Label(KeyAction.Jump), "Jump"),
                 ("Mouse", "Look around"),
                 (KeyBinds.Label(KeyAction.FreeMouse), "Use the room menu"),
                 (KeyBinds.Label(KeyAction.Interact), "Enter the door in front of you"),

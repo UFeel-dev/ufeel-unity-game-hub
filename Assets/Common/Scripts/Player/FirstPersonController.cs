@@ -10,6 +10,7 @@ namespace GameHub.Common
         [Header("Movement")]
         [SerializeField] private float moveSpeed = 5f;
         [SerializeField] private float gravity = -9.81f;
+        [SerializeField, Min(0f)] private float jumpHeight;
 
         [Header("Look")]
         [SerializeField] private Transform cameraRoot;
@@ -91,9 +92,13 @@ namespace GameHub.Common
         {
             Vector3 move = (transform.right * LayoutInput.GetHorizontalAxis()) + (transform.forward * LayoutInput.GetVerticalAxis());
             verticalVelocity += gravity * Time.deltaTime;
+            if (jumpHeight > 0f && controller.isGrounded && KeyBinds.Down(KeyAction.Jump))
+                verticalVelocity = Mathf.Sqrt(2f * -gravity * jumpHeight / moveSpeed);
             move.y = verticalVelocity;
 
             controller.Move(moveSpeed * Time.deltaTime * move);
+            if (controller.isGrounded && verticalVelocity < 0f)
+                verticalVelocity = gravity * Time.deltaTime;
             footsteps.Tick(transform.position, controller.isGrounded);
         }
 

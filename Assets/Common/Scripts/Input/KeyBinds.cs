@@ -125,6 +125,7 @@ namespace GameHub.Common
                 KeyAction.MoveBack => Key.S,
                 KeyAction.MoveLeft => Key.A,
                 KeyAction.MoveRight => Key.D,
+                KeyAction.Jump => Key.Space,
                 KeyAction.Interact => Key.E,
                 KeyAction.Flashlight => Key.T,
                 KeyAction.FreeMouse => Key.Tab,
@@ -139,6 +140,7 @@ namespace GameHub.Common
                 KeyAction.EmotionCalibration => Key.F2,
                 KeyAction.EyeTrackingCalibration => Key.F3,
                 KeyAction.Microphone => Key.F4,
+                KeyAction.ToggleVoiceInput => Key.C,
                 _ => Key.F5,
             };
         }
