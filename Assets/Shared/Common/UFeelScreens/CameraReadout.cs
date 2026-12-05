@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using GameHub.Platform;
@@ -7,6 +8,10 @@ namespace GameHub.Common
 {
     public static class CameraReadout
     {
+        public const int SpeechCharacters = 32;
+
+        private const string Ellipsis = "...";
+
         public static string Emotion(EmotionResult emotions)
         {
             if (emotions.Dominant is not EmotionType dominant)
@@ -24,7 +29,27 @@ namespace GameHub.Common
                 return "Off";
 
             string? current = ufeel.Speech;
-            return string.IsNullOrEmpty(current) ? "..." : current!;
+            return string.IsNullOrEmpty(current) ? Ellipsis : Tail(current!, SpeechCharacters);
+        }
+
+        public static string Tail(string text, int maxCharacters)
+        {
+            if (text.Length <= maxCharacters)
+                return text;
+
+            int budget = maxCharacters - Ellipsis.Length - 1;
+            string[] words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            int start = words.Length;
+            int length = 0;
+            while (start > 0 && length + words[start - 1].Length + (length > 0 ? 1 : 0) <= budget)
+            {
+                length += words[start - 1].Length + (length > 0 ? 1 : 0);
+                start--;
+            }
+
+            return start == words.Length
+                ? Ellipsis + text[(text.Length - maxCharacters + Ellipsis.Length)..]
+                : $"{Ellipsis} {string.Join(" ", words, start, words.Length - start)}";
         }
 
         public static string HeartRate(IUFeel ufeel)
