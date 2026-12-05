@@ -14,5 +14,10 @@ namespace GameHub.Common
         Checked,
         Unchecked,
         Lock,
+        Vignette,
+        Glow,
+        Pill,
+        Fade,
+        ArrowOutline,
     }
 }

@@ -10,5 +10,6 @@ namespace GameHub.Common
         Right,
         Shift,
         Debug,
+        Tab,
     }
 }

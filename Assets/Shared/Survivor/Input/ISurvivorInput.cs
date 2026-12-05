@@ -8,6 +8,8 @@ namespace GameHub.Survivor
 
         Vector2 ScreenToWorld(float x, float y);
 
+        Vector2 WorldToScreen(Vector2 world);
+
         void ShowCursor(bool visible);
     }
 }
