@@ -1,5 +1,5 @@
-using System;
 using System.IO;
+using GameHub.Common.Synth;
 using UnityEditor;
 using UnityEngine;
 
@@ -7,60 +7,26 @@ namespace GameHub.Common.Editor
 {
     public static class GameSoundBaker
     {
-        private const string CueFolder = "Assets/Common/Resources/Audio/Cues";
-        private const string MusicFolder = "Assets/Common/Resources/Music";
-        private const string StepFolder = "Assets/Common/Resources/Audio/Steps";
-        private const string EscapeRoomTv = "Assets/Games/SpeechToText/EscapeRoom/Audio/Tv.wav";
-
-        private static readonly (SoundCue Cue, Func<float[]> Synthesize)[] Cues =
-        {
-            (SoundCue.MenuMove, GameSynth.MenuMove),
-            (SoundCue.MenuConfirm, GameSynth.MenuConfirm),
-            (SoundCue.MenuBack, GameSynth.MenuBack),
-            (SoundCue.Start, GameSynth.Start),
-            (SoundCue.Success, GameSynth.Success),
-            (SoundCue.Fail, GameSynth.Fail),
-            (SoundCue.Win, GameSynth.Win),
-            (SoundCue.Shot, GameSynth.Shot),
-            (SoundCue.Hit, GameSynth.Hit),
-            (SoundCue.Hurt, GameSynth.Hurt),
-            (SoundCue.Engine, GameSynth.Engine),
-            (SoundCue.Charge, GameSynth.Charge),
-        };
-
-        private static readonly (string Scene, Func<float[]> Synthesize)[] Music =
-        {
-            ("GameHub", GameSynth.HubMusic),
-            ("Maze", GameSynth.MazeMusic),
-            ("Animals", GameSynth.AnimalsMusic),
-            ("Car", GameSynth.CarMusic),
-            ("Survivor", GameSynth.SurvivorMusic),
-            ("HorrorRoom", GameSynth.HorrorMusic),
-            ("EscapeRoom", GameSynth.EscapeRoomMusic),
-        };
+        private const string HorrorRoomMusic = "Assets/Common/Resources/Music/HorrorRoom.wav";
 
         [MenuItem("Tools/Common/Bake Sounds")]
         public static void Bake()
         {
-            Directory.CreateDirectory(CueFolder);
-            Directory.CreateDirectory(MusicFolder);
-            Directory.CreateDirectory(StepFolder + "/Default");
-            Directory.CreateDirectory(StepFolder + "/Maze");
-            foreach ((SoundCue cue, Func<float[]> synthesize) in Cues)
-                Write($"{CueFolder}/{cue}.wav", synthesize(), AudioClipLoadType.DecompressOnLoad);
-            foreach ((string scene, Func<float[]> synthesize) in Music)
-                Write($"{MusicFolder}/{scene}.wav", synthesize(), AudioClipLoadType.CompressedInMemory);
-            Write(EscapeRoomTv, GameSynth.Tv(), AudioClipLoadType.DecompressOnLoad);
-            for (int i = 0; i < GameSynth.StepVariants; i++)
+            foreach (SynthSound sound in SynthCatalog.All)
             {
-                Write($"{StepFolder}/Default/Step{i}.wav", GameSynth.DefaultStep(i), AudioClipLoadType.DecompressOnLoad);
-                Write($"{StepFolder}/Maze/Step{i}.wav", GameSynth.MazeStep(i), AudioClipLoadType.DecompressOnLoad);
+                string folder = Folder(sound.Group);
+                if (folder == null)
+                    continue;
+
+                Directory.CreateDirectory(folder);
+                Write($"{folder}/{sound.Name}.wav", sound.Synthesize(), sound.Group == SynthGroup.Music ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad);
             }
 
+            Write(HorrorRoomMusic, GameSynth.HorrorMusic(), AudioClipLoadType.CompressedInMemory);
             AssetDatabase.SaveAssets();
         }
 
-        private static void Write(string path, float[] samples, AudioClipLoadType loadType)
+        public static void Write(string path, float[] samples, AudioClipLoadType loadType)
         {
             ProceduralAudio.WriteWav(path, samples);
             AssetDatabase.ImportAsset(path);
@@ -73,5 +39,15 @@ namespace GameHub.Common.Editor
             importer.defaultSampleSettings = settings;
             importer.SaveAndReimport();
         }
+
+        private static string Folder(SynthGroup group) => group switch
+        {
+            SynthGroup.Cue => "Assets/Common/Resources/Audio/Cues",
+            SynthGroup.Music => "Assets/Common/Resources/Music",
+            SynthGroup.DefaultStep => "Assets/Common/Resources/Audio/Steps/Default",
+            SynthGroup.MazeStep => "Assets/Common/Resources/Audio/Steps/Maze",
+            SynthGroup.EscapeRoom => "Assets/Games/SpeechToText/EscapeRoom/Audio",
+            _ => null,
+        };
     }
 }

@@ -1,9 +1,7 @@
-#nullable enable
-
 using System;
-using static GameHub.Common.Editor.ProceduralAudio;
+using static GameHub.Common.Synth.ProceduralAudio;
 
-namespace GameHub.Common.Editor
+namespace GameHub.Common.Synth
 {
     public static class GameSynth
     {
@@ -20,6 +18,12 @@ namespace GameHub.Common.Editor
 
         private static readonly float[] PadDetune = { 0.998f, 1.002f };
         private static readonly float[] HorrorDetune = { 0.995f, 1.005f };
+
+        private static readonly float[][] HorrorChords =
+        {
+            new[] { 55f, 82.41f, 110f, 130.81f },
+            new[] { 51.91f, 77.78f, 103.83f, 123.47f },
+        };
 
         private static readonly float[][] HubChords =
         {
@@ -82,22 +86,6 @@ namespace GameHub.Common.Editor
 
         private static readonly int[] ArpPattern = { 0, 1, 2, 3, 2, 1, 2, 1 };
 
-        private static readonly float[][] SurvivorChords =
-        {
-            new[] { 110f, 164.81f, 220f, 261.63f },
-            new[] { 87.31f, 174.61f, 220f, 261.63f },
-            new[] { 98f, 146.83f, 196f, 246.94f },
-            new[] { 82.41f, 164.81f, 207.65f, 246.94f },
-        };
-
-        private static readonly float[] SurvivorBass = { 55f, 43.65f, 49f, 41.2f };
-
-        private static readonly float[][] HorrorChords =
-        {
-            new[] { 55f, 82.41f, 110f, 130.81f },
-            new[] { 51.91f, 77.78f, 103.83f, 123.47f },
-        };
-
         private static readonly float[][] EscapeRoomChords =
         {
             new[] { 110f, 164.81f, 220f, 261.63f },
@@ -138,34 +126,20 @@ namespace GameHub.Common.Editor
 
         public static float[] Win() => Wave(1.6f, 0.35f, t => Chime(t, 0.1f, 5f, 523.25f, 659.25f, 783.99f, 1046.5f));
 
-        public static float[] Shot()
-        {
-            Random random = new(3);
-            SweepFilter filter = new();
-            return Wave(0.12f, 0.4f, t =>
-            {
-                float tone = Sine(Lerp(900f, 420f, t / 0.12f), t) * MathF.Exp(-t * 35f);
-                float air = filter.Next(Noise(random), 3000f) * MathF.Exp(-t * 80f);
-                return ((tone * 0.7f) + (air * 0.3f)) * Clamp01(t * 2000f);
-            });
-        }
+        public static float[] Shot() => Wave(
+            0.16f,
+            0.28f,
+            t => MathF.Sin(2f * MathF.PI * ((760f * t) - (1200f * t * t))) * MathF.Exp(-t * 15f) * Clamp01(t * 500f));
 
-        public static float[] Hit()
-        {
-            return Wave(0.35f, 0.5f, t => ((Sine(160f, t) * MathF.Exp(-t * 30f)) + (Bell(1174.66f, t, 14f) * 0.5f)) * Clamp01(t * 2000f));
-        }
+        public static float[] Hit() => Wave(
+            0.12f,
+            0.24f,
+            t => ((Sine(110f, t) * 0.7f) + (Sine(220f, t) * 0.3f)) * MathF.Exp(-t * 36f) * Clamp01(t * 500f));
 
-        public static float[] Hurt()
-        {
-            Random random = new(11);
-            SweepFilter filter = new();
-            return Wave(0.4f, 0.55f, t =>
-            {
-                float thump = Sine(Lerp(110f, 60f, t / 0.4f), t) * MathF.Exp(-t * 9f);
-                float grit = filter.Next(Noise(random), 600f) * MathF.Exp(-t * 18f);
-                return (thump + (grit * 0.6f)) * Clamp01(t * 1500f);
-            });
-        }
+        public static float[] Hurt() => Wave(
+            0.3f,
+            0.25f,
+            t => ((Sine(220f, t) * 0.65f) + (Sine(164.81f, t) * 0.35f)) * MathF.Exp(-t * 9f) * Clamp01(t * 200f));
 
         public static float[] Charge()
         {
@@ -318,15 +292,6 @@ namespace GameHub.Common.Editor
                 }
             }
 
-            return Normalize(samples, 0.5f);
-        }
-
-        public static float[] SurvivorMusic()
-        {
-            float[] samples = new float[Count(MusicSeconds)];
-            AddPad(samples, SurvivorChords, PadDetune, 0.14f, 0.08f);
-            AddPulse(samples, SurvivorBass, 120f, 0.25f);
-            AddAir(samples, 0.04f, 29);
             return Normalize(samples, 0.5f);
         }
 

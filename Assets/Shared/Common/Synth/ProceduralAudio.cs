@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Text;
 
-namespace GameHub.Common.Editor
+namespace GameHub.Common.Synth
 {
     public static class ProceduralAudio
     {
