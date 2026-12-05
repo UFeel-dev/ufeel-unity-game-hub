@@ -9,20 +9,19 @@ namespace GameHub.Survivor
         private const float GridSpacing = 128f;
         private const float EdgeMargin = 40f;
 
-        private readonly SurvivorRect bounds;
         private readonly int seed;
         private readonly int decorations;
         private readonly float clearRadius;
 
         public SurvivorArenaChunk(SurvivorRect area, int decorationSeed, int decorationCount, float sanctuaryRadius)
         {
-            bounds = area;
+            Bounds = area;
             seed = decorationSeed;
             decorations = decorationCount;
             clearRadius = sanctuaryRadius;
         }
 
-        public SurvivorRect Bounds => bounds;
+        public SurvivorRect Bounds { get; }
 
         public void Draw(ISurvivorCanvas canvas, SurvivorArenaTheme theme)
         {
@@ -33,13 +32,13 @@ namespace GameHub.Survivor
         private void DrawGrid(ISurvivorCanvas canvas, SurvivorArenaTheme theme)
         {
             const float extent = SurvivorArena.WorldExtent;
-            float firstX = -extent + (MathF.Ceiling((bounds.Position.X + extent) / GridSpacing) * GridSpacing);
-            float firstY = -extent + (MathF.Ceiling((bounds.Position.Y + extent) / GridSpacing) * GridSpacing);
-            for (float x = firstX; x < bounds.End.X; x += GridSpacing)
-                canvas.Line(new Vector2(x, bounds.Position.Y), new Vector2(x, bounds.End.Y), theme.Grid, 1f);
+            float firstX = -extent + (MathF.Ceiling((Bounds.Position.X + extent) / GridSpacing) * GridSpacing);
+            float firstY = -extent + (MathF.Ceiling((Bounds.Position.Y + extent) / GridSpacing) * GridSpacing);
+            for (float x = firstX; x < Bounds.End.X; x += GridSpacing)
+                canvas.Line(new Vector2(x, Bounds.Position.Y), new Vector2(x, Bounds.End.Y), theme.Grid, 1f);
 
-            for (float y = firstY; y < bounds.End.Y; y += GridSpacing)
-                canvas.Line(new Vector2(bounds.Position.X, y), new Vector2(bounds.End.X, y), theme.Grid, 1f);
+            for (float y = firstY; y < Bounds.End.Y; y += GridSpacing)
+                canvas.Line(new Vector2(Bounds.Position.X, y), new Vector2(Bounds.End.X, y), theme.Grid, 1f);
         }
 
         private void DrawDecorations(ISurvivorCanvas canvas, SurvivorArenaTheme theme)
@@ -48,7 +47,7 @@ namespace GameHub.Survivor
             const float limit = SurvivorArena.WorldExtent - EdgeMargin;
             for (int i = 0; i < decorations; i++)
             {
-                Vector2 position = bounds.Position + new Vector2(random.Value() * bounds.Size.X, random.Value() * bounds.Size.Y);
+                Vector2 position = Bounds.Position + new Vector2(random.Value() * Bounds.Size.X, random.Value() * Bounds.Size.Y);
                 if (position.LengthSquared() < clearRadius * clearRadius || Math.Abs(position.X) > limit || Math.Abs(position.Y) > limit)
                     continue;
 

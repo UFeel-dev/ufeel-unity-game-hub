@@ -275,7 +275,7 @@ namespace GameHub.Survivor
             foreach (string pair in text.Split(',', StringSplitOptions.RemoveEmptyEntries))
             {
                 int separator = pair.LastIndexOf(':');
-                if (separator > 0 && int.TryParse(pair.Substring(separator + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out int count))
+                if (separator > 0 && int.TryParse(pair.AsSpan(separator + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out int count))
                     counts[pair.Substring(0, separator)] = Math.Max(0, count);
             }
         }

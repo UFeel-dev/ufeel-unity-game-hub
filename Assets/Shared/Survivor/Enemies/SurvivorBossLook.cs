@@ -32,6 +32,11 @@ namespace GameHub.Survivor
             Time = owner.World.Random.Value() * 10f;
         }
 
+        internal void Pose(SurvivorEnemyBase owner)
+        {
+            Owner = owner;
+        }
+
         internal void Tick(float deltaTime)
         {
             Time += deltaTime;

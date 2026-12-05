@@ -22,7 +22,7 @@ namespace GameHub.Survivor
 
         void Polyline(ReadOnlySpan<Vector2> points, Rgba color, float width = -1f, bool antialiased = false);
 
-        void Line(Vector2 from, Vector2 to, Rgba color, float width = -1f, bool antialiased = false);
+        void Line(Vector2 origin, Vector2 target, Rgba color, float width = -1f, bool antialiased = false);
 
         void Circle(Vector2 center, float radius, Rgba color, bool filled = true, float width = -1f, bool antialiased = false);
 

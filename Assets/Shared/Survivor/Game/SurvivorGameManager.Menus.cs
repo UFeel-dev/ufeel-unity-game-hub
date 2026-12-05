@@ -171,7 +171,7 @@ namespace GameHub.Survivor
                 unlocked);
         }
 
-        private string RequiredStageName(SurvivorStageDefinition candidate)
+        private static string RequiredStageName(SurvivorStageDefinition candidate)
         {
             foreach (SurvivorStageDefinition other in SurvivorStages.All)
             {

@@ -35,7 +35,9 @@ namespace GameHub.Common
 
         public static bool operator !=(Rgba left, Rgba right) => !left.Equals(right);
 
-        public static Rgba operator *(Rgba left, Rgba right) => new(left.R * right.R, left.G * right.G, left.B * right.B, left.A * right.A);
+        public static Rgba operator *(Rgba left, Rgba right) => Multiply(left, right);
+
+        public static Rgba Multiply(Rgba left, Rgba right) => new(left.R * right.R, left.G * right.G, left.B * right.B, left.A * right.A);
 
         public Rgba WithAlpha(float alpha) => new(R, G, B, alpha);
 

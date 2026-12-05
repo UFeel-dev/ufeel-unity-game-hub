@@ -21,17 +21,13 @@ namespace GameHub.Survivor
 
         public void Tick(float deltaTime)
         {
-            if (deltaTime < 0f)
-                throw new ArgumentOutOfRangeException(nameof(deltaTime));
-
+            SurvivorGuard.NonNegative(deltaTime, nameof(deltaTime));
             SurvivalTime += deltaTime;
         }
 
         public void RegisterEnemyDefeated(float multiplier)
         {
-            if (multiplier < 1f)
-                throw new ArgumentOutOfRangeException(nameof(multiplier));
-
+            SurvivorGuard.AtLeast(multiplier, 1f, nameof(multiplier));
             EnemiesDefeated++;
             Score = checked(Score + (int)MathF.Round(PointsPerKill * multiplier));
         }

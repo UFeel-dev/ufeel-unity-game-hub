@@ -81,6 +81,56 @@ public class SurvivorCatalogTests
             Assert.NotSame(entity.Visual, ((SurvivorEntity)second).Visual);
     }
 
+    [Theory]
+    [MemberData(nameof(SceneNames))]
+    public void ScenePolygonsAreSimple(string name)
+    {
+        var entity = (SurvivorEntity)typeof(SurvivorScenes).GetMethod(name)!.Invoke(null, null)!;
+        foreach (SurvivorPart part in Parts(entity.Visual))
+        {
+            if (part.Shape is SurvivorPolygonShape polygon)
+                Assert.True(IsSimple(polygon.Points), $"{name}/{part.Name} crosses itself");
+        }
+    }
+
+    private static IEnumerable<SurvivorPart> Parts(SurvivorPart? root)
+    {
+        if (root == null)
+            yield break;
+
+        yield return root;
+        foreach (SurvivorPart child in root.Children)
+        {
+            foreach (SurvivorPart part in Parts(child))
+                yield return part;
+        }
+    }
+
+    private static bool IsSimple(IReadOnlyList<System.Numerics.Vector2> points)
+    {
+        int count = points.Count;
+        for (int i = 0; i < count; i++)
+        {
+            for (int j = i + 2; j < count; j++)
+            {
+                if (i == 0 && j == count - 1)
+                    continue;
+
+                if (Cross(points[i], points[(i + 1) % count], points[j], points[(j + 1) % count]))
+                    return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool Cross(System.Numerics.Vector2 a, System.Numerics.Vector2 b, System.Numerics.Vector2 c, System.Numerics.Vector2 d)
+    {
+        float Side(System.Numerics.Vector2 p, System.Numerics.Vector2 q, System.Numerics.Vector2 r) => ((q.X - p.X) * (r.Y - p.Y)) - ((q.Y - p.Y) * (r.X - p.X));
+        float d1 = Side(c, d, a), d2 = Side(c, d, b), d3 = Side(a, b, c), d4 = Side(a, b, d);
+        return ((d1 > 0f && d2 < 0f) || (d1 < 0f && d2 > 0f)) && ((d3 > 0f && d4 < 0f) || (d3 < 0f && d4 > 0f));
+    }
+
     private static void AssertUnique(IEnumerable<string> ids)
     {
         List<string> list = ids.ToList();

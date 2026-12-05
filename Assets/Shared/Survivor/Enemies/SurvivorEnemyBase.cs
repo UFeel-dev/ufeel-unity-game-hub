@@ -182,6 +182,15 @@ namespace GameHub.Survivor
                 canvas.Arc(Vector2.Zero, StatusRingRadius + EliteRingGap, 0f, SurvivorMath.Tau, 40, SurvivorElites.Color(modifier), EliteRingWidth, true);
         }
 
+        internal void DrawLookStill(ISurvivorCanvas canvas)
+        {
+            if (Look == null)
+                return;
+
+            Look.Pose(this);
+            Look.Draw(canvas);
+        }
+
         public void ApplyStatus(SurvivorStatus status, float durationScale = 1f, float damageMultiplier = 1f, string? source = null)
         {
             SurvivorEnemyTier tier = StatusTier;

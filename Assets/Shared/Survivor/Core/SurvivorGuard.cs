@@ -16,10 +16,15 @@ namespace GameHub.Survivor
                 throw new ArgumentOutOfRangeException(name, value, "must not be negative");
         }
 
+        public static void AtLeast(float value, float minimum, string name)
+        {
+            if (!(value >= minimum))
+                throw new ArgumentOutOfRangeException(name, value, $"must be at least {minimum}");
+        }
+
         public static void NotNull(object? value, string name)
         {
-            if (value == null)
-                throw new ArgumentNullException(name);
+            _ = value ?? throw new ArgumentNullException(name);
         }
     }
 }

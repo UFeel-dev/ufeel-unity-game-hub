@@ -95,7 +95,6 @@ namespace GameHub.Survivor
             {
                 orbs.Add(new Orb { Position = position, Amount = amount, Rotation = World.Random.Angle() });
             }
-
         }
 
         public void AttractAll()

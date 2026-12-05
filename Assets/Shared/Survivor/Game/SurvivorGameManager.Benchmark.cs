@@ -79,7 +79,7 @@ namespace GameHub.Survivor
                 HubServices.Log.Info(FormattableString.Invariant($"Survivor benchmark: boss {(IsBossFight ? $"phase {boss.Phase + 1}" : "defeated")} at {benchmarkElapsed:0.0} s"));
             }
 
-            int missing = BenchmarkEnemies - (World.Enemies.Count);
+            int missing = BenchmarkEnemies - World.Enemies.Count;
             if (missing > 0)
                 spawnDirector.SpawnMixed(Math.Min(missing, BenchmarkSpawnsPerFrame));
 

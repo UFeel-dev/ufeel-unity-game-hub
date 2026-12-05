@@ -58,7 +58,6 @@ namespace GameHub.Survivor
             {
                 manager.CollectPickup(kind, Position);
                 Remove();
-                return;
             }
         }
 

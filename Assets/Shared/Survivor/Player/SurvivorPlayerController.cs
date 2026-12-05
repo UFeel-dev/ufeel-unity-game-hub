@@ -110,7 +110,8 @@ namespace GameHub.Survivor
             if (IsMovementOverridden)
                 return;
 
-            Vector2 movement = new(KeyAxis(KeyAction.MoveLeft, MenuKey.Left, KeyAction.MoveRight, MenuKey.Right),
+            Vector2 movement = new(
+                KeyAxis(KeyAction.MoveLeft, MenuKey.Left, KeyAction.MoveRight, MenuKey.Right),
                 KeyAxis(KeyAction.MoveForward, MenuKey.Up, KeyAction.MoveBack, MenuKey.Down));
             if (SimulatedMovement is Vector2 simulated)
                 movement = simulated;
@@ -191,10 +192,10 @@ namespace GameHub.Survivor
             IHubKeys keys = HubServices.Keys;
             float axis = 0f;
             if (keys.Held(positive) || keys.Held(positiveKey))
-                axis += 1f;
+                axis++;
 
             if (keys.Held(negative) || keys.Held(negativeKey))
-                axis -= 1f;
+                axis--;
 
             return axis;
         }

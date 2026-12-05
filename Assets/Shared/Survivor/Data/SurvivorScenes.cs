@@ -5,6 +5,152 @@ namespace GameHub.Survivor
 {
     public static class SurvivorScenes
     {
+        private static readonly SurvivorEmitter BlackHoleSuction = new SurvivorEmitter
+        {
+            Amount = 70,
+            Lifetime = 0.7f,
+            Additive = true,
+            EmissionShape = SurvivorEmissionShape.Ring,
+            EmissionRadius = 170f,
+            Gravity = new Vector2(0f, 0f),
+            RadialAccelMin = -420f,
+            RadialAccelMax = -300f,
+            TangentialAccelMin = 80f,
+            TangentialAccelMax = 140f,
+            ScaleMin = 0.06f,
+            ScaleMax = 0.12f,
+            RampOffsets = new[] { 0f, 0.3f, 1f },
+            RampColors = new[] { new Rgba(0.8f, 0.6f, 1f, 0f), new Rgba(0.8f, 0.6f, 1f, 0.9f), new Rgba(0.4f, 0.1f, 0.8f, 0f) },
+        };
+
+        private static readonly SurvivorEmitter BlizzardSnow = new SurvivorEmitter
+        {
+            Amount = 80,
+            Lifetime = 1.4f,
+            Additive = true,
+            EmissionShape = SurvivorEmissionShape.Disk,
+            EmissionRadius = 150f,
+            Direction = new Vector2(0.35f, 1f),
+            SpreadDegrees = 12f,
+            Gravity = new Vector2(0f, 30f),
+            VelocityMin = 40f,
+            VelocityMax = 80f,
+            ScaleMin = 0.05f,
+            ScaleMax = 0.12f,
+            RampOffsets = new[] { 0f, 0.2f, 1f },
+            RampColors = new[] { new Rgba(1f, 1f, 1f, 0f), new Rgba(0.95f, 0.98f, 1f, 0.9f), new Rgba(0.8f, 0.9f, 1f, 0f) },
+        };
+
+        private static readonly SurvivorEmitter DecoyShimmer = new SurvivorEmitter
+        {
+            Amount = 14,
+            Lifetime = 0.8f,
+            Additive = true,
+            EmissionShape = SurvivorEmissionShape.Disk,
+            EmissionRadius = 14f,
+            Direction = new Vector2(0f, -1f),
+            SpreadDegrees = 20f,
+            Gravity = new Vector2(0f, -30f),
+            VelocityMin = 10f,
+            VelocityMax = 30f,
+            ScaleMin = 0.06f,
+            ScaleMax = 0.12f,
+            RampOffsets = new[] { 0f, 0.3f, 1f },
+            RampColors = new[] { new Rgba(0.5f, 1f, 0.9f, 0f), new Rgba(0.5f, 1f, 0.9f, 0.8f), new Rgba(0.4f, 0.8f, 1f, 0f) },
+        };
+
+        private static readonly SurvivorEmitter FireballEmbers = new SurvivorEmitter
+        {
+            Amount = 32,
+            Lifetime = 0.45f,
+            Additive = true,
+            EmissionShape = SurvivorEmissionShape.Disk,
+            EmissionRadius = 6f,
+            Direction = new Vector2(-1f, 0f),
+            SpreadDegrees = 25f,
+            Gravity = new Vector2(0f, 0f),
+            VelocityMin = 20f,
+            VelocityMax = 60f,
+            ScaleMin = 0.12f,
+            ScaleMax = 0.22f,
+            RampOffsets = new[] { 0f, 0.4f, 1f },
+            RampColors = new[] { new Rgba(1f, 0.95f, 0.6f), new Rgba(1f, 0.5f, 0.12f, 0.8f), new Rgba(0.6f, 0.1f, 0.05f, 0f) },
+        };
+
+        private static readonly SurvivorEmitter ShadowTrailWisps = new SurvivorEmitter
+        {
+            Amount = 10,
+            Lifetime = 0.8f,
+            Additive = false,
+            EmissionShape = SurvivorEmissionShape.Disk,
+            EmissionRadius = 22f,
+            Direction = new Vector2(0f, -1f),
+            SpreadDegrees = 25f,
+            Gravity = new Vector2(0f, -30f),
+            VelocityMin = 10f,
+            VelocityMax = 25f,
+            ScaleMin = 0.12f,
+            ScaleMax = 0.24f,
+            RampOffsets = new[] { 0f, 1f },
+            RampColors = new[] { new Rgba(0.45f, 0.25f, 0.7f, 0.8f), new Rgba(0.1f, 0.02f, 0.2f, 0f) },
+        };
+
+        private static readonly SurvivorEmitter ShockwaveDebris = new SurvivorEmitter
+        {
+            Amount = 28,
+            Lifetime = 0.5f,
+            OneShot = true,
+            Additive = false,
+            EmissionShape = SurvivorEmissionShape.Disk,
+            EmissionRadius = 20f,
+            SpreadDegrees = 180f,
+            Gravity = new Vector2(0f, 0f),
+            VelocityMin = 160f,
+            VelocityMax = 280f,
+            DampingMin = 300f,
+            DampingMax = 400f,
+            ScaleMin = 0.1f,
+            ScaleMax = 0.2f,
+            RampOffsets = new[] { 0f, 1f },
+            RampColors = new[] { new Rgba(0.85f, 0.75f, 0.5f), new Rgba(0.6f, 0.5f, 0.3f, 0f) },
+        };
+
+        private static readonly SurvivorEmitter ToxicCloudBubbles = new SurvivorEmitter
+        {
+            Amount = 40,
+            Lifetime = 1.4f,
+            Additive = false,
+            EmissionShape = SurvivorEmissionShape.Disk,
+            EmissionRadius = 100f,
+            Direction = new Vector2(0f, -1f),
+            SpreadDegrees = 30f,
+            Gravity = new Vector2(0f, -20f),
+            VelocityMin = 5f,
+            VelocityMax = 20f,
+            ScaleMin = 0.1f,
+            ScaleMax = 0.28f,
+            RampOffsets = new[] { 0f, 0.3f, 1f },
+            RampColors = new[] { new Rgba(0.6f, 1f, 0.4f, 0f), new Rgba(0.6f, 1f, 0.4f, 0.7f), new Rgba(0.4f, 0.8f, 0.2f, 0f) },
+        };
+
+        private static readonly SurvivorEmitter WhirlwindGusts = new SurvivorEmitter
+        {
+            Amount = 36,
+            Lifetime = 0.5f,
+            Additive = true,
+            EmissionShape = SurvivorEmissionShape.Ring,
+            EmissionRadius = 95f,
+            Gravity = new Vector2(0f, 0f),
+            VelocityMin = 0f,
+            VelocityMax = 10f,
+            TangentialAccelMin = 260f,
+            TangentialAccelMax = 320f,
+            ScaleMin = 0.08f,
+            ScaleMax = 0.16f,
+            RampOffsets = new[] { 0f, 1f },
+            RampColors = new[] { new Rgba(0.9f, 0.95f, 1f, 0.8f), new Rgba(0.7f, 0.85f, 1f, 0f) },
+        };
+
         public static Bat Bat() => new Bat
         {
             ExperienceReward = 1,
@@ -261,7 +407,17 @@ namespace GameHub.Survivor
                     },
                     new SurvivorPart("Eyes")
                     {
-                        Shape = new SurvivorPolygonShape(new[] { new Vector2(-6f, -4f), new Vector2(-2f, -4f), new Vector2(-4f, -1f), new Vector2(2f, -4f), new Vector2(6f, -4f), new Vector2(4f, -1f) }, new Rgba(0.45f, 1f, 0.5f)),
+                        Children =
+                        {
+                            new SurvivorPart("LeftEye")
+                            {
+                                Shape = new SurvivorPolygonShape(new[] { new Vector2(-6f, -4f), new Vector2(-2f, -4f), new Vector2(-4f, -1f) }, new Rgba(0.45f, 1f, 0.5f)),
+                            },
+                            new SurvivorPart("RightEye")
+                            {
+                                Shape = new SurvivorPolygonShape(new[] { new Vector2(2f, -4f), new Vector2(6f, -4f), new Vector2(4f, -1f) }, new Rgba(0.45f, 1f, 0.5f)),
+                            },
+                        },
                     },
                 },
             },
@@ -602,26 +758,7 @@ namespace GameHub.Survivor
                             },
                         },
                     },
-                    new SurvivorPart("Suction")
-                    {
-                        Shape = new SurvivorEmitterShape(new SurvivorEmitter
-                        {
-                            Amount = 70,
-                            Lifetime = 0.7f,
-                            Additive = true,
-                            EmissionShape = SurvivorEmissionShape.Ring,
-                            EmissionRadius = 170f,
-                            Gravity = new Vector2(0f, 0f),
-                            RadialAccelMin = -420f,
-                            RadialAccelMax = -300f,
-                            TangentialAccelMin = 80f,
-                            TangentialAccelMax = 140f,
-                            ScaleMin = 0.06f,
-                            ScaleMax = 0.12f,
-                            RampOffsets = new[] { 0f, 0.3f, 1f },
-                            RampColors = new[] { new Rgba(0.8f, 0.6f, 1f, 0f), new Rgba(0.8f, 0.6f, 1f, 0.9f), new Rgba(0.4f, 0.1f, 0.8f, 0f) },
-                        }),
-                    },
+                    new SurvivorPart("Suction") { Shape = new SurvivorEmitterShape(BlackHoleSuction) },
                     new SurvivorPart("Glow")
                     {
                         Scale = new Vector2(1.09375f, 1.09375f),
@@ -686,26 +823,7 @@ namespace GameHub.Survivor
                             },
                         },
                     },
-                    new SurvivorPart("Snow")
-                    {
-                        Shape = new SurvivorEmitterShape(new SurvivorEmitter
-                        {
-                            Amount = 80,
-                            Lifetime = 1.4f,
-                            Additive = true,
-                            EmissionShape = SurvivorEmissionShape.Disk,
-                            EmissionRadius = 150f,
-                            Direction = new Vector2(0.35f, 1f),
-                            SpreadDegrees = 12f,
-                            Gravity = new Vector2(0f, 30f),
-                            VelocityMin = 40f,
-                            VelocityMax = 80f,
-                            ScaleMin = 0.05f,
-                            ScaleMax = 0.12f,
-                            RampOffsets = new[] { 0f, 0.2f, 1f },
-                            RampColors = new[] { new Rgba(1f, 1f, 1f, 0f), new Rgba(0.95f, 0.98f, 1f, 0.9f), new Rgba(0.8f, 0.9f, 1f, 0f) },
-                        }),
-                    },
+                    new SurvivorPart("Snow") { Shape = new SurvivorEmitterShape(BlizzardSnow) },
                 },
             },
         };
@@ -786,26 +904,7 @@ namespace GameHub.Survivor
             {
                 Children =
                 {
-                    new SurvivorPart("Shimmer")
-                    {
-                        Shape = new SurvivorEmitterShape(new SurvivorEmitter
-                        {
-                            Amount = 14,
-                            Lifetime = 0.8f,
-                            Additive = true,
-                            EmissionShape = SurvivorEmissionShape.Disk,
-                            EmissionRadius = 14f,
-                            Direction = new Vector2(0f, -1f),
-                            SpreadDegrees = 20f,
-                            Gravity = new Vector2(0f, -30f),
-                            VelocityMin = 10f,
-                            VelocityMax = 30f,
-                            ScaleMin = 0.06f,
-                            ScaleMax = 0.12f,
-                            RampOffsets = new[] { 0f, 0.3f, 1f },
-                            RampColors = new[] { new Rgba(0.5f, 1f, 0.9f, 0f), new Rgba(0.5f, 1f, 0.9f, 0.8f), new Rgba(0.4f, 0.8f, 1f, 0f) },
-                        }),
-                    },
+                    new SurvivorPart("Shimmer") { Shape = new SurvivorEmitterShape(DecoyShimmer) },
                     new SurvivorPart("Glow")
                     {
                         Scale = new Vector2(0.53125f, 0.53125f),
@@ -876,26 +975,7 @@ namespace GameHub.Survivor
             {
                 Children =
                 {
-                    new SurvivorPart("Embers")
-                    {
-                        Shape = new SurvivorEmitterShape(new SurvivorEmitter
-                        {
-                            Amount = 32,
-                            Lifetime = 0.45f,
-                            Additive = true,
-                            EmissionShape = SurvivorEmissionShape.Disk,
-                            EmissionRadius = 6f,
-                            Direction = new Vector2(-1f, 0f),
-                            SpreadDegrees = 25f,
-                            Gravity = new Vector2(0f, 0f),
-                            VelocityMin = 20f,
-                            VelocityMax = 60f,
-                            ScaleMin = 0.12f,
-                            ScaleMax = 0.22f,
-                            RampOffsets = new[] { 0f, 0.4f, 1f },
-                            RampColors = new[] { new Rgba(1f, 0.95f, 0.6f), new Rgba(1f, 0.5f, 0.12f, 0.8f), new Rgba(0.6f, 0.1f, 0.05f, 0f) },
-                        }),
-                    },
+                    new SurvivorPart("Embers") { Shape = new SurvivorEmitterShape(FireballEmbers) },
                     new SurvivorPart("Glow")
                     {
                         Scale = new Vector2(0.40625f, 0.40625f),
@@ -998,26 +1078,7 @@ namespace GameHub.Survivor
                     {
                         Shape = new SurvivorPolygonShape(new[] { new Vector2(30f, 0f), new Vector2(28.5f, 9.3f), new Vector2(24.3f, 17.6f), new Vector2(17.6f, 24.3f), new Vector2(9.3f, 28.5f), new Vector2(0f, 30f), new Vector2(-9.3f, 28.5f), new Vector2(-17.6f, 24.3f), new Vector2(-24.3f, 17.6f), new Vector2(-28.5f, 9.3f), new Vector2(-30f, 0f), new Vector2(-28.5f, -9.3f), new Vector2(-24.3f, -17.6f), new Vector2(-17.6f, -24.3f), new Vector2(-9.3f, -28.5f), new Vector2(0f, -30f), new Vector2(9.3f, -28.5f), new Vector2(17.6f, -24.3f), new Vector2(24.3f, -17.6f), new Vector2(28.5f, -9.3f) }, new Rgba(0.2f, 0.08f, 0.35f, 0.45f)),
                     },
-                    new SurvivorPart("Wisps")
-                    {
-                        Shape = new SurvivorEmitterShape(new SurvivorEmitter
-                        {
-                            Amount = 10,
-                            Lifetime = 0.8f,
-                            Additive = false,
-                            EmissionShape = SurvivorEmissionShape.Disk,
-                            EmissionRadius = 22f,
-                            Direction = new Vector2(0f, -1f),
-                            SpreadDegrees = 25f,
-                            Gravity = new Vector2(0f, -30f),
-                            VelocityMin = 10f,
-                            VelocityMax = 25f,
-                            ScaleMin = 0.12f,
-                            ScaleMax = 0.24f,
-                            RampOffsets = new[] { 0f, 1f },
-                            RampColors = new[] { new Rgba(0.45f, 0.25f, 0.7f, 0.8f), new Rgba(0.1f, 0.02f, 0.2f, 0f) },
-                        }),
-                    },
+                    new SurvivorPart("Wisps") { Shape = new SurvivorEmitterShape(ShadowTrailWisps) },
                 },
             },
         };
@@ -1067,28 +1128,7 @@ namespace GameHub.Survivor
                     {
                         Shape = new SurvivorLineShape(new[] { new Vector2(0f, 0f), new Vector2(7.1f, -17.8f), new Vector2(17.8f, -41.2f), new Vector2(31.4f, -57.3f), new Vector2(34.9f, -85.2f), new Vector2(60.7f, -97.1f), new Vector2(86.2f, -112.1f) }, new Rgba(0.4f, 0.3f, 0.15f, 0.85f), 3f, false),
                     },
-                    new SurvivorPart("Debris")
-                    {
-                        Shape = new SurvivorEmitterShape(new SurvivorEmitter
-                        {
-                            Amount = 28,
-                            Lifetime = 0.5f,
-                            OneShot = true,
-                            Additive = false,
-                            EmissionShape = SurvivorEmissionShape.Disk,
-                            EmissionRadius = 20f,
-                            SpreadDegrees = 180f,
-                            Gravity = new Vector2(0f, 0f),
-                            VelocityMin = 160f,
-                            VelocityMax = 280f,
-                            DampingMin = 300f,
-                            DampingMax = 400f,
-                            ScaleMin = 0.1f,
-                            ScaleMax = 0.2f,
-                            RampOffsets = new[] { 0f, 1f },
-                            RampColors = new[] { new Rgba(0.85f, 0.75f, 0.5f), new Rgba(0.6f, 0.5f, 0.3f, 0f) },
-                        }),
-                    },
+                    new SurvivorPart("Debris") { Shape = new SurvivorEmitterShape(ShockwaveDebris) },
                 },
             },
         };
@@ -1260,26 +1300,7 @@ namespace GameHub.Survivor
                             },
                         },
                     },
-                    new SurvivorPart("Bubbles")
-                    {
-                        Shape = new SurvivorEmitterShape(new SurvivorEmitter
-                        {
-                            Amount = 40,
-                            Lifetime = 1.4f,
-                            Additive = false,
-                            EmissionShape = SurvivorEmissionShape.Disk,
-                            EmissionRadius = 100f,
-                            Direction = new Vector2(0f, -1f),
-                            SpreadDegrees = 30f,
-                            Gravity = new Vector2(0f, -20f),
-                            VelocityMin = 5f,
-                            VelocityMax = 20f,
-                            ScaleMin = 0.1f,
-                            ScaleMax = 0.28f,
-                            RampOffsets = new[] { 0f, 0.3f, 1f },
-                            RampColors = new[] { new Rgba(0.6f, 1f, 0.4f, 0f), new Rgba(0.6f, 1f, 0.4f, 0.7f), new Rgba(0.4f, 0.8f, 0.2f, 0f) },
-                        }),
-                    },
+                    new SurvivorPart("Bubbles") { Shape = new SurvivorEmitterShape(ToxicCloudBubbles) },
                 },
             },
         };
@@ -1318,26 +1339,7 @@ namespace GameHub.Survivor
                     {
                         Shape = new SurvivorLineShape(new[] { new Vector2(110f, 0f), new Vector2(108.6f, 17.2f), new Vector2(104.6f, 34f), new Vector2(98f, 49.9f), new Vector2(89f, 64.7f), new Vector2(77.8f, 77.8f), new Vector2(64.7f, 89f), new Vector2(49.9f, 98f), new Vector2(34f, 104.6f), new Vector2(17.2f, 108.6f), new Vector2(0f, 110f), new Vector2(-17.2f, 108.6f), new Vector2(-34f, 104.6f), new Vector2(-49.9f, 98f), new Vector2(-64.7f, 89f), new Vector2(-77.8f, 77.8f), new Vector2(-89f, 64.7f), new Vector2(-98f, 49.9f), new Vector2(-104.6f, 34f), new Vector2(-108.6f, 17.2f), new Vector2(-110f, 0f), new Vector2(-108.6f, -17.2f), new Vector2(-104.6f, -34f), new Vector2(-98f, -49.9f), new Vector2(-89f, -64.7f), new Vector2(-77.8f, -77.8f), new Vector2(-64.7f, -89f), new Vector2(-49.9f, -98f), new Vector2(-34f, -104.6f), new Vector2(-17.2f, -108.6f), new Vector2(0f, -110f), new Vector2(17.2f, -108.6f), new Vector2(34f, -104.6f), new Vector2(49.9f, -98f), new Vector2(64.7f, -89f), new Vector2(77.8f, -77.8f), new Vector2(89f, -64.7f), new Vector2(98f, -49.9f), new Vector2(104.6f, -34f), new Vector2(108.6f, -17.2f) }, new Rgba(0.85f, 0.92f, 1f, 0.6f), 2f, true),
                     },
-                    new SurvivorPart("Gusts")
-                    {
-                        Shape = new SurvivorEmitterShape(new SurvivorEmitter
-                        {
-                            Amount = 36,
-                            Lifetime = 0.5f,
-                            Additive = true,
-                            EmissionShape = SurvivorEmissionShape.Ring,
-                            EmissionRadius = 95f,
-                            Gravity = new Vector2(0f, 0f),
-                            VelocityMin = 0f,
-                            VelocityMax = 10f,
-                            TangentialAccelMin = 260f,
-                            TangentialAccelMax = 320f,
-                            ScaleMin = 0.08f,
-                            ScaleMax = 0.16f,
-                            RampOffsets = new[] { 0f, 1f },
-                            RampColors = new[] { new Rgba(0.9f, 0.95f, 1f, 0.8f), new Rgba(0.7f, 0.85f, 1f, 0f) },
-                        }),
-                    },
+                    new SurvivorPart("Gusts") { Shape = new SurvivorEmitterShape(WhirlwindGusts) },
                 },
             },
         };
