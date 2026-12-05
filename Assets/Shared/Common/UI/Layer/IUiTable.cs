@@ -26,7 +26,7 @@ namespace GameHub.Common
 
         void SelectRow(int index);
 
-        TableEvent HandleInput(float deltaTime, IPointer mouse);
+        TableEvent HandleInput(float deltaTime, IUiPointer mouse);
 
         void Tick(float deltaTime);
     }

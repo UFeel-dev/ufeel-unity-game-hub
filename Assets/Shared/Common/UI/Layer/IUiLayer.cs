@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Numerics;
 
 namespace GameHub.Common
@@ -20,12 +19,6 @@ namespace GameHub.Common
         IUiText Text(UiRect rect, float size, bool bold, TextAlign align, Rgba color, IUiNode? parent = null);
 
         IUiIcon Icon(UiRect rect, UiIcon icon, Rgba color, IUiNode? parent = null);
-
-        IUiTable Table(UiRect rect, IReadOnlyList<TableColumn> columns, float rowHeight, bool showHeader = true, IUiNode? parent = null);
-
-        IUiChipGrid ChipGrid(UiRect rect, IReadOnlyList<ChipSection> sections, int columns, float chipHeight = 38f, IUiNode? parent = null);
-
-        IUiButton Button(string text, float fontSize = UiType.Tiny, IUiNode? parent = null);
 
         IUiMenuList MenuList(UiRect rect, int visibleRows, float rowHeight, float labelSize);
 

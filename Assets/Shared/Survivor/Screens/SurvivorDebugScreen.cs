@@ -145,7 +145,7 @@ namespace GameHub.Survivor
 
         private static string OnOff(bool value) => value ? "On" : "Off";
 
-        private bool HandleGrid(float deltaTime, IPointer mouse)
+        private bool HandleGrid(float deltaTime, IUiPointer mouse)
         {
             TableEvent result = grid!.HandleInput(deltaTime, mouse);
             switch (result.Action)
@@ -173,7 +173,7 @@ namespace GameHub.Survivor
             }
         }
 
-        private int? HandleTable(float deltaTime, IPointer mouse)
+        private int? HandleTable(float deltaTime, IUiPointer mouse)
         {
             TableEvent result = table!.HandleInput(deltaTime, mouse);
             if (result.Action == TableAction.None)

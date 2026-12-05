@@ -10,6 +10,10 @@ namespace GameHub.Common
 
         bool Wrap { get; set; }
 
+        bool Bold { get; set; }
+
+        TextAlign Align { get; set; }
+
         float FontSize { get; set; }
 
         int Outline { get; set; }

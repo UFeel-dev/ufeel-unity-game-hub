@@ -88,7 +88,7 @@ namespace GameHub.Survivor
             return rows;
         }
 
-        public void Tick(float deltaTime, IPointer mouse)
+        public void Tick(float deltaTime, IUiPointer mouse)
         {
             statsTable.HandleInput(deltaTime, mouse);
             spellTable.HandleInput(deltaTime, mouse);

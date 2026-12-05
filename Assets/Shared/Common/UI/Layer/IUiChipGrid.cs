@@ -10,7 +10,7 @@ namespace GameHub.Common
 
         int? Marked { get; set; }
 
-        TableEvent HandleInput(float deltaTime, IPointer mouse);
+        TableEvent HandleInput(float deltaTime, IUiPointer mouse);
 
         void Paint();
 

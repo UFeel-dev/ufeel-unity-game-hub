@@ -6,6 +6,8 @@ namespace GameHub.Common
     {
         Vector2 Screen { get; }
 
+        bool CursorVisible { get; }
+
         void Tick();
 
         bool IsOver(IUiNode node);

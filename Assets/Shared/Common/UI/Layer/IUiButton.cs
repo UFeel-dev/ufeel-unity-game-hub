@@ -12,10 +12,10 @@ namespace GameHub.Common
 
         float PreferredWidth(float padding = 12f);
 
-        bool IsHovered(IPointer mouse);
+        bool IsHovered(IUiPointer mouse);
 
-        bool Clicked(IPointer mouse);
+        bool Clicked(IUiPointer mouse);
 
-        void Tick(float deltaTime, IPointer? mouse);
+        void Tick(float deltaTime, IUiPointer? mouse);
     }
 }
