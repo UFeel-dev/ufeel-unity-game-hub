@@ -72,6 +72,8 @@ namespace GameHub.Platform
 
         event Action? MicrophonesChanged;
 
+        event Action? SpeechLanguageChanged;
+
         FeatureTiming Timing(DetectionType feature);
 
         void CorrectEyeTrackingDrift(float x, float y);
@@ -103,6 +105,10 @@ namespace GameHub.Platform
         void ClearSpeechUtterances();
 
         void SetSpeechEndpointer(SpeechEndpointer endpointer);
+
+        void SetSpeechVocabulary(IReadOnlyList<string> phrases);
+
+        void ClearSpeechVocabulary();
 
         /// <summary>Expects a lowercase word.</summary>
         Task<bool> IsSpeechWordKnownAsync(string word);

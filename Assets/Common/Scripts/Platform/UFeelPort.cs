@@ -74,6 +74,12 @@ namespace GameHub.Common
             remove => UFeelAPI.SpeechToText.MicrophonesChanged -= value;
         }
 
+        public event Action? SpeechLanguageChanged
+        {
+            add => UFeelAPI.SpeechToText.LanguageChanged += value;
+            remove => UFeelAPI.SpeechToText.LanguageChanged -= value;
+        }
+
         public FeatureTiming Timing(DetectionType feature) => UFeelAPI.Timing(feature);
 
         public void CorrectEyeTrackingDrift(float x, float y) => UFeelAPI.EyeTracking.CorrectDrift(new Vector2(x, y));
@@ -104,6 +110,10 @@ namespace GameHub.Common
         public void ClearSpeechUtterances() => UFeelAPI.SpeechToText.ClearUtterances();
 
         public void SetSpeechEndpointer(SpeechEndpointer endpointer) => UFeelAPI.SpeechToText.SetEndpointer(endpointer);
+
+        public void SetSpeechVocabulary(IReadOnlyList<string> phrases) => UFeelAPI.SpeechToText.SetVocabulary(phrases);
+
+        public void ClearSpeechVocabulary() => UFeelAPI.SpeechToText.ClearVocabulary();
 
         public Task<bool> IsSpeechWordKnownAsync(string word) => UFeelAPI.SpeechToText.IsWordKnownAsync(word);
 

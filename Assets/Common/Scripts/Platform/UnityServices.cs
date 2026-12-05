@@ -143,6 +143,7 @@ namespace GameHub.Common
                     MenuKey.Down => KeyCode.DownArrow,
                     MenuKey.Left => KeyCode.LeftArrow,
                     MenuKey.Right => KeyCode.RightArrow,
+                    MenuKey.Debug => KeyCode.F9,
                     _ => KeyCode.LeftShift,
                 };
             }

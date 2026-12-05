@@ -69,6 +69,12 @@ namespace GameHub.Platform
             remove { }
         }
 
+        public event Action? SpeechLanguageChanged
+        {
+            add { }
+            remove { }
+        }
+
         public FeatureTiming Timing(DetectionType feature) => default;
 
         public void CorrectEyeTrackingDrift(float x, float y)
@@ -116,6 +122,14 @@ namespace GameHub.Platform
         }
 
         public void SetSpeechEndpointer(SpeechEndpointer endpointer)
+        {
+        }
+
+        public void SetSpeechVocabulary(IReadOnlyList<string> phrases)
+        {
+        }
+
+        public void ClearSpeechVocabulary()
         {
         }
 

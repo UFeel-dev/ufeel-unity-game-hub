@@ -154,6 +154,8 @@ public sealed class FakeUFeel : IUFeel
         remove { }
     }
 
+    public event Action? SpeechLanguageChanged;
+
     public FeatureTiming Timing(DetectionType feature) => Timings.TryGetValue(feature, out FeatureTiming timing) ? timing : default;
 
     public void CorrectEyeTrackingDrift(float x, float y)
@@ -206,6 +208,14 @@ public sealed class FakeUFeel : IUFeel
     public void ClearSpeechUtterances() => Utterances.Clear();
 
     public void SetSpeechEndpointer(SpeechEndpointer endpointer) => Endpointer = endpointer;
+
+    public IReadOnlyList<string> Vocabulary { get; private set; } = Array.Empty<string>();
+
+    public void SetSpeechVocabulary(IReadOnlyList<string> phrases) => Vocabulary = phrases;
+
+    public void ClearSpeechVocabulary() => Vocabulary = Array.Empty<string>();
+
+    public void RaiseSpeechLanguageChanged() => SpeechLanguageChanged?.Invoke();
 
     public Task<bool> IsSpeechWordKnownAsync(string word) => Task.FromResult(true);
 
