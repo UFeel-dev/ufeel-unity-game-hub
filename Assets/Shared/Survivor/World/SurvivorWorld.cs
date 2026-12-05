@@ -15,6 +15,7 @@ namespace GameHub.Survivor
         private readonly List<Action> deferred = new();
         private readonly List<Action> running = new();
         private int nextOrder;
+        private bool ticking;
 
         public SurvivorWorld(ISurvivorAudio? audio = null, ISurvivorInput? input = null, int? seed = null)
         {
@@ -102,27 +103,35 @@ namespace GameHub.Survivor
             UnscaledDeltaTime = unscaledDeltaTime;
             Time += deltaTime;
             UnscaledTime += unscaledDeltaTime;
-            int count = entities.Count;
-            for (int i = 0; i < count; i++)
+            ticking = true;
+            try
             {
-                SurvivorEntity entity = entities[i];
-                if (entity.IsRemoved || !entity.Processing)
-                    continue;
+                int count = entities.Count;
+                for (int i = 0; i < count; i++)
+                {
+                    SurvivorEntity entity = entities[i];
+                    if (entity.IsRemoved || !entity.Processing)
+                        continue;
 
-                entity.Tick(deltaTime);
-                if (!entity.IsRemoved && entity.Visual is SurvivorPart visual)
-                    visual.Tick(deltaTime, this, Transform(entity), entity.Visible);
+                    entity.Tick(deltaTime);
+                    if (!entity.IsRemoved && entity.Visual is SurvivorPart visual)
+                        visual.Tick(deltaTime, this, Transform(entity), entity.Visible);
+                }
+
+                Particles.Tick(deltaTime);
+                RunTimers();
+                running.AddRange(deferred);
+                deferred.Clear();
+                foreach (Action action in running)
+                    action();
+
+                running.Clear();
             }
-
-            Particles.Tick(deltaTime);
-            RunTimers();
-            running.AddRange(deferred);
-            deferred.Clear();
-            foreach (Action action in running)
-                action();
-
-            running.Clear();
-            Flush();
+            finally
+            {
+                ticking = false;
+                Flush();
+            }
         }
 
         public void Draw(ISurvivorCanvas canvas)
@@ -158,13 +167,14 @@ namespace GameHub.Survivor
 
         public void Clear(Predicate<SurvivorEntity> match)
         {
-            foreach (SurvivorEntity entity in entities)
+            for (int i = 0; i < entities.Count; i++)
             {
-                if (match(entity))
-                    entity.Remove();
+                if (match(entities[i]))
+                    entities[i].Remove();
             }
 
-            Flush();
+            if (!ticking)
+                Flush();
         }
 
         internal void QueueRemoval(SurvivorEntity entity) => removed.Add(entity);

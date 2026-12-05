@@ -10,6 +10,12 @@ public sealed class FakeSurvivorUi : ISurvivorUi
 
     public List<string> Opened { get; } = new();
 
+    public FakeSurvivorScreen? Current { get; private set; }
+
+    public string CurrentName => Opened.Count > 0 ? Opened[^1] : string.Empty;
+
+    public IReadOnlyList<SurvivorDebugCategory> DebugCategories { get; private set; } = Array.Empty<SurvivorDebugCategory>();
+
     public ISurvivorHud Hud(SurvivorGameManager game, int maxHealth, IReadOnlyList<SurvivorSpellDefinition> spells, Func<SurvivorSpellDefinition, string> spellName, Func<SurvivorSpellDefinition, bool> isEvolution) => new FakeSurvivorHud();
 
     public ISurvivorOverlay PerfOverlay(SurvivorGameManager game) => new FakeSurvivorOverlay();
@@ -30,7 +36,11 @@ public sealed class FakeSurvivorUi : ISurvivorUi
 
     public ISurvivorBestiaryScreen Bestiary(IReadOnlyList<SurvivorBestiaryPage> pages, int page) => Open<ISurvivorBestiaryScreen>(nameof(Bestiary));
 
-    public ISurvivorDebugScreen Debug(IReadOnlyList<SurvivorDebugCategory> categories, int tab, int row) => Open<ISurvivorDebugScreen>(nameof(Debug));
+    public ISurvivorDebugScreen Debug(IReadOnlyList<SurvivorDebugCategory> categories, int tab, int row)
+    {
+        DebugCategories = categories;
+        return Open<ISurvivorDebugScreen>(nameof(Debug));
+    }
 
     public void ShowCursor(bool visible)
     {
@@ -40,27 +50,42 @@ public sealed class FakeSurvivorUi : ISurvivorUi
         where T : class, ISurvivorScreen
     {
         Opened.Add(name);
-        return (T)(object)new FakeSurvivorScreen();
+        Current = typeof(T) == typeof(ISurvivorMenuScreen) ? new FakeSurvivorMenuScreen()
+            : typeof(T) == typeof(ISurvivorTableScreen) ? new FakeSurvivorTableScreen()
+            : typeof(T) == typeof(ISurvivorUpgradeScreen) ? new FakeSurvivorUpgradeScreen()
+            : typeof(T) == typeof(ISurvivorBestiaryScreen) ? new FakeSurvivorBestiaryScreen()
+            : typeof(T) == typeof(ISurvivorDebugScreen) ? new FakeSurvivorDebugScreen()
+            : new FakeSurvivorScreen();
+        return (T)(object)Current;
     }
 }
 
-public sealed class FakeSurvivorScreen : ISurvivorMenuScreen, ISurvivorTableScreen, ISurvivorUpgradeScreen, ISurvivorBestiaryScreen, ISurvivorDebugScreen
+public class FakeSurvivorScreen : ISurvivorScreen
+{
+    public Action? Pending { get; set; }
+
+    public int? Answer { get; set; }
+
+    public bool Closed { get; private set; }
+
+    public int? Tick(float deltaTime)
+    {
+        int? answer = Answer;
+        Answer = null;
+        return answer;
+    }
+
+    public void Close() => Closed = true;
+}
+
+public sealed class FakeSurvivorMenuScreen : FakeSurvivorScreen, ISurvivorMenuScreen
 {
     public int Selected => 0;
+}
 
-    public int Page => 0;
-
-    public int Tab => 0;
-
-    public int Row => 0;
-
-    public Action? Pending => null;
-
-    public int? Tick(float deltaTime) => null;
-
-    public void Close()
-    {
-    }
+public sealed class FakeSurvivorTableScreen : FakeSurvivorScreen, ISurvivorTableScreen
+{
+    public int Selected => 0;
 
     public void SetInfo(string text)
     {
@@ -69,8 +94,23 @@ public sealed class FakeSurvivorScreen : ISurvivorMenuScreen, ISurvivorTableScre
     public void SetRows(IReadOnlyList<TableRow> rows)
     {
     }
+}
 
+public sealed class FakeSurvivorUpgradeScreen : FakeSurvivorScreen, ISurvivorUpgradeScreen
+{
     public int? HandleVoice(IReadOnlyList<string> commandIds, string chooseId) => null;
+}
+
+public sealed class FakeSurvivorBestiaryScreen : FakeSurvivorScreen, ISurvivorBestiaryScreen
+{
+    public int Page => 0;
+}
+
+public sealed class FakeSurvivorDebugScreen : FakeSurvivorScreen, ISurvivorDebugScreen
+{
+    public int Tab => 0;
+
+    public int Row => 0;
 }
 
 public sealed class FakeSurvivorOverlay : ISurvivorOverlay
