@@ -51,6 +51,8 @@ namespace GameHub.Survivor
 
         public ISurvivorBestiaryScreen Bestiary(IReadOnlyList<SurvivorBestiaryPage> pages, int page) => new SurvivorBestiaryScreen(backend, pages, page);
 
+        public ISurvivorSpellbookScreen Spellbook(IReadOnlyList<SurvivorSpellbookPage> pages, int page) => new SurvivorSpellbookScreen(backend, pages, page);
+
         public ISurvivorDebugScreen Debug(IReadOnlyList<SurvivorDebugCategory> categories, int tab, int row) => new SurvivorDebugScreen(backend, sounds, categories, tab, row);
 
         public void ShowCursor(bool visible) => backend.ShowCursor(visible);

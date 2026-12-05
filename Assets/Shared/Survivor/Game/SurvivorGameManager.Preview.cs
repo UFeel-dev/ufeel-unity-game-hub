@@ -30,6 +30,9 @@ namespace GameHub.Survivor
                 case "bestiary":
                     OpenBestiary(OpenMainMenu, true, index);
                     return;
+                case "spellbook":
+                    OpenSpellbook(OpenMainMenu, true, index);
+                    return;
                 case "menu-debug":
                     OpenMainMenu();
                     menuDebugTab = index;

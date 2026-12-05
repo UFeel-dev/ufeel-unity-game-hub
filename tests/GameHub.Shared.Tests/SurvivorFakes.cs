@@ -16,6 +16,8 @@ public sealed class FakeSurvivorUi : ISurvivorUi
 
     public IReadOnlyList<SurvivorDebugCategory> DebugCategories { get; private set; } = Array.Empty<SurvivorDebugCategory>();
 
+    public IReadOnlyList<SurvivorSpellbookPage> SpellbookPages { get; private set; } = Array.Empty<SurvivorSpellbookPage>();
+
     public ISurvivorHud Hud(SurvivorGameManager game, int maxHealth, IReadOnlyList<SurvivorSpellDefinition> spells, Func<SurvivorSpellDefinition, string> spellName, Func<SurvivorSpellDefinition, bool> isEvolution) => new FakeSurvivorHud();
 
     public ISurvivorOverlay PerfOverlay(SurvivorGameManager game) => new FakeSurvivorOverlay();
@@ -36,6 +38,12 @@ public sealed class FakeSurvivorUi : ISurvivorUi
 
     public ISurvivorBestiaryScreen Bestiary(IReadOnlyList<SurvivorBestiaryPage> pages, int page) => Open<ISurvivorBestiaryScreen>(nameof(Bestiary));
 
+    public ISurvivorSpellbookScreen Spellbook(IReadOnlyList<SurvivorSpellbookPage> pages, int page)
+    {
+        SpellbookPages = pages;
+        return Open<ISurvivorSpellbookScreen>(nameof(Spellbook));
+    }
+
     public ISurvivorDebugScreen Debug(IReadOnlyList<SurvivorDebugCategory> categories, int tab, int row)
     {
         DebugCategories = categories;
@@ -54,6 +62,7 @@ public sealed class FakeSurvivorUi : ISurvivorUi
             : typeof(T) == typeof(ISurvivorTableScreen) ? new FakeSurvivorTableScreen()
             : typeof(T) == typeof(ISurvivorUpgradeScreen) ? new FakeSurvivorUpgradeScreen()
             : typeof(T) == typeof(ISurvivorBestiaryScreen) ? new FakeSurvivorBestiaryScreen()
+            : typeof(T) == typeof(ISurvivorSpellbookScreen) ? new FakeSurvivorSpellbookScreen()
             : typeof(T) == typeof(ISurvivorDebugScreen) ? new FakeSurvivorDebugScreen()
             : new FakeSurvivorScreen();
         return (T)(object)Current;
@@ -102,6 +111,11 @@ public sealed class FakeSurvivorUpgradeScreen : FakeSurvivorScreen, ISurvivorUpg
 }
 
 public sealed class FakeSurvivorBestiaryScreen : FakeSurvivorScreen, ISurvivorBestiaryScreen
+{
+    public int Page => 0;
+}
+
+public sealed class FakeSurvivorSpellbookScreen : FakeSurvivorScreen, ISurvivorSpellbookScreen
 {
     public int Page => 0;
 }

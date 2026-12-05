@@ -337,6 +337,8 @@ namespace GameHub.Survivor
             }
         }
 
+        public void CastForPreview(string spellId) => Cast(Find(spellId));
+
         public void ResetCooldowns()
         {
             foreach (SpellRuntime spell in spells)

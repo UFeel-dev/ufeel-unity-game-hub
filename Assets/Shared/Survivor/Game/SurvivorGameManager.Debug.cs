@@ -231,6 +231,7 @@ namespace GameHub.Survivor
                         return "Every stage unlocked";
                     })),
                 SurvivorDebugRow.Actions("Bestiary", BestiaryProgress, new SurvivorDebugButton("Meet all", MeetAll)),
+                SurvivorDebugRow.Actions("Spellbook", SpellbookProgress, new SurvivorDebugButton("Learn all", LearnAllSpells)),
                 SurvivorDebugRow.Actions("Meta progress", null, new SurvivorDebugButton("Reset", ResetMeta)),
                 SurvivorDebugRow.Command("Best records", ResetRecords, () => $"{SurvivorRecords.BestScore} - {SurvivorLocalization.Time(SurvivorRecords.BestSeconds)}", "Reset"),
             };
@@ -535,7 +536,7 @@ namespace GameHub.Survivor
         private static string ResetMeta()
         {
             SurvivorMetaProgress.Reset();
-            return "Essence, upgrades, cleared stages and bestiary reset";
+            return "Essence, upgrades, cleared stages, bestiary and spellbook reset";
         }
 
         private string MeetAll()

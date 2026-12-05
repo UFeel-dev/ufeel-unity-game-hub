@@ -59,7 +59,7 @@ public class SurvivorFlowTests
     [Fact]
     public void EveryMainMenuScreenOpensAndReturns()
     {
-        foreach (int entry in new[] { 1, 2, 3, 4 })
+        foreach (int entry in new[] { 1, 2, 3, 4, 5 })
         {
             Choose(entry);
             Assert.NotEqual("Survivor", ui.CurrentName);

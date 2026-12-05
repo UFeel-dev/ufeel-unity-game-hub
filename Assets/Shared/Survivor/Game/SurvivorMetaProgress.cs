@@ -27,12 +27,14 @@ namespace GameHub.Survivor
         private const string ClearedKey = Prefix + "Cleared";
         private const string KillsKey = Prefix + "Kills";
         private const string CastsKey = Prefix + "Casts";
+        private const string SpellKillsKey = Prefix + "SpellKills";
         private const string RankKey = Prefix + "Rank.";
 
         private static readonly HashSet<string> Cleared = new();
         private static readonly Dictionary<SurvivorMetaUpgrade, int> Ranks = new();
         private static readonly Dictionary<string, int> Kills = new();
         private static readonly Dictionary<string, int> Casts = new();
+        private static readonly Dictionary<string, int> SpellKills = new();
         private static bool loaded;
         private static int essence;
         private static string lastStage = string.Empty;
@@ -183,16 +185,25 @@ namespace GameHub.Survivor
             return Casts.TryGetValue(spellId, out int casts) ? casts : 0;
         }
 
-        public static void RecordCasts(IReadOnlyDictionary<string, int> casts)
+        public static int SpellKillsOf(string spellId)
         {
             Load();
-            if (casts.Count == 0)
-                return;
+            return SpellKills.TryGetValue(spellId, out int kills) ? kills : 0;
+        }
 
-            foreach ((string id, int count) in casts)
-                Casts[id] = CastsOf(id) + count;
+        public static void RecordSpells(IEnumerable<(string SpellId, int Casts, int Kills)> spells)
+        {
+            Load();
+            bool changed = false;
+            foreach ((string id, int casts, int kills) in spells)
+            {
+                Casts[id] = CastsOf(id) + Math.Max(0, casts);
+                SpellKills[id] = SpellKillsOf(id) + Math.Max(0, kills);
+                changed = true;
+            }
 
-            Save();
+            if (changed)
+                Save();
         }
 
         public static bool HasSave => HubServices.Preferences.Has(EssenceKey);
@@ -231,6 +242,7 @@ namespace GameHub.Survivor
             Cleared.Clear();
             Kills.Clear();
             Casts.Clear();
+            SpellKills.Clear();
             Save();
         }
 
@@ -253,6 +265,7 @@ namespace GameHub.Survivor
 
             ReadCounts(preferences.GetString(KillsKey, string.Empty), Kills);
             ReadCounts(preferences.GetString(CastsKey, string.Empty), Casts);
+            ReadCounts(preferences.GetString(SpellKillsKey, string.Empty), SpellKills);
         }
 
         private static void Save()
@@ -266,6 +279,7 @@ namespace GameHub.Survivor
 
             preferences.SetString(KillsKey, WriteCounts(Kills));
             preferences.SetString(CastsKey, WriteCounts(Casts));
+            preferences.SetString(SpellKillsKey, WriteCounts(SpellKills));
             preferences.Save();
         }
 

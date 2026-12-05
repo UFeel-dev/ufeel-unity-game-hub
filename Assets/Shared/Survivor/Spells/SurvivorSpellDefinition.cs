@@ -13,6 +13,10 @@ namespace GameHub.Survivor
 
         public string FrenchDisplayName { get; set; } = string.Empty;
 
+        public string Description { get; set; } = string.Empty;
+
+        public string FrenchDescription { get; set; } = string.Empty;
+
         public bool StartsUnlocked { get; set; } = true;
 
         public IReadOnlyList<string> EnglishCommandPhrases { get; set; } = Array.Empty<string>();
@@ -49,6 +53,13 @@ namespace GameHub.Survivor
             return language == SpeechLanguage.French && !string.IsNullOrWhiteSpace(FrenchDisplayName)
                 ? FrenchDisplayName
                 : DisplayName;
+        }
+
+        public string DescriptionFor(SpeechLanguage language)
+        {
+            return language == SpeechLanguage.French && !string.IsNullOrWhiteSpace(FrenchDescription)
+                ? FrenchDescription
+                : Description;
         }
     }
 }

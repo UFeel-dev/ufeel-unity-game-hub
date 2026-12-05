@@ -43,6 +43,7 @@ namespace GameHub.Survivor
                 encounters[EliteId(modifier)] = kills;
 
             SurvivorMetaProgress.RecordEncounters(encounters);
+            SurvivorMetaProgress.RecordSpells(SpellStats.ByDamage.Select(entry => (entry.SpellId, entry.Stats.Casts, entry.Stats.Kills)));
             SpeechLanguage language = HubServices.UFeel.SpeechLanguage;
             List<SurvivorEnemyTally> enemies = runEnemies.Values
                 .Where(entry => entry.Kills > 0)

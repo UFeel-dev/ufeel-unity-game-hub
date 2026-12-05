@@ -28,11 +28,12 @@ namespace GameHub.Survivor
                 new(SurvivorLocalization.Text("Stage", "Niveau"), StageName(stage), icon: chevron),
                 new(SurvivorLocalization.Text("Upgrades", "Améliorations"), EssenceText(), icon: chevron),
                 new(SurvivorLocalization.Text("Bestiary", "Bestiaire"), BestiaryProgress(), icon: chevron),
+                new(SurvivorLocalization.Text("Spellbook", "Grimoire"), SpellbookProgress(), icon: chevron),
                 new(SettingsText(), icon: chevron),
                 new(SurvivorLocalization.Text("Hub", "Accueil")),
                 new(ExitText()),
             };
-            ISurvivorMenuScreen menu = ui.Menu(heading, entries, 5, details, selected);
+            ISurvivorMenuScreen menu = ui.Menu(heading, entries, 6, details, selected);
             OpenScreen(menu, selection =>
             {
                 switch (selection)
@@ -51,9 +52,12 @@ namespace GameHub.Survivor
                         OpenBestiary(() => OpenRunMenu(texts, 3));
                         break;
                     case 4:
-                        OpenScreen(ui.Settings(), _ => OpenRunMenu(texts, 4));
+                        OpenSpellbook(() => OpenRunMenu(texts, 4));
                         break;
                     case 5:
+                        OpenScreen(ui.Settings(), _ => OpenRunMenu(texts, 5));
+                        break;
+                    case 6:
                         CloseScreen();
                         LeaveToHub();
                         break;

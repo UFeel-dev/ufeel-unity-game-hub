@@ -183,6 +183,11 @@ namespace GameHub.Survivor
             });
         }
 
+        public SurvivorEnemyBase SpawnDummy(SurvivorEnemyDefinition enemy, Vector2 position, float speed)
+        {
+            return Spawn(enemy, position, scaling: new SurvivorEnemyScaling(2f, 1f, speed));
+        }
+
         public bool TrySpawnMinion(SurvivorEnemyDefinition enemy, Vector2 position)
         {
             if (LivingEnemies >= EnemyLimit)

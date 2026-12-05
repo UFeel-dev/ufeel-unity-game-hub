@@ -146,6 +146,12 @@ namespace GameHub.Survivor
 
         public override void Tick(float deltaTime)
         {
+            if (previewSpellId != null)
+            {
+                TickSpellPreview(deltaTime);
+                return;
+            }
+
             if (!gameEntered)
                 EnterGame();
 

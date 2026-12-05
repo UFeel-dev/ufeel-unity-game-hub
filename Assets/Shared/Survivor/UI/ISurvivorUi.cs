@@ -29,6 +29,8 @@ namespace GameHub.Survivor
 
         ISurvivorBestiaryScreen Bestiary(IReadOnlyList<SurvivorBestiaryPage> pages, int page);
 
+        ISurvivorSpellbookScreen Spellbook(IReadOnlyList<SurvivorSpellbookPage> pages, int page);
+
         ISurvivorDebugScreen Debug(IReadOnlyList<SurvivorDebugCategory> categories, int tab, int row);
 
         void ShowCursor(bool visible);
