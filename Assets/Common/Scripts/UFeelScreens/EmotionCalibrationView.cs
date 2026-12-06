@@ -14,7 +14,7 @@ namespace GameHub.Common
         private const float ProgressWidth = 640f;
         private const float ProgressHeight = 8f;
 
-        private static readonly KeyHint[] Hints = { new("Cancel", 0, "Esc") };
+        private static readonly KeyHint[] Hints = { new("Cancel", 0, HintKey.Back) };
 
         private readonly GameObject root;
         private readonly RawImage frame;

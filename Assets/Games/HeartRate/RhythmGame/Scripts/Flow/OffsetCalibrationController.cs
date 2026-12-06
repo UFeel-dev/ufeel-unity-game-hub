@@ -19,15 +19,15 @@ namespace GameHub.RhythmGame
 
         private static readonly KeyHint[] TapHints =
         {
-            new("Tap", 0, "Lane keys"),
-            new("Cancel", CancelAction, "Esc"),
+            new("Tap", 0, HintKey.Lanes),
+            new("Cancel", CancelAction, HintKey.Back),
         };
 
         private static readonly KeyHint[] DoneHints =
         {
-            new("Apply", ApplyAction, "Enter"),
+            new("Apply", ApplyAction, HintKey.Confirm),
             new("Again", RestartAction, "R"),
-            new("Cancel", CancelAction, "Esc"),
+            new("Cancel", CancelAction, HintKey.Back),
         };
 
         private readonly SessionContext context;

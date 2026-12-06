@@ -91,7 +91,7 @@ namespace GameHub.Survivor
             {
                 new KeyHint(SurvivorLocalization.Text("Select", "Sélectionner"), 0, KeyHint.Up, KeyHint.Down),
                 new KeyHint(SurvivorLocalization.Text("Page", "Page"), 0, KeyHint.Left, KeyHint.Right),
-                new KeyHint(SurvivorLocalization.Text("Back", "Retour"), BackAction, "Esc"),
+                new KeyHint(SurvivorLocalization.Text("Back", "Retour"), BackAction, HintKey.Back),
             });
             ShowPage(Math.Clamp(page, 0, pages.Count - 1));
             backend.ShowCursor(true);

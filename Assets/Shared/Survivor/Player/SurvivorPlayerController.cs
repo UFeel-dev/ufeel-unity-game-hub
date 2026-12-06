@@ -123,11 +123,12 @@ namespace GameHub.Survivor
             Vector2 movement = new(
                 KeyAxis(KeyAction.MoveLeft, MenuKey.Left, KeyAction.MoveRight, MenuKey.Right),
                 KeyAxis(KeyAction.MoveForward, MenuKey.Up, KeyAction.MoveBack, MenuKey.Down));
+            bool padMoves = HubServices.Keys.UsesGamepad && movement != Vector2.Zero;
             if (SimulatedMovement is Vector2 simulated)
                 movement = simulated;
-            else if (IsMouseControl)
+            else if (!padMoves && IsMouseControl)
                 movement = GetMouseMovement();
-            else if (GazePoint.HasValue)
+            else if (!padMoves && GazePoint.HasValue)
                 movement = GazeMovement();
 
             if (movement.LengthSquared() > 1f)

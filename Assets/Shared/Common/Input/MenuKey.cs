@@ -12,5 +12,6 @@ namespace GameHub.Common
         Debug,
         Tab,
         Space,
+        Pause,
     }
 }

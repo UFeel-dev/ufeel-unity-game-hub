@@ -43,6 +43,26 @@ Defaults below. Every key except Esc, Enter, arrows, digits and Backspace can be
 | **F4** | Microphone selector |
 | **F5** | Startup check (opens by itself at the first launch) |
 
+## Gamepad
+
+The layout is fixed and follows the printed labels: on Nintendo Switch pads A is the right button, on Xbox pads the bottom one. On-screen hints show the buttons of the device used last, and keys with no button, such as 0-9, on both. **Pause > Settings > Controls > Key bindings** shows the button of each action next to its key. Names below are the Switch ones (LB, RB, LT, RT, View and Menu on Xbox). Unity knows the wired PowerA NSW controller as a joystick only, so `SwitchPadLayouts` turns it into a gamepad. Another wired Switch pad needs the same mapping there.
+
+| Button | Action |
+| --- | --- |
+| **Left stick, D-pad** | Move around, move in menus |
+| **Right stick** | Look around |
+| **A** | Confirm, enter the door in front of you |
+| **B** | Back in menus, jump in the hub |
+| **Y** | Toggle the flashlight |
+| **X** | Fast carousel (hub), level select (Maze), hint (Escape Room), back on the wheels (Car) |
+| **R** | Eye control (hub), eye driving mode (Car), listen again (Escape Room), voice input (Survivor) |
+| **L, R** | Previous and next tab in the settings |
+| **ZL** | Hold for fine steps in menus, brake in the Car |
+| **ZR** | Accelerate in the Car |
+| **-** | Toggle between looking around and using the menus |
+| **+** | Pause menu, back in menus |
+| **D-pad left and right, Y, A** | The four lanes of the Rhythm Game |
+
 ## Documentation
 
 | Document | Description |

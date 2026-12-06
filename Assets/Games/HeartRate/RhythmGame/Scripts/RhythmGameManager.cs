@@ -17,13 +17,13 @@ namespace GameHub.RhythmGame
         private static readonly KeyHint[] PauseHints =
         {
             new("Select", 0, KeyHint.Up, KeyHint.Down),
-            new("Confirm", 0, "Enter"),
-            new("Resume", 0, "Esc"),
+            new("Confirm", 0, HintKey.Confirm),
+            new("Resume", 0, HintKey.Back),
         };
 
         private static readonly KeyHint[] ResultHints =
         {
-            new("Continue", ContinueAction, "Enter"),
+            new("Continue", ContinueAction, HintKey.Confirm),
             new("Retry", RetryAction, "R"),
         };
 
@@ -297,7 +297,7 @@ namespace GameHub.RhythmGame
         {
             if (session == null)
                 return;
-            if (MenuKeys.Back())
+            if (MenuKeys.Pause())
             {
                 Pause();
                 return;
@@ -368,7 +368,7 @@ namespace GameHub.RhythmGame
 
         private void UpdateResuming(float deltaTime)
         {
-            if (MenuKeys.Back())
+            if (MenuKeys.Pause())
             {
                 Pause();
                 return;

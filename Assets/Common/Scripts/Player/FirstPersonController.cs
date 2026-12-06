@@ -6,6 +6,7 @@ namespace GameHub.Common
     public class FirstPersonController : MonoBehaviour
     {
         private const float MaxPitch = 89f;
+        private const float PadLookDegreesPerSecond = 70f;
 
         [Header("Movement")]
         [SerializeField] private float moveSpeed = 5f;
@@ -104,7 +105,8 @@ namespace GameHub.Common
 
         private void Look()
         {
-            Vector2 delta = LayoutInput.GetMouseDelta() * (mouseSensitivity * GameSettings.LookMultiplier);
+            Vector2 look = LayoutInput.GetMouseDelta() + (PadInput.Look * (PadLookDegreesPerSecond * Time.deltaTime));
+            Vector2 delta = look * (mouseSensitivity * GameSettings.LookMultiplier);
 
             pitch = Mathf.Clamp(pitch - (GameSettings.InvertLook ? -delta.y : delta.y), -MaxPitch, MaxPitch);
             cameraRoot.localRotation = Quaternion.Euler(pitch, 0f, 0f);

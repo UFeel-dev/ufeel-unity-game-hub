@@ -15,9 +15,9 @@ namespace GameHub.Common
         private static readonly KeyHint[] Hints =
         {
             new("Select", 0, KeyHint.Up, KeyHint.Down),
-            new("Use", 0, "Enter"),
+            new("Use", 0, HintKey.Confirm),
             new("Refresh", RefreshAction, "R"),
-            new("Close", CloseAction, "Esc"),
+            new("Close", CloseAction, HintKey.Back),
         };
 
         private readonly IHubUi ui;

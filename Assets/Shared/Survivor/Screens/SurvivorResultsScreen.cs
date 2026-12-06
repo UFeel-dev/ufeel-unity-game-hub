@@ -93,7 +93,7 @@ namespace GameHub.Survivor
             keyBar.SetHints(new[]
             {
                 new KeyHint(SurvivorLocalization.Text("Select", "Sélectionner"), 0, KeyHint.Left, KeyHint.Right),
-                new KeyHint(SurvivorLocalization.Text("Confirm", "Valider"), ConfirmAction, "Enter"),
+                new KeyHint(SurvivorLocalization.Text("Confirm", "Valider"), ConfirmAction, HintKey.Confirm),
             });
             Select(SurvivorResultsChoice.Retry);
         }

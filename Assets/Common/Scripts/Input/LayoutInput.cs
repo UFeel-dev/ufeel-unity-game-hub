@@ -63,14 +63,18 @@ namespace GameHub.Common
             return key != null ? key.wasPressedThisFrame : Input.GetKeyDown(code);
         }
 
+        /// <summary>Gets the sideways movement: -1 to 1 from the keys, or the gamepad's analog value when no key is held.</summary>
         public static float GetHorizontalAxis()
         {
-            return GetAxis(KeyAction.MoveLeft, KeyAction.MoveRight, Key.LeftArrow, Key.RightArrow);
+            float keys = GetAxis(KeyAction.MoveLeft, KeyAction.MoveRight, Key.LeftArrow, Key.RightArrow);
+            return keys != 0f || KeyBinds.IsCapturing ? keys : PadInput.Move.x;
         }
 
+        /// <summary>Gets the forward movement: -1 to 1 from the keys, or the gamepad's analog value when no key is held.</summary>
         public static float GetVerticalAxis()
         {
-            return GetAxis(KeyAction.MoveBack, KeyAction.MoveForward, Key.DownArrow, Key.UpArrow);
+            float keys = GetAxis(KeyAction.MoveBack, KeyAction.MoveForward, Key.DownArrow, Key.UpArrow);
+            return keys != 0f || KeyBinds.IsCapturing ? keys : PadInput.Move.y;
         }
 
         public static Vector2 GetMouseDelta()
@@ -84,9 +88,9 @@ namespace GameHub.Common
             if (keyboard == null)
                 return 0f;
             float value = 0f;
-            if (KeyBinds.Held(negative) || keyboard[negativeArrow].isPressed)
+            if (KeyBinds.KeyboardHeld(negative) || keyboard[negativeArrow].isPressed)
                 value--;
-            if (KeyBinds.Held(positive) || keyboard[positiveArrow].isPressed)
+            if (KeyBinds.KeyboardHeld(positive) || keyboard[positiveArrow].isPressed)
                 value++;
             return value;
         }
