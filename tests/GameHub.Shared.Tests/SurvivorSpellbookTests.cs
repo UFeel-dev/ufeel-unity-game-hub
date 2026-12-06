@@ -92,6 +92,9 @@ public class SurvivorSpellbookTests
     [InlineData("armageddon")]
     [InlineData("cleaver")]
     [InlineData("earthshatter")]
+    [InlineData("blade_cyclone")]
+    [InlineData("echo")]
+    [InlineData("reapers_harvest")]
     public void ShowcasePreviewsKillEveryDummy(string spellId)
     {
         SurvivorSpellDefinition spell = SurvivorSpells.All.Concat(SurvivorEvolutions.All.Select(evolution => evolution.Evolved!)).Single(candidate => candidate.Id == spellId);

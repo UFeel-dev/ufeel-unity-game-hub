@@ -57,6 +57,26 @@ public class SurvivorFlowTests
     }
 
     [Fact]
+    public void OnlyUnabsorbedHitsKnockThePlayerBack()
+    {
+        StartRun();
+        SkipUpgrades();
+        game.Player.Buffs.GrantShield(1000, 10f);
+        Vector2 start = game.Player.Position;
+        game.DamagePlayer(1, start + Vector2.UnitX);
+        Tick(0.1f);
+        Assert.Equal(start, game.Player.Position);
+
+        game.Player.Buffs.Reset();
+        Tick(2f);
+        SkipUpgrades();
+        start = game.Player.Position;
+        game.DamagePlayer(1, start + Vector2.UnitX);
+        Tick(0.1f);
+        Assert.True(game.Player.Position.X < start.X);
+    }
+
+    [Fact]
     public void EveryMainMenuScreenOpensAndReturns()
     {
         foreach (int entry in new[] { 1, 2, 3, 4, 5 })

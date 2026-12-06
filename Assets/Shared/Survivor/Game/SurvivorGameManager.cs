@@ -224,7 +224,6 @@ namespace GameHub.Survivor
                 return;
 
             playerDamageCooldown = PlayerDamageCooldown;
-            player.ApplyHitKnockback(player.Position - sourcePosition);
             player.Shake(PlayerHurtShake);
             World.Sounds.Play(SurvivorSound.PlayerHurt);
             bool shielded = player.Buffs.Shield > 0;
@@ -232,7 +231,11 @@ namespace GameHub.Survivor
             if (shielded && player.Buffs.Shield == 0)
                 World.Sounds.Play(SurvivorSound.ShieldBreak);
 
-            if (unabsorbedDamage > 0 && !IsSpellPreview)
+            if (unabsorbedDamage == 0)
+                return;
+
+            player.ApplyHitKnockback(player.Position - sourcePosition);
+            if (!IsSpellPreview)
                 playerHealth.TakeDamage(unabsorbedDamage);
         }
 

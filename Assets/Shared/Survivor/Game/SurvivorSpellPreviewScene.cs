@@ -16,6 +16,8 @@ namespace GameHub.Survivor
 
         public bool PlayerTakesHits { get; set; }
 
+        public bool Seamless { get; set; }
+
         public IReadOnlyList<SurvivorPreviewGroup> Groups { get; set; } = Array.Empty<SurvivorPreviewGroup>();
 
         public IReadOnlyList<SurvivorPreviewCast> Casts { get; set; } = Array.Empty<SurvivorPreviewCast>();
