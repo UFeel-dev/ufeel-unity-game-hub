@@ -30,6 +30,7 @@ namespace GameHub.Common
         private static readonly RectInt ResetArea = new(0, 400, 64, 64);
         private static readonly RectInt CheckedArea = new(72, 400, 64, 64);
         private static readonly RectInt UncheckedArea = new(144, 400, 64, 64);
+        private static readonly RectInt LockArea = new(216, 400, 64, 64);
 
         private static readonly Vector2[] ArrowShape =
         {
@@ -58,6 +59,7 @@ namespace GameHub.Common
             PaintShape(pixels, ResetArea, InReset);
             PaintShape(pixels, CheckedArea, InChecked);
             PaintShape(pixels, UncheckedArea, InUnchecked);
+            PaintShape(pixels, LockArea, InLock);
             PaintArrow(pixels, ArrowArea, 0f);
             PaintArrow(pixels, ArrowOutlineArea, OutlineThickness);
 
@@ -86,6 +88,7 @@ namespace GameHub.Common
             Reset = Create(ResetArea, Vector4.zero);
             Checked = Create(CheckedArea, Vector4.zero);
             Unchecked = Create(UncheckedArea, Vector4.zero);
+            Lock = Create(LockArea, Vector4.zero);
         }
 
         public Sprite Vignette { get; }
@@ -119,6 +122,29 @@ namespace GameHub.Common
         public Sprite Checked { get; }
 
         public Sprite Unchecked { get; }
+
+        public Sprite Lock { get; }
+
+        public Sprite? Icon(UiIcon icon) => icon switch
+        {
+            UiIcon.Circle => Circle,
+            UiIcon.Ring => Ring,
+            UiIcon.Heart => Heart,
+            UiIcon.Triangle => Triangle,
+            UiIcon.Arrow => Arrow,
+            UiIcon.Chevron => Chevron,
+            UiIcon.Play => Play,
+            UiIcon.Reset => Reset,
+            UiIcon.Checked => Checked,
+            UiIcon.Unchecked => Unchecked,
+            UiIcon.Lock => Lock,
+            UiIcon.Vignette => Vignette,
+            UiIcon.Glow => Glow,
+            UiIcon.Pill => Pill,
+            UiIcon.Fade => Fade,
+            UiIcon.ArrowOutline => ArrowOutline,
+            _ => null,
+        };
 
         public void Release()
         {
@@ -249,6 +275,16 @@ namespace GameHub.Common
             Vector2 point = new(u, v);
             float tick = Mathf.Min(SegmentDistance(point, new Vector2(0.33f, 0.52f), new Vector2(0.45f, 0.38f)), SegmentDistance(point, new Vector2(0.45f, 0.38f), new Vector2(0.65f, 0.61f)));
             return InUnchecked(u, v) || tick <= 0.055f;
+        }
+
+        private static bool InLock(float u, float v)
+        {
+            float x = u - 0.5f;
+            bool body = Mathf.Abs(x) <= 0.3f && v >= 0.1f && v <= 0.56f;
+            bool keyhole = ((x * x) + ((v - 0.38f) * (v - 0.38f)) <= 0.0045f) || (Mathf.Abs(x) <= 0.03f && v >= 0.2f && v <= 0.38f);
+            float ring = Mathf.Sqrt((x * x) + ((v - 0.62f) * (v - 0.62f)));
+            bool shackle = (v >= 0.62f && Mathf.Abs(ring - 0.18f) <= 0.05f) || (v >= 0.5f && v < 0.62f && Mathf.Abs(Mathf.Abs(x) - 0.18f) <= 0.05f);
+            return (body && !keyhole) || shackle;
         }
 
         private static float SegmentDistance(Vector2 point, Vector2 from, Vector2 to)

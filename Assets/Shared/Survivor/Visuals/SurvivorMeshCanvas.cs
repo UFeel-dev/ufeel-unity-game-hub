@@ -38,7 +38,11 @@ namespace GameHub.Survivor
             OnBegin();
         }
 
-        public void End() => Flush();
+        public void End()
+        {
+            Flush();
+            OnEnd();
+        }
 
         public void PushTransform(Vector2 position, float rotation, Vector2 scale)
         {
@@ -205,6 +209,10 @@ namespace GameHub.Survivor
         public abstract Vector2 MeasureText(string text, int fontSize);
 
         protected abstract void OnBegin();
+
+        protected virtual void OnEnd()
+        {
+        }
 
         protected abstract void Submit(ReadOnlySpan<Vector2> mesh, ReadOnlySpan<Rgba> shades, ReadOnlySpan<int> order);
 

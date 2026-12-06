@@ -16,6 +16,8 @@ namespace GameHub.Common
         private readonly AudioSource[] sources = new AudioSource[2];
         private int current;
 
+        public static bool Muted { get; set; }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Bootstrap()
         {
@@ -65,7 +67,7 @@ namespace GameHub.Common
 
         private void Update()
         {
-            AudioClip? wanted = Track(PlayerScene.Name);
+            AudioClip? wanted = Muted ? null : Track(PlayerScene.Name);
             if (sources[current].clip != wanted)
                 CrossTo(wanted);
 

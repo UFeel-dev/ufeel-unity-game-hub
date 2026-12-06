@@ -24,7 +24,7 @@ namespace GameHub.Common
 
         private void OnApplicationFocus(bool focus)
         {
-            if (!focus)
+            if (!focus && !GamePause.HandleFocusLost())
                 screen.OnFocusLost();
         }
 

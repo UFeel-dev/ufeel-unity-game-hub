@@ -13,6 +13,10 @@ namespace GameHub.Common
 
         private static readonly Vector2 ReferenceResolution = new(1920f, 1080f);
 
+        public static Vector2 Size => new(ReferenceResolution.y * Screen.width / Mathf.Max(1, Screen.height), ReferenceResolution.y);
+
+        public static float PixelScale => Mathf.Max(1, Screen.height) / ReferenceResolution.y;
+
         public static RectTransform Create(string name, Transform? parent, int sortingOrder, bool hideUnderMenus = true)
         {
             GameObject root = new(name, typeof(RectTransform)) { layer = UiKit.UiLayer };

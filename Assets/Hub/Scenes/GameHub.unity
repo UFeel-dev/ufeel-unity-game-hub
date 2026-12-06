@@ -2395,7 +2395,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 523172004727368778, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
       propertyPath: inProgress
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 523172004727368778, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
       propertyPath: wallToDisable
@@ -2411,7 +2411,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3326336205907145282, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
       propertyPath: doorName
-      value: Eye Tracking - Survivor
+      value: Mixed - Survivor
       objectReference: {fileID: 0}
     - target: {fileID: 5396850443719852430, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
       propertyPath: m_LocalPosition.x

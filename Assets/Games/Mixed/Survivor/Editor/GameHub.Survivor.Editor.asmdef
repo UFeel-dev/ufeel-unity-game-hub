@@ -1,0 +1,11 @@
+{
+    "name": "GameHub.Survivor.Editor",
+    "rootNamespace": "GameHub.Survivor.Editor",
+    "references": [
+        "GameHub.Shared",
+        "GameHub.Common.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ]
+}
