@@ -256,7 +256,7 @@ namespace GameHub.Survivor
 
         private void UpdateKeyboardSelection(float deltaTime)
         {
-            int direction = (MenuKeys.Right() ? 1 : 0) - (MenuKeys.Left() ? 1 : 0);
+            int direction = (MenuKeys.Right(true) ? 1 : 0) - (MenuKeys.Left(true) ? 1 : 0);
             if (direction == 0)
             {
                 repeatDirection = 0;

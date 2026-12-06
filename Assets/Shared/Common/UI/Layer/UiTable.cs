@@ -190,9 +190,9 @@ namespace GameHub.Common
                 return 1;
             if (MenuKeys.Down(true))
                 return 2;
-            if (MenuKeys.Left())
+            if (MenuKeys.Left(true))
                 return 3;
-            return MenuKeys.Right() ? 4 : 0;
+            return MenuKeys.Right(true) ? 4 : 0;
         }
 
         private TableEvent ReadInput(float deltaTime, IUiPointer mouse)

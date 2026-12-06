@@ -122,9 +122,9 @@ namespace GameHub.Survivor
                     return Choose(i);
             }
 
-            if (MenuKeys.Left())
+            if (MenuKeys.Left(false))
                 Select((selected + buttons.Length - 1) % buttons.Length);
-            else if (MenuKeys.Right())
+            else if (MenuKeys.Right(false))
                 Select((selected + 1) % buttons.Length);
 
             if (keyBar.Clicked(mouse) == ConfirmAction || MenuKeys.Confirm())

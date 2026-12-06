@@ -24,9 +24,9 @@ namespace GameHub.Common
 
         public static bool Down(bool held) => Pressed(MenuKey.Down, KeyAction.MoveBack, held);
 
-        public static bool Left() => Pressed(MenuKey.Left, KeyAction.MoveLeft, true);
+        public static bool Left(bool held) => Pressed(MenuKey.Left, KeyAction.MoveLeft, held);
 
-        public static bool Right() => Pressed(MenuKey.Right, KeyAction.MoveRight, true);
+        public static bool Right(bool held) => Pressed(MenuKey.Right, KeyAction.MoveRight, held);
 
         private static bool Pressed(MenuKey key, KeyAction action, bool held)
         {
