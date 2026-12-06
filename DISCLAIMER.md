@@ -1,6 +1,6 @@
 # Disclaimer
 
-> [← Back to README](README.md)
+> [<- Back to README](README.md)
 
 ## Scope
 
@@ -9,7 +9,7 @@ This project provides software tools and libraries for advanced input systems, i
 - Eye tracking
 - Emotion recognition
 - Voice and audio-based input
-- Physiological signal processing (e.g., heart rate)
+- Physiological signal processing (such as heart rate)
 
 This list is not exhaustive.
 
