@@ -9,7 +9,6 @@ namespace GameHub.Survivor
     {
         private const string SpellPreviewDummy = "chaser";
         private const int SpellPreviewSeed = 7;
-        private const float SpellPreviewFadeSeconds = 0.2f;
 
         private SurvivorSpellPreviewScene? previewScene;
         private string? previewSpellId;
@@ -18,19 +17,6 @@ namespace GameHub.Survivor
         private int previewNextGroup;
 
         private bool IsSpellPreview => previewScene != null;
-
-        public float SpellPreviewFade
-        {
-            get
-            {
-                SurvivorSpellPreviewScene? scene = previewScene;
-                if (scene == null || scene.Seamless)
-                    return 1f;
-
-                float edge = Math.Min(previewClock, scene.Duration - previewClock);
-                return Math.Clamp(edge / SpellPreviewFadeSeconds, 0f, 1f);
-            }
-        }
 
         public static SurvivorGameManager ForSpellPreview(string spellId, SurvivorSpellPreviewScene scene, ISurvivorUi ui)
         {

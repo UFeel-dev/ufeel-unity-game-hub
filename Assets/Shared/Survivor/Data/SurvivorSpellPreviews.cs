@@ -71,8 +71,8 @@ namespace GameHub.Survivor
                 Casts = new[] { new SurvivorPreviewCast(0.4f) { Impacts = MeteorImpacts } },
             },
             [SurvivorSpells.Leap.Id] = () => AtTargets(1.7f, new[] { Cast(0.5f) }, 0.6f, Vector2.Zero),
-            [SurvivorSpells.Shockwave.Id] = () => Seamless(Around(2.14f, 0.2f)),
-            [SurvivorSpells.ArcaneNova.Id] = () => Seamless(Around(2.36f, 0.6f)),
+            [SurvivorSpells.Shockwave.Id] = () => Around(2.14f, 0.2f),
+            [SurvivorSpells.ArcaneNova.Id] = () => Around(2.36f, 0.6f),
             [SurvivorSpells.BlackHole.Id] = () => new SurvivorSpellPreviewScene
             {
                 Caster = new Vector2(-180f, 0f),
@@ -264,12 +264,6 @@ namespace GameHub.Survivor
                 Groups = new[] { Group(Ring(Vector2.Zero, 130f, 6, 0f), speed: speed) },
                 Casts = new[] { Cast(0.5f) },
             };
-        }
-
-        private static SurvivorSpellPreviewScene Seamless(SurvivorSpellPreviewScene scene)
-        {
-            scene.Seamless = true;
-            return scene;
         }
 
         private static SurvivorSpellPreviewScene Crowd()
