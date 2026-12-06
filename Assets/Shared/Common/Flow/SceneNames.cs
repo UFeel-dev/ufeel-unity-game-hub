@@ -1,6 +1,6 @@
 namespace GameHub.Common
 {
-    public static class SceneNames
+    public static partial class SceneNames
     {
         public const string Hub = "GameHub";
     }

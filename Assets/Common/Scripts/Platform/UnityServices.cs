@@ -15,6 +15,7 @@ namespace GameHub.Common
             HubServices.Install(new Preferences(), new Clock(), new Log(), new UFeelPort(), new Sounds(), new Keys(), new Display(), new Flow());
             UFeelOverlay.ResetSession();
             UiFocus.Reset();
+            PlayerScene.Reset();
         }
 
         private sealed class Preferences : IPreferences
@@ -166,13 +167,18 @@ namespace GameHub.Common
 
         private sealed class Flow : IHubFlow
         {
-            public string Scene => PlayerScene.Name;
+            public string LoadedScene => SceneManager.GetActiveScene().name;
 
-            public bool IsInHub => SceneManager.GetActiveScene().name == SceneNames.Hub;
+            public void LoadHub() => SceneManager.LoadScene(SceneNames.Hub);
 
-            public void ReturnToHub() => GameFlow.ReturnToHub();
-
-            public void Quit() => GameFlow.Quit();
+            public void Quit()
+            {
+#if UNITY_EDITOR
+                UnityEditor.EditorApplication.isPlaying = false;
+#else
+                Application.Quit();
+#endif
+            }
         }
     }
 }

@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Numerics;
+using GameHub.Common;
 using GameHub.Platform;
 
 namespace GameHub.Survivor
@@ -107,7 +108,7 @@ namespace GameHub.Survivor
             foreach ((string spellId, SurvivorSpellStats.Entry spell) in SpellStats.ByDamage)
                 HubServices.Log.Info(FormattableString.Invariant($"  {spellId}: {spell.Damage} damage, {spell.Kills} kills, {spell.Casts} casts"));
 
-            HubServices.Flow.Quit();
+            GameFlow.Quit();
         }
     }
 }

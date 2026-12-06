@@ -124,7 +124,7 @@ namespace GameHub.Common
             actions.Clear();
             Add("Resume", PauseAction.Resume);
             Add("Settings", PauseAction.Settings);
-            if (!HubServices.Flow.IsInHub)
+            if (!GameFlow.IsInHub)
                 Add("Lobby", PauseAction.Lobby);
             Add("Exit", PauseAction.Quit);
         }
@@ -147,10 +147,10 @@ namespace GameHub.Common
                     break;
                 case PauseAction.Lobby:
                     Resume();
-                    HubServices.Flow.ReturnToHub();
+                    GameFlow.ReturnToHub();
                     break;
                 default:
-                    HubServices.Flow.Quit();
+                    GameFlow.Quit();
                     break;
             }
         }

@@ -21,7 +21,7 @@ namespace GameHub.Hub
         [SerializeField] private Transform doorHoldersParent;
         [SerializeField] private Transform? stairsRoot;
 
-        private readonly List<DoorCategory> categories = new();
+        private readonly List<DoorCategory<DoorIdentifier>> categories = new();
         private readonly List<MenuEntry> entries = new();
         private readonly PointerInput mouse = new();
         private readonly GazeMenuInput gaze = new();
@@ -29,7 +29,7 @@ namespace GameHub.Hub
         private DoorPicker picker;
         private HubStairs? stairs;
         private CharacterController? rider;
-        private DoorCategory? openCategory;
+        private DoorCategory<DoorIdentifier>? openCategory;
         private DoorChainController? loweredChain;
         private Coroutine? lowering;
         private string typed = string.Empty;
@@ -63,7 +63,7 @@ namespace GameHub.Hub
         {
             BuildCategories();
             int rows = categories.Count;
-            foreach (DoorCategory category in categories)
+            foreach (DoorCategory<DoorIdentifier> category in categories)
                 rows = Math.Max(rows, category.Doors.Count + 1);
 
             picker = new DoorPicker(UiKit.Shared, transform, rows);
@@ -203,10 +203,10 @@ namespace GameHub.Hub
             foreach (DoorIdentifier door in doors)
             {
                 string name = SplitName(door.DoorName).Category;
-                DoorCategory? category = categories.Find(existing => existing.Name == name);
+                DoorCategory<DoorIdentifier>? category = categories.Find(existing => existing.Name == name);
                 if (category == null)
                 {
-                    category = new DoorCategory(name);
+                    category = new DoorCategory<DoorIdentifier>(name);
                     categories.Add(category);
                 }
 
@@ -218,7 +218,7 @@ namespace GameHub.Hub
         {
             openCategory = null;
             entries.Clear();
-            foreach (DoorCategory category in categories)
+            foreach (DoorCategory<DoorIdentifier> category in categories)
             {
                 List<string> rooms = category.Doors.ConvertAll(door => SplitName(door.DoorName).Room);
                 entries.Add(new MenuEntry(category.Name, string.Empty, string.Join(RoomSeparator, rooms)));
@@ -227,7 +227,7 @@ namespace GameHub.Hub
             picker.Show(RootTitle, entries, selected);
         }
 
-        private void ShowCategory(DoorCategory category, int selected)
+        private void ShowCategory(DoorCategory<DoorIdentifier> category, int selected)
         {
             openCategory = category;
             entries.Clear();
@@ -272,7 +272,7 @@ namespace GameHub.Hub
 
         private void Reveal(int number)
         {
-            foreach (DoorCategory category in categories)
+            foreach (DoorCategory<DoorIdentifier> category in categories)
             {
                 int index = category.Doors.FindIndex(door => door.Number == number);
                 if (index < 0)

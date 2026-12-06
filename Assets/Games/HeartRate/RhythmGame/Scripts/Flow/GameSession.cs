@@ -119,7 +119,7 @@ namespace GameHub.RhythmGame
 
         public RunResult BuildResult(bool failed)
         {
-            return new RunResult(Song, score, stats, Settings, failed);
+            return new RunResult(Song.Id, Song.Title, score, stats, Settings, failed);
         }
 
         private void ApplySettings()

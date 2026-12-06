@@ -76,7 +76,7 @@ namespace GameHub.Common
             if (screen.List.Selected != AcceptRow)
             {
                 HubServices.UFeel.WithdrawConsent();
-                HubServices.Flow.Quit();
+                GameFlow.Quit();
                 return false;
             }
 

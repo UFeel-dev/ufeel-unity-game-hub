@@ -95,7 +95,7 @@ namespace GameHub.Survivor
                     HubServices.Log.Info(FormattableString.Invariant($"  {spellId}: {spell.Damage} damage, {spell.Kills} kills, {spell.Casts} casts"));
 
                 HubServices.Log.Info("Survivor benchmark done");
-                HubServices.Flow.Quit();
+                GameFlow.Quit();
             }
         }
 

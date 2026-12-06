@@ -6,9 +6,10 @@ namespace GameHub.RhythmGame
     {
         private readonly int[] counts = new int[5];
 
-        public RunResult(RhythmSong song, ScoreKeeper score, HeartRateStats heart, RunSettings settings, bool failed)
+        public RunResult(string songId, string songTitle, ScoreKeeper score, HeartRateStats heart, RunSettings settings, bool failed)
         {
-            Song = song;
+            SongId = songId;
+            SongTitle = songTitle;
             Score = score.Score;
             Accuracy = score.Accuracy;
             MaxCombo = score.MaxCombo;
@@ -26,7 +27,9 @@ namespace GameHub.RhythmGame
                 counts[i] = score.Count((Judgement)i);
         }
 
-        public RhythmSong Song { get; }
+        public string SongId { get; }
+
+        public string SongTitle { get; }
 
         public long Score { get; }
 

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace GameHub.Hub
 {
-    public sealed class DoorCategory
+    public sealed class DoorCategory<TDoor>
     {
         public DoorCategory(string name)
         {
@@ -11,6 +11,6 @@ namespace GameHub.Hub
 
         public string Name { get; }
 
-        public List<DoorIdentifier> Doors { get; } = new();
+        public List<TDoor> Doors { get; } = new();
     }
 }

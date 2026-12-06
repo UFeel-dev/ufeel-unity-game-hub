@@ -113,7 +113,7 @@ namespace GameHub.RhythmGame
 
         private static MenuEntry EntryFor(RhythmSong song)
         {
-            SongRecord record = SongRecords.Load(song);
+            SongRecord record = SongRecords.Load(song.Id);
             string grade = record.HasRecord ? $"<color=#{Theme.Hex(RhythmTheme.Grade(record.Grade))}>{GradeCalculator.Label(record.Grade)}</color>" : string.Empty;
             return new MenuEntry(song.Title, grade, song.Artist);
         }
@@ -302,7 +302,7 @@ namespace GameHub.RhythmGame
             baseLevel = SongPreferences.Base(song);
             scaling = SongPreferences.Scaling(song);
             double bpm = sets.TryGetValue(song, out ChartSet? set) ? set.Analysis.Bpm : song.Bpm;
-            View.ShowSong(song, SongRecords.Load(song), bpm);
+            View.ShowSong(song, SongRecords.Load(song.Id), bpm);
             densityKey = int.MinValue;
         }
 

@@ -1,7 +1,6 @@
 using System;
 using System.Globalization;
 using GameHub.Common;
-using GameHub.Platform;
 using UnityEngine;
 using NumericsVector2 = System.Numerics.Vector2;
 
@@ -28,7 +27,7 @@ namespace GameHub.Survivor
             canvas = new UnitySurvivorCanvas(area, kit);
             input = new UnitySurvivorInput();
             world = new SurvivorWorld(sounds, input);
-            SurvivorLaunch launch = new(Environment.GetCommandLineArgs(), Debug.isDebugBuild, HubServices.Flow.IsInHub)
+            SurvivorLaunch launch = new(Environment.GetCommandLineArgs(), Debug.isDebugBuild, GameFlow.IsInHub)
             {
                 EngineStats = () => string.Format(CultureInfo.InvariantCulture, "frame {0:0.00} ms", Time.unscaledDeltaTime * 1000f),
             };

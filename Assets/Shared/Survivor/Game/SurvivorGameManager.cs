@@ -623,7 +623,7 @@ namespace GameHub.Survivor
             spellController.EndRun();
             state = SurvivorGameState.Menu;
             HubServices.Clock.TimeScale = 1f;
-            HubServices.Flow.Quit();
+            GameFlow.Quit();
         }
 
         private void LeaveToHub()
@@ -631,7 +631,7 @@ namespace GameHub.Survivor
             spellController.EndRun();
             state = SurvivorGameState.Menu;
             HubServices.Clock.TimeScale = 1f;
-            HubServices.Flow.ReturnToHub();
+            GameFlow.ReturnToHub();
         }
 
         private void OpenScreen(ISurvivorScreen screen, Action<int> onSelected)
