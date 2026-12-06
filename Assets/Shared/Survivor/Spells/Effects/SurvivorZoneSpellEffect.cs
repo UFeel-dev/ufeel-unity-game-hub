@@ -38,8 +38,11 @@ namespace GameHub.Survivor
 
         public override bool Cast(SurvivorSpellContext context)
         {
-            SurvivorEnemyBase? target = context.FindNearestEnemy(AutoAimRange);
             SurvivorPlayerController caster = context.Caster;
+            if (caster.ScriptedAim is Vector2 aim && !FollowCaster)
+                return Spawn(context, aim);
+
+            SurvivorEnemyBase? target = context.FindNearestEnemy(AutoAimRange);
             return Spawn(context, target?.Position ?? caster.Position + (caster.LookDirection * CastDistance));
         }
 

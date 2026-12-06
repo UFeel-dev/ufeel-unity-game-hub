@@ -44,6 +44,7 @@ namespace GameHub.Survivor
         private readonly ISurvivorDrawing vignette;
         private readonly ISurvivorDrawing targetMarker;
         private readonly ISurvivorDrawing gazeZone;
+        private readonly ISurvivorDrawing gazeGrid;
         private readonly IUiGazeMarker gazeMarker;
         private readonly List<IUiIcon> healthIcons = new();
         private readonly Dictionary<string, SurvivorSpellIndicator> spellIndicators = new(StringComparer.OrdinalIgnoreCase);
@@ -54,6 +55,7 @@ namespace GameHub.Survivor
         private (string Name, int Permille)? shownBoss;
         private int shownCombo;
         private (bool Mouse, string Language)? shownControlMode;
+        private (int Column, int Row)? shownGazeCell;
         private (bool Enabled, string Language)? shownVoiceInput;
         private (int Seconds, int Score, int Health, int MaxHealth)? shownStats;
         private (int Level, int Experience, int Needed, string Language)? shownProgression;
@@ -124,6 +126,8 @@ namespace GameHub.Survivor
             gazeRoot = gazeLayer.Group(new UiRect(Vector2.Zero, gazeLayer.Size));
             gazeZone = backend.Drawing(gazeLayer, new UiRect(Vector2.Zero, gazeLayer.Size), gazeRoot);
             gazeZone.Visible = false;
+            gazeGrid = backend.Drawing(gazeLayer, new UiRect(Vector2.Zero, gazeLayer.Size), gazeRoot);
+            gazeGrid.Visible = false;
             gazeMarker = gazeLayer.GazeMarker();
             root.Visible = false;
             Layout();
@@ -240,6 +244,16 @@ namespace GameHub.Survivor
         {
             gazeZone.Visible = gazePoint.HasValue && steering;
             gazeMarker.Show(gazePoint, 0f, deltaTime);
+        }
+
+        public void SetGazeGrid(bool visible, int column, int row)
+        {
+            gazeGrid.Visible = visible;
+            if (!visible || shownGazeCell == (column, row))
+                return;
+
+            shownGazeCell = (column, row);
+            DrawGazeGrid(column, row);
         }
 
         public void SetControlMode(bool mouseControl)
@@ -405,11 +419,54 @@ namespace GameHub.Survivor
             targetRoot.Rect = new UiRect(Vector2.Zero, screen);
             gazeRoot.Rect = new UiRect(Vector2.Zero, screen);
             gazeZone.Rect = new UiRect(Vector2.Zero, screen);
+            gazeGrid.Rect = new UiRect(Vector2.Zero, screen);
+            shownGazeCell = null;
             Vector2 half = screen * SurvivorGazeGrid.CenterHalfSize / 2f;
             SurvivorMeshCanvas zone = gazeZone.Canvas;
             zone.Begin();
             zone.Rect(new SurvivorRect((screen / 2f) - half, half * 2f), new Rgba(UiPalette.Text, 0.18f), false, 2f);
             zone.End();
+        }
+
+        private void DrawGazeGrid(int column, int row)
+        {
+            Vector2 half = layer.Size / 2f;
+            Vector2 Screen(float x, float y) => half + new Vector2(x * half.X, y * half.Y);
+            Vector2 Edge(float angle, float extent)
+            {
+                float x = MathF.Cos(angle);
+                float y = MathF.Sin(angle);
+                float scale = extent / MathF.Max(MathF.Abs(x), MathF.Abs(y));
+                return Screen(x * scale, y * scale);
+            }
+
+            Rgba active = new(UiPalette.Accent, 0.14f);
+            Rgba line = new(UiPalette.Text, 0.3f);
+            const float stop = SurvivorGazeGrid.CenterHalfSize;
+            const float sector = SurvivorGazeGrid.SectorAngle;
+            SurvivorRect stopRect = new(Screen(-stop, -stop), Screen(stop, stop) - Screen(-stop, -stop));
+            SurvivorMeshCanvas canvas = gazeGrid.Canvas;
+            canvas.Begin();
+            if (column == 0 && row == 0)
+            {
+                canvas.Rect(stopRect, active);
+            }
+            else
+            {
+                float direction = MathF.Atan2(row, column);
+                List<Vector2> cell = new() { half, Edge(direction - (sector / 2f), 1f) };
+                if (column != 0 && row != 0)
+                    cell.Add(Screen(column, row));
+
+                cell.Add(Edge(direction + (sector / 2f), 1f));
+                canvas.Polygon(cell.ToArray(), active);
+            }
+
+            for (int i = 0; i < 8; i++)
+                canvas.Line(Edge((i + 0.5f) * sector, stop), Edge((i + 0.5f) * sector, 1f), line, 2f);
+
+            canvas.Rect(stopRect, line, false, 2f);
+            canvas.End();
         }
 
         private void LayoutSpellIndicators()

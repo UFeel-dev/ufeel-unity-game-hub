@@ -7,8 +7,16 @@ public class SurvivorGazeGridTests
     public void CenterStandsStill()
     {
         SurvivorGazeGrid grid = new();
-        grid.Tick(0.1f, -0.2f, 1f);
+        grid.Tick(0.04f, -0.05f, 1f);
         Assert.Equal((0f, 0f), grid.Direction);
+    }
+
+    [Fact]
+    public void LookingSlightlyAwayFromThePlayerMoves()
+    {
+        SurvivorGazeGrid grid = new();
+        grid.Tick(0.15f, -0.05f, 1f);
+        Assert.Equal((1, 0), (grid.Column, grid.Row));
     }
 
     [Fact]
@@ -27,11 +35,11 @@ public class SurvivorGazeGridTests
     {
         SurvivorGazeGrid grid = new();
         grid.Tick(0.6f, 0f, 0.2f);
-        Assert.Equal(1, grid.Column);
-        grid.Tick(0.25f, 0f, 0.5f);
-        Assert.Equal(1, grid.Column);
-        grid.Tick(0.1f, 0f, 0.2f);
-        Assert.Equal(0, grid.Column);
+        Assert.Equal((1, 0), (grid.Column, grid.Row));
+        grid.Tick(0.6f, 0.3f, 0.5f);
+        Assert.Equal((1, 0), (grid.Column, grid.Row));
+        grid.Tick(0.6f, 0.45f, 0.2f);
+        Assert.Equal((1, 1), (grid.Column, grid.Row));
     }
 
     [Fact]

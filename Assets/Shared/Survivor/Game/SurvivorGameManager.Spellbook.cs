@@ -94,7 +94,7 @@ namespace GameHub.Survivor
                 string.Join(", ", facts.Effects.Select(SurvivorSpellFacts.EffectName)),
                 pair,
                 tiles,
-                () => new SurvivorSpellPreview(spell, evolution, ui));
+                () => new SurvivorSpellPreview(spell, ui));
         }
     }
 }

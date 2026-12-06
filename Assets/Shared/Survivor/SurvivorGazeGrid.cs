@@ -4,9 +4,11 @@ namespace GameHub.Survivor
 {
     public sealed class SurvivorGazeGrid
     {
-        public const float CenterHalfSize = 0.3f;
+        public const float CenterHalfSize = 0.06f;
+        public const float SectorAngle = MathF.PI / 4f;
 
-        private const float Hysteresis = 0.08f;
+        private const float CenterHysteresis = 0.02f;
+        private const float SectorHysteresis = 8f * MathF.PI / 180f;
         private const float HoldSeconds = 0.1f;
 
         private int pendingColumn;
@@ -31,8 +33,7 @@ namespace GameHub.Survivor
 
         public void Tick(float x, float y, float deltaTime)
         {
-            int column = Cell(x, Column);
-            int row = Cell(y, Row);
+            (int column, int row) = Cell(x, y);
             if (column == Column && row == Row)
             {
                 pendingTime = 0f;
@@ -64,12 +65,31 @@ namespace GameHub.Survivor
             pendingTime = 0f;
         }
 
-        private static int Cell(float value, int current)
+        private static float Difference(float first, float second)
         {
-            if (value > CenterHalfSize + (current == 1 ? -Hysteresis : Hysteresis))
-                return 1;
+            float difference = first - second;
+            while (difference > MathF.PI)
+                difference -= 2f * MathF.PI;
 
-            return value < -CenterHalfSize - (current == -1 ? -Hysteresis : Hysteresis) ? -1 : 0;
+            while (difference < -MathF.PI)
+                difference += 2f * MathF.PI;
+
+            return difference;
+        }
+
+        private (int Column, int Row) Cell(float x, float y)
+        {
+            bool stopped = Column == 0 && Row == 0;
+            float center = CenterHalfSize + (stopped ? CenterHysteresis : -CenterHysteresis);
+            if (MathF.Abs(x) < center && MathF.Abs(y) < center)
+                return (0, 0);
+
+            float angle = MathF.Atan2(y, x);
+            if (!stopped && MathF.Abs(Difference(angle, MathF.Atan2(Row, Column))) <= (SectorAngle / 2f) + SectorHysteresis)
+                return (Column, Row);
+
+            float snapped = MathF.Round(angle / SectorAngle) * SectorAngle;
+            return ((int)MathF.Round(MathF.Cos(snapped)), (int)MathF.Round(MathF.Sin(snapped)));
         }
     }
 }

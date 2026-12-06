@@ -170,6 +170,10 @@ public sealed class FakeSurvivorHud : ISurvivorHud
     {
     }
 
+    public void SetGazeGrid(bool visible, int column, int row)
+    {
+    }
+
     public void SetControlMode(bool mouseControl)
     {
     }

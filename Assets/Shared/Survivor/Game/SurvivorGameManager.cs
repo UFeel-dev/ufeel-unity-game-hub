@@ -146,7 +146,7 @@ namespace GameHub.Survivor
 
         public override void Tick(float deltaTime)
         {
-            if (previewSpellId != null)
+            if (IsSpellPreview)
             {
                 TickSpellPreview(deltaTime);
                 return;
@@ -165,6 +165,7 @@ namespace GameHub.Survivor
             voiceOverlay!.Tick(unscaledDelta);
             UpdateTimeScale(unscaledDelta);
             hud!.SetGaze(player.GazePoint, IsPlaying && !player.IsMouseControl, unscaledDelta);
+            hud.SetGazeGrid(debugGazeGrid && IsPlaying, player.GazeCell.Column, player.GazeCell.Row);
             hud.Tick(unscaledDelta);
             TickMusic(unscaledDelta);
 
@@ -219,7 +220,7 @@ namespace GameHub.Survivor
 
         public void DamagePlayer(int amount, Vector2 sourcePosition)
         {
-            if (!IsPlaying || playerDamageCooldown > 0f || player.Buffs.IsInvulnerable || debugGodMode)
+            if (!IsPlaying || playerDamageCooldown > 0f || player.Buffs.IsInvulnerable || debugGodMode || previewScene?.PlayerTakesHits == false)
                 return;
 
             playerDamageCooldown = PlayerDamageCooldown;
@@ -231,7 +232,7 @@ namespace GameHub.Survivor
             if (shielded && player.Buffs.Shield == 0)
                 World.Sounds.Play(SurvivorSound.ShieldBreak);
 
-            if (unabsorbedDamage > 0)
+            if (unabsorbedDamage > 0 && !IsSpellPreview)
                 playerHealth.TakeDamage(unabsorbedDamage);
         }
 

@@ -66,7 +66,7 @@ public class SurvivorSpellbookTests
         foreach (SurvivorSpellDefinition spell in spells)
         {
             CountingCanvas canvas = new();
-            using SurvivorSpellPreview preview = new(spell, SurvivorEvolutions.All.Any(evolution => evolution.Evolved == spell), ui);
+            using SurvivorSpellPreview preview = new(spell, ui);
             for (float elapsed = 0f; elapsed < 11f; elapsed += Step)
             {
                 services.Clock.Frame++;
@@ -78,6 +78,28 @@ public class SurvivorSpellbookTests
         }
 
         Assert.Equal(1f, services.Clock.TimeScale);
+    }
+
+    [Fact]
+    public void EverySpellHasItsOwnPreviewScene()
+    {
+        IEnumerable<SurvivorSpellDefinition> spells = SurvivorSpells.All.Concat(SurvivorEvolutions.All.Select(evolution => evolution.Evolved!));
+        Assert.All(spells, spell => Assert.Contains(spell.Id, SurvivorSpellPreviews.Ids));
+    }
+
+    [Theory]
+    [InlineData("meteor_shower")]
+    [InlineData("armageddon")]
+    [InlineData("cleaver")]
+    [InlineData("earthshatter")]
+    public void ShowcasePreviewsKillEveryDummy(string spellId)
+    {
+        SurvivorSpellDefinition spell = SurvivorSpells.All.Concat(SurvivorEvolutions.All.Select(evolution => evolution.Evolved!)).Single(candidate => candidate.Id == spellId);
+        SurvivorSpellPreviewScene scene = SurvivorSpellPreviews.For(spell);
+        SurvivorWorld preview = new(seed: 3);
+        preview.Add(SurvivorGameManager.ForSpellPreview(spell.Id, scene, ui));
+        Tick(preview, scene.Duration - 0.1f);
+        Assert.Equal(0, preview.Enemies.Count);
     }
 
     private static string Name(SurvivorSpellDefinition spell) => spell.DisplayNameFor(GameHub.Platform.HubServices.UFeel.SpeechLanguage);

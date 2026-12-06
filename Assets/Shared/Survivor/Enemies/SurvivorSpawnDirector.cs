@@ -183,9 +183,9 @@ namespace GameHub.Survivor
             });
         }
 
-        public SurvivorEnemyBase SpawnDummy(SurvivorEnemyDefinition enemy, Vector2 position, float speed)
+        public SurvivorEnemyBase SpawnDummy(SurvivorEnemyDefinition enemy, Vector2 position, float speed, float health, SurvivorEliteModifier? elite)
         {
-            return Spawn(enemy, position, scaling: new SurvivorEnemyScaling(2f, 1f, speed));
+            return Spawn(enemy, position, elite, new SurvivorEnemyScaling(health, 1f, speed));
         }
 
         public bool TrySpawnMinion(SurvivorEnemyDefinition enemy, Vector2 position)

@@ -56,6 +56,9 @@ namespace GameHub.Survivor
 
         public Vector2 AimDirection(float autoAimRange)
         {
+            if (Caster.ScriptedAim is Vector2 aim && aim != Caster.Position)
+                return (aim - Caster.Position).Normalized();
+
             SurvivorEnemyBase? target = FindNearestEnemy(autoAimRange);
             Vector2 toTarget = target == null ? Vector2.Zero : target.Position - Caster.Position;
             return toTarget.LengthSquared() > 0f ? toTarget.Normalized() : Caster.LookDirection;

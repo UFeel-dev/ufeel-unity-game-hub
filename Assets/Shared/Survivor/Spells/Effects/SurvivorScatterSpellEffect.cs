@@ -30,7 +30,8 @@ namespace GameHub.Survivor
             {
                 Vector2 direction = SurvivorMath.FromAngle(context.World.Random.Value() * SurvivorMath.Tau);
                 float distance = Radius * MathF.Sqrt(context.World.Random.Value());
-                if (!Strike!.Spawn(context, center + (direction * distance), direction, i * Interval))
+                Vector2 point = context.Caster.ScriptedPoints.Count > 0 ? context.Caster.ScriptedPoints.Dequeue() : center + (direction * distance);
+                if (!Strike!.Spawn(context, point, direction, i * Interval))
                     return false;
             }
 

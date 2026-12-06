@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using GameHub.Common;
 using GameHub.Platform;
@@ -42,6 +43,8 @@ namespace GameHub.Survivor
 
         public bool IsMouseControl { get; private set; }
 
+        public (int Column, int Row) GazeCell => (gazeGrid.Column, gazeGrid.Row);
+
         public float MovementSpeed => MoveSpeed * (manager?.Stats.MoveSpeedMultiplier ?? 1f) * Buffs.MoveSpeedMultiplier;
 
         public SurvivorPlayerBuffs Buffs { get; } = new();
@@ -52,10 +55,17 @@ namespace GameHub.Survivor
 
         public Vector2? SimulatedMovement { get; set; }
 
+        public Vector2? ScriptedAim { get; set; }
+
+        public Queue<Vector2> ScriptedPoints { get; } = new();
+
         public Vector2? AimPoint
         {
             get
             {
+                if (ScriptedAim.HasValue)
+                    return ScriptedAim;
+
                 if (IsMouseControl)
                     return World.Input.MouseWorld;
 

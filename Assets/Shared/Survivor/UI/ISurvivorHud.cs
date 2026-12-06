@@ -20,6 +20,8 @@ namespace GameHub.Survivor
 
         void SetGaze((float X, float Y)? gazePoint, bool steering, float deltaTime);
 
+        void SetGazeGrid(bool visible, int column, int row);
+
         void SetControlMode(bool mouseControl);
 
         void SetVoiceInput(bool enabled);
