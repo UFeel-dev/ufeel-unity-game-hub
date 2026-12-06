@@ -48,6 +48,8 @@ namespace GameHub.Common
 
         public static HintKey Of(KeyAction action) => new(string.Empty, action: action);
 
+        public static HintKey Of(string key, PadButton button) => new(key, button);
+
         /// <summary>Adds one cap per key: two for the tab buttons and three for the lanes on a gamepad.</summary>
         public void AddCaps(IHubKeys keys, List<HintCap> caps)
         {

@@ -1,4 +1,5 @@
 using GameHub.Common;
+using GameHub.Platform;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
@@ -16,8 +17,8 @@ namespace GameHub.RhythmGame
         {
             new("Select", 0, KeyHint.Left, KeyHint.Right, KeyHint.Up, KeyHint.Down),
             new("Change", 0, HintKey.Confirm),
-            new("Clear", ClearAction, "Backspace"),
-            new("Defaults", ResetAction, "R"),
+            new("Clear", ClearAction, HintKey.Of("Backspace", PadBindings.Clear)),
+            new("Defaults", ResetAction, HintKey.Of("R", PadBindings.Reset)),
             new("Back", BackAction, HintKey.Back),
         };
 
@@ -118,9 +119,9 @@ namespace GameHub.RhythmGame
 
             if (MenuKeys.Confirm())
                 SetListening(true);
-            else if (LayoutInput.GetKeyDown(KeyCode.Backspace) || LayoutInput.GetKeyDown(KeyCode.Delete))
+            else if (LayoutInput.GetKeyDown(KeyCode.Backspace) || LayoutInput.GetKeyDown(KeyCode.Delete) || PadInput.Down(PadBindings.Clear))
                 Clear();
-            else if (LayoutInput.GetKeyDown(KeyCode.R))
+            else if (LayoutInput.GetKeyDown(KeyCode.R) || PadInput.Down(PadBindings.Reset))
                 ResetDefaults();
             else
                 Move();
@@ -156,11 +157,12 @@ namespace GameHub.RhythmGame
         {
             int lane = Lane(selected);
             int slot = Slot(selected);
-            if (LayoutInput.GetKeyDown(KeyCode.LeftArrow))
+            IHubKeys keys = HubServices.Keys;
+            if (keys.Down(MenuKey.Left))
                 lane = (lane + LaneMask.LaneCount - 1) % LaneMask.LaneCount;
-            else if (LayoutInput.GetKeyDown(KeyCode.RightArrow))
+            else if (keys.Down(MenuKey.Right))
                 lane = (lane + 1) % LaneMask.LaneCount;
-            else if (LayoutInput.GetKeyDown(KeyCode.UpArrow) || LayoutInput.GetKeyDown(KeyCode.DownArrow))
+            else if (keys.Down(MenuKey.Up) || keys.Down(MenuKey.Down))
                 slot = (slot + 1) % KeyBindings.SlotCount;
             else
                 return;

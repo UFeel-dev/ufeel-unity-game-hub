@@ -11,6 +11,9 @@ namespace GameHub.Common
         public const PadButton Fine = PadButton.LeftTrigger;
         public const PadButton PreviousTab = PadButton.LeftShoulder;
         public const PadButton NextTab = PadButton.RightShoulder;
+        public const PadButton Reset = PadButton.X;
+        public const PadButton Options = PadButton.Y;
+        public const PadButton Clear = PadButton.Y;
 
         /// <summary>Gets the button bound to the action, or null when the action has no gamepad button.</summary>
         public static PadButton? Of(KeyAction action)
@@ -53,8 +56,8 @@ namespace GameHub.Common
                 PadButton.RightShoulder => nintendo ? "R" : "RB",
                 PadButton.LeftTrigger => nintendo ? "ZL" : "LT",
                 PadButton.RightTrigger => nintendo ? "ZR" : "RT",
-                PadButton.Select => nintendo ? "-" : "View",
-                PadButton.Start => nintendo ? "+" : "Menu",
+                PadButton.Select => nintendo ? "-" : "Select",
+                PadButton.Start => nintendo ? "+" : "Start",
                 PadButton.Up => KeyHint.Up,
                 PadButton.Down => KeyHint.Down,
                 PadButton.Left => KeyHint.Left,
