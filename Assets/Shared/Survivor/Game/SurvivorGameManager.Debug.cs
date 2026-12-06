@@ -514,7 +514,7 @@ namespace GameHub.Survivor
                 Tune("Min peak level", () => tuning.MinPeakLevel, value => tuning.MinPeakLevel = value, 0.005f, 0.5f),
                 Tune("Stable partials", () => tuning.StablePartials, value => tuning.StablePartials = (int)value, 1f, 6f),
                 Tune("Combo grace (s)", () => tuning.ComboGraceSeconds, value => tuning.ComboGraceSeconds = value, 0.1f, 2f),
-                Tune("End silence (s)", () => tuning.EndSilenceSeconds, value => tuning.EndSilenceSeconds = value, 0.05f, 1.5f, 0.1f),
+                Tune("End silence (s)", () => tuning.EndSilenceSeconds, value => tuning.EndSilenceSeconds = value, 0.05f, 1.5f, 0.2f),
                 Tune("Cast buffer (s)", () => tuning.CastBufferSeconds, value => tuning.CastBufferSeconds = value, 0.05f, 1f),
                 SurvivorDebugRow.Actions("Voice tuning", null, new SurvivorDebugButton("Reset", () =>
                 {
