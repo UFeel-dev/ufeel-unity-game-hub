@@ -12,7 +12,7 @@
 
 - Pick a stage in the start menu and survive its waves.
 - Move with the eyes, the keys, or toward the mouse.
-- The eyes steer in 8 directions. Looking inside the frame around the player stands still.
+- The eyes steer in 8 directions. Only looking right at the player stands still.
 - Each stage ends with a boss. Beating it unlocks the next stage. The Rift is endless, with a boss every 5 minutes.
 - Level-up: say a card's name, then the choose word.
 - Two paired spells at level 5 unlock their evolution, cast by saying both names.
@@ -21,7 +21,7 @@
 - Runs earn essence for permanent upgrades in the start menu.
 - The results screen shows each spell's damage and each enemy's kills.
 - The Bestiary in the start menu lists the enemies, elites and bosses met, with their stats and counter.
-- The Spellbook in the start menu lists the spells and evolutions by role. Each spell cast once shows a live preview on dummies, its phrase, effects, damage, cooldown, range, casts and kills.
+- The Spellbook in the start menu lists the spells and evolutions by role. Each spell cast once shows a live preview of it in use, its phrase, effects, damage, cooldown, range, casts and kills.
 
 Balance: [Survivor Balance Model](Balance.md).
 
@@ -80,7 +80,7 @@ Translucent shapes look lighter than in the Godot hub, since Unity blends in lin
 | Tab | Content |
 | --- | --- |
 | Run | God mode, speed, time skips, boss warning, arena theme, end of the run |
-| Player | Level, health, combo, stats |
+| Player | Level, health, combo, stats, gaze grid |
 | Spells | Spell levels, evolutions, cooldowns |
 | Enemies | Spawns, elites, patterns, bosses, stage scaling |
 | Events | Wave events, pickups |

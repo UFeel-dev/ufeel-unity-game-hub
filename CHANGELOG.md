@@ -19,7 +19,8 @@
 - Jump in the hub with **Space**, like in the Godot hub.
 - **Settings > Audio > Speech language** switches speech recognition between French (default) and English without restarting. The Escape Room commands, hints, clues and end card follow it. The game ships the English speech model next to the French one.
 - Survivor, from the Godot hub, replaces the eye-tracking prototype, behind the "Mixed - Survivor" door. Spells are cast by voice, with four stages and their bosses, evolutions, elites, wave events, permanent upgrades, a Bestiary, a results screen, a debug menu on **F9** and layered music. [Survivor README](Documentation/Mixed/Survivor/README.md).
-- Survivor: a Spellbook in the start menu, by role, with the phrase, effects, damage, cooldown, range, casts and kills of each spell and evolution. A spell cast once shows a live preview on dummies.
+- Survivor: a Spellbook in the start menu, by role, with the phrase, effects, damage, cooldown, range, casts and kills of each spell and evolution. A spell cast once shows a live preview on dummies, staged for that spell.
+- Survivor: the debug Player tab shows the gaze grid, with the direction the eyes pick.
 - Table, button and chip grid UI components in `Shared/Common/UI/Layer`, drawn through `IUiLayer` (`UnityUiLayer`), and a lock icon.
 
 ### Changed
