@@ -36,6 +36,7 @@
 
 ### Fixed
 
+- The French upgrade texts with "œ" and the key hint arrows show every character, and measuring them no longer logs a static font asset warning.
 - The F1 panel gives the speech its own row and shows its latest words, so a long sentence no longer runs over the heart rate.
 - Car: the car no longer falls through the terrain or drives off the edge of the map. A car that still ends up under the terrain is put back on the surface.
 - Hub: a game that finishes loading after another door was picked no longer replaces the hub.

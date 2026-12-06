@@ -86,13 +86,15 @@ namespace GameHub.Common
                 return 0f;
 
             string visible = RichTextTag.Replace(text, string.Empty);
-            font.TryAddCharacters(visible, out _);
-            float scale = size / font.faceInfo.pointSize * font.faceInfo.scale;
             float width = 0f;
             foreach (char character in visible)
             {
-                if (font.characterLookupTable.TryGetValue(character, out TMP_Character glyph))
-                    width += glyph.glyph.metrics.horizontalAdvance * glyph.scale * scale;
+                TMP_Character? glyph = TMP_FontAssetUtilities.GetCharacterFromFontAsset(character, font, true, FontStyles.Normal, FontWeight.Regular, out _);
+                if (glyph?.textAsset is not TMP_FontAsset source)
+                    continue;
+
+                float scale = size / source.faceInfo.pointSize * source.faceInfo.scale;
+                width += glyph.glyph.metrics.horizontalAdvance * glyph.scale * scale;
             }
             return width;
         }
