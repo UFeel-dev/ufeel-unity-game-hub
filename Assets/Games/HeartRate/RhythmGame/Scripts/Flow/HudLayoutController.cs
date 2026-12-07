@@ -21,9 +21,9 @@ namespace GameHub.RhythmGame
         private static readonly KeyHint[] Hints =
         {
             new("Move", 0, KeyHint.Up, KeyHint.Down),
-            new("Next", NextAction, "Tab"),
-            new("Reset", ResetAction, "R"),
-            new("Done", BackAction, "Esc"),
+            new("Next", NextAction, HintKey.NextTab),
+            new("Reset", ResetAction, HintKey.Of("R", PadBindings.Reset)),
+            new("Done", BackAction, HintKey.Back),
         };
 
         private static readonly int[] DemoLanes = { 0, 1, 2, 3, 2, 1, 0, 2, 1, 3 };
@@ -60,7 +60,7 @@ namespace GameHub.RhythmGame
             Stage.Hud.ResetRun();
             Stage.Hud.ApplyLayout();
             Stage.Playfield.SetStyle(RhythmSettings.NoteStyle);
-            Stage.Playfield.SetKeyLabels(KeyBindings.PrimaryLabels(), RhythmSettings.ShowKeys);
+            Stage.Playfield.SetKeyLabels(KeyBindings.LaneLabels(), RhythmSettings.ShowKeys);
             Stage.HudLayout.SetVisible(true);
             Stage.KeyBar.Set(Hints);
             PointerInput.ShowCursor(true);
@@ -96,9 +96,9 @@ namespace GameHub.RhythmGame
                 return Navigation.Back;
             }
 
-            if (LayoutInput.GetKeyDown(KeyCode.Tab))
+            if (LayoutInput.GetKeyDown(KeyCode.Tab) || PadInput.Down(PadBindings.NextTab))
                 Next();
-            else if (LayoutInput.GetKeyDown(KeyCode.R))
+            else if (LayoutInput.GetKeyDown(KeyCode.R) || PadInput.Down(PadBindings.Reset))
                 ResetLayout();
 
             HandleKeys(deltaTime);

@@ -19,7 +19,7 @@ namespace GameHub.RhythmGame
         private readonly LaneInput input = new();
         private readonly HeartRateStats stats = new();
         private readonly List<NoteData> generated = new(32);
-        private readonly string[] keyLabels;
+        private int laneLabelsVersion;
 
         private double scrollTime;
         private bool showSpeed;
@@ -31,7 +31,6 @@ namespace GameHub.RhythmGame
             Set = set;
             this.context = context;
             live = new LiveChart(set);
-            keyLabels = KeyBindings.PrimaryLabels();
         }
 
         public RhythmSong Song { get; }
@@ -54,7 +53,7 @@ namespace GameHub.RhythmGame
             stage.Hud.ResetRun();
             stage.Hud.ApplyLayout();
             stage.Playfield.SetStyle(RhythmSettings.NoteStyle);
-            stage.Playfield.SetKeyLabels(keyLabels, RhythmSettings.ShowKeys);
+            ShowLaneLabels();
             PointerInput.ShowCursor(false);
         }
 
@@ -65,6 +64,8 @@ namespace GameHub.RhythmGame
             double songTime = conductor.SongTime;
             if (SettingsHotkeys.Handle(context.Stage.Overlay))
                 ApplySettings();
+            if (laneLabelsVersion != PadInput.ActiveVersion)
+                ShowLaneLabels();
 
             HeartRateMonitor monitor = context.Monitor;
             float exertion = monitor.Exertion(Settings.RestingBpm);
@@ -119,7 +120,7 @@ namespace GameHub.RhythmGame
 
         public RunResult BuildResult(bool failed)
         {
-            return new RunResult(Song, score, stats, Settings, failed);
+            return new RunResult(Song.Id, Song.Title, score, stats, Settings, failed);
         }
 
         private void ApplySettings()
@@ -147,6 +148,12 @@ namespace GameHub.RhythmGame
             stage.Playfield.SetProgress((float)(songTime / Set.Analysis.Length));
             stage.Hud.Tick(deltaTime, score);
             stage.Hud.TickHeart(deltaTime, monitor.SmoothedBpm, monitor.HasReading, monitor.Pulse, Level, showSpeed ? playRate : 0f, false);
+        }
+
+        private void ShowLaneLabels()
+        {
+            laneLabelsVersion = PadInput.ActiveVersion;
+            context.Stage.Playfield.SetKeyLabels(KeyBindings.LaneLabels(), RhythmSettings.ShowKeys);
         }
     }
 }

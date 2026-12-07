@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,6 +12,8 @@ namespace GameHub.Common
         private const float ShadeLength = 4000f;
         private const string RegularFontPath = "Fonts/Barlow Regular SDF";
         private const string BoldFontPath = "Fonts/Barlow SemiBold SDF";
+
+        private static readonly Regex RichTextTag = new("<[^>]*>", RegexOptions.Compiled);
 
         private static UiKit? shared;
 
@@ -73,6 +76,27 @@ namespace GameHub.Common
             UiLayout.Place(image.rectTransform, anchor, new Vector2(0.5f, 0.5f), inward * (depth / 2f), new Vector2(ShadeLength, depth));
             image.rectTransform.localRotation = Quaternion.Euler(0f, 0f, angle);
             return image;
+        }
+
+        /// <summary>Measures text from the font metrics, since an inactive TextMeshPro object reports no preferred size.</summary>
+        public float TextWidth(string text, float size, bool isBold)
+        {
+            TMP_FontAsset? font = (isBold ? bold : regular) ?? TMP_Settings.defaultFontAsset;
+            if (font == null)
+                return 0f;
+
+            string visible = RichTextTag.Replace(text, string.Empty);
+            float width = 0f;
+            foreach (char character in visible)
+            {
+                TMP_Character? glyph = TMP_FontAssetUtilities.GetCharacterFromFontAsset(character, font, true, FontStyles.Normal, FontWeight.Regular, out _);
+                if (glyph?.textAsset is not TMP_FontAsset source)
+                    continue;
+
+                float scale = size / source.faceInfo.pointSize * source.faceInfo.scale;
+                width += glyph.glyph.metrics.horizontalAdvance * glyph.scale * scale;
+            }
+            return width;
         }
 
         public TextMeshProUGUI NewText(string name, Transform parent, float size, bool isBold, TextAlignmentOptions alignment, Color color)

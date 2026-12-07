@@ -11,7 +11,20 @@ namespace GameHub.Platform
 
         bool Held(KeyAction action);
 
+        /// <summary>Gets whether the last input came from a gamepad rather than the keyboard or mouse.</summary>
+        bool UsesGamepad { get; }
+
+        /// <summary>Gets where the gamepad used last prints its A, B, X and Y labels.</summary>
+        PadStyle PadStyle { get; }
+
+        /// <summary>Gets the label for the device used last: the gamepad button when bound, otherwise the key.</summary>
         string Label(KeyAction action);
+
+        string KeyLabel(KeyAction action);
+
+        /// <summary>Gets the label of the gamepad button bound to the action.</summary>
+        /// <returns>An empty string when no gamepad is connected or the action has no button.</returns>
+        string PadLabel(KeyAction action);
 
         bool Down(MenuKey key);
 

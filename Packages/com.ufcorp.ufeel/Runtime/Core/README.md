@@ -6,7 +6,7 @@ Engine-agnostic C# binding for `libufeel_wrapper`. Limited to C# 9 / netstandard
 
 - **Unity:** copy this folder into a package. `UFeel.Core.asmdef` defines the assembly.
 - **Other .NET hosts:** compile the folder, or reference `UFeel.Core.csproj` from the ufeel repo.
-- `libufeel_wrapper` must be loadable (engine plugin, `NativeLibrary.SetDllImportResolver` or `LD_LIBRARY_PATH`), with `dependencies/` next to it.
+- `libufeel_wrapper` must be loadable (engine plugin, `NativeLibrary.SetDllImportResolver` or `LD_LIBRARY_PATH`), with `dependencies/` next to it. On Windows, load `ufeel_wrapper.dll` by its full path so that the DLLs next to it are found.
 
 ## Use
 
@@ -37,6 +37,10 @@ await session.ExecuteAsync(p => p.SetSpeechVocabulary(new[] { "ouvre la porte", 
 await session.ExecuteAsync(p => p.SetSpeechClearDelay(TimeSpan.FromSeconds(1)));
 await session.SetSpeechModelAsync(layout.SpeechModelPathFor(SpeechLanguage.English)!); // false: cannot load, clears the vocabulary
 await session.SetSpeechToTextEnabledAsync(true);
+await session.SetSpeechEndpointerAsync(new SpeechEndpointer(SpeechEndpointerMode.Fast, 0.25f)); // utterance ends after 0.25 s of silence
+bool known = await session.IsSpeechWordKnownAsync("porte");
+while (session.TryDequeueSpeechUtterance(out SpeechUtterance? utterance)) // each frame: partials, then one final per Id
+    Handle(utterance.IsFinal, utterance.Words); // SpeechWord: Text, Confidence, IsUnknown
 await session.ExecuteAsync(p => p.SetHeartRatePairingCode("4821")); // code entered in the watch app
 await new EyeTrackingCalibration(session, eyeTrackingPresenter, eyeTrackingProfiles).RunAsync(token);
 await new EmotionCalibration(session, emotionPresenter, emotionProfiles).RunAsync(token); // about one minute

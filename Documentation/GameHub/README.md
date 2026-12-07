@@ -9,7 +9,7 @@ Unity project showcasing the [UFeel](../../Packages/com.ufcorp.ufeel) biometric 
 ## Features
 
 - First-person hub with a door carousel leading to each game
-- Room menu with one sub-menu per category: pick a room with the mouse, the arrow keys, its door number or the eyes
+- Room menu with one sub-menu per category, driven by the mouse, the arrow keys, the door number or the eyes
 - Games driven by emotion detection, eye tracking, speech to text and heart rate
 - Additive scene loading, one assembly per game
 - Round room with textures, floating dust and a coloured light above each room door (`Assets/Hub/Prefabs/HubRoom.prefab`)
@@ -31,7 +31,7 @@ Defaults below. Every key except Esc, Enter, arrows, digits and Backspace can be
 | **WASD / ZQSD / Arrow keys** | Move around |
 | **Mouse** | Look around |
 | **E** | Enter the door in front of you |
-| **N** | Toggle eye control of the room menu: the selected room shows on a large card. Glance at the left or right side of the screen and back to change room, keep your eyes closed for 1 s to open it. A ring shows the glance and fills while your eyes are closed |
+| **N** | Toggle eye control of the room menu. The selected room shows on a large card. Glance at the left or right side of the screen and back to change room, keep your eyes closed for 1 s to open it. A ring shows the glance and fills while your eyes are closed |
 | **F** | Toggle faster carousel rotation |
 | **T** | Toggle the flashlight (intensity is in the settings) |
 | **Tab** | Toggle between looking around and using the menus |
@@ -42,6 +42,26 @@ Defaults below. Every key except Esc, Enter, arrows, digits and Backspace can be
 | **F3** | Eye-tracking calibration |
 | **F4** | Microphone selector |
 | **F5** | Startup check (opens by itself at the first launch) |
+
+## Gamepad
+
+The layout is fixed and follows the printed labels: on Nintendo Switch pads A is the right button, on Xbox pads the bottom one. On-screen hints show the buttons of the device used last, and keys with no button, such as 0-9, on both. **Pause > Settings > Controls > Key bindings** shows the button of each action next to its key. Names below are the Switch ones (LB, RB, LT, RT, Select and Start on Xbox). Unity knows the wired PowerA NSW controller as a joystick only, so `SwitchPadLayouts` turns it into a gamepad. Another wired Switch pad needs the same mapping there.
+
+| Button | Action |
+| --- | --- |
+| **Left stick, D-pad** | Move around, move in menus |
+| **Right stick** | Look around |
+| **A** | Confirm, enter the door in front of you |
+| **B** | Back in menus, jump in the hub |
+| **Y** | Toggle the flashlight, options and clear a key (Rhythm Game) |
+| **X** | Fast carousel (hub), level select (Maze), hint (Escape Room), back on the wheels (Car), retry and reset (Rhythm Game) |
+| **R** | Eye control (hub), eye driving mode (Car), listen again (Escape Room), voice input (Survivor) |
+| **L, R** | Previous and next tab in the settings |
+| **ZL** | Hold for fine steps in menus, brake in the Car |
+| **ZR** | Accelerate in the Car |
+| **-** | Toggle between looking around and using the menus |
+| **+** | Pause menu, back in menus, stop the audio offset test (Rhythm Game) |
+| **D-pad left and right, Y, A** | The four lanes of the Rhythm Game (X and B on Xbox) |
 
 ## Documentation
 

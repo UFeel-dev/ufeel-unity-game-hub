@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 using UFeel;
 
@@ -71,6 +72,8 @@ namespace GameHub.Platform
 
         event Action? MicrophonesChanged;
 
+        event Action? SpeechLanguageChanged;
+
         FeatureTiming Timing(DetectionType feature);
 
         void CorrectEyeTrackingDrift(float x, float y);
@@ -96,6 +99,19 @@ namespace GameHub.Platform
 
         /// <summary>Loads the speech model of the language, false when it is missing or failed to load.</summary>
         Task<bool> SetSpeechLanguageAsync(SpeechLanguage language);
+
+        bool TryDequeueSpeechUtterance([NotNullWhen(true)] out SpeechUtterance? utterance);
+
+        void ClearSpeechUtterances();
+
+        void SetSpeechEndpointer(SpeechEndpointer endpointer);
+
+        void SetSpeechVocabulary(IReadOnlyList<string> phrases);
+
+        void ClearSpeechVocabulary();
+
+        /// <summary>Expects a lowercase word.</summary>
+        Task<bool> IsSpeechWordKnownAsync(string word);
 
         string RenewPairingCode();
 

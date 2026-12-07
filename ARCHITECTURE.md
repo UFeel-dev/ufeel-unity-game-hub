@@ -21,8 +21,8 @@ graph TD
 | Path | Role |
 | --- | --- |
 | `Runtime/Core/` | C# adapter synced from the ufeel package (`tools/update-ufeel.sh`). Do not edit here, change it in the ufeel repo. |
-| `Runtime/UFeelAPI.cs` | Unity host: starts the session, loads the eye-tracking and emotion calibration profiles, evaluates rules in `Update`, disposes on quit. |
-| `Runtime/Facades/` | `UFeelAPI.Emotion`, `.EyeTracking`, `.SpeechToText`, `.HeartRate`, `.CameraFeed`: read the per-frame snapshot and keep the read features running. |
+| `Runtime/UFeelAPI.cs` | Unity host. Starts the session, loads the eye-tracking and emotion calibration profiles, evaluates rules in `Update`, disposes on quit. |
+| `Runtime/Facades/` | `UFeelAPI.Emotion`, `.EyeTracking`, `.SpeechToText`, `.HeartRate` and `.CameraFeed` read the per-frame snapshot and keep the read features running. |
 | `Runtime/CameraFeed/` | Copies the webcam frames for `UFeelAPI.CameraFeed` while capturing. |
 | `Runtime/Plugins/Linux-x86_64/` | Native library, `dependencies/` (found through RUNPATH), `models/` and the licenses. |
 | `Editor/` | Plugin import settings, and the Linux post-build step copying `dependencies/`, and `models/` with the licenses (to `StreamingAssets/UFeel`). |
@@ -37,10 +37,10 @@ graph TD
 
 | Path | Role |
 | --- | --- |
-| `Hub/` | `GameHub` scene: first-person lobby with the door carousel, room menu (mouse, keys, door number or eyes) and additive loading of the games. `Hub/Editor/` holds the carousel builder (**Tools > Game Hub > Carousel Builder**) and its `CarouselLayout.json`. |
+| `Hub/` | `GameHub` scene, the first-person lobby with the door carousel, room menu (mouse, keys, door number or eyes) and additive loading of the games. `Hub/Editor/` holds the carousel builder (**Tools > Game Hub > Carousel Builder**) and its `CarouselLayout.json`. |
 | `Common/` | Code shared by the hub and the games: UI kit, pause menu, settings, UFeel screens, keyboard-layout-aware input, gaze direction, first-person controller, return to the hub, heart rate tempo, tags and scene names. `Common/Resources/Fonts` holds the Barlow Semi Condensed font assets, `Common/Resources/Audio/GameMixer` the audio mixer. |
 | `Games/<Category>/<Game>/` | One folder per game (`Scenes`, `Scripts`, and the game's own `Prefabs`, `Materials`, `Audio`, `Sprites`, `Textures` or `Models`). |
-| `Shared/` | Engine-free code shared with the Godot game hub (see [Shared code](#shared-code)): the pause menu, settings, key bindings and UFeel screens logic, `GameSettings`, menu keys, gaze menus, rhythm analysis, charts, judging and grading, speech matching, session recordings. The Godot hub copies it with `tools/update-shared.sh`. Tested by `tests/GameHub.Shared.Tests` (`dotnet test tests/GameHub.Shared.Tests`). |
+| `Shared/` | Engine-free code shared with the Godot game hub (see [Shared code](#shared-code)): the pause menu, settings, key bindings and UFeel screens logic, `GameSettings`, scene flow, door categories, menu keys, gaze menus, UI layer widgets, sound synths, rhythm analysis, charts, judging, grading and records, speech matching, session recordings and the whole Survivor game. The Godot hub copies it with `tools/update-shared.sh`. Tested by `tests/GameHub.Shared.Tests` (`dotnet test tests/GameHub.Shared.Tests`). |
 | `ThirdParty/` | Imported packs and models, kept as distributed. |
 | `Settings/` | URP assets and the Input System actions. |
 
@@ -54,41 +54,43 @@ Each feature compiles into its own assembly, named after its root namespace. Gam
 | `GameHub.Hub` | `Hub/Scripts` | `GameHub.Common`, `UFeel`, `UFeel.Core`, TextMesh Pro, UI |
 | `GameHub.Hub.Editor` | `Hub/Editor` | `GameHub.Hub` |
 | `GameHub.Shared` | `Shared` | None, no engine references |
-| `GameHub.RhythmGame.Editor` | `Games/HeartRate/RhythmGame/Editor` | `GameHub.RhythmGame` |
-| `GameHub.Maze`, `GameHub.Animals`, `GameHub.Car`, `GameHub.Survivor`, `GameHub.HorrorRoom`, `GameHub.RhythmGame`, `GameHub.EscapeRoom` | `Games/<Category>/<Game>/Scripts` | `GameHub.Common`, `UFeel`, `UFeel.Core`, `GameHub.Shared` (Rhythm Game, Escape Room), and UI or TextMesh Pro when used |
+| `GameHub.RhythmGame.Editor`, `GameHub.Survivor.Editor` | `Games/<Category>/<Game>/Editor` | Their game assembly |
+| `GameHub.Maze`, `GameHub.Animals`, `GameHub.Car`, `GameHub.Survivor`, `GameHub.HorrorRoom`, `GameHub.RhythmGame`, `GameHub.EscapeRoom` | `Games/<Category>/<Game>/Scripts` | `GameHub.Common`, `UFeel`, `UFeel.Core`, `GameHub.Shared`, and UI, Input System or TextMesh Pro when used |
 
 ## Shared code
 
-`Shared/` has no engine reference. It reaches the engine through three seams:
+`Shared/` has no engine reference. It reaches the engine through these seams:
 
 | Seam | Unity side | Provides |
 | --- | --- | --- |
 | `HubServices` | `UnityServices`, installed at startup | Preferences, clock and time scale, log, `UFeelAPI` (`IUFeel`), sounds and volumes, keys and bindings, display, scene flow |
 | `IHubUi` | `UnityHubUi`, one per canvas | Scrims, list screens, key bars, tabs, icons, bold text, cursor |
 | `IUFeelViews` | `UnityUFeelViews` | Camera panel, toast and the drawing of both calibrations |
+| `IUiLayer` | `UnityUiLayer` | Boxes, texts, icons, menu lists and gaze markers placed in a 1080 px high space. `UiTable`, `UiButton` and `UiChipGrid` are built on them in `Shared/Common/UI/Layer` |
+| `ISurvivorCanvas`, `ISurvivorAudio`, `ISurvivorInput`, `ISurvivorUiBackend` | `Games/Mixed/Survivor/Scripts/Host` | Survivor drawing, sounds and music stems, mouse and screen conversions, screen layers |
 
-The engine keeps the components that host the shared screens (`UFeelScreens` runs `UFeelOverlay`, `PauseMenu` runs `PauseScreen`), the UI kit, the drawing and the games. New engine-free logic goes in `Shared/`, with its tests.
+The engine keeps the components that host the shared screens (`UFeelScreens` runs `UFeelOverlay`, `PauseMenu` runs `PauseScreen`, `SurvivorHost` runs `SurvivorWorld`), the UI kit, the drawing and the games. New engine-free logic goes in `Shared/`, with its tests.
 
 ## Scene flow
 
-The hub loads a game additively when the player enters a door. A game whose root object is named `Root` is loaded 2 km from the hub and shown through the doorway until the player walks in. Until then `PlayerScene.Name` is `GameHub`, so the game should wait for it to change before starting, like the Escape Room. Otherwise the hub player and environment are hidden. Games return to the hub with `GameFlow.ReturnToHub()`, which reloads the `GameHub` scene and stops speech detection. A door shows "In progress" when flagged so or when its scene is not in the build settings.
+The hub loads a game additively when the player enters a door. A game whose root object is named `Root` is loaded 2 km from the hub and shown through the doorway until the player walks in. Until then `PlayerScene.Name` is `GameHub`, so the game should wait for it to change before starting, like the Escape Room. Otherwise the hub player and environment are hidden. Games return to the hub with `GameFlow.ReturnToHub()`, which reloads the `GameHub` scene and stops speech detection. `GameFlow` and `PlayerScene` are in `Shared/Common/Flow` and load scenes through `HubServices.Flow`. A door shows "In progress" when flagged so or when its scene is not in the build settings.
 
 ## Settings and audio
 
-`GameSettings` saves the player settings in `PlayerPrefs` and applies them at startup. The master volume sets `AudioListener.volume`. The music and effects volumes set the `MusicVolume` and `EffectsVolume` parameters of `GameMixer`, so every audio source must output to its Music or Effects group: set **Output** in the inspector, or call `GameAudio.Route` for sources created in code. `FirstPersonController` multiplies its sensitivity by `GameSettings.LookMultiplier`.
+`GameSettings` saves the player settings in `PlayerPrefs` and applies them at startup. The master volume sets `AudioListener.volume`. The music and effects volumes set the `MusicVolume` and `EffectsVolume` parameters of `GameMixer`, so every audio source must output to its Music or Effects group. Set **Output** in the inspector, or call `GameAudio.Route` for sources created in code. `FirstPersonController` multiplies its sensitivity by `GameSettings.LookMultiplier`.
 
-`GameSounds.Play(SoundCue)` plays shared menu and game cues from `Common/Resources/Audio/Cues`. `SceneMusic` loops `Common/Resources/Music/<active scene>` when it exists, crossfades on scene changes, and keeps the hub track while a room is only previewed through a door (`PlayerScene`). `FirstPersonController` plays footsteps from `Common/Resources/Audio/Steps/<scene>`, or `Default`. `MenuList` plays the menu cues itself unless `PlaysSounds` is false. The cues, music and footsteps are baked by **Tools > Common > Bake Sounds** (`GameSynth`).
+`GameSounds.Play(SoundCue)` plays shared menu and game cues from `Common/Resources/Audio/Cues`. `SceneMusic` loops `Common/Resources/Music/<active scene>` when it exists, crossfades on scene changes, and keeps the hub track while a room is only previewed through a door (`PlayerScene`). `FirstPersonController` plays footsteps from `Common/Resources/Audio/Steps/<scene>`, or `Default`. `MenuList` plays the menu cues itself unless `PlaysSounds` is false. The cues, music and footsteps are baked by **Tools > Common > Bake Sounds** from `SynthCatalog`. The synths are in `Shared/Common/Synth`.
 
 ## Input
 
-Gameplay keys go through `KeyBinds` (`KeyAction`, saved in `PlayerPrefs`), never hardcoded keys. Menu keys (arrows, Enter, Esc) are fixed in `MenuKeys`. Bindings are key positions. `KeyLayout` names them for the current layout (from the X11 keymap in Linux builds, where the Input System only reports US names). `MenuKeys.Back()` consumes Escape for the frame: menus handle it first, and `PauseMenu` runs last and opens only if Escape is unused and no UI holds focus. A `MenuList` whose `AllowBack` is false lets Escape through.
+Gameplay keys go through `KeyBinds` (`KeyAction`, saved in `PlayerPrefs`), never hardcoded keys. Menu keys (arrows, Enter, Esc) are fixed in `MenuKeys`. Bindings are key positions. `KeyLayout` names them for the current layout (from the X11 keymap in Linux builds, where the Input System only reports US names). `MenuKeys.Back()` and `MenuKeys.Pause()` consume Escape for the frame. Menus handle it first, and `PauseMenu` runs last and opens only if Escape is unused and no UI holds focus. Gamepads go through `PadInput` with the fixed layout of `PadBindings`, which `KeyBinds`, `LayoutInput` and `MenuKeys` read next to the keys. B goes back in menus but does not pause, since it jumps in the hub. **+** pauses and goes back, like Esc. Key bars take `HintKey`s, labelled for the device used last (`PadInput.IsActive`) and rebuilt when it changes. On a gamepad, `HintCap` draws arrow keys as a stick, lanes as a D-pad, and L/R/ZL/ZR as shoulder and trigger caps. `KeyBinds.Label` follows it too, and `KeyBinds.Version` changes with it. A `MenuList` whose `AllowBack` is false lets Escape through.
 
 ## UI
 
 | Component | Role |
 | --- | --- |
 | `Theme` | Text sizes, margins and colours |
-| `UiKit` | `UiKit.Shared`: generated sprites, Barlow fonts, factories for rects, images, texts and edge shades |
+| `UiKit` | `UiKit.Shared` with generated sprites, Barlow fonts, factories for rects, images, texts and edge shades |
 | `UiCanvas` | Screen-space canvas at 1920x1080, with the sort orders of the hub, games, pause menu and UFeel screens |
 | `UiLayout` | Anchoring helpers |
 | `UiFocus`, `MenuCover` | The open menu that receives the input. Menus below it ignore the keys and hide their list and key bar, the player locks the cursor only while no menu is open, and canvases below the pause menu fade out |
@@ -99,6 +101,7 @@ Gameplay keys go through `KeyBinds` (`KeyAction`, saved in `PlayerPrefs`), never
 | `SliderView`, `MeterView`, `StatView`, `LineGraph` | Slider, read-only bar, value with a caption, line chart |
 | `Scrim`, `Toast`, `TitleCard`, `Fader` | Dimmed background, short message, large centred title, fade |
 | `WorldText` | Applies the font and a theme colour to 3D TextMesh Pro texts |
+| `UnityUiLayer` | `IUiLayer` over the kit, for the screens and widgets in `Shared` |
 
 | Screen | Owner |
 | --- | --- |
@@ -107,5 +110,6 @@ Gameplay keys go through `KeyBinds` (`KeyAction`, saved in `PlayerPrefs`), never
 | Privacy screen (first launch), startup check (after it, F5), camera feedback and readings (F1), emotion calibration (F2), eye-tracking calibration (F3), microphone (F4) | `UFeelScreens`, created at startup, running `UFeelOverlay`. Calibration screens pause the game time while shown. |
 | Game HUDs | `AnimalsHud`, `MazeHud`, `CarHud`, `SpeechManager`, `StageView` (rhythm game) |
 | Maze level select | `MazeLevelMenu` |
+| Survivor menus, HUD and screens | `SurvivorUi` (`Shared/Survivor/UI`) |
 
 **See also:** [API Reference](Packages/com.ufcorp.ufeel/Runtime/API.md)

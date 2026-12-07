@@ -127,6 +127,42 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1372942212}
     m_Modifications:
+    - target: {fileID: 4081517362091845535, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
+      propertyPath: m_Color.r
+      value: 0.45
+      objectReference: {fileID: 0}
+    - target: {fileID: 4081517362091845535, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
+      propertyPath: m_Color.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4081517362091845535, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
+      propertyPath: m_Color.b
+      value: 0.65
+      objectReference: {fileID: 0}
+    - target: {fileID: 4081517362091845531, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 523172004727368778, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
+      propertyPath: inProgress
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 523172004727368778, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
+      propertyPath: wallToDisable
+      value: 
+      objectReference: {fileID: 105132983}
+    - target: {fileID: 523172004727368778, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
+      propertyPath: targetSceneName
+      value: Survivor
+      objectReference: {fileID: 0}
+    - target: {fileID: 3326336205907145282, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
+      propertyPath: doorName
+      value: Mixed - Survivor
+      objectReference: {fileID: 0}
+    - target: {fileID: 5689320745463226622, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 1448271014}
     - target: {fileID: 3326336205907145282, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
       propertyPath: doorId
       value: 41
@@ -2377,41 +2413,9 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1372942212}
     m_Modifications:
-    - target: {fileID: 4081517362091845535, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
-      propertyPath: m_Color.r
-      value: 0.35
-      objectReference: {fileID: 0}
-    - target: {fileID: 4081517362091845535, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
-      propertyPath: m_Color.g
-      value: 0.75
-      objectReference: {fileID: 0}
-    - target: {fileID: 4081517362091845535, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
-      propertyPath: m_Color.b
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4081517362091845531, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 523172004727368778, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
-      propertyPath: inProgress
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 523172004727368778, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
-      propertyPath: wallToDisable
-      value: 
-      objectReference: {fileID: 105132983}
-    - target: {fileID: 523172004727368778, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
-      propertyPath: targetSceneName
-      value: Survivor
-      objectReference: {fileID: 0}
     - target: {fileID: 3326336205907145282, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
       propertyPath: doorId
       value: 17
-      objectReference: {fileID: 0}
-    - target: {fileID: 3326336205907145282, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
-      propertyPath: doorName
-      value: Eye Tracking - Survivor
       objectReference: {fileID: 0}
     - target: {fileID: 5396850443719852430, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2453,10 +2457,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5689320745463226622, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 1448271014}
     - target: {fileID: 6585791946563480160, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
       propertyPath: m_Name
       value: DoorHolder_17
@@ -3826,6 +3826,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveSpeed: 5
   gravity: -9.81
+  jumpHeight: 1
   cameraRoot: {fileID: 1126030246}
   mouseSensitivity: 2
 --- !u!136 &943825819
@@ -5478,7 +5479,7 @@ Material:
     - _WorkflowMode: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0, g: 0.8627451, b: 0.78431374, a: 1}
+    - _BaseColor: {r: 0.35, g: 0.8, b: 0.5, a: 1}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}

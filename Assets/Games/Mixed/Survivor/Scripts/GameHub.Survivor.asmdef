@@ -1,0 +1,13 @@
+{
+    "name": "GameHub.Survivor",
+    "rootNamespace": "GameHub.Survivor",
+    "references": [
+        "GameHub.Shared",
+        "GameHub.Common",
+        "UFeel",
+        "UFeel.Core",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ]
+}

@@ -17,7 +17,6 @@ namespace GameHub.Common
         private const float Column = (Inner - Gap) / 2f;
         private const float FaceLine = 2f;
         private const float LineHeight = 28f;
-        private const float VariabilityWidth = 80f;
 
         private readonly RectTransform root;
         private readonly RawImage image;
@@ -46,10 +45,10 @@ namespace GameHub.Common
 
             emotion = Stat(kit, "Emotion");
             eyes = Stat(kit, "Eye tracking");
-            speech = Stat(kit, "Speech");
             heartRate = Stat(kit, "Heart rate");
-            processing = Stat(kit, "Processing time", false, Inner - VariabilityWidth - Gap);
-            variability = Stat(kit, "HRV", true, VariabilityWidth);
+            variability = Stat(kit, "HRV");
+            speech = Stat(kit, "Speech", Theme.Body);
+            processing = Stat(kit, "Processing time", Theme.Small);
             status = kit.NewText("Status", root, Theme.Tiny, false, TextAlignmentOptions.MidlineLeft, Theme.Warning);
             status.overflowMode = TextOverflowModes.Ellipsis;
 
@@ -136,10 +135,10 @@ namespace GameHub.Common
             return stat;
         }
 
-        private StatView Stat(UiKit kit, string caption, bool alignRight, float width)
+        private StatView Stat(UiKit kit, string caption, float valueSize)
         {
-            StatView stat = new(kit, root, caption, alignRight, Theme.Small);
-            stat.Root.sizeDelta = new Vector2(width, stat.Height);
+            StatView stat = new(kit, root, caption, false, valueSize);
+            stat.Root.sizeDelta = new Vector2(Inner, stat.Height);
             return stat;
         }
 
@@ -151,7 +150,7 @@ namespace GameHub.Common
             UiLayout.Place(image.rectTransform, topLeft, topLeft, new Vector2(Padding, -Padding), new Vector2(Inner, imageHeight));
 
             float top = Padding + (imageHeight > 0f ? imageHeight + Gap : 0f);
-            StatView[] stats = { emotion, eyes, speech, heartRate };
+            StatView[] stats = { emotion, eyes, heartRate, variability };
             for (int i = 0; i < stats.Length; i++)
             {
                 float x = Padding + (i % 2 * (Column + Gap));
@@ -159,9 +158,10 @@ namespace GameHub.Common
                 UiLayout.Place(stats[i].Root, topLeft, topLeft, new Vector2(x, -y), stats[i].Root.sizeDelta);
             }
 
-            float extrasTop = top + (2f * (emotion.Height + Gap));
+            float speechTop = top + (2f * (emotion.Height + Gap));
+            UiLayout.Place(speech.Root, topLeft, topLeft, new Vector2(Padding, -speechTop), speech.Root.sizeDelta);
+            float extrasTop = speechTop + speech.Height + Gap;
             UiLayout.Place(processing.Root, topLeft, topLeft, new Vector2(Padding, -extrasTop), processing.Root.sizeDelta);
-            UiLayout.Place(variability.Root, topLeft, topLeft, new Vector2(Padding + Inner - VariabilityWidth, -extrasTop), variability.Root.sizeDelta);
 
             float statusTop = extrasTop + processing.Height;
             UiLayout.Place(status.rectTransform, topLeft, topLeft, new Vector2(Padding, -statusTop), new Vector2(Inner, LineHeight));

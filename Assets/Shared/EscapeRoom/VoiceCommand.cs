@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using GameHub.Speech;
 
 namespace GameHub.EscapeRoom
 {
@@ -9,19 +10,25 @@ namespace GameHub.EscapeRoom
     {
         private const string ElidedArticle = "l'";
 
-        private readonly string id;
         private readonly VoicePart[] parts;
 
         public VoiceCommand(string id, params VoicePart[] parts)
         {
-            this.id = id;
+            Id = id;
             this.parts = parts;
+        }
+
+        public string Id { get; }
+
+        public IEnumerable<VoicePhrase> VoicePhrases()
+        {
+            return Phrases().Select(phrase => new VoicePhrase(Id, phrase));
         }
 
         public SpeechCommand ToSpeechCommand()
         {
             return new SpeechCommand(
-                id,
+                Id,
                 parts.Where(part => !part.Optional)
                     .Select(part => new SpeechConcept(part.Name, Words(part), part.Threshold, 1f))
                     .ToArray());

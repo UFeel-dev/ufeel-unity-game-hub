@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 using GameHub.Platform;
 using UFeel;
@@ -73,6 +74,12 @@ namespace GameHub.Common
             remove => UFeelAPI.SpeechToText.MicrophonesChanged -= value;
         }
 
+        public event Action? SpeechLanguageChanged
+        {
+            add => UFeelAPI.SpeechToText.LanguageChanged += value;
+            remove => UFeelAPI.SpeechToText.LanguageChanged -= value;
+        }
+
         public FeatureTiming Timing(DetectionType feature) => UFeelAPI.Timing(feature);
 
         public void CorrectEyeTrackingDrift(float x, float y) => UFeelAPI.EyeTracking.CorrectDrift(new Vector2(x, y));
@@ -96,6 +103,19 @@ namespace GameHub.Common
         public Task<bool> SelectMicrophoneAsync(string? id) => UFeelAPI.SpeechToText.SelectMicrophoneAsync(id);
 
         public Task<bool> SetSpeechLanguageAsync(SpeechLanguage language) => UFeelAPI.SpeechToText.SetLanguageAsync(language);
+
+        public bool TryDequeueSpeechUtterance([NotNullWhen(true)] out SpeechUtterance? utterance) =>
+            UFeelAPI.SpeechToText.TryDequeueUtterance(out utterance);
+
+        public void ClearSpeechUtterances() => UFeelAPI.SpeechToText.ClearUtterances();
+
+        public void SetSpeechEndpointer(SpeechEndpointer endpointer) => UFeelAPI.SpeechToText.SetEndpointer(endpointer);
+
+        public void SetSpeechVocabulary(IReadOnlyList<string> phrases) => UFeelAPI.SpeechToText.SetVocabulary(phrases);
+
+        public void ClearSpeechVocabulary() => UFeelAPI.SpeechToText.ClearVocabulary();
+
+        public Task<bool> IsSpeechWordKnownAsync(string word) => UFeelAPI.SpeechToText.IsWordKnownAsync(word);
 
         public string RenewPairingCode() => UFeelAPI.HeartRate.RenewPairingCode();
 

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using GameHub.Common;
 using GameHub.Platform;
 using UFeel;
@@ -71,7 +72,15 @@ public sealed class FakeKeys : IHubKeys
 
     public bool Held(KeyAction action) => false;
 
+    public bool UsesGamepad => false;
+
+    public PadStyle PadStyle => PadStyle.Xbox;
+
     public string Label(KeyAction action) => action.ToString();
+
+    public string KeyLabel(KeyAction action) => action.ToString();
+
+    public string PadLabel(KeyAction action) => string.Empty;
 
     bool IHubKeys.Down(MenuKey key) => Down.Contains(key);
 
@@ -153,6 +162,8 @@ public sealed class FakeUFeel : IUFeel
         remove { }
     }
 
+    public event Action? SpeechLanguageChanged;
+
     public FeatureTiming Timing(DetectionType feature) => Timings.TryGetValue(feature, out FeatureTiming timing) ? timing : default;
 
     public void CorrectEyeTrackingDrift(float x, float y)
@@ -194,6 +205,27 @@ public sealed class FakeUFeel : IUFeel
         SpeechLanguage = language;
         return Task.FromResult(true);
     }
+
+    public Queue<SpeechUtterance> Utterances { get; } = new();
+
+    public SpeechEndpointer? Endpointer { get; private set; }
+
+    public bool TryDequeueSpeechUtterance([NotNullWhen(true)] out SpeechUtterance? utterance) =>
+        Utterances.TryDequeue(out utterance);
+
+    public void ClearSpeechUtterances() => Utterances.Clear();
+
+    public void SetSpeechEndpointer(SpeechEndpointer endpointer) => Endpointer = endpointer;
+
+    public IReadOnlyList<string> Vocabulary { get; private set; } = Array.Empty<string>();
+
+    public void SetSpeechVocabulary(IReadOnlyList<string> phrases) => Vocabulary = phrases;
+
+    public void ClearSpeechVocabulary() => Vocabulary = Array.Empty<string>();
+
+    public void RaiseSpeechLanguageChanged() => SpeechLanguageChanged?.Invoke();
+
+    public Task<bool> IsSpeechWordKnownAsync(string word) => Task.FromResult(true);
 
     public string RenewPairingCode() => PairingCode;
 

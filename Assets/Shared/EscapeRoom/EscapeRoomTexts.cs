@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using GameHub.Speech;
 using UFeel;
 
 namespace GameHub.EscapeRoom
@@ -16,6 +17,7 @@ namespace GameHub.EscapeRoom
                 [EscapeStep.Tv] = new("TvOn", VoicePart.Of("TurnOn", "allume", "active", "allumer", "activer"), VoicePart.Of("Screen", "l'écran", "la télé", "la télévision")),
                 [EscapeStep.Door] = new("DoorOpen", VoicePart.Of("Open", "ouvre", "ouvrir"), VoicePart.Of("Door", 0.78f, "la porte")),
             },
+            fillers: VoiceFillers.French,
             say: "Dites :",
             or: "ou",
             endTitle: "Félicitations !",
@@ -35,6 +37,7 @@ namespace GameHub.EscapeRoom
                 [EscapeStep.Tv] = new("TvOn", VoicePart.Of("TurnOn", "turn on", "switch on"), VoicePart.Of("Screen", "the screen", "the television")),
                 [EscapeStep.Door] = new("DoorOpen", VoicePart.Of("Open", "open"), VoicePart.Of("Door", 0.78f, "the door")),
             },
+            fillers: VoiceFillers.English,
             say: "Say:",
             or: "or",
             endTitle: "Congratulations!",
@@ -50,6 +53,7 @@ namespace GameHub.EscapeRoom
 
         private EscapeRoomTexts(
             IReadOnlyDictionary<EscapeStep, VoiceCommand> commands,
+            IReadOnlyList<string> fillers,
             string say,
             string or,
             string endTitle,
@@ -68,8 +72,12 @@ namespace GameHub.EscapeRoom
             WindowClue = windowClue;
             BookClue = bookClue;
             TvClue = tvClue;
-            Vocabulary = commands.Values.SelectMany(command => command.Phrases()).Distinct().ToArray();
+            Voice = new VoiceVocabulary(commands.Values.SelectMany(command => command.VoicePhrases()), fillers);
+            Vocabulary = Voice.GrammarPhrases();
         }
+
+        /// <summary>Gets the phrases of every step, so the other steps' commands are not heard as the current one.</summary>
+        public VoiceVocabulary Voice { get; }
 
         public IReadOnlyList<string> Vocabulary { get; }
 
@@ -94,6 +102,11 @@ namespace GameHub.EscapeRoom
         public SpeechCommand? Command(EscapeStep step)
         {
             return commands.TryGetValue(step, out VoiceCommand? command) ? command.ToSpeechCommand() : null;
+        }
+
+        public string? CommandId(EscapeStep step)
+        {
+            return commands.TryGetValue(step, out VoiceCommand? command) ? command.Id : null;
         }
 
         public string Hint(EscapeStep step)

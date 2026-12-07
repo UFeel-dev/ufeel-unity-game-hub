@@ -21,7 +21,7 @@ sync() { rsync -a --delete --exclude='*.meta' "$@"; }
 
 mkdir -p "$plugins_dir"
 sync "$source_dir/libufeel_wrapper.so" "$plugins_dir/"
-sync "$source_dir/dependencies/" "$plugins_dir/dependencies/"
+sync --copy-links --exclude='*.so.*.*.*' "$source_dir/dependencies/" "$plugins_dir/dependencies/"
 sync "$source_dir/models/" "$plugins_dir/models/"
 sync "$source_dir/licenses/" "$plugins_dir/licenses/"
 sync "$source_dir/LICENSE" "$source_dir/THIRD_PARTY_NOTICES.md" "$plugins_dir/"

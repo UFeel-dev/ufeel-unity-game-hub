@@ -15,7 +15,7 @@ EditorBuildSettings:
     path: Assets/Games/Emotions/Animals/Scenes/Animals.unity
     guid: 8d9f3754d9202e18ba7f8b61e029e895
   - enabled: 1
-    path: Assets/Games/EyeTracking/Survivor/Scenes/Survivor.unity
+    path: Assets/Games/Mixed/Survivor/Scenes/Survivor.unity
     guid: 4e4a33e4774e6a0cd9d884f8d3bcb7dc
   - enabled: 1
     path: Assets/Games/SpeechToText/EscapeRoom/Scenes/EscapeRoom.unity

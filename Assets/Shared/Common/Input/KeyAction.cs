@@ -6,6 +6,7 @@ namespace GameHub.Common
         MoveBack,
         MoveLeft,
         MoveRight,
+        Jump,
         Interact,
         Flashlight,
         FreeMouse,
@@ -21,5 +22,6 @@ namespace GameHub.Common
         EyeTrackingCalibration,
         Microphone,
         StartupCheck,
+        ToggleVoiceInput,
     }
 }

@@ -11,8 +11,8 @@ namespace GameHub.Common
         private static readonly KeyHint[] Hints =
         {
             new("Select", 0, KeyHint.Up, KeyHint.Down),
-            new("Confirm", 0, "Enter"),
-            new("Resume", 0, "Esc"),
+            new("Confirm", 0, HintKey.Confirm),
+            new("Resume", 0, HintKey.Back),
         };
 
         private readonly IHubUi ui;
@@ -53,7 +53,7 @@ namespace GameHub.Common
 
             if (!paused)
             {
-                if (UiFocus.IsFree && MenuKeys.Back())
+                if (UiFocus.IsFree && MenuKeys.Pause())
                     Pause();
                 return;
             }
@@ -124,7 +124,7 @@ namespace GameHub.Common
             actions.Clear();
             Add("Resume", PauseAction.Resume);
             Add("Settings", PauseAction.Settings);
-            if (!HubServices.Flow.IsInHub)
+            if (!GameFlow.IsInHub)
                 Add("Lobby", PauseAction.Lobby);
             Add("Exit", PauseAction.Quit);
         }
@@ -147,10 +147,10 @@ namespace GameHub.Common
                     break;
                 case PauseAction.Lobby:
                     Resume();
-                    HubServices.Flow.ReturnToHub();
+                    GameFlow.ReturnToHub();
                     break;
                 default:
-                    HubServices.Flow.Quit();
+                    GameFlow.Quit();
                     break;
             }
         }

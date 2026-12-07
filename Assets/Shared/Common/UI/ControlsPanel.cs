@@ -14,14 +14,14 @@ namespace GameHub.Common
         private static readonly KeyHint[] Hints =
         {
             new("Select", 0, KeyHint.Up, KeyHint.Down),
-            new("Change", 0, "Enter"),
-            new("Back", BackAction, "Esc"),
+            new("Change", 0, HintKey.Confirm),
+            new("Back", BackAction, HintKey.Back),
         };
 
         private static readonly KeyHint[] ListeningHints =
         {
             new("Press a key", 0),
-            new("Cancel", CancelAction, "Esc"),
+            new("Cancel", CancelAction, HintKey.Back),
         };
 
         private readonly IHubUi ui;
@@ -150,7 +150,7 @@ namespace GameHub.Common
 
             HubServices.Sounds.Play(SoundCue.MenuConfirm);
             StopListening(result.Swapped is KeyAction swapped
-                ? $"{KeyActionNames.Of(swapped)} moved to {HubServices.Keys.Label(swapped)}"
+                ? $"{KeyActionNames.Of(swapped)} moved to {HubServices.Keys.KeyLabel(swapped)}"
                 : Reserved);
         }
 
@@ -170,14 +170,20 @@ namespace GameHub.Common
             screen.SetFooter(footer);
         }
 
+        private static string Keys(KeyAction action)
+        {
+            string key = HubServices.Keys.KeyLabel(action);
+            string button = HubServices.Keys.PadLabel(action);
+            return button.Length == 0 ? key : $"{key}   {button}";
+        }
+
         private void Rebuild()
         {
             entries.Clear();
             for (int i = 0; i < KeyActionNames.Count; i++)
             {
                 KeyAction action = (KeyAction)i;
-                string key = listening == action ? "Press a key" : HubServices.Keys.Label(action);
-                entries.Add(new MenuEntry(KeyActionNames.Of(action), key));
+                entries.Add(new MenuEntry(KeyActionNames.Of(action), listening == action ? "Press a key" : Keys(action)));
             }
 
             entries.Add(new MenuEntry("Reset to defaults", icon: ui.ResetIcon));

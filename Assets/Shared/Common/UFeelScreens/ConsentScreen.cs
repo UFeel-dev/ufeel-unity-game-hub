@@ -18,7 +18,7 @@ namespace GameHub.Common
         private static readonly KeyHint[] Hints =
         {
             new("Select", 0, KeyHint.Up, KeyHint.Down),
-            new("Confirm", 0, "Enter"),
+            new("Confirm", 0, HintKey.Confirm),
         };
 
         private static readonly MenuEntry[] Entries =
@@ -76,7 +76,7 @@ namespace GameHub.Common
             if (screen.List.Selected != AcceptRow)
             {
                 HubServices.UFeel.WithdrawConsent();
-                HubServices.Flow.Quit();
+                GameFlow.Quit();
                 return false;
             }
 

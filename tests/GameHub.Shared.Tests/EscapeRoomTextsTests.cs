@@ -76,6 +76,43 @@ public class EscapeRoomTextsTests
         Assert.Equal(string.Empty, EscapeRoomTexts.English.Hint(EscapeStep.Finished));
     }
 
+    [Theory]
+    [InlineData(EscapeStep.Light, "allume la lumière")]
+    [InlineData(EscapeStep.Light, "active l'éclairage")]
+    [InlineData(EscapeStep.BlueLight, "la lumière violette")]
+    [InlineData(EscapeStep.Tv, "allume l'écran")]
+    [InlineData(EscapeStep.Door, "alors ouvre la porte")]
+    public void EveryFrenchUtteranceGivesItsCommand(EscapeStep step, string speech)
+    {
+        Assert.Equal(EscapeRoomTexts.French.CommandId(step), Listen(EscapeRoomTexts.French, speech));
+    }
+
+    [Theory]
+    [InlineData("la lumière")]
+    [InlineData("il faut vraiment allume la lumière là")]
+    [InlineData("porte")]
+    public void FrenchTalkGivesNoCommand(string speech)
+    {
+        Assert.Null(Listen(EscapeRoomTexts.French, speech));
+    }
+
+    [Fact]
+    public void TheVocabularyHoldsFillersThatSoundLikeNoCommand()
+    {
+        Assert.Contains("vraiment", EscapeRoomTexts.French.Vocabulary);
+        Assert.Contains("allume la lumière", EscapeRoomTexts.French.Vocabulary);
+        Assert.DoesNotContain("on", EscapeRoomTexts.English.Vocabulary);
+    }
+
+    private static string? Listen(EscapeRoomTexts texts, string speech)
+    {
+        GameHub.Speech.VoiceListener listener = new(texts.Voice, new GameHub.Speech.VoiceMatchSettings { MaxExtraWords = 2 });
+        List<string> actions = new();
+        SpeechWord[] words = speech.Split(' ').Select(word => new SpeechWord(word, 0.9f, 0f, 0f)).ToArray();
+        listener.Process(new SpeechUtterance(1, true, speech, words, 0.2f, 0.1f, 0), 0f, actions);
+        return actions.SingleOrDefault();
+    }
+
     private static bool Recognizes(EscapeRoomTexts texts, EscapeStep step, string speech)
     {
         SpeechCommandRecognizer recognizer = new();
