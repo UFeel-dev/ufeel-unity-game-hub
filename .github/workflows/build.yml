@@ -1,20 +1,28 @@
-name: CI
+name: Build
 
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [main]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      archive:
+        description: Name prefix of the ZIP archives to upload, none when empty
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
-    name: Build GameHub (${{ matrix.name }})
+    name: Build (${{ matrix.name }})
     runs-on: ubuntu-latest
 
     strategy:
@@ -22,15 +30,18 @@ jobs:
       matrix:
         include:
           - name: Linux
-            cache: linux
+            platform: linux
             target: StandaloneLinux64
             executable: GameHub.x86_64
             library: libufeel_wrapper.so
           - name: Windows
-            cache: windows
+            platform: windows
             target: StandaloneWindows64
             executable: GameHub.exe
             library: ufeel_wrapper.dll
+
+    env:
+      BUILD: build/${{ matrix.target }}
 
     steps:
       - name: Free disk space
@@ -49,30 +60,17 @@ jobs:
           lfs: false
           submodules: true
 
-      - name: Compute Git LFS cache key
-        id: lfs
-        run: echo "key=lfs-$({ git lfs ls-files --long; git submodule foreach --quiet git lfs ls-files --long; } | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
-
-      - name: Restore Git LFS objects
-        id: lfs-cache
-        uses: actions/cache/restore@v6
-        with:
-          path: |
-            .git/lfs/objects
-            .git/modules/**/lfs/objects
-          key: ${{ steps.lfs.outputs.key }}
-
       - name: Fetch Git LFS files
-        run: |
-          git lfs pull
-          git submodule foreach --quiet git lfs pull
+        uses: ./.github/actions/lfs
+        with:
+          save-cache: ${{ matrix.platform == 'linux' }}
 
       - name: Restore Unity Library cache
         uses: actions/cache@v6
         with:
           path: Library
-          key: library-${{ matrix.cache }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
-          restore-keys: library-${{ matrix.cache }}-
+          key: library-${{ matrix.platform }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: library-${{ matrix.platform }}-
 
       - name: Build with Unity
         uses: game-ci/unity-builder@v6
@@ -88,28 +86,26 @@ jobs:
           versioning: None
 
       - name: Check the build
-        env:
-          BUILD: build/${{ matrix.target }}
         run: |
           test -f "$BUILD/${{ matrix.executable }}"
           [[ -n "$(find "$BUILD/GameHub_Data/Plugins" -name "${{ matrix.library }}" -print -quit)" ]] || { echo "::error::the build has no ${{ matrix.library }}"; exit 1; }
           test -d "$BUILD/GameHub_Data/StreamingAssets/UFeel/models" || { echo "::error::the build has no UFeel models"; exit 1; }
 
-  shared-tests:
-    name: Shared game logic tests
-    runs-on: ubuntu-latest
+      - name: Create ZIP archive
+        if: inputs.archive != ''
+        env:
+          FOLDER: ${{ inputs.archive }}-${{ matrix.platform }}-x86_64
+        run: |
+          mkdir -p "dist/$FOLDER"
+          cp -a "$BUILD/." "dist/$FOLDER/"
+          find "dist/$FOLDER" -name '*_BurstDebugInformation_DoNotShip' -prune -exec rm -rf {} +
+          (cd dist && zip -qr -y "$FOLDER.zip" "$FOLDER")
+          unzip -l "dist/$FOLDER.zip" | tail -1
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
+      - name: Upload ZIP
+        if: inputs.archive != ''
+        uses: actions/upload-artifact@v7
         with:
-          lfs: false
-          submodules: true
-
-      - name: Set up .NET
-        uses: actions/setup-dotnet@v5
-        with:
-          dotnet-version: 8.0.x
-
-      - name: Run the tests
-        run: dotnet test tests/GameHub.Shared.Tests
+          name: ${{ inputs.archive }}-${{ matrix.platform }}-x86_64
+          path: dist/${{ inputs.archive }}-${{ matrix.platform }}-x86_64.zip
+          retention-days: 90

@@ -57,107 +57,12 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
   build:
-    name: Build GameHub (${{ matrix.name }})
+    name: Build
     needs: version
-    runs-on: ubuntu-latest
-
-    strategy:
-      matrix:
-        include:
-          - name: Linux
-            cache: linux
-            target: StandaloneLinux64
-            platform: linux-x86_64
-            executable: GameHub.x86_64
-          - name: Windows
-            cache: windows
-            target: StandaloneWindows64
-            platform: windows-x86_64
-            executable: GameHub.exe
-
-    env:
-      ARCHIVE: GameHub-${{ needs.version.outputs.tag }}-${{ matrix.platform }}
-
-    steps:
-      - name: Free disk space
-        uses: jlumbroso/free-disk-space@v2
-        with:
-          android: true
-          dotnet: true
-          haskell: true
-          large-packages: false
-          docker-images: false
-          swap-storage: true
-
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          lfs: false
-          submodules: true
-
-      - name: Compute Git LFS cache key
-        id: lfs
-        run: echo "key=lfs-$({ git lfs ls-files --long; git submodule foreach --quiet git lfs ls-files --long; } | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
-
-      - name: Restore Git LFS objects
-        id: lfs-cache
-        uses: actions/cache/restore@v6
-        with:
-          path: |
-            .git/lfs/objects
-            .git/modules/**/lfs/objects
-          key: ${{ steps.lfs.outputs.key }}
-
-      - name: Fetch Git LFS files
-        run: |
-          git lfs pull
-          git submodule foreach --quiet git lfs pull
-
-      - name: Save Git LFS objects
-        if: steps.lfs-cache.outputs.cache-hit != 'true' && matrix.cache == 'linux'
-        uses: actions/cache/save@v6
-        with:
-          path: |
-            .git/lfs/objects
-            .git/modules/**/lfs/objects
-          key: ${{ steps.lfs.outputs.key }}
-
-      - name: Restore Unity Library cache
-        uses: actions/cache@v6
-        with:
-          path: Library
-          key: library-${{ matrix.cache }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
-          restore-keys: library-${{ matrix.cache }}-
-
-      - name: Build with Unity
-        uses: game-ci/unity-builder@v6
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
-        with:
-          targetPlatform: ${{ matrix.target }}
-          buildName: GameHub
-          buildsPath: build
-          versioning: None
-
-      - name: Create ZIP archive
-        run: |
-          test -f "build/${{ matrix.target }}/${{ matrix.executable }}"
-          rm -rf "dist/$ARCHIVE"
-          mkdir -p "dist/$ARCHIVE"
-          cp -a "build/${{ matrix.target }}/." "dist/$ARCHIVE/"
-          find "dist/$ARCHIVE" -name '*_BurstDebugInformation_DoNotShip' -prune -exec rm -rf {} +
-          (cd dist && zip -qr -y "$ARCHIVE.zip" "$ARCHIVE")
-          unzip -l "dist/$ARCHIVE.zip" | tail -1
-
-      - name: Upload ZIP
-        uses: actions/upload-artifact@v7
-        with:
-          name: ${{ env.ARCHIVE }}
-          path: dist/${{ env.ARCHIVE }}.zip
-          retention-days: 90
+    uses: ./.github/workflows/build.yml
+    with:
+      archive: GameHub-${{ needs.version.outputs.tag }}
+    secrets: inherit
 
   publish:
     name: Publish release
@@ -172,6 +77,7 @@ jobs:
       - name: Download the ZIPs
         uses: actions/download-artifact@v8
         with:
+          pattern: GameHub-${{ needs.version.outputs.tag }}-*
           path: dist
           merge-multiple: true
 
