@@ -6,6 +6,8 @@
 
 ### Added
 
+- The hub requires ufeel 2.3.0 (`UFeelVersion.Required`). UFeel does not start when the package is pinned to another version or holds another native library, and the startup check shows why.
+- Windows x86_64 builds. Pull requests and releases build the game for Linux and Windows, and releases publish `GameHub-v<VERSION>-windows-x86_64.zip` next to the Linux archive.
 - Gamepad support, wired Switch pads included: movement, look, game actions, menus and settings. **+** pauses. On-screen hints follow the device used last. See the controls page.
 - A privacy screen at the first launch. UFeel opens no camera or microphone before the player accepts. **Settings > Sensors > Privacy** shows it again. [Privacy](PRIVACY.md) page.
 - A startup check after it, and on **F5**, for the camera, face, lighting, microphone and heart rate, each with its fix, then both calibrations. It opens by itself at the first launch only, unless **Hide at startup** is unticked in it.
@@ -26,6 +28,8 @@
 
 ### Changed
 
+- CI is split into the Lint, Test and Build workflows, run on pull requests and pushes to `main`. Lint checks the C# formatting, the workflows, the UFeel version and the `.meta` files. The release workflow reuses Build.
+- The UFeel package moved to its own repository, [ufeel-unity](https://github.com/UFeel-dev/ufeel-unity), used as a Git submodule in `Packages/com.ufcorp.ufeel`. Clone with `--recurse-submodules`. `tools/update-ufeel.sh` moved there as `Tools~/update-ufeel.sh`.
 - UFeel speech now uses the official Vosk 0.3.45 library. A voice command ends 0.4 to 0.6 s after its last word, and the debug End silence goes down to 0.2 s, its new floor.
 - Both game hubs share their engine-free code (`Shared/`, from the Unity hub), with unit tests run in CI: the Rhythm Game logic and records, the Escape Room speech matching, the pause menu, settings, key bindings, UFeel screens, scene flow, door categories, the sound synths and the whole Survivor game. The engine parts are injected (`HubServices`, `IHubUi`, `IUFeelViews`, `IUiLayer`).
 - Escape Room: words spoken more than 4 s apart no longer combine into a command.

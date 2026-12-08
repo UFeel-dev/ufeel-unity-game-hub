@@ -1,0 +1,83 @@
+name: Lint
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  format:
+    name: Format
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Check the C# formatting
+        run: dotnet format whitespace --folder --verify-no-changes --exclude Assets/ThirdParty Packages/com.ufcorp.ufeel
+
+  workflows:
+    name: Workflows
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Check the workflows
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color
+
+  consistency:
+    name: Project consistency
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - name: Check the UFeel version
+        run: |
+          package=Packages/com.ufcorp.ufeel
+          required="$(sed -nE 's/.*const string Required = "([^"]+)".*/\1/p' Assets/Common/Scripts/Platform/UFeelVersion.cs)"
+          pinned="$(tr -d '[:space:]' < "$package/UFEEL_VERSION")"
+          adapter="$(sed -nE 's/.*const string Required = "([^"]+)".*/\1/p' "$package/Runtime/Core/Native/NativeVersion.cs")"
+          echo "hub: $required, package pin: $pinned, package C# adapter: $adapter"
+          if [[ -z "$required" || "$required" != "$pinned" || "$pinned" != "$adapter" ]]; then
+            echo "::error::UFeelVersion.Required, $package/UFEEL_VERSION and the C# adapter of the package must name the same ufeel version"
+            exit 1
+          fi
+
+      # Unity skips hidden files and folders and names ending with ~.
+      - name: Check the meta files
+        run: |
+          tracked="$(git -c core.quotePath=false ls-files Assets | grep -vE '(^|/)\.|~(/|$)')"
+          assets="$(grep -v '\.meta$' <<< "$tracked" | awk -F/ '{ path = $1; for (i = 2; i <= NF; i++) { path = path "/" $i; print path } }' | LC_ALL=C sort -u)"
+          metas="$(grep '\.meta$' <<< "$tracked" | sed 's/\.meta$//' | LC_ALL=C sort -u)"
+          missing="$(LC_ALL=C comm -23 <(echo "$assets") <(echo "$metas"))"
+          orphans="$(LC_ALL=C comm -13 <(echo "$assets") <(echo "$metas"))"
+          if [[ -n "$missing" || -n "$orphans" ]]; then
+            while IFS= read -r path; do
+              [[ -z "$path" ]] || echo "::error::$path has no .meta file"
+            done <<< "$missing"
+            while IFS= read -r path; do
+              [[ -z "$path" ]] || echo "::error::$path.meta is left over, $path no longer exists"
+            done <<< "$orphans"
+            exit 1
+          fi

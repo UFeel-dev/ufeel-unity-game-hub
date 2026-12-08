@@ -10,7 +10,8 @@ namespace GameHub.Maze
         [SerializeField] private List<MazeLevelDefinition> levels = new();
 
         [Tooltip("Emotions available to the levels, with their door colour.")]
-        [SerializeField] private List<EmotionInfo> emotions = new()
+        [SerializeField]
+        private List<EmotionInfo> emotions = new()
         {
             new(EmotionType.Happy, new Color(1f, 0.84f, 0.25f, 1f)),
             new(EmotionType.Surprised, new Color(1f, 0.45f, 0.75f, 1f)),
