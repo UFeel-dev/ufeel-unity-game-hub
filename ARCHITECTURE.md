@@ -18,7 +18,7 @@ graph TD
 
 ## Package (`Packages/com.ufcorp.ufeel`)
 
-Git submodule of the [ufeel-unity](https://github.com/UFeel-dev/ufeel-unity) repository. Change the package there.
+Git submodule of the [ufeel-unity](https://github.com/UFeel-dev/ufeel-unity) repository. Change the package there. The hub requires the ufeel version in `UFeelVersion.Required` (`Assets/Common/Scripts/Platform/UFeelVersion.cs`): UFeel does not start with a package pinned to another version, and the startup check shows why.
 
 | Path | Role |
 | --- | --- |
@@ -27,7 +27,8 @@ Git submodule of the [ufeel-unity](https://github.com/UFeel-dev/ufeel-unity) rep
 | `Runtime/Facades/` | `UFeelAPI.Emotion`, `.EyeTracking`, `.SpeechToText`, `.HeartRate` and `.CameraFeed` read the per-frame snapshot and keep the read features running. |
 | `Runtime/CameraFeed/` | Copies the webcam frames for `UFeelAPI.CameraFeed` while capturing. |
 | `Runtime/Plugins/Linux-x86_64/` | Native library, `dependencies/` (found through RUNPATH), `models/` and the licenses. |
-| `Editor/` | Plugin import settings, and the Linux post-build step copying `dependencies/`, and `models/` with the licenses (to `StreamingAssets/UFeel`). |
+| `Runtime/Plugins/Windows-x86_64/` | Native library with the DLLs it loads, `models/` and the licenses. |
+| `Editor/` | Plugin import settings, the post-build step copying `models/` with the licenses to `StreamingAssets/UFeel` (and `dependencies/` on Linux), and the check that `UFEEL_VERSION` matches the C# adapter. |
 
 ## Threading
 
