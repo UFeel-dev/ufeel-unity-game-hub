@@ -14,35 +14,10 @@ namespace GameHub.Common
         private static Key[]? keys;
         private static int version;
 
-        public static int Version => version + KeyLayout.Version;
-
-        public static int Count => AllActions.Length;
+        /// <summary>Gets a number that changes with the bindings, the keyboard layout and the device used last.</summary>
+        public static int Version => version + KeyLayout.Version + PadInput.ActiveVersion;
 
         public static bool IsCapturing { get; set; }
-
-        public static string Name(KeyAction action)
-        {
-            return action switch
-            {
-                KeyAction.MoveForward => "Move forward",
-                KeyAction.MoveBack => "Move back",
-                KeyAction.MoveLeft => "Move left",
-                KeyAction.MoveRight => "Move right",
-                KeyAction.Interact => "Interact",
-                KeyAction.Flashlight => "Flashlight",
-                KeyAction.FreeMouse => "Free the mouse",
-                KeyAction.EyeControl => "Eye control (hub)",
-                KeyAction.FastCarousel => "Fast carousel (hub)",
-                KeyAction.LevelSelect => "Level select (Maze)",
-                KeyAction.Hint => "Hint (Escape Room)",
-                KeyAction.RestartListening => "Listen again (Escape Room)",
-                KeyAction.EyeDrivingMode => "Eye driving mode (Car)",
-                KeyAction.CameraPanel => "Camera panel",
-                KeyAction.EmotionCalibration => "Emotion calibration",
-                KeyAction.EyeTrackingCalibration => "Eye-tracking calibration",
-                _ => "Microphone",
-            };
-        }
 
         public static Key Get(KeyAction action)
         {
@@ -85,22 +60,38 @@ namespace GameHub.Common
 
         public static bool Down(KeyAction action)
         {
-            return Control(action)?.wasPressedThisFrame == true;
+            return Control(action)?.wasPressedThisFrame == true || (BoundButton(action) is PadButton button && PadInput.Down(button));
         }
 
         public static bool Held(KeyAction action)
         {
-            return Control(action)?.isPressed == true;
+            return KeyboardHeld(action) || (BoundButton(action) is PadButton button && PadInput.Held(button));
         }
 
         public static bool Up(KeyAction action)
         {
-            return Control(action)?.wasReleasedThisFrame == true;
+            return Control(action)?.wasReleasedThisFrame == true || (BoundButton(action) is PadButton button && PadInput.Up(button));
         }
 
+        public static bool KeyboardHeld(KeyAction action)
+        {
+            return Control(action)?.isPressed == true;
+        }
+
+        /// <summary>Gets the label for the device used last: the gamepad button when bound, otherwise the key.</summary>
         public static string Label(KeyAction action)
         {
+            return PadInput.IsActive && PadBindings.Of(action) is PadButton button ? PadInput.Label(button) : KeyLabel(action);
+        }
+
+        public static string KeyLabel(KeyAction action)
+        {
             return KeyLabel(Get(action));
+        }
+
+        public static string PadLabel(KeyAction action)
+        {
+            return PadInput.IsConnected && PadBindings.Of(action) is PadButton button ? PadInput.Label(button) : string.Empty;
         }
 
         public static string KeyLabel(Key key)
@@ -136,6 +127,11 @@ namespace GameHub.Common
             return false;
         }
 
+        private static PadButton? BoundButton(KeyAction action)
+        {
+            return IsCapturing ? null : PadBindings.Of(action);
+        }
+
         private static KeyControl? Control(KeyAction action)
         {
             Keyboard? keyboard = Keyboard.current;
@@ -151,6 +147,7 @@ namespace GameHub.Common
                 KeyAction.MoveBack => Key.S,
                 KeyAction.MoveLeft => Key.A,
                 KeyAction.MoveRight => Key.D,
+                KeyAction.Jump => Key.Space,
                 KeyAction.Interact => Key.E,
                 KeyAction.Flashlight => Key.T,
                 KeyAction.FreeMouse => Key.Tab,
@@ -160,10 +157,13 @@ namespace GameHub.Common
                 KeyAction.Hint => Key.H,
                 KeyAction.RestartListening => Key.V,
                 KeyAction.EyeDrivingMode => Key.G,
+                KeyAction.UprightCar => Key.R,
                 KeyAction.CameraPanel => Key.F1,
                 KeyAction.EmotionCalibration => Key.F2,
                 KeyAction.EyeTrackingCalibration => Key.F3,
-                _ => Key.F4,
+                KeyAction.Microphone => Key.F4,
+                KeyAction.ToggleVoiceInput => Key.C,
+                _ => Key.F5,
             };
         }
 

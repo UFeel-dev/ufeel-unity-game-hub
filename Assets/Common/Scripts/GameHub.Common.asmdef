@@ -2,6 +2,7 @@
     "name": "GameHub.Common",
     "rootNamespace": "GameHub.Common",
     "references": [
+        "GameHub.Shared",
         "UFeel",
         "UFeel.Core",
         "Unity.InputSystem",

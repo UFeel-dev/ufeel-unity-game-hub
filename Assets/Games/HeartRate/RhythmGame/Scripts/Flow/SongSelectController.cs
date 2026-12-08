@@ -15,11 +15,11 @@ namespace GameHub.RhythmGame
 
         private static readonly KeyHint[] Hints =
         {
-            new("Song", NextSongAction, "Tab"),
+            new("Song", NextSongAction, HintKey.Tabs),
             new("Base / Scaling", 0, KeyHint.Up, KeyHint.Down),
             new("Adjust", 0, KeyHint.Left, KeyHint.Right),
-            new("Play", PlayAction, "Enter"),
-            new("Options", OptionsAction, "O"),
+            new("Play", PlayAction, HintKey.Confirm),
+            new("Options", OptionsAction, HintKey.Of("O", PadBindings.Options)),
         };
 
         private readonly IReadOnlyList<RhythmSong> songs;
@@ -100,9 +100,10 @@ namespace GameHub.RhythmGame
 
             HandleSliderPointer();
             HandleFocusKeys();
-            if (LayoutInput.GetKeyDown(KeyCode.Tab) && View.List.Step(MenuKeys.Fine() ? -1 : 1) == MenuAction.Moved)
+            int songStep = SongStep();
+            if (songStep != 0 && View.List.Step(songStep) == MenuAction.Moved)
                 OnMoved();
-            if (LayoutInput.GetKeyDown(KeyCode.O))
+            if (LayoutInput.GetKeyDown(KeyCode.O) || PadInput.Down(PadBindings.Options))
             {
                 context.Sounds.Confirm();
                 return Navigation.Options;
@@ -113,7 +114,7 @@ namespace GameHub.RhythmGame
 
         private static MenuEntry EntryFor(RhythmSong song)
         {
-            SongRecord record = SongRecords.Load(song);
+            SongRecord record = SongRecords.Load(song.Id);
             string grade = record.HasRecord ? $"<color=#{Theme.Hex(RhythmTheme.Grade(record.Grade))}>{GradeCalculator.Label(record.Grade)}</color>" : string.Empty;
             return new MenuEntry(song.Title, grade, song.Artist);
         }
@@ -302,7 +303,7 @@ namespace GameHub.RhythmGame
             baseLevel = SongPreferences.Base(song);
             scaling = SongPreferences.Scaling(song);
             double bpm = sets.TryGetValue(song, out ChartSet? set) ? set.Analysis.Bpm : song.Bpm;
-            View.ShowSong(song, SongRecords.Load(song), bpm);
+            View.ShowSong(song, SongRecords.Load(song.Id), bpm);
             densityKey = int.MinValue;
         }
 
@@ -328,6 +329,18 @@ namespace GameHub.RhythmGame
                 failed.Add(wanted);
                 analyzer = null;
             }
+        }
+
+        private static int SongStep()
+        {
+            if (PadInput.Down(PadBindings.NextTab))
+                return 1;
+            if (PadInput.Down(PadBindings.PreviousTab))
+                return -1;
+            if (!LayoutInput.GetKeyDown(KeyCode.Tab))
+                return 0;
+
+            return MenuKeys.Fine() ? -1 : 1;
         }
     }
 }

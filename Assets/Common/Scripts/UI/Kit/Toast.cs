@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace GameHub.Common
 {
-    public sealed class Toast
+    public sealed class Toast : IToast
     {
         public const float DefaultSeconds = 1.6f;
 

@@ -15,13 +15,13 @@ namespace GameHub.Hub
         private const string RootTitle = "Rooms";
         private const string BackLabel = "Back";
         private const string InProgressCaption = "In progress";
-        private const string RoomSeparator = "  ·  ";
+        private const string RoomSeparator = "  -  ";
 
         [SerializeField] private CarouselRotator carouselRotator;
         [SerializeField] private Transform doorHoldersParent;
         [SerializeField] private Transform? stairsRoot;
 
-        private readonly List<DoorCategory> categories = new();
+        private readonly List<DoorCategory<DoorIdentifier>> categories = new();
         private readonly List<MenuEntry> entries = new();
         private readonly PointerInput mouse = new();
         private readonly GazeMenuInput gaze = new();
@@ -29,12 +29,11 @@ namespace GameHub.Hub
         private DoorPicker picker;
         private HubStairs? stairs;
         private CharacterController? rider;
-        private DoorCategory? openCategory;
+        private DoorCategory<DoorIdentifier>? openCategory;
         private DoorChainController? loweredChain;
         private Coroutine? lowering;
         private string typed = string.Empty;
         private string? notice;
-        private bool eyeControl;
         private DoorTrigger? labelledTrigger;
         private string? enterLabel;
 
@@ -64,7 +63,7 @@ namespace GameHub.Hub
         {
             BuildCategories();
             int rows = categories.Count;
-            foreach (DoorCategory category in categories)
+            foreach (DoorCategory<DoorIdentifier> category in categories)
                 rows = Math.Max(rows, category.Doors.Count + 1);
 
             picker = new DoorPicker(UiKit.Shared, transform, rows);
@@ -85,19 +84,18 @@ namespace GameHub.Hub
             mouse.Tick();
             bool usingMenu = Cursor.lockState != CursorLockMode.Locked;
             picker.List.UseVerticalKeys = usingMenu;
-            picker.Tick(deltaTime, usingMenu || eyeControl);
-            picker.SetHints(usingMenu, openCategory != null, eyeControl, CurrentEnterLabel());
-            picker.SetGaze(eyeControl ? gaze : null);
+            picker.Tick(deltaTime, usingMenu || gaze.IsOn);
+            picker.SetHints(usingMenu, openCategory != null, gaze.IsOn, CurrentEnterLabel());
+            picker.SetGaze(gaze.IsOn ? gaze : null, UiFocus.IsFree, deltaTime);
 
             if (!UiFocus.IsFree)
                 return;
 
             if (KeyBinds.Down(KeyAction.EyeControl))
-                ToggleEyeControl();
+                gaze.Toggle();
 
             HandleDigits();
-            if (eyeControl)
-                HandleGaze(deltaTime);
+            HandleGaze(deltaTime);
 
             if (usingMenu)
                 HandleMenu(deltaTime);
@@ -130,27 +128,30 @@ namespace GameHub.Hub
             return enterLabel;
         }
 
-        private void ToggleEyeControl()
-        {
-            eyeControl = !eyeControl;
-            gaze.Reset();
-        }
-
         private void HandleGaze(float deltaTime)
         {
             switch (gaze.Tick(deltaTime))
             {
                 case GazeAction.Previous:
-                    picker.List.Step(-1);
+                    StepAround(-1);
                     break;
                 case GazeAction.Next:
-                    picker.List.Step(1);
+                    StepAround(1);
                     break;
-                case GazeAction.Confirm:
+                case GazeAction.Open:
                     GameSounds.Play(SoundCue.MenuConfirm);
                     ConfirmSelection();
                     break;
             }
+        }
+
+        private void StepAround(int step)
+        {
+            if (entries.Count < 2)
+                return;
+
+            GameSounds.Play(SoundCue.MenuMove);
+            picker.List.Select((picker.List.Selected + step + entries.Count) % entries.Count);
         }
 
         private void HandleMenu(float deltaTime)
@@ -202,10 +203,10 @@ namespace GameHub.Hub
             foreach (DoorIdentifier door in doors)
             {
                 string name = SplitName(door.DoorName).Category;
-                DoorCategory? category = categories.Find(existing => existing.Name == name);
+                DoorCategory<DoorIdentifier>? category = categories.Find(existing => existing.Name == name);
                 if (category == null)
                 {
-                    category = new DoorCategory(name);
+                    category = new DoorCategory<DoorIdentifier>(name);
                     categories.Add(category);
                 }
 
@@ -217,7 +218,7 @@ namespace GameHub.Hub
         {
             openCategory = null;
             entries.Clear();
-            foreach (DoorCategory category in categories)
+            foreach (DoorCategory<DoorIdentifier> category in categories)
             {
                 List<string> rooms = category.Doors.ConvertAll(door => SplitName(door.DoorName).Room);
                 entries.Add(new MenuEntry(category.Name, string.Empty, string.Join(RoomSeparator, rooms)));
@@ -226,7 +227,7 @@ namespace GameHub.Hub
             picker.Show(RootTitle, entries, selected);
         }
 
-        private void ShowCategory(DoorCategory category, int selected)
+        private void ShowCategory(DoorCategory<DoorIdentifier> category, int selected)
         {
             openCategory = category;
             entries.Clear();
@@ -271,7 +272,7 @@ namespace GameHub.Hub
 
         private void Reveal(int number)
         {
-            foreach (DoorCategory category in categories)
+            foreach (DoorCategory<DoorIdentifier> category in categories)
             {
                 int index = category.Doors.FindIndex(door => door.Number == number);
                 if (index < 0)

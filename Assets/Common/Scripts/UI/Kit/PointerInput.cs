@@ -3,11 +3,15 @@ using UnityEngine.InputSystem;
 
 namespace GameHub.Common
 {
-    public sealed class PointerInput
+    public sealed class PointerInput : IUiPointer
     {
         private const float MoveThreshold = 0.5f;
 
         public Vector2 Screen { get; private set; }
+
+        System.Numerics.Vector2 IUiPointer.Screen => new(Screen.x / UiCanvas.PixelScale, (UnityEngine.Screen.height - Screen.y) / UiCanvas.PixelScale);
+
+        public bool CursorVisible => Cursor.visible;
 
         public bool Moved { get; private set; }
 
@@ -47,6 +51,8 @@ namespace GameHub.Common
         {
             return rect.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(rect, Screen, null);
         }
+
+        public bool IsOver(IUiNode node) => node is UnityUiNode target && IsOver(target.Transform);
 
         public Vector2 LocalIn(RectTransform rect)
         {

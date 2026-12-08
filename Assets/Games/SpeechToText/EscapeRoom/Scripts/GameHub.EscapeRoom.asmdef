@@ -2,6 +2,7 @@
     "name": "GameHub.EscapeRoom",
     "rootNamespace": "GameHub.EscapeRoom",
     "references": [
+        "GameHub.Shared",
         "GameHub.Common",
         "UFeel",
         "UFeel.Core",

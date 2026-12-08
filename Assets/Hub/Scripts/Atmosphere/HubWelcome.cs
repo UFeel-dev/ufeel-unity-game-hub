@@ -11,12 +11,15 @@ namespace GameHub.Hub
         private const float Width = 1100f;
         private const int ContinueAction = 1;
 
-        private static readonly KeyHint[] Hints = { new("Continue", ContinueAction, "Enter") };
+        private static readonly KeyHint[] Hints = { new("Continue", ContinueAction, HintKey.Confirm) };
 
         private readonly RectTransform canvas;
         private readonly Scrim scrim;
         private readonly KeyBar keys;
         private readonly PointerInput mouse = new();
+        private readonly TextMeshProUGUI subtitle;
+        private readonly TextMeshProUGUI[] controlKeys;
+        private int keysVersion;
 
         private HubWelcome(UiKit kit, Transform owner)
         {
@@ -29,22 +32,22 @@ namespace GameHub.Hub
             title.text = "Welcome to the Game Hub";
             UiLayout.Place(title.rectTransform, center, new Vector2(0f, 240f), new Vector2(Width, 96f));
 
-            TextMeshProUGUI subtitle = kit.NewText("Subtitle", canvas, Theme.Heading, false, TextAlignmentOptions.Center, Theme.TextDim);
-            subtitle.text = $"Pick a room in the menu, walk to its door and press {KeyBinds.Label(KeyAction.Interact)}.";
+            subtitle = kit.NewText("Subtitle", canvas, Theme.Heading, false, TextAlignmentOptions.Center, Theme.TextDim);
             UiLayout.Place(subtitle.rectTransform, center, new Vector2(0f, 160f), new Vector2(Width, 48f));
 
             (string Keys, string Action)[] controls = Controls();
+            controlKeys = new TextMeshProUGUI[controls.Length];
             for (int i = 0; i < controls.Length; i++)
             {
                 float y = 70f - (i * 48f);
-                TextMeshProUGUI key = kit.NewText("Key", canvas, Theme.Body, true, TextAlignmentOptions.MidlineRight, Theme.Accent);
-                key.text = controls[i].Keys;
-                UiLayout.Place(key.rectTransform, center, new Vector2(1f, 0.5f), new Vector2(-20f, y), new Vector2(400f, 44f));
+                controlKeys[i] = kit.NewText("Key", canvas, Theme.Body, true, TextAlignmentOptions.MidlineRight, Theme.Accent);
+                UiLayout.Place(controlKeys[i].rectTransform, center, new Vector2(1f, 0.5f), new Vector2(-20f, y), new Vector2(400f, 44f));
                 TextMeshProUGUI action = kit.NewText("Action", canvas, Theme.Body, false, TextAlignmentOptions.MidlineLeft, Theme.Text);
                 action.text = controls[i].Action;
                 UiLayout.Place(action.rectTransform, center, new Vector2(0f, 0.5f), new Vector2(20f, y), new Vector2(500f, 44f));
             }
 
+            ShowKeys();
             keys = new KeyBar(kit, canvas);
             keys.Set(Hints);
             UiFocus.Capture(this);
@@ -59,6 +62,8 @@ namespace GameHub.Hub
         {
             mouse.Tick();
             scrim.Tick(deltaTime);
+            if (keysVersion != KeyBinds.Version)
+                ShowKeys();
             if (!UiFocus.Has(this))
                 return false;
 
@@ -80,16 +85,29 @@ namespace GameHub.Hub
                 Object.Destroy(canvas.gameObject);
         }
 
+        private void ShowKeys()
+        {
+            keysVersion = KeyBinds.Version;
+            subtitle.text = $"Pick a room in the menu, walk to its door and press {KeyBinds.Label(KeyAction.Interact)}.";
+            (string Keys, string Action)[] controls = Controls();
+            for (int i = 0; i < controls.Length; i++)
+                controlKeys[i].text = controls[i].Keys;
+        }
+
         private static (string Keys, string Action)[] Controls()
         {
-            string move = KeyBinds.Label(KeyAction.MoveForward) + KeyBinds.Label(KeyAction.MoveLeft) + KeyBinds.Label(KeyAction.MoveBack) + KeyBinds.Label(KeyAction.MoveRight);
+            bool gamepad = PadInput.IsActive;
+            string move = gamepad
+                ? "Left stick"
+                : KeyBinds.Label(KeyAction.MoveForward) + KeyBinds.Label(KeyAction.MoveLeft) + KeyBinds.Label(KeyAction.MoveBack) + KeyBinds.Label(KeyAction.MoveRight);
             return new[]
             {
                 (move, "Move"),
-                ("Mouse", "Look around"),
+                (KeyBinds.Label(KeyAction.Jump), "Jump"),
+                (gamepad ? "Right stick" : "Mouse", "Look around"),
                 (KeyBinds.Label(KeyAction.FreeMouse), "Use the room menu"),
                 (KeyBinds.Label(KeyAction.Interact), "Enter the door in front of you"),
-                ("Esc", "Pause, settings and controls"),
+                (gamepad ? PadInput.Label(PadBindings.Pause) : "Esc", "Pause, settings and controls"),
                 (KeyBinds.Label(KeyAction.EmotionCalibration), "Calibrate emotions"),
                 (KeyBinds.Label(KeyAction.EyeTrackingCalibration), "Calibrate eye tracking"),
                 (KeyBinds.Label(KeyAction.CameraPanel), "Camera and sensor data"),

@@ -54,6 +54,26 @@ namespace GameHub.RhythmGame
             return labels;
         }
 
+        public static string[] LaneLabels()
+        {
+            if (!PadInput.IsActive)
+                return PrimaryLabels();
+
+            string[] labels = new string[LaneMask.LaneCount];
+            for (int lane = 0; lane < LaneMask.LaneCount; lane++)
+            {
+                PadButton button = PadBindings.Lane(lane, PadInput.Style);
+                labels[lane] = button switch
+                {
+                    PadButton.Left => "LEFT",
+                    PadButton.Right => "RIGHT",
+                    _ => PadInput.Label(button),
+                };
+            }
+
+            return labels;
+        }
+
         public static string Label(Key key)
         {
             switch (key)

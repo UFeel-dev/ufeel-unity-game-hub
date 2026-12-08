@@ -2,6 +2,7 @@
     "name": "GameHub.HorrorRoom",
     "rootNamespace": "GameHub.HorrorRoom",
     "references": [
+        "GameHub.Shared",
         "GameHub.Common",
         "UFeel",
         "UFeel.Core",

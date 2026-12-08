@@ -9,6 +9,16 @@ namespace GameHub.Hub
 
         private void OnTriggerEnter(Collider other)
         {
+            Enter(other);
+        }
+
+        private void OnTriggerStay(Collider other)
+        {
+            Enter(other);
+        }
+
+        private void Enter(Collider other)
+        {
             SceneLoader? loader = SceneLoader.Instance;
             if (!other.CompareTag(Tags.Player) || loader == null || !loader.HasPendingRoom)
                 return;

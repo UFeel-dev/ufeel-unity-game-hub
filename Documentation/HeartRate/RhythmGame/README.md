@@ -18,14 +18,14 @@ Four-lane rhythm game in the style of osu!mania. The heart rate sets the difficu
 
 ## Resting Heart Rate
 
-- Measured in song select: the lowest steady value over 30 s.
+- Measured in song select as the lowest steady value over 30 s.
 - Measurement only lowers it, so a rising heart rate in the menus does not raise it.
 - Set it by hand in Options > Heart rate > Resting heart rate.
 - Kept between sessions.
 
 ## Song Speed
 
-Options > Heart rate > **Speed at rest** and **Speed at peak**, from 50% to 200%. Both 100% by default: the song keeps its tempo.
+Options > Heart rate > **Speed at rest** and **Speed at peak**, from 50% to 200%. Both 100% by default, so the song keeps its tempo.
 
 - Speed goes from rest to peak with effort, by at most 5% per second. The pitch follows.
 - Judgement windows and scroll time stay in real time.
@@ -54,15 +54,15 @@ Slider ranges, steps and the heart rate span: `DifficultySettings`.
 
 | Judgement | Window | Accuracy | Points |
 | --- | --- | --- | --- |
-| Perfect | ±35 ms | 100% | 300 |
-| Great | ±70 ms | 67% | 200 |
-| Good | ±110 ms | 33% | 100 |
-| Meh | ±150 ms | 17% | 50 |
+| Perfect | +/-35 ms | 100% | 300 |
+| Great | +/-70 ms | 67% | 200 |
+| Good | +/-110 ms | 33% | 100 |
+| Meh | +/-150 ms | 17% | 50 |
 | Miss | over 150 ms late | 0% | 0 |
 
 - Hold tails: windows x1.5. Early release is a Miss.
 - Points x combo tier (x2 from 25, x3 from 50, x4 from 100) x `1 + 0.1 x (level - 1)`.
-- Grades: SS ≥ 98%, S ≥ 94%, A ≥ 88%, B ≥ 78%, C ≥ 65%, D below, F on flatline.
+- Grades: SS >= 98%, S >= 94%, A >= 88%, B >= 78%, C >= 65%, D below, F on flatline.
 
 ## Main Script
 
@@ -76,13 +76,13 @@ Slider ranges, steps and the heart rate span: `DifficultySettings`.
 | **Tab** / **Shift + Tab** | Next / previous song |
 | **↑ ↓** | Select Base or Scaling, move in other lists |
 | **← →** | Change the selected value |
-| **Shift** | Fine steps with **← →**: 0.1 on sliders, 1 elsewhere |
+| **Shift** | Fine steps with **← →**, 0.1 on sliders and 1 elsewhere |
 | **Enter** | Play, confirm |
 | **O** | Options (**Tab** switches the category) |
 | **Escape** | Back, pause in game, the hub pause menu from the song select |
 | **R** | Retry from the results |
 | **Page Down / Page Up** | Scroll slower / faster in game |
-| **- / =** or keypad **- / +** | Audio offset −5 / +5 ms in game |
+| **- / =** or keypad **- / +** | Audio offset -5 / +5 ms in game |
 
 The mouse works in every menu.
 

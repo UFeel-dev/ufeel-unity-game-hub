@@ -1,6 +1,6 @@
 using System;
 using System.IO;
-using GameHub.Common.Editor;
+using GameHub.Common.Synth;
 using UnityEditor;
 using UnityEngine;
 

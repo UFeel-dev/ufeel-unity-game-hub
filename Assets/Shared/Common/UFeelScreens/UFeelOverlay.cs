@@ -1,0 +1,177 @@
+using GameHub.Platform;
+
+namespace GameHub.Common
+{
+    public sealed class UFeelOverlay
+    {
+        private static UFeelOverlay? current;
+        private static bool startupCheckShown;
+
+        private readonly ICameraPanel cameraPanel;
+        private readonly ConsentScreen consent;
+        private readonly StartupCheckScreen startupCheck;
+        private readonly MicrophonePanel microphone;
+        private readonly CameraSourcePanel cameraSource;
+        private readonly EyeTrackingCalibrationScreen eyeTrackingCalibration;
+        private readonly EmotionCalibrationScreen emotionCalibration;
+        private readonly CalibrationToast toast;
+        private bool returnToStartupCheck;
+
+        public UFeelOverlay(IHubUi ui, IUFeelViews views)
+        {
+            cameraPanel = views.CameraPanel();
+            startupCheck = new StartupCheckScreen(ui, ShowCameraSource, BeginEyeTrackingCalibration, BeginEmotionCalibration);
+            microphone = new MicrophonePanel(ui);
+            cameraSource = new CameraSourcePanel(ui);
+            toast = new CalibrationToast(views.Toast());
+            eyeTrackingCalibration = new EyeTrackingCalibrationScreen(ui, views.EyeTrackingCalibration(), toast);
+            emotionCalibration = new EmotionCalibrationScreen(ui, views.EmotionCalibration(), toast);
+            consent = new ConsentScreen(ui);
+        }
+
+        private static bool IsCalibrating => HubServices.UFeel.IsEyeTrackingCalibrating || HubServices.UFeel.IsEmotionCalibrating;
+
+        public static bool IsShowingStartup =>
+            current != null &&
+            (current.consent.IsVisible || current.startupCheck.IsVisible || current.returnToStartupCheck ||
+             current.cameraSource.IsVisible || current.microphone.IsVisible || IsCalibrating);
+
+        public static void ShowMicrophone() => current?.microphone.Show();
+
+        public static void ShowCameraSource()
+        {
+            if (current != null && !IsCalibrating)
+                current.cameraSource.Show();
+        }
+
+        public static void ShowStartupCheck()
+        {
+            if (current != null && !IsCalibrating && !current.consent.IsVisible)
+                current.startupCheck.Show();
+        }
+
+        public static void ShowConsent()
+        {
+            if (current == null || IsCalibrating)
+                return;
+
+            current.startupCheck.Hide();
+            current.consent.Show();
+        }
+
+        public static void BeginEyeTrackingCalibration()
+        {
+            if (current == null || IsCalibrating || current.consent.IsVisible)
+                return;
+
+            current.returnToStartupCheck = current.startupCheck.IsVisible;
+            current.startupCheck.Hide();
+            current.eyeTrackingCalibration.Begin();
+        }
+
+        public static void BeginEmotionCalibration()
+        {
+            if (current == null || IsCalibrating || current.consent.IsVisible)
+                return;
+
+            current.returnToStartupCheck = current.startupCheck.IsVisible;
+            current.startupCheck.Hide();
+            current.emotionCalibration.Begin();
+        }
+
+        public static void ResetEmotionCalibration() => current?.emotionCalibration.Reset();
+
+        /// <summary>Shows the startup check again on the next start, for engines keeping static state between play sessions.</summary>
+        public static void ResetSession() => startupCheckShown = false;
+
+        public void Start()
+        {
+            current = this;
+            HubServices.UFeel.MicrophonesChanged += microphone.OnDevicesChanged;
+            if (!HubServices.UFeel.HasConsent)
+                consent.Show();
+            else
+                ShowStartupCheckOnce();
+        }
+
+        public void Stop()
+        {
+            if (current != this)
+                return;
+
+            HubServices.UFeel.MicrophonesChanged -= microphone.OnDevicesChanged;
+            microphone.Hide();
+            cameraSource.Hide();
+            startupCheck.Hide();
+            returnToStartupCheck = false;
+            HubServices.UFeel.IsCapturingCamera = false;
+            current = null;
+        }
+
+        public void Tick(float deltaTime, IPointer mouse)
+        {
+            IHubKeys keys = HubServices.Keys;
+            bool consenting = consent.IsVisible;
+            if (consent.Tick(deltaTime, mouse))
+            {
+                ShowStartupCheckOnce();
+            }
+            else if (consenting)
+            {
+            }
+            else if (keys.Down(KeyAction.CameraPanel))
+            {
+                cameraPanel.Toggle();
+            }
+            else if (keys.Down(KeyAction.EmotionCalibration))
+            {
+                BeginEmotionCalibration();
+            }
+            else if (keys.Down(KeyAction.EyeTrackingCalibration))
+            {
+                BeginEyeTrackingCalibration();
+            }
+            else if (!IsCalibrating && keys.Down(KeyAction.Microphone))
+            {
+                microphone.Toggle();
+            }
+            else if (keys.Down(KeyAction.StartupCheck))
+            {
+                if (startupCheck.IsVisible)
+                    startupCheck.Hide();
+                else
+                    ShowStartupCheck();
+            }
+
+            if (returnToStartupCheck && !IsCalibrating)
+            {
+                returnToStartupCheck = false;
+                startupCheck.Show();
+            }
+
+            HubServices.UFeel.IsCapturingCamera = cameraPanel.IsVisible || emotionCalibration.IsShown || startupCheck.IsVisible;
+            cameraPanel.Tick();
+            microphone.Tick(deltaTime, mouse);
+            cameraSource.Tick(deltaTime, mouse);
+            startupCheck.Tick(deltaTime, mouse, !microphone.IsVisible && !cameraSource.IsVisible);
+            eyeTrackingCalibration.Tick(deltaTime);
+            emotionCalibration.Tick();
+            toast.Tick(deltaTime, eyeTrackingCalibration.Hint);
+        }
+
+        private void ShowStartupCheckOnce()
+        {
+            if (startupCheckShown)
+                return;
+
+            startupCheckShown = true;
+            if (GameSettings.IsStartupCheckSeen && GameSettings.HideStartupCheck)
+                return;
+
+            if (!GameSettings.IsStartupCheckSeen)
+                GameSettings.SetHideStartupCheck(true);
+
+            startupCheck.Show();
+        }
+    }
+}

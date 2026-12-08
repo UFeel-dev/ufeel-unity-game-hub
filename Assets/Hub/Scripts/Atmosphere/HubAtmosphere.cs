@@ -9,17 +9,13 @@ namespace GameHub.Hub
         [SerializeField] private CarouselRotator carousel;
 
         private HubWelcome? welcome;
+        private bool welcomeChecked;
 
         public HubAudio Audio { get; private set; }
 
         private void Awake()
         {
             Audio = new HubAudio(transform, sounds);
-        }
-
-        private void Start()
-        {
-            welcome = HubWelcome.ShowOnFirstVisit(UiKit.Shared, transform);
         }
 
         private void OnDestroy()
@@ -31,6 +27,12 @@ namespace GameHub.Hub
         {
             bool hubActive = SceneLoader.IsHubActive;
             Audio.Tick(Time.deltaTime, hubActive, carousel.IsRotatingToTarget);
+
+            if (!welcomeChecked && !UFeelOverlay.IsShowingStartup)
+            {
+                welcomeChecked = true;
+                welcome = HubWelcome.ShowOnFirstVisit(UiKit.Shared, transform);
+            }
 
             if (welcome != null && welcome.Tick(Time.unscaledDeltaTime))
                 welcome = null;

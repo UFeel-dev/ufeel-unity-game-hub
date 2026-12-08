@@ -18,7 +18,7 @@ namespace GameHub.Maze
         private static readonly KeyHint[] Hints =
         {
             new("Select", 0, KeyHint.Up, KeyHint.Down),
-            new("Play", PlayAction, "Enter"),
+            new("Play", PlayAction, HintKey.Confirm),
         };
 
         private readonly int levelCount;

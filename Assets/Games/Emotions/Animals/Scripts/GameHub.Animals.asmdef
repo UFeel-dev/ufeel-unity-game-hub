@@ -2,6 +2,7 @@
     "name": "GameHub.Animals",
     "rootNamespace": "GameHub.Animals",
     "references": [
+        "GameHub.Shared",
         "GameHub.Common",
         "UFeel",
         "UFeel.Core",

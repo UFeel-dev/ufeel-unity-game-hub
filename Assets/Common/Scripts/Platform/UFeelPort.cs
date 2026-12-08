@@ -1,0 +1,130 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+using System.Threading.Tasks;
+using GameHub.Platform;
+using UFeel;
+using UnityEngine;
+
+namespace GameHub.Common
+{
+    public sealed class UFeelPort : IUFeel
+    {
+        public bool IsAvailable => UFeelAPI.IsAvailable;
+
+        public string? StartError => UFeelAPI.StartError;
+
+        public string? DemoVideo => UFeelAPI.DemoVideo;
+
+        public UFeelStatus FrameStatus => UFeelAPI.FrameStatus;
+
+        public string? StatusMessage => UFeelAPI.StatusMessage;
+
+        public UFeelSnapshot? Latest => UFeelAPI.Session?.Latest;
+
+        public EmotionResult Emotions => UFeelAPI.Emotion.Current;
+
+        public bool IsEmotionCalibrated => UFeelAPI.Emotion.IsCalibrated;
+
+        public bool IsEmotionCalibrating => UFeelAPI.Emotion.IsCalibrating;
+
+        public bool IsEmotionInUse => UFeelAPI.Emotion.IsInUse;
+
+        public EyeTrackingResult EyeTracking => UFeelAPI.EyeTracking.Current;
+
+        public bool IsEyeTrackingCalibrated => UFeelAPI.EyeTracking.IsCalibrated;
+
+        public bool IsEyeTrackingCalibrating => UFeelAPI.EyeTracking.IsCalibrating;
+
+        public bool IsEyeTrackingInUse => UFeelAPI.EyeTracking.IsInUse;
+
+        public bool IsSpeechRunning => UFeelAPI.SpeechToText.IsRunning;
+
+        public string? Speech => UFeelAPI.SpeechToText.Current;
+
+        public string? SelectedMicrophoneId => UFeelAPI.SpeechToText.SelectedMicrophoneId;
+
+        public SpeechLanguage SpeechLanguage => UFeelAPI.SpeechToText.Language;
+
+        public uint HeartRate => UFeelAPI.HeartRate.Current;
+
+        public float? HeartRateVariability => UFeelAPI.HeartRate.Variability;
+
+        public string PairingCode => UFeelAPI.HeartRate.PairingCode;
+
+        public string? SelectedCameraId => UFeelAPI.Cameras.SelectedId;
+
+        public bool IsHighResolution => UFeelAPI.Cameras.IsHighResolution;
+
+        public float CameraBrightness => UFeelAPI.CameraFeed.Brightness;
+
+        public (int Width, int Height)? CameraFrameSize => UFeelAPI.CameraFeed.FrameSize;
+
+        public bool IsCapturingCamera
+        {
+            get => UFeelAPI.CameraFeed.IsCapturing;
+            set => UFeelAPI.CameraFeed.IsCapturing = value;
+        }
+
+        public bool HasConsent => UFeelAPI.Consent.IsGiven;
+
+        public event Action? MicrophonesChanged
+        {
+            add => UFeelAPI.SpeechToText.MicrophonesChanged += value;
+            remove => UFeelAPI.SpeechToText.MicrophonesChanged -= value;
+        }
+
+        public event Action? SpeechLanguageChanged
+        {
+            add => UFeelAPI.SpeechToText.LanguageChanged += value;
+            remove => UFeelAPI.SpeechToText.LanguageChanged -= value;
+        }
+
+        public FeatureTiming Timing(DetectionType feature) => UFeelAPI.Timing(feature);
+
+        public void CorrectEyeTrackingDrift(float x, float y) => UFeelAPI.EyeTracking.CorrectDrift(new Vector2(x, y));
+
+        public Task<EyeTrackingCalibrationResult> CalibrateEyeTrackingAsync(IEyeTrackingCalibrationPresenter presenter) => UFeelAPI.EyeTracking.CalibrateAsync(presenter);
+
+        public void CancelEyeTrackingCalibration() => UFeelAPI.EyeTracking.CancelCalibration();
+
+        public Task<EmotionCalibrationResult> CalibrateEmotionsAsync(IEmotionCalibrationPresenter presenter) => UFeelAPI.Emotion.CalibrateAsync(presenter);
+
+        public void CancelEmotionCalibration() => UFeelAPI.Emotion.CancelCalibration();
+
+        public Task<bool> ResetEmotionCalibrationAsync() => UFeelAPI.Emotion.ResetCalibrationAsync();
+
+        public void StartSpeech() => UFeelAPI.SpeechToText.StartDetection();
+
+        public void StopSpeech() => UFeelAPI.SpeechToText.StopDetection();
+
+        public Task<IReadOnlyList<MicrophoneDevice>> GetMicrophonesAsync() => UFeelAPI.SpeechToText.GetMicrophonesAsync();
+
+        public Task<bool> SelectMicrophoneAsync(string? id) => UFeelAPI.SpeechToText.SelectMicrophoneAsync(id);
+
+        public Task<bool> SetSpeechLanguageAsync(SpeechLanguage language) => UFeelAPI.SpeechToText.SetLanguageAsync(language);
+
+        public bool TryDequeueSpeechUtterance([NotNullWhen(true)] out SpeechUtterance? utterance) =>
+            UFeelAPI.SpeechToText.TryDequeueUtterance(out utterance);
+
+        public void ClearSpeechUtterances() => UFeelAPI.SpeechToText.ClearUtterances();
+
+        public void SetSpeechEndpointer(SpeechEndpointer endpointer) => UFeelAPI.SpeechToText.SetEndpointer(endpointer);
+
+        public void SetSpeechVocabulary(IReadOnlyList<string> phrases) => UFeelAPI.SpeechToText.SetVocabulary(phrases);
+
+        public void ClearSpeechVocabulary() => UFeelAPI.SpeechToText.ClearVocabulary();
+
+        public Task<bool> IsSpeechWordKnownAsync(string word) => UFeelAPI.SpeechToText.IsWordKnownAsync(word);
+
+        public string RenewPairingCode() => UFeelAPI.HeartRate.RenewPairingCode();
+
+        public Task<IReadOnlyList<CameraDevice>> GetCamerasAsync() => UFeelAPI.Cameras.GetAsync();
+
+        public Task<bool> SelectCameraAsync(string? id, bool highResolution) => UFeelAPI.Cameras.SelectAsync(id, highResolution);
+
+        public void GiveConsent() => UFeelAPI.Consent.Give();
+
+        public void WithdrawConsent() => UFeelAPI.Consent.Withdraw();
+    }
+}

@@ -36,7 +36,7 @@ Levels are assets in `Assets/Games/Emotions/Maze/Levels`:
 
 Progress is stored in `PlayerPrefs`. It can be reset from the level select or with **Reset saved progress** in the `MazeCatalog` context menu.
 
-The sounds are procedural and baked into `Assets/Games/Emotions/Maze/Audio`, referenced by the `MazeSounds` asset. After changing `MazeSynth`, regenerate them with **Tools > Maze > Bake Sounds**. The music, footsteps and charge sound are shared: `GameSynth`, **Tools > Common > Bake Sounds**.
+The sounds are procedural and baked into `Assets/Games/Emotions/Maze/Audio`, referenced by the `MazeSounds` asset. After changing `MazeSynth` (`Shared/Common/Synth`), regenerate them with **Tools > Maze > Bake Sounds**. The shared music, footsteps and charge sound come from `GameSynth`, baked by **Tools > Common > Bake Sounds**.
 
 ## Main Script
 

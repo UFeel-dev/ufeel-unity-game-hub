@@ -96,7 +96,7 @@ namespace GameHub.RhythmGame
 
         public void Show(RunResult result, bool isNewBest)
         {
-            songTitle.text = result.Song.Title;
+            songTitle.text = result.SongTitle;
             songInfo.text = FormattableString.Invariant($"Base {result.BaseLevel:0.0}      Scaling {result.Scaling:0.0}");
             grade.text = GradeCalculator.Label(result.Grade);
             grade.color = RhythmTheme.Grade(result.Grade);

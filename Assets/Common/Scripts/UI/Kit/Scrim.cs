@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace GameHub.Common
 {
-    public sealed class Scrim
+    public sealed class Scrim : IScrim
     {
         private readonly Image image;
         private readonly float opacity;

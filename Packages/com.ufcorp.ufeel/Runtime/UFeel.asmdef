@@ -1,7 +1,0 @@
-{
-    "name": "UFeel",
-    "references": [
-        "UFeel.Core"
-    ],
-    "autoReferenced": false
-}

@@ -11,12 +11,15 @@ namespace GameHub.Hub
     {
         private const string SceneRootName = "Root";
 
+        private static readonly Vector3 PendingRoomOffset = new(0f, 0f, -2000f);
+
         private readonly List<GameObject> deferredCameras = new();
         private RenderSettingsSnapshot? loadedSceneSettings;
         private RoomPortal? portal;
         private string? pendingScene;
         private Action? onPendingUnloaded;
         private Scene hubScene;
+        private bool loadCancelled;
 
         public static SceneLoader? Instance { get; private set; }
 
@@ -74,8 +77,10 @@ namespace GameHub.Hub
 
         public void UnloadPendingRoom()
         {
-            if (IsLoading || HasPendingRoom)
-                StartCoroutine(UnloadWhenLoaded());
+            if (IsLoading)
+                loadCancelled = true;
+            else if (HasPendingRoom)
+                StartCoroutine(UnloadPending());
         }
 
         private static void HideHub()
@@ -92,12 +97,23 @@ namespace GameHub.Hub
         private IEnumerator LoadAdditiveScene(string sceneName, Vector3 position, Action? onLoaded, Action? onUnloaded)
         {
             IsLoading = true;
+            loadCancelled = false;
             hubScene = SceneManager.GetActiveScene();
 
             yield return SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
 
             Scene loadedScene = SceneManager.GetSceneByName(sceneName);
             GameObject[] rootObjects = loadedScene.GetRootGameObjects();
+            if (loadCancelled)
+            {
+                foreach (GameObject rootObject in rootObjects)
+                    rootObject.SetActive(false);
+
+                yield return SceneManager.UnloadSceneAsync(loadedScene);
+                IsLoading = false;
+                yield break;
+            }
+
             GameObject root = Array.Find(rootObjects, rootObject => rootObject.name == SceneRootName);
             if (root == null)
             {
@@ -107,6 +123,10 @@ namespace GameHub.Hub
             else
             {
                 root.transform.position = position;
+                foreach (GameObject rootObject in rootObjects)
+                    rootObject.transform.position += PendingRoomOffset;
+                Physics.SyncTransforms();
+
                 pendingScene = sceneName;
                 PlayerScene.Pinned = hubScene.name;
                 onPendingUnloaded = onUnloaded;
@@ -119,7 +139,7 @@ namespace GameHub.Hub
 
                 portal = FindAnyObjectByType<RoomPortal>();
                 if (portal != null)
-                    portal.Open(position, rootObjects, hubSettings, loadedSceneSettings);
+                    portal.Open(position + PendingRoomOffset, rootObjects, hubSettings, loadedSceneSettings);
             }
 
             onLoaded?.Invoke();
@@ -127,9 +147,8 @@ namespace GameHub.Hub
             IsLoading = false;
         }
 
-        private IEnumerator UnloadWhenLoaded()
+        private IEnumerator UnloadPending()
         {
-            yield return new WaitWhile(() => IsLoading);
             if (pendingScene == null)
                 yield break;
 
