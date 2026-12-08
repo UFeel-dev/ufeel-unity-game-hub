@@ -39,7 +39,7 @@ Needs Linux x86_64 or Windows x86_64, Unity 6000.0.58f2, Git LFS (native librari
 
 The UFeel package is the [ufeel-unity](https://github.com/UFeel-dev/ufeel-unity) repository, a Git submodule in `Packages/com.ufcorp.ufeel`. `git submodule update --remote Packages/com.ufcorp.ufeel` moves it to its latest commit, which is then committed here.
 
-Pull requests and pushes to `main` run three workflows:
+Pull requests to `main` run three workflows:
 
 - Lint: C# formatting, workflows, the UFeel version of the hub, package and adapter, and the `.meta` files.
 - Test: the shared game logic tests.
