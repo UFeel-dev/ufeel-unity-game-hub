@@ -28,7 +28,7 @@
 
 ### Changed
 
-- CI is split into the Lint, Test and Build workflows, run on pull requests and pushes to `main`. Lint checks the C# formatting, the workflows, the UFeel version and the `.meta` files. The release workflow reuses Build.
+- CI is split into the Lint, Test and Build workflows, run on pull requests to `main`. Lint checks the C# formatting, the workflows, the UFeel version and the `.meta` files. Pushing to `release` runs only the release workflow, which reuses Build to create the release archives.
 - The UFeel package moved to its own repository, [ufeel-unity](https://github.com/UFeel-dev/ufeel-unity), used as a Git submodule in `Packages/com.ufcorp.ufeel`. Clone with `--recurse-submodules`. `tools/update-ufeel.sh` moved there as `Tools~/update-ufeel.sh`.
 - UFeel speech now uses the official Vosk 0.3.45 library. A voice command ends 0.4 to 0.6 s after its last word, and the debug End silence goes down to 0.2 s, its new floor.
 - Both game hubs share their engine-free code (`Shared/`, from the Unity hub), with unit tests run in CI: the Rhythm Game logic and records, the Escape Room speech matching, the pause menu, settings, key bindings, UFeel screens, scene flow, door categories, the sound synths and the whole Survivor game. The engine parts are injected (`HubServices`, `IHubUi`, `IUFeelViews`, `IUiLayer`).
