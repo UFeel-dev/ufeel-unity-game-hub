@@ -4,6 +4,7 @@
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](./LICENSE)
 ![Unity](https://img.shields.io/badge/Unity-%23000000.svg?logo=unity&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-FCC624?logo=linux&logoColor=black)
+![Windows](https://img.shields.io/badge/Windows-0078D6?logo=windows&logoColor=white)
 
 ![C++](https://img.shields.io/badge/c++-%2300599C.svg?style=for-the-badge&logo=c%2B%2B&logoColor=white)
 ![C#](https://img.shields.io/badge/c%23-%23239120.svg?style=for-the-badge&logo=csharp&logoColor=white)
@@ -30,7 +31,7 @@ You can find the website [here](https://ufeel.guitt.re).
 
 ## Quick Start
 
-Needs Linux x86_64, Unity 6000.0.58f2, Git LFS (native libraries and models), a webcam, and a microphone for the speech games.
+Needs Linux x86_64 or Windows x86_64, Unity 6000.0.58f2, Git LFS (native libraries and models), a webcam, and a microphone for the speech games.
 
 1. Clone the [repository](https://github.com/UFeel-dev/ufeel-unity-game-hub) with Git LFS and its submodule: `git clone --recurse-submodules https://github.com/UFeel-dev/ufeel-unity-game-hub.git` (or `git submodule update --init` in an existing clone).
 2. Open it in Unity Hub.
@@ -38,7 +39,7 @@ Needs Linux x86_64, Unity 6000.0.58f2, Git LFS (native libraries and models), a 
 
 The UFeel package is the [ufeel-unity](https://github.com/UFeel-dev/ufeel-unity) repository, a Git submodule in `Packages/com.ufcorp.ufeel`. `git submodule update --remote Packages/com.ufcorp.ufeel` moves it to its latest commit, which is then committed here.
 
-Pull requests build the game with GameCI, which needs the `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD` secrets like the release workflow.
+Pull requests build the game for Linux and Windows with GameCI, which needs the `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD` secrets like the release workflow.
 
 ## License
 

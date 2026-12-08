@@ -7,6 +7,7 @@
 ### Added
 
 - The hub requires ufeel 2.3.0 (`UFeelVersion.Required`). UFeel does not start when the package is pinned to another version or holds another native library, and the startup check shows why.
+- Windows x86_64 builds. Pull requests and releases build the game for Linux and Windows, and releases publish `GameHub-v<VERSION>-windows-x86_64.zip` next to the Linux archive.
 - Gamepad support, wired Switch pads included: movement, look, game actions, menus and settings. **+** pauses. On-screen hints follow the device used last. See the controls page.
 - A privacy screen at the first launch. UFeel opens no camera or microphone before the player accepts. **Settings > Sensors > Privacy** shows it again. [Privacy](PRIVACY.md) page.
 - A startup check after it, and on **F5**, for the camera, face, lighting, microphone and heart rate, each with its fix, then both calibrations. It opens by itself at the first launch only, unless **Hide at startup** is unticked in it.

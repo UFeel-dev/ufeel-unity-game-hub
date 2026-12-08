@@ -13,26 +13,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
-    name: Build GameHub (Linux)
+  version:
+    name: Version
     runs-on: ubuntu-latest
 
-    steps:
-      - name: Free disk space
-        uses: jlumbroso/free-disk-space@v2
-        with:
-          android: true
-          dotnet: true
-          haskell: true
-          large-packages: false
-          docker-images: false
-          swap-storage: true
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
 
+    steps:
       - name: Checkout
         uses: actions/checkout@v7
-        with:
-          lfs: false
-          submodules: true
 
       - name: Read version
         id: version
@@ -63,8 +54,46 @@ jobs:
           {
             echo "tag=$tag"
             echo "prerelease=$prerelease"
-            echo "archive=GameHub-$tag-linux-x86_64"
           } >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build GameHub (${{ matrix.name }})
+    needs: version
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        include:
+          - name: Linux
+            cache: linux
+            target: StandaloneLinux64
+            platform: linux-x86_64
+            executable: GameHub.x86_64
+          - name: Windows
+            cache: windows
+            target: StandaloneWindows64
+            platform: windows-x86_64
+            executable: GameHub.exe
+
+    env:
+      ARCHIVE: GameHub-${{ needs.version.outputs.tag }}-${{ matrix.platform }}
+
+    steps:
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v2
+        with:
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: false
+          swap-storage: true
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          lfs: false
+          submodules: true
 
       - name: Compute Git LFS cache key
         id: lfs
@@ -85,7 +114,7 @@ jobs:
           git submodule foreach --quiet git lfs pull
 
       - name: Save Git LFS objects
-        if: steps.lfs-cache.outputs.cache-hit != 'true'
+        if: steps.lfs-cache.outputs.cache-hit != 'true' && matrix.cache == 'linux'
         uses: actions/cache/save@v6
         with:
           path: |
@@ -97,8 +126,8 @@ jobs:
         uses: actions/cache@v6
         with:
           path: Library
-          key: library-linux-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
-          restore-keys: library-linux-
+          key: library-${{ matrix.cache }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: library-${{ matrix.cache }}-
 
       - name: Build with Unity
         uses: game-ci/unity-builder@v6
@@ -108,19 +137,17 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
           UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
         with:
-          targetPlatform: StandaloneLinux64
+          targetPlatform: ${{ matrix.target }}
           buildName: GameHub
           buildsPath: build
           versioning: None
 
       - name: Create ZIP archive
-        env:
-          ARCHIVE: ${{ steps.version.outputs.archive }}
         run: |
-          test -x build/StandaloneLinux64/GameHub.x86_64
+          test -f "build/${{ matrix.target }}/${{ matrix.executable }}"
           rm -rf "dist/$ARCHIVE"
           mkdir -p "dist/$ARCHIVE"
-          cp -a build/StandaloneLinux64/. "dist/$ARCHIVE/"
+          cp -a "build/${{ matrix.target }}/." "dist/$ARCHIVE/"
           find "dist/$ARCHIVE" -name '*_BurstDebugInformation_DoNotShip' -prune -exec rm -rf {} +
           (cd dist && zip -qr -y "$ARCHIVE.zip" "$ARCHIVE")
           unzip -l "dist/$ARCHIVE.zip" | tail -1
@@ -128,17 +155,31 @@ jobs:
       - name: Upload ZIP
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ steps.version.outputs.archive }}
-          path: dist/${{ steps.version.outputs.archive }}.zip
+          name: ${{ env.ARCHIVE }}
+          path: dist/${{ env.ARCHIVE }}.zip
           retention-days: 90
 
+  publish:
+    name: Publish release
+    needs: [version, build]
+    if: github.ref == 'refs/heads/release' && !github.event.repository.fork
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download the ZIPs
+        uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
       - name: Publish Release
-        if: github.ref == 'refs/heads/release' && !github.event.repository.fork
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.version.outputs.tag }}
-          ARCHIVE: ${{ steps.version.outputs.archive }}
-          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+          TAG: ${{ needs.version.outputs.tag }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -148,7 +189,7 @@ jobs:
 
           options=(--verify-tag --title "GameHub $TAG" --generate-notes)
           [[ "$PRERELEASE" == true ]] && options+=(--prerelease)
-          if ! gh release create "$TAG" "dist/$ARCHIVE.zip" "${options[@]}"; then
+          if ! gh release create "$TAG" "dist/GameHub-$TAG-linux-x86_64.zip" "dist/GameHub-$TAG-windows-x86_64.zip" "${options[@]}"; then
             git push --delete origin "refs/tags/$TAG"
             exit 1
           fi

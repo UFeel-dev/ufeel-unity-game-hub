@@ -22,4 +22,4 @@ The current version is stored in the [`VERSION`](VERSION) file, without the `v` 
 1. Set `VERSION` to the new version on `main`, for example `1.1.0` or `1.1.0-rc.1`.
 2. Push that commit to the `release` branch.
 
-The [release workflow](.github/workflows/release.yml) builds the game, creates the annotated tag `v<VERSION>` on the pushed commit, and publishes a GitHub release with the build as `GameHub-v<VERSION>-linux-x86_64.zip`. A version with a pre-release identifier is published as a pre-release. The workflow fails before building if `VERSION` is not a valid version or if its tag already exists.
+The [release workflow](.github/workflows/release.yml) builds the game for Linux and Windows, creates the annotated tag `v<VERSION>` on the pushed commit, and publishes a GitHub release with the builds as `GameHub-v<VERSION>-linux-x86_64.zip` and `GameHub-v<VERSION>-windows-x86_64.zip`. A version with a pre-release identifier is published as a pre-release. The workflow fails before building if `VERSION` is not a valid version or if its tag already exists.
