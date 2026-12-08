@@ -18,9 +18,11 @@ graph TD
 
 ## Package (`Packages/com.ufcorp.ufeel`)
 
+Git submodule of the [ufeel-unity](https://github.com/UFeel-dev/ufeel-unity) repository. Change the package there.
+
 | Path | Role |
 | --- | --- |
-| `Runtime/Core/` | C# adapter synced from the ufeel package (`tools/update-ufeel.sh`). Do not edit here, change it in the ufeel repo. |
+| `Runtime/Core/` | C# adapter synced from the ufeel package (`Tools~/update-ufeel.sh`). Do not edit here, change it in the ufeel repo. |
 | `Runtime/UFeelAPI.cs` | Unity host. Starts the session, loads the eye-tracking and emotion calibration profiles, evaluates rules in `Update`, disposes on quit. |
 | `Runtime/Facades/` | `UFeelAPI.Emotion`, `.EyeTracking`, `.SpeechToText`, `.HeartRate` and `.CameraFeed` read the per-frame snapshot and keep the read features running. |
 | `Runtime/CameraFeed/` | Copies the webcam frames for `UFeelAPI.CameraFeed` while capturing. |
