@@ -49,6 +49,8 @@ namespace GameHub.Platform
 
         public float? HeartRateVariability => null;
 
+        public float? HeartRateStress => null;
+
         public string PairingCode => string.Empty;
 
         public string? SelectedCameraId => null;
