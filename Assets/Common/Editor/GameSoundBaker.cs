@@ -7,8 +7,6 @@ namespace GameHub.Common.Editor
 {
     public static class GameSoundBaker
     {
-        private const string HorrorRoomMusic = "Assets/Common/Resources/Music/HorrorRoom.wav";
-
         [MenuItem("Tools/Common/Bake Sounds")]
         public static void Bake()
         {
@@ -22,7 +20,6 @@ namespace GameHub.Common.Editor
                 Write($"{folder}/{sound.Name}.wav", sound.Synthesize(), sound.Group == SynthGroup.Music ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad);
             }
 
-            Write(HorrorRoomMusic, GameSynth.HorrorMusic(), AudioClipLoadType.CompressedInMemory);
             AssetDatabase.SaveAssets();
         }
 

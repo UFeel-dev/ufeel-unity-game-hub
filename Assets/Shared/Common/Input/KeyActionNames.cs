@@ -30,7 +30,16 @@ namespace GameHub.Common
                 KeyAction.EyeTrackingCalibration => "Eye-tracking calibration",
                 KeyAction.Microphone => "Microphone",
                 KeyAction.ToggleVoiceInput => "Toggle voice input (Survivor)",
-                _ => "Startup check",
+                KeyAction.StartupCheck => "Startup check",
+                KeyAction.DebugOptions => "Debug options (Hush)",
+                KeyAction.HushPreset => "Next mood (Hush debug)",
+                KeyAction.HushStartle => "Startle (Hush debug)",
+                KeyAction.HushSkip => "Next step (Hush debug)",
+                KeyAction.HushFreeze => "Freeze monster (Hush debug)",
+                KeyAction.HushScareNoise => "Noise scare (Hush debug)",
+                KeyAction.HushScareLights => "Lights out scare (Hush debug)",
+                KeyAction.HushScareApparition => "Apparition scare (Hush debug)",
+                _ => "Chase scare (Hush debug)",
             };
         }
     }

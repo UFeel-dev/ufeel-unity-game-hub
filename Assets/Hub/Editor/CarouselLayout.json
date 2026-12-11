@@ -55,13 +55,6 @@
             "InProgress": true
         },
         {
-            "DoorIndex": 37,
-            "DoorName": "Heart Rate - Horror",
-            "TargetSceneName": "HorrorRoom",
-            "DoorColor": { "r": 1.0, "g": 0.1568627, "b": 0.1568627, "a": 1.0 },
-            "InProgress": true
-        },
-        {
             "DoorIndex": 38,
             "DoorName": "Heart Rate - Rhythm",
             "TargetSceneName": "RhythmGame",
@@ -73,6 +66,13 @@
             "DoorName": "Mixed - Survivor",
             "TargetSceneName": "Survivor",
             "DoorColor": { "r": 0.35, "g": 0.8, "b": 0.5, "a": 1.0 },
+            "InProgress": false
+        },
+        {
+            "DoorIndex": 42,
+            "DoorName": "Mixed - Hush",
+            "TargetSceneName": "Horror",
+            "DoorColor": { "r": 1.0, "g": 0.1568627, "b": 0.1568627, "a": 1.0 },
             "InProgress": false
         }
     ]

@@ -163,7 +163,16 @@ namespace GameHub.Common
                 KeyAction.EyeTrackingCalibration => Key.F3,
                 KeyAction.Microphone => Key.F4,
                 KeyAction.ToggleVoiceInput => Key.C,
-                _ => Key.F5,
+                KeyAction.StartupCheck => Key.F5,
+                KeyAction.DebugOptions => Key.F8,
+                KeyAction.HushPreset => Key.M,
+                KeyAction.HushStartle => Key.B,
+                KeyAction.HushSkip => Key.J,
+                KeyAction.HushFreeze => Key.K,
+                KeyAction.HushScareNoise => Key.U,
+                KeyAction.HushScareLights => Key.I,
+                KeyAction.HushScareApparition => Key.O,
+                _ => Key.P,
             };
         }
 

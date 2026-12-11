@@ -63,14 +63,6 @@ Scenes live in `Assets/Hub/Scenes` and `Assets/Games/<Category>/<Game>/Scenes`. 
 
 **See also:** [Rhythm Game README](../HeartRate/RhythmGame/README.md)
 
-### Horror Room
-
-**Role:** Proof of concept. A heartbeat sound and a red flash follow the heart rate.
-
-**Status:** In progress, its door shows "In progress".
-
-**Main script:** `HeartbeatEffects`
-
 ## Mixed-Feature Games
 
 ### Survivor
@@ -80,3 +72,11 @@ Scenes live in `Assets/Hub/Scenes` and `Assets/Games/<Category>/<Game>/Scenes`. 
 **Main scripts:** `SurvivorHost`, `SurvivorGameManager` (`Assets/Shared/Survivor`)
 
 **See also:** [Survivor README](../Mixed/Survivor/README.md)
+
+### Hush
+
+**Role:** First-person horror demo. Monsters, lights and music follow the heart rate, stress and face.
+
+**Main scripts:** `HorrorHost`, `HushPlay` (`Assets/Shared/Horror`)
+
+**See also:** [Hush README](../Mixed/Horror/README.md)

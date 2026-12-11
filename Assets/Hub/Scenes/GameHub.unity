@@ -2479,6 +2479,42 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1372942212}
     m_Modifications:
+    - target: {fileID: 4081517362091845535, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
+      propertyPath: m_Color.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4081517362091845535, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
+      propertyPath: m_Color.g
+      value: 0.35
+      objectReference: {fileID: 0}
+    - target: {fileID: 4081517362091845535, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
+      propertyPath: m_Color.b
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 4081517362091845531, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 523172004727368778, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
+      propertyPath: inProgress
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 523172004727368778, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
+      propertyPath: wallToDisable
+      value: 
+      objectReference: {fileID: 105132983}
+    - target: {fileID: 523172004727368778, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
+      propertyPath: targetSceneName
+      value: Horror
+      objectReference: {fileID: 0}
+    - target: {fileID: 3326336205907145282, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
+      propertyPath: doorName
+      value: Mixed - Hush
+      objectReference: {fileID: 0}
+    - target: {fileID: 5689320745463226622, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2094601105}
     - target: {fileID: 3326336205907145282, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
       propertyPath: doorId
       value: 42
@@ -4103,41 +4139,9 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1372942212}
     m_Modifications:
-    - target: {fileID: 4081517362091845535, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
-      propertyPath: m_Color.r
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4081517362091845535, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
-      propertyPath: m_Color.g
-      value: 0.35
-      objectReference: {fileID: 0}
-    - target: {fileID: 4081517362091845535, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
-      propertyPath: m_Color.b
-      value: 0.4
-      objectReference: {fileID: 0}
-    - target: {fileID: 4081517362091845531, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 523172004727368778, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
-      propertyPath: inProgress
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 523172004727368778, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
-      propertyPath: wallToDisable
-      value: 
-      objectReference: {fileID: 105132983}
-    - target: {fileID: 523172004727368778, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
-      propertyPath: targetSceneName
-      value: HorrorRoom
-      objectReference: {fileID: 0}
     - target: {fileID: 3326336205907145282, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
       propertyPath: doorId
       value: 37
-      objectReference: {fileID: 0}
-    - target: {fileID: 3326336205907145282, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
-      propertyPath: doorName
-      value: Heart Rate - Horror
       objectReference: {fileID: 0}
     - target: {fileID: 5396850443719852430, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
       propertyPath: m_LocalPosition.x
@@ -4179,10 +4183,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5689320745463226622, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2094601105}
     - target: {fileID: 6585791946563480160, guid: 996cf67a8dcd25e0381f1175418c4358, type: 3}
       propertyPath: m_Name
       value: DoorHolder_37

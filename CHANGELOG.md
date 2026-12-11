@@ -6,6 +6,7 @@
 
 ### Added
 
+- Hush (Mixed), a horror demo whose lights, music, heartbeat, scares and monster follow the heart rate, stress and face. It has a breathing prologue, fuses, a monster that hears the heartbeat, wardrobe meditation, an escape and a heart timeline at the end. In debug builds or with `--horror-debug`, **F9** shows the signals and **F8** opens the debug options, with rebindable debug keys that are off by default. Its game is engine-free in `Shared/Horror` and also runs in the Godot hub. It replaces the Horror Room proof of concept and its Heart Rate - Horror door. `IUFeel.HeartRateStress` exposes `UFeelAPI.HeartRate.Stress`.
 - The hub requires ufeel 2.3.0 (`UFeelVersion.Required`). UFeel does not start when the package is pinned to another version or holds another native library, and the startup check shows why.
 - Windows x86_64 builds. Pull requests and releases build the game for Linux and Windows, and releases publish `GameHub-v<VERSION>-windows-x86_64.zip` next to the Linux archive.
 - Gamepad support, wired Switch pads included: movement, look, game actions, menus and settings. **+** pauses. On-screen hints follow the device used last. See the controls page.
