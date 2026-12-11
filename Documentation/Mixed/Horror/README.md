@@ -53,7 +53,7 @@ Debug builds only, or with `--horror-debug` in a release build:
 - **F9** shows the player signals, affect, director, monster and scare meters, the arousal/valence plane and the measured effect of each scare.
 - **F8** pauses the game and opens the debug options: debug keys, Unseen (the monster never notices or catches the player), freeze the monster, live or simulated signals, simulated mood, eyes, heart and face, next step, forced scares and the key bindings.
 
-The debug keys are off by default, so a player cannot trigger them by accident. Every key goes through the hub's key bindings:
+The debug keys are off by default, so a player cannot trigger them by accident. Every key goes through the hub's key bindings, in the Hush tab:
 
 | Default key | Action |
 | --- | --- |
