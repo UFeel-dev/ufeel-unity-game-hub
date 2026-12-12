@@ -67,6 +67,7 @@
 - Car: the car starts on the ground under the arrow, also when the game is entered from the hub.
 - Escape Room: a command acts only when its whole phrase is said in one breath. A single word, talk around the command or speech the room does not know no longer opens the next step. UFeel 2.3 gives each spoken word with its confidence.
 - Maze: the camera no longer sees through the walls.
+- Animals: the player starts centered in front of the stage.
 
 ## [2026-11]
 
