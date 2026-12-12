@@ -44,6 +44,7 @@ namespace GameHub.Hub
             Instance = this;
             GameFlow.WayBack = this;
             DontDestroyOnLoad(gameObject);
+            SceneManager.sceneLoaded += OnSceneLoaded;
         }
 
         private void OnDestroy()
@@ -53,6 +54,7 @@ namespace GameHub.Hub
                 return;
 
             Instance = null;
+            SceneManager.sceneLoaded -= OnSceneLoaded;
             if (ReferenceEquals(GameFlow.WayBack, this))
                 GameFlow.WayBack = null;
             PlayerScene.Pinned = null;
@@ -80,6 +82,23 @@ namespace GameHub.Hub
                 loadCancelled = true;
             else if (roomScene != null && portal != null && !portal.InRoom)
                 UnloadRoom();
+        }
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (mode != LoadSceneMode.Single)
+                return;
+
+            if (IsLoading)
+                loadCancelled = true;
+
+            Watch(null);
+            deferredCameras.Clear();
+            roomScene = null;
+            onRoomUnloaded = null;
+            roomEntered = false;
+            hubSettings = null;
+            PlayerScene.Pinned = null;
         }
 
         private static void HideHub()

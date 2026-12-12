@@ -70,6 +70,7 @@
 - Escape Room: a command acts only when its whole phrase is said in one breath. A single word, talk around the command or speech the room does not know no longer opens the next step. UFeel 2.3 gives each spoken word with its confidence.
 - Maze: the camera no longer sees through the walls.
 - Animals: the player starts centered in front of the stage.
+- Hub: leaving a room with **Back to lobby** from the pause menu no longer keeps every door closed.
 
 ## [2026-11]
 
