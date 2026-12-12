@@ -23,13 +23,13 @@ namespace GameHub.Survivor
 
         public SurvivorRect Bounds { get; }
 
-        public void Draw(ISurvivorCanvas canvas, SurvivorArenaTheme theme)
+        public void Draw(IUiCanvas canvas, SurvivorArenaTheme theme)
         {
             DrawGrid(canvas, theme);
             DrawDecorations(canvas, theme);
         }
 
-        private void DrawGrid(ISurvivorCanvas canvas, SurvivorArenaTheme theme)
+        private void DrawGrid(IUiCanvas canvas, SurvivorArenaTheme theme)
         {
             const float extent = SurvivorArena.WorldExtent;
             float firstX = -extent + (MathF.Ceiling((Bounds.Position.X + extent) / GridSpacing) * GridSpacing);
@@ -41,7 +41,7 @@ namespace GameHub.Survivor
                 canvas.Line(new Vector2(Bounds.Position.X, y), new Vector2(Bounds.End.X, y), theme.Grid, 1f);
         }
 
-        private void DrawDecorations(ISurvivorCanvas canvas, SurvivorArenaTheme theme)
+        private void DrawDecorations(IUiCanvas canvas, SurvivorArenaTheme theme)
         {
             SurvivorRandom random = new(seed);
             const float limit = SurvivorArena.WorldExtent - EdgeMargin;
@@ -76,7 +76,7 @@ namespace GameHub.Survivor
             }
         }
 
-        private static void DrawGrassTuft(ISurvivorCanvas canvas, SurvivorArenaTheme theme, Vector2 position, SurvivorRandom random)
+        private static void DrawGrassTuft(IUiCanvas canvas, SurvivorArenaTheme theme, Vector2 position, SurvivorRandom random)
         {
             for (int blade = -1; blade <= 1; blade++)
             {
@@ -85,7 +85,7 @@ namespace GameHub.Survivor
             }
         }
 
-        private static void DrawFlower(ISurvivorCanvas canvas, SurvivorArenaTheme theme, Vector2 position, Rgba petals)
+        private static void DrawFlower(IUiCanvas canvas, SurvivorArenaTheme theme, Vector2 position, Rgba petals)
         {
             for (int petal = 0; petal < 5; petal++)
                 canvas.Circle(position + (SurvivorMath.FromAngle(petal * SurvivorMath.Tau / 5f) * 4f), 3f, petals);
@@ -93,7 +93,7 @@ namespace GameHub.Survivor
             canvas.Circle(position, 2.2f, theme.FlowerCenter);
         }
 
-        private static void DrawCrack(ISurvivorCanvas canvas, SurvivorArenaTheme theme, Vector2 position, SurvivorRandom random)
+        private static void DrawCrack(IUiCanvas canvas, SurvivorArenaTheme theme, Vector2 position, SurvivorRandom random)
         {
             Vector2 point = position;
             float angle = random.Range(0f, SurvivorMath.Tau);
@@ -106,7 +106,7 @@ namespace GameHub.Survivor
             }
         }
 
-        private static void DrawBone(ISurvivorCanvas canvas, SurvivorArenaTheme theme, Vector2 position, SurvivorRandom random)
+        private static void DrawBone(IUiCanvas canvas, SurvivorArenaTheme theme, Vector2 position, SurvivorRandom random)
         {
             Vector2 axis = SurvivorMath.FromAngle(random.Range(0f, SurvivorMath.Tau)) * 7f;
             canvas.Line(position - axis, position + axis, theme.Bone, 2.5f);

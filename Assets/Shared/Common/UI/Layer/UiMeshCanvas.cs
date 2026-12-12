@@ -1,11 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using GameHub.Common;
 
-namespace GameHub.Survivor
+namespace GameHub.Common
 {
-    public abstract class SurvivorMeshCanvas : ISurvivorCanvas
+    public abstract class UiMeshCanvas : IUiCanvas
     {
         private const float Feather = 1f;
         private const float MinimumMiter = 0.35f;
@@ -25,7 +24,7 @@ namespace GameHub.Survivor
         private int vertexCount;
         private int indexCount;
 
-        public SurvivorRect View { get; set; }
+        public UiRect View { get; set; }
 
         public void Begin()
         {
@@ -140,7 +139,7 @@ namespace GameHub.Survivor
             Ring(center, radius, startAngle, endAngle, closed ? pointCount - 1 : pointCount, closed, color, width, antialiased);
         }
 
-        public void Rect(SurvivorRect rect, Rgba color, bool filled = true, float width = -1f)
+        public void Rect(UiRect rect, Rgba color, bool filled = true, float width = -1f)
         {
             if (Hidden(color))
                 return;
@@ -272,7 +271,7 @@ namespace GameHub.Survivor
                 triangles = new int[count * 6];
             }
 
-            int written = SurvivorTriangulation.Triangulate(shape, triangles, work);
+            int written = UiTriangulation.Triangulate(shape, triangles, work);
             if (written == 0)
                 return;
 

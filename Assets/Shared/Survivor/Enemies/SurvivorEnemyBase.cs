@@ -172,7 +172,7 @@ namespace GameHub.Survivor
             UpdateStatusRing();
         }
 
-        public override void Draw(ISurvivorCanvas canvas)
+        public override void Draw(IUiCanvas canvas)
         {
             Look?.Draw(canvas);
             if (statusRingColor is Rgba color)
@@ -182,7 +182,7 @@ namespace GameHub.Survivor
                 canvas.Arc(Vector2.Zero, StatusRingRadius + EliteRingGap, 0f, SurvivorMath.Tau, 40, SurvivorElites.Color(modifier), EliteRingWidth, true);
         }
 
-        internal void DrawLookStill(ISurvivorCanvas canvas)
+        internal void DrawLookStill(IUiCanvas canvas)
         {
             if (Look == null)
                 return;

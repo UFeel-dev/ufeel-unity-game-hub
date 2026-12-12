@@ -1,12 +1,11 @@
 using System;
 using System.Numerics;
-using GameHub.Common;
 
-namespace GameHub.Survivor
+namespace GameHub.Common
 {
-    public interface ISurvivorCanvas
+    public interface IUiCanvas
     {
-        SurvivorRect View { get; }
+        UiRect View { get; }
 
         void PushTransform(Vector2 position, float rotation, Vector2 scale);
 
@@ -28,7 +27,7 @@ namespace GameHub.Survivor
 
         void Arc(Vector2 center, float radius, float startAngle, float endAngle, int pointCount, Rgba color, float width = -1f, bool antialiased = false);
 
-        void Rect(SurvivorRect rect, Rgba color, bool filled = true, float width = -1f);
+        void Rect(UiRect rect, Rgba color, bool filled = true, float width = -1f);
 
         void Glow(Vector2 center, float radius, Rgba color, bool additive = true);
 

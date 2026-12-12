@@ -53,8 +53,8 @@ namespace GameHub.Survivor
             if (spells.Count == 0)
                 Text(new UiRect(0f, CaptionHeight, width, MaxRowHeight), MaxFont, false, TextAlign.Left, UiPalette.TextFaint, "-");
 
-            ISurvivorDrawing drawing = backend.Drawing(layer, new UiRect(Vector2.Zero, area.Size), root);
-            SurvivorMeshCanvas canvas = drawing.Canvas;
+            IUiDrawing drawing = layer.Drawing(new UiRect(Vector2.Zero, area.Size), root);
+            UiMeshCanvas canvas = drawing.Canvas;
             canvas.Begin();
             for (int i = 0; i < rows; i++)
             {

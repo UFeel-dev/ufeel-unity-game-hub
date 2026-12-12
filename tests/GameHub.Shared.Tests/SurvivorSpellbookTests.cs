@@ -121,7 +121,7 @@ public class SurvivorSpellbookTests
         Assert.Equal("Spellbook", ui.CurrentName);
     }
 
-    private sealed class CountingCanvas : SurvivorMeshCanvas
+    private sealed class CountingCanvas : UiMeshCanvas
     {
         public int Triangles { get; private set; }
 

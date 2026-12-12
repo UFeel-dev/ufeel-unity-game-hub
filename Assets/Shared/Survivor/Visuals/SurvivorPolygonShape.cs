@@ -20,6 +20,6 @@ namespace GameHub.Survivor
 
         public override SurvivorShape Clone() => new SurvivorPolygonShape(points, Color);
 
-        public override void Draw(ISurvivorCanvas canvas, SurvivorEntity owner) => canvas.Polygon(points, Color);
+        public override void Draw(IUiCanvas canvas, SurvivorEntity owner) => canvas.Polygon(points, Color);
     }
 }

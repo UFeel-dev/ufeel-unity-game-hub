@@ -33,7 +33,7 @@ namespace GameHub.Survivor
             float width = MathF.Min(720f, viewport.X * 0.9f);
             float innerWidth = width - (2f * Padding);
             layer.Scrim(0.45f).Show(true);
-            ISurvivorDrawing chrome = layers.Drawing(layer, new UiRect(Vector2.Zero, viewport));
+            IUiDrawing chrome = layer.Drawing(new UiRect(Vector2.Zero, viewport));
             IUiText title = layer.Text(default, UiType.Title, true, TextAlign.Left, UiSkin.Current.Ink);
             title.Text = heading;
 
@@ -50,7 +50,7 @@ namespace GameHub.Survivor
             float fixedHeight = (2f * Padding) + TitleHeight + detailsHeight + ListGap;
             float rowHeight = Math.Clamp(((viewport.Y * 0.9f) - fixedHeight) / entries.Count, MinimumRowHeight, RowHeight);
             UiRect frame = UiRect.Centered(viewport, new Vector2(width, fixedHeight + (entries.Count * rowHeight)));
-            SurvivorMeshCanvas canvas = chrome.Canvas;
+            UiMeshCanvas canvas = chrome.Canvas;
             canvas.Begin();
             SurvivorSigil.Panel(canvas, frame, UiSkin.Current);
             SurvivorSigil.Divider(canvas, new Vector2(frame.X + Padding, frame.Y + Padding + TitleHeight + 2f), width - (2f * Padding), UiSkin.Current.Accent);

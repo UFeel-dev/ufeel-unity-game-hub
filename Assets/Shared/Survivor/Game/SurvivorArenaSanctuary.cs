@@ -1,3 +1,4 @@
+using GameHub.Common;
 using System.Numerics;
 
 namespace GameHub.Survivor
@@ -6,7 +7,7 @@ namespace GameHub.Survivor
     {
         public const float Radius = 520f;
 
-        public static void Draw(ISurvivorCanvas canvas, SurvivorArenaTheme theme)
+        public static void Draw(IUiCanvas canvas, SurvivorArenaTheme theme)
         {
             canvas.Circle(Vector2.Zero, Radius, theme.SanctuaryFill);
             canvas.Arc(Vector2.Zero, 370f, 0f, SurvivorMath.Tau, 96, theme.SanctuaryRune, 3f, true);

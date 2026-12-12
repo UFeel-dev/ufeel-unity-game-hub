@@ -25,7 +25,7 @@ namespace GameHub.Survivor
         private readonly IReadOnlyList<SurvivorBestiaryPage> pages;
         private readonly IUiButton[] tabs;
         private readonly IUiTable list;
-        private readonly ISurvivorDrawing preview;
+        private readonly IUiDrawing preview;
         private readonly IUiIcon previewLock;
         private readonly IUiText nameLabel;
         private readonly IUiText abilityLabel;
@@ -45,7 +45,7 @@ namespace GameHub.Survivor
             UiRect frame = UiRect.Centered(viewport, new Vector2(MathF.Min(1640f, viewport.X * 0.94f), MathF.Min(650f, viewport.Y * 0.88f)));
             UiSkin skin = UiSkin.Current;
             layer.Scrim(0.45f).Show(true);
-            ISurvivorDrawing chrome = backend.Drawing(layer, new UiRect(Vector2.Zero, viewport));
+            IUiDrawing chrome = layer.Drawing(new UiRect(Vector2.Zero, viewport));
             panel = layer.Group(frame);
             float width = frame.Width - (2f * Padding);
 
@@ -76,7 +76,7 @@ namespace GameHub.Survivor
 
             const float detailX = Padding + ListWidth + 40f;
             float detailWidth = frame.Width - detailX - Padding;
-            SurvivorMeshCanvas chromeCanvas = chrome.Canvas;
+            UiMeshCanvas chromeCanvas = chrome.Canvas;
             chromeCanvas.Begin();
             SurvivorSigil.Panel(chromeCanvas, frame, skin);
             SurvivorSigil.Divider(chromeCanvas, new Vector2(frame.X + Padding, frame.Y + Padding + TitleHeight + 4f), width, skin.Accent);
@@ -84,7 +84,7 @@ namespace GameHub.Survivor
             chromeCanvas.End();
             IUiNode previewBox = layer.Group(new UiRect(detailX, y, PreviewSize, PreviewSize), false, panel);
             IUiNode clip = layer.Group(new UiRect(0f, 0f, PreviewSize, PreviewSize), true, previewBox);
-            preview = backend.Drawing(layer, new UiRect(0f, 0f, PreviewSize, PreviewSize), clip);
+            preview = layer.Drawing(new UiRect(0f, 0f, PreviewSize, PreviewSize), clip);
             previewLock = layer.Icon(new UiRect((PreviewSize - LockSize) / 2f, (PreviewSize - LockSize) / 2f, LockSize, LockSize), UiIcon.Lock, UiPalette.TextFaint, previewBox);
 
             const float textX = detailX + PreviewSize + 32f;
@@ -189,7 +189,7 @@ namespace GameHub.Survivor
             counterLabel.Text = known ? entry!.Counter : string.Empty;
             counterCaption.Visible = known && entry!.Counter.Length > 0;
 
-            SurvivorMeshCanvas canvas = preview.Canvas;
+            UiMeshCanvas canvas = preview.Canvas;
             canvas.View = new SurvivorRect(Vector2.Zero, new Vector2(PreviewSize, PreviewSize));
             canvas.Begin();
             if (known)

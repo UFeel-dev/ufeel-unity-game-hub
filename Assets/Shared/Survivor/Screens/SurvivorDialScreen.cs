@@ -24,7 +24,7 @@ namespace GameHub.Survivor
 
         private readonly MenuRepeat repeat = new();
         private readonly IUiLayer layer;
-        private readonly ISurvivorDrawing drawing;
+        private readonly IUiDrawing drawing;
         private readonly IKeyBar keyBar;
         private readonly UiSkin skin;
         private readonly IReadOnlyList<MenuEntry> entries;
@@ -49,7 +49,7 @@ namespace GameHub.Survivor
             skin = UiSkin.Current;
             layer = backend.Layer("SurvivorDial", UiLayerOrder.Screen);
             center = layer.Size / 2f;
-            drawing = backend.Drawing(layer, new UiRect(Vector2.Zero, layer.Size));
+            drawing = layer.Drawing(new UiRect(Vector2.Zero, layer.Size));
 
             labels = new IUiText[entries.Count];
             details = new IUiText[entries.Count];
@@ -176,7 +176,7 @@ namespace GameHub.Survivor
         private void Draw()
         {
             dirty = false;
-            SurvivorMeshCanvas canvas = drawing.Canvas;
+            UiMeshCanvas canvas = drawing.Canvas;
             canvas.Begin();
             canvas.Circle(center, OuterRadius, new Rgba(skin.Fill, 0.62f), true, -1f, true);
             canvas.Circle(center, InnerRadius, new Rgba(skin.Fill, 0.9f), true, -1f, true);

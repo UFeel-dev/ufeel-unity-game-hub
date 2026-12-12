@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace GameHub.Survivor
+namespace GameHub.Common
 {
     [RequireComponent(typeof(CanvasRenderer))]
-    public sealed class SurvivorMeshGraphic : MaskableGraphic
+    public sealed class UiMeshGraphic : MaskableGraphic
     {
         private Mesh? mesh;
 
@@ -13,7 +13,7 @@ namespace GameHub.Survivor
         {
             if (mesh == null)
             {
-                mesh = new Mesh { name = "SurvivorMesh" };
+                mesh = new Mesh { name = "UiMesh" };
                 mesh.MarkDynamic();
             }
 

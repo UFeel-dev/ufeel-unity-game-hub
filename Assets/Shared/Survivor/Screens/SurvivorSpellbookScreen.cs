@@ -27,8 +27,8 @@ namespace GameHub.Survivor
 
         private readonly MenuRepeat repeat = new();
         private readonly IUiLayer layer;
-        private readonly ISurvivorDrawing drawing;
-        private readonly ISurvivorDrawing previewDrawing;
+        private readonly IUiDrawing drawing;
+        private readonly IUiDrawing previewDrawing;
         private readonly IUiIcon previewLock;
         private readonly IKeyBar keyBar;
         private readonly UiSkin skin;
@@ -55,7 +55,7 @@ namespace GameHub.Survivor
             Vector2 viewport = layer.Size;
             layer.Scrim(0.5f).Show(true);
             frame = UiRect.Centered(viewport, new Vector2(Width, Height));
-            drawing = backend.Drawing(layer, new UiRect(Vector2.Zero, viewport));
+            drawing = layer.Drawing(new UiRect(Vector2.Zero, viewport));
             foreach (SurvivorSpellbookPage group in pages)
                 cells.AddRange(group.Entries);
 
@@ -90,7 +90,7 @@ namespace GameHub.Survivor
 
             UiRect previewRect = new(detail, y + PreviewTop, PreviewWidth, PreviewHeight);
             IUiNode clip = layer.Group(previewRect, true);
-            previewDrawing = backend.Drawing(layer, new UiRect(0f, 0f, PreviewWidth, PreviewHeight), clip);
+            previewDrawing = layer.Drawing(new UiRect(0f, 0f, PreviewWidth, PreviewHeight), clip);
             previewLock = layer.Icon(new UiRect(previewRect.Center - new Vector2(32f, 32f), new Vector2(64f, 64f)), UiIcon.Lock, UiPalette.TextFaint);
 
             descriptionLabel = Text(new UiRect(detail, y + 540f, DetailWidth, 80f), 22f, false, TextAlign.TopLeft, skin.InkDim, string.Empty);
@@ -192,7 +192,7 @@ namespace GameHub.Survivor
             record?.Remove();
             figures = null;
             record = null;
-            SurvivorMeshCanvas previewCanvas = previewDrawing.Canvas;
+            UiMeshCanvas previewCanvas = previewDrawing.Canvas;
             previewCanvas.Begin();
             previewCanvas.End();
 
@@ -240,7 +240,7 @@ namespace GameHub.Survivor
 
         private void Draw()
         {
-            SurvivorMeshCanvas canvas = drawing.Canvas;
+            UiMeshCanvas canvas = drawing.Canvas;
             canvas.Begin();
             SurvivorSigil.Panel(canvas, frame, skin);
             SurvivorSigil.Divider(canvas, new Vector2(frame.X + 60f, frame.Y + 116f), DetailLeft - 110f, skin.Accent);
@@ -279,7 +279,7 @@ namespace GameHub.Survivor
             canvas.End();
         }
 
-        private void LinkHex(SurvivorMeshCanvas canvas, Vector2 center, string id, bool known, bool evolution)
+        private void LinkHex(UiMeshCanvas canvas, Vector2 center, string id, bool known, bool evolution)
         {
             Rgba color = SurvivorGlyphs.Color(id);
             Rgba edge = evolution ? SurvivorSigil.Gold : color;
@@ -288,7 +288,7 @@ namespace GameHub.Survivor
             SurvivorGlyphs.Draw(canvas, id, center, 13f, known ? color : new Rgba(UiPalette.TextFaint, 0.6f), 2.6f);
         }
 
-        private void DrawCell(SurvivorMeshCanvas canvas, int index)
+        private void DrawCell(UiMeshCanvas canvas, int index)
         {
             SurvivorSpellbookEntry entry = cells[index];
             Vector2 center = centers[index];

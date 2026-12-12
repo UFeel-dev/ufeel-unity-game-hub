@@ -1,3 +1,4 @@
+using GameHub.Common;
 using System.Collections.Generic;
 using System.Numerics;
 
@@ -36,7 +37,7 @@ namespace GameHub.Survivor
             return point.Clamp(-bounds, bounds);
         }
 
-        public override void Draw(ISurvivorCanvas canvas)
+        public override void Draw(IUiCanvas canvas)
         {
             SurvivorRect bounds = new(-WorldExtent, -WorldExtent, WorldExtent * 2f, WorldExtent * 2f);
             canvas.Rect(bounds, Theme.Floor);

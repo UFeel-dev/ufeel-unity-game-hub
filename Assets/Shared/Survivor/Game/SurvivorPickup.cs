@@ -61,7 +61,7 @@ namespace GameHub.Survivor
             }
         }
 
-        public override void Draw(ISurvivorCanvas canvas)
+        public override void Draw(IUiCanvas canvas)
         {
             Vector2 center = new(0f, MathF.Sin(elapsed * 4f) * BobHeight);
             canvas.Circle(center, 20f, GlowColor);

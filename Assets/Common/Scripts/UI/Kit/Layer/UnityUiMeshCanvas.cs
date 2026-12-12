@@ -1,24 +1,23 @@
 using System;
 using System.Collections.Generic;
-using GameHub.Common;
 using TMPro;
 using UnityEngine;
 using Matrix3x2 = System.Numerics.Matrix3x2;
 using NumericsVector2 = System.Numerics.Vector2;
 
-namespace GameHub.Survivor
+namespace GameHub.Common
 {
-    public sealed class UnitySurvivorCanvas : SurvivorMeshCanvas
+    public sealed class UnityUiMeshCanvas : UiMeshCanvas
     {
         private const int MaxVertices = 60000;
-        private const string ShaderResource = "SurvivorPremultiplied";
+        private const string ShaderResource = "UiPremultiplied";
 
         private static readonly Dictionary<(int Size, int Outline, int Color), Material> Outlines = new();
         private static Material? premultiplied;
 
         private readonly RectTransform root;
         private readonly UiKit kit;
-        private readonly List<SurvivorMeshGraphic> meshes = new();
+        private readonly List<UiMeshGraphic> meshes = new();
         private readonly List<TextMeshProUGUI> labels = new();
         private readonly List<Vector3> vertices = new();
         private readonly List<Color32> colors = new();
@@ -32,7 +31,7 @@ namespace GameHub.Survivor
         private int usedLabels;
         private int sibling;
 
-        public UnitySurvivorCanvas(RectTransform root, UiKit kit)
+        public UnityUiMeshCanvas(RectTransform root, UiKit kit)
         {
             this.root = root;
             this.kit = kit;
@@ -138,7 +137,7 @@ namespace GameHub.Survivor
             if (Outlines.TryGetValue(key, out Material? material) && material != null)
                 return material;
 
-            material = new Material(font.material) { name = "SurvivorOutline" };
+            material = new Material(font.material) { name = "UiOutline" };
             material.EnableKeyword(ShaderUtilities.Keyword_Outline);
             material.SetFloat(ShaderUtilities.ID_OutlineWidth, Mathf.Clamp(outlineSize * 2f / Mathf.Max(1, fontSize), 0f, 0.5f));
             material.SetColor(ShaderUtilities.ID_OutlineColor, tint);
@@ -167,13 +166,13 @@ namespace GameHub.Survivor
                 rect.pivot = new Vector2(0f, 1f);
                 rect.offsetMin = Vector2.zero;
                 rect.offsetMax = Vector2.zero;
-                SurvivorMeshGraphic created = rect.gameObject.AddComponent<SurvivorMeshGraphic>();
+                UiMeshGraphic created = rect.gameObject.AddComponent<UiMeshGraphic>();
                 created.raycastTarget = false;
                 created.material = Premultiplied;
                 meshes.Add(created);
             }
 
-            SurvivorMeshGraphic graphic = meshes[usedMeshes++];
+            UiMeshGraphic graphic = meshes[usedMeshes++];
             graphic.enabled = true;
             Order(graphic.transform);
             graphic.SetMesh(vertices, colors, alphas, triangles);

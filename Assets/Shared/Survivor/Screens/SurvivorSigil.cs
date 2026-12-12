@@ -15,14 +15,14 @@ namespace GameHub.Survivor
 
         public static Rgba Mix(Rgba from, Rgba to, float weight, float alpha = 1f) => new(from.Lerp(to, weight), alpha);
 
-        public static void Hexagon(SurvivorMeshCanvas canvas, Vector2 center, float radius, Rgba color)
+        public static void Hexagon(UiMeshCanvas canvas, Vector2 center, float radius, Rgba color)
         {
             Span<Vector2> points = stackalloc Vector2[6];
             HexagonPoints(points, center, radius);
             canvas.Polygon(points, color);
         }
 
-        public static void HexagonOutline(SurvivorMeshCanvas canvas, Vector2 center, float radius, Rgba color, float width)
+        public static void HexagonOutline(UiMeshCanvas canvas, Vector2 center, float radius, Rgba color, float width)
         {
             Span<Vector2> points = stackalloc Vector2[7];
             HexagonPoints(points, center, radius);
@@ -30,7 +30,7 @@ namespace GameHub.Survivor
             canvas.Polyline(points, color, width, true);
         }
 
-        public static void Chamfer(SurvivorMeshCanvas canvas, UiRect rect, float cut, Rgba fill, Rgba outline = default, float width = 1.5f)
+        public static void Chamfer(UiMeshCanvas canvas, UiRect rect, float cut, Rgba fill, Rgba outline = default, float width = 1.5f)
         {
             Span<Vector2> points = stackalloc Vector2[9];
             ChamferPoints(points, rect, cut);
@@ -44,7 +44,7 @@ namespace GameHub.Survivor
             canvas.Polyline(points, outline, width, true);
         }
 
-        public static void Panel(SurvivorMeshCanvas canvas, UiRect rect, UiSkin skin, float cut = Cut)
+        public static void Panel(UiMeshCanvas canvas, UiRect rect, UiSkin skin, float cut = Cut)
         {
             Chamfer(canvas, rect, cut, new Rgba(skin.Fill, 0.97f), new Rgba(skin.Accent, 0.7f), 2f);
             Chamfer(canvas, rect.Grow(-7f), cut - 4f, default, new Rgba(skin.Accent, 0.16f), 1f);
@@ -56,11 +56,11 @@ namespace GameHub.Survivor
             Hexagon(canvas, new Vector2(rect.X + rect.Width - half, rect.Y + rect.Height - half), 3.5f, stud);
         }
 
-        public static ISurvivorDrawing Frame(ISurvivorUiBackend backend, IUiLayer layer, UiRect frame, float dividerY, float inset = 40f)
+        public static IUiDrawing Frame(ISurvivorUiBackend backend, IUiLayer layer, UiRect frame, float dividerY, float inset = 40f)
         {
             UiSkin skin = UiSkin.Current;
-            ISurvivorDrawing drawing = backend.Drawing(layer, new UiRect(Vector2.Zero, layer.Size));
-            SurvivorMeshCanvas canvas = drawing.Canvas;
+            IUiDrawing drawing = layer.Drawing(new UiRect(Vector2.Zero, layer.Size));
+            UiMeshCanvas canvas = drawing.Canvas;
             canvas.Begin();
             Panel(canvas, frame, skin);
             Divider(canvas, new Vector2(frame.X + inset, dividerY), frame.Width - (2f * inset), skin.Accent);
@@ -68,13 +68,13 @@ namespace GameHub.Survivor
             return drawing;
         }
 
-        public static void Divider(SurvivorMeshCanvas canvas, Vector2 start, float width, Rgba accent)
+        public static void Divider(UiMeshCanvas canvas, Vector2 start, float width, Rgba accent)
         {
             Hexagon(canvas, start + new Vector2(6f, 0f), 5f, accent);
             canvas.Line(start + new Vector2(18f, 0f), start + new Vector2(width, 0f), new Rgba(accent, 0.3f), 1f, true);
         }
 
-        public static void Band(SurvivorMeshCanvas canvas, UiRect rect, UiSkin skin, float strength = 1f)
+        public static void Band(UiMeshCanvas canvas, UiRect rect, UiSkin skin, float strength = 1f)
         {
             if (strength <= 0f)
                 return;
@@ -97,7 +97,7 @@ namespace GameHub.Survivor
             Hexagon(canvas, new Vector2(rect.X + 22f, middle), 8f, new Rgba(skin.Accent, strength));
         }
 
-        public static void Medallion(SurvivorMeshCanvas canvas, Vector2 center, float radius, Rgba accent, Rgba fill, bool selected, bool studs = true, bool faint = false)
+        public static void Medallion(UiMeshCanvas canvas, Vector2 center, float radius, Rgba accent, Rgba fill, bool selected, bool studs = true, bool faint = false)
         {
             Hexagon(canvas, center, radius, Mix(fill, accent, selected ? 0.28f : 0.1f, 0.97f));
             float edge = faint ? 0.3f : 0.6f;
@@ -115,7 +115,7 @@ namespace GameHub.Survivor
                 Reticle(canvas, center, radius + 16f, accent, 3f);
         }
 
-        public static void Reticle(SurvivorMeshCanvas canvas, Vector2 center, float radius, Rgba color, float width)
+        public static void Reticle(UiMeshCanvas canvas, Vector2 center, float radius, Rgba color, float width)
         {
             Span<Vector2> corners = stackalloc Vector2[6];
             HexagonPoints(corners, center, radius);
@@ -130,13 +130,13 @@ namespace GameHub.Survivor
             }
         }
 
-        public static void Coin(SurvivorMeshCanvas canvas, Vector2 center, float size)
+        public static void Coin(UiMeshCanvas canvas, Vector2 center, float size)
         {
             Hexagon(canvas, center, size, Gold);
             Hexagon(canvas, center, size * 0.45f, Gold.Darkened(0.45f));
         }
 
-        public static void Pips(SurvivorMeshCanvas canvas, Vector2 start, int level, int total, bool showNext, float size = 6f, float gap = 18f)
+        public static void Pips(UiMeshCanvas canvas, Vector2 start, int level, int total, bool showNext, float size = 6f, float gap = 18f)
         {
             for (int i = 0; i < total; i++)
             {

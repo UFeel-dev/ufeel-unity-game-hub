@@ -49,7 +49,7 @@ namespace GameHub.Survivor
             return KeepRange(PreferredMinimum, PreferredMaximum, Speed);
         }
 
-        public override void Draw(ISurvivorCanvas canvas)
+        public override void Draw(IUiCanvas canvas)
         {
             base.Draw(canvas);
             float glow = 0.35f + (0.25f * MathF.Sin(pulse * 4f));

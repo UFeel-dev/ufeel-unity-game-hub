@@ -76,7 +76,7 @@ namespace GameHub.Survivor
             return UiPalette.Text;
         }
 
-        public static void Draw(SurvivorMeshCanvas canvas, string id, Vector2 center, float radius, Rgba color, float width)
+        public static void Draw(UiMeshCanvas canvas, string id, Vector2 center, float radius, Rgba color, float width)
         {
             if (!Glyphs.TryGetValue(id, out Glyph? glyph))
                 return;

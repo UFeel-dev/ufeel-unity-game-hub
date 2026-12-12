@@ -14,7 +14,7 @@ namespace GameHub.Survivor
         private const float NameFontSize = 18f;
 
         private readonly IUiNode root;
-        private readonly ISurvivorDrawing drawing;
+        private readonly IUiDrawing drawing;
         private readonly IUiText cooldownLabel;
         private readonly IUiText nameLabel;
         private readonly IUiText? evolvedLabel;
@@ -48,7 +48,7 @@ namespace GameHub.Survivor
             size = new Vector2(width, height);
             nameColor = isEvolution ? SurvivorSigil.Gold : UiPalette.Text;
             root = layer.Group(new UiRect(Vector2.Zero, size), false, parent);
-            drawing = backend.Drawing(layer, new UiRect(Vector2.Zero, size), root);
+            drawing = layer.Drawing(new UiRect(Vector2.Zero, size), root);
             nameLabel = layer.Text(new UiRect(NameLeft, 0f, width - NameLeft - 8f, height - 4f), NameFontSize, true, TextAlign.Left, nameColor, root);
             if (isEvolution)
                 evolvedLabel = layer.Text(new UiRect(NameLeft, 0f, width - NameLeft - CooldownWidth - 14f, height - 4f), 15f, false, TextAlign.Right, new Rgba(SurvivorSigil.Gold, 0.55f), root);
@@ -143,7 +143,7 @@ namespace GameHub.Survivor
                 fill = fill.Lerp(new Rgba(UiPalette.Danger, 0.9f), flash / FlashDuration);
 
             Rgba edge = IsEvolution ? SurvivorSigil.Gold : color;
-            SurvivorMeshCanvas canvas = drawing.Canvas;
+            UiMeshCanvas canvas = drawing.Canvas;
             canvas.Begin();
             SurvivorSigil.Chamfer(canvas, chip, 9f, fill, new Rgba(edge, ready ? 0.6f : 0.25f), 1.5f);
             if (IsEvolution)

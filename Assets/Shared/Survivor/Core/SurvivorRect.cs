@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using GameHub.Common;
 
 namespace GameHub.Survivor
 {
@@ -23,6 +24,10 @@ namespace GameHub.Survivor
         public Vector2 End => Position + Size;
 
         public Vector2 Center => Position + (Size / 2f);
+
+        public static implicit operator UiRect(SurvivorRect rect) => new(rect.Position, rect.Size);
+
+        public static implicit operator SurvivorRect(UiRect rect) => new(rect.Position, rect.Size);
 
         public static bool operator ==(SurvivorRect left, SurvivorRect right) => left.Equals(right);
 

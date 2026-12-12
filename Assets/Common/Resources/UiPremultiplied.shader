@@ -1,4 +1,4 @@
-Shader "Hidden/GameHub/SurvivorPremultiplied"
+Shader "Hidden/GameHub/UiPremultiplied"
 {
     Properties
     {

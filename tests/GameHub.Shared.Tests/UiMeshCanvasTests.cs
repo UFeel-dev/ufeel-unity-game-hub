@@ -4,19 +4,19 @@ using GameHub.Survivor;
 
 namespace GameHub.Shared.Tests;
 
-public class SurvivorMeshCanvasTests
+public class UiMeshCanvasTests
 {
     [Fact]
     public void ConcavePolygonsTriangulateToTheirArea()
     {
         Vector2[] shape = { new(0f, 0f), new(4f, 0f), new(4f, 1f), new(1f, 1f), new(1f, 4f), new(0f, 4f) };
         int[] triangles = new int[12];
-        int written = SurvivorTriangulation.Triangulate(shape, triangles, new int[6]);
+        int written = UiTriangulation.Triangulate(shape, triangles, new int[6]);
 
         Assert.Equal(12, written);
         float area = 0f;
         for (int i = 0; i < written; i += 3)
-            area += MathF.Abs(SurvivorTriangulation.SignedArea(new[] { shape[triangles[i]], shape[triangles[i + 1]], shape[triangles[i + 2]] }));
+            area += MathF.Abs(UiTriangulation.SignedArea(new[] { shape[triangles[i]], shape[triangles[i + 1]], shape[triangles[i + 2]] }));
 
         Assert.Equal(7f, area, 3);
     }
@@ -78,7 +78,7 @@ public class SurvivorMeshCanvasTests
 
     private sealed record Batch(Vector2[] Vertices, Rgba[] Shades, int[] Indices);
 
-    private sealed class RecordingCanvas : SurvivorMeshCanvas
+    private sealed class RecordingCanvas : UiMeshCanvas
     {
         public List<Batch> Batches { get; } = new();
 

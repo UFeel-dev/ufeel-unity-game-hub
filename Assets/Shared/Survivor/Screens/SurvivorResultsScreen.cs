@@ -27,7 +27,7 @@ namespace GameHub.Survivor
         private const float ButtonGap = 24f;
 
         private readonly IUiLayer layer;
-        private readonly ISurvivorDrawing drawing;
+        private readonly IUiDrawing drawing;
         private readonly IKeyBar keyBar;
         private readonly UiSkin skin;
         private readonly SurvivorRunResult result;
@@ -54,7 +54,7 @@ namespace GameHub.Survivor
             int rowCount = Math.Max(result.Spells.Count, Math.Min(result.Enemies.Count, 16));
             height = Math.Clamp(RowsTop + Inset + (rowCount * 28f), MinHeight, MaxHeight);
             frame = UiRect.Centered(viewport, new Vector2(Width, height));
-            drawing = backend.Drawing(layer, new UiRect(Vector2.Zero, viewport));
+            drawing = layer.Drawing(new UiRect(Vector2.Zero, viewport));
             float x = frame.X + Inset;
             float y = frame.Y;
 
@@ -194,7 +194,7 @@ namespace GameHub.Survivor
 
         private void Draw()
         {
-            SurvivorMeshCanvas canvas = drawing.Canvas;
+            UiMeshCanvas canvas = drawing.Canvas;
             canvas.Begin();
             SurvivorSigil.Panel(canvas, frame, skin);
             float middle = frame.X + Inset + (SummaryWidth / 2f);

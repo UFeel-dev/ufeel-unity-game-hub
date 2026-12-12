@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
 
-namespace GameHub.Survivor
+namespace GameHub.Common
 {
-    public static class SurvivorTriangulation
+    public static class UiTriangulation
     {
         public static int Triangulate(ReadOnlySpan<Vector2> points, Span<int> triangles, Span<int> work)
         {

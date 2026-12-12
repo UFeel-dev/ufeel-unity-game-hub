@@ -95,7 +95,7 @@ namespace GameHub.Survivor
             SurvivorPerfCounters.FloatingTexts = activeCount;
         }
 
-        public override void Draw(ISurvivorCanvas canvas)
+        public override void Draw(IUiCanvas canvas)
         {
             DrawEntries(canvas, damage);
             DrawEntries(canvas, shouts);
@@ -249,7 +249,7 @@ namespace GameHub.Survivor
             };
         }
 
-        private static void DrawEntries(ISurvivorCanvas canvas, Entry[] entries)
+        private static void DrawEntries(IUiCanvas canvas, Entry[] entries)
         {
             for (int i = 0; i < entries.Length; i++)
             {

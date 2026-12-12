@@ -32,21 +32,21 @@ namespace GameHub.Survivor
         private readonly IUiText voiceInput;
         private readonly IUiText controlKey;
         private readonly IUiText voiceKey;
-        private readonly ISurvivorDrawing keys;
+        private readonly IUiDrawing keys;
         private readonly IUiText encounter;
         private readonly IUiText progression;
         private readonly IUiText combo;
         private readonly IUiText banner;
         private readonly IUiNode progressionPanel;
-        private readonly ISurvivorDrawing experienceBar;
+        private readonly IUiDrawing experienceBar;
         private readonly IUiNode bossPanel;
         private readonly IUiText bossName;
-        private readonly ISurvivorDrawing bossBar;
+        private readonly IUiDrawing bossBar;
         private readonly UiSkin skin;
-        private readonly ISurvivorDrawing vignette;
-        private readonly ISurvivorDrawing targetMarker;
-        private readonly ISurvivorDrawing gazeZone;
-        private readonly ISurvivorDrawing gazeGrid;
+        private readonly IUiDrawing vignette;
+        private readonly IUiDrawing targetMarker;
+        private readonly IUiDrawing gazeZone;
+        private readonly IUiDrawing gazeGrid;
         private readonly IUiGazeMarker gazeMarker;
         private readonly List<IUiIcon> healthIcons = new();
         private readonly Dictionary<string, SurvivorSpellIndicator> spellIndicators = new(StringComparer.OrdinalIgnoreCase);
@@ -81,7 +81,7 @@ namespace GameHub.Survivor
             IUiLayer targetLayer = backend.Layer("SurvivorTarget", UiLayerOrder.Target);
             targetRoot = targetLayer.Group(new UiRect(Vector2.Zero, targetLayer.Size));
             targetRoot.Visible = false;
-            targetMarker = backend.Drawing(targetLayer, new UiRect(0f, 0f, 1f, 1f), targetRoot);
+            targetMarker = targetLayer.Drawing(new UiRect(0f, 0f, 1f, 1f), targetRoot);
             targetMarker.Visible = false;
 
             layer = backend.Layer("SurvivorHud", UiLayerOrder.Hud);
@@ -89,7 +89,7 @@ namespace GameHub.Survivor
             skin = UiSkin.Current;
             time = layer.Text(default, 46f, true, TextAlign.TopRight, UiPalette.Text, root);
             score = layer.Text(default, 26f, false, TextAlign.TopRight, UiPalette.TextDim, root);
-            keys = backend.Drawing(layer, default, root);
+            keys = layer.Drawing(default, root);
             controlKey = layer.Text(default, UiType.Tiny, true, TextAlign.Center, UiPalette.Text, root);
             voiceKey = layer.Text(default, UiType.Tiny, true, TextAlign.Center, UiPalette.Text, root);
             controlMode = layer.Text(default, UiType.Small, false, TextAlign.Left, UiPalette.TextDim, root);
@@ -110,7 +110,7 @@ namespace GameHub.Survivor
             }
 
             progressionPanel = layer.Group(default, false, root);
-            experienceBar = backend.Drawing(layer, default, progressionPanel);
+            experienceBar = layer.Drawing(default, progressionPanel);
             progression = layer.Text(default, 22f, true, TextAlign.Right, UiPalette.Text, progressionPanel);
 
             combo = layer.Text(default, UiType.Heading, true, TextAlign.Right, UiPalette.Accent, root);
@@ -119,18 +119,18 @@ namespace GameHub.Survivor
             banner.Visible = false;
 
             bossPanel = layer.Group(default, false, root);
-            bossBar = backend.Drawing(layer, default, bossPanel);
+            bossBar = layer.Drawing(default, bossPanel);
             bossName = layer.Text(default, UiType.Small, true, TextAlign.Center, UiPalette.Danger, bossPanel);
             bossPanel.Visible = false;
 
-            vignette = backend.Drawing(layer, default, root);
+            vignette = layer.Drawing(default, root);
             vignette.Visible = false;
 
             IUiLayer gazeLayer = backend.Layer("SurvivorGaze", UiLayerOrder.Gaze);
             gazeRoot = gazeLayer.Group(new UiRect(Vector2.Zero, gazeLayer.Size));
-            gazeZone = backend.Drawing(gazeLayer, new UiRect(Vector2.Zero, gazeLayer.Size), gazeRoot);
+            gazeZone = gazeLayer.Drawing(new UiRect(Vector2.Zero, gazeLayer.Size), gazeRoot);
             gazeZone.Visible = false;
-            gazeGrid = backend.Drawing(gazeLayer, new UiRect(Vector2.Zero, gazeLayer.Size), gazeRoot);
+            gazeGrid = gazeLayer.Drawing(new UiRect(Vector2.Zero, gazeLayer.Size), gazeRoot);
             gazeGrid.Visible = false;
             gazeMarker = gazeLayer.GazeMarker();
             root.Visible = false;
@@ -435,7 +435,7 @@ namespace GameHub.Survivor
             gazeGrid.Rect = new UiRect(Vector2.Zero, screen);
             shownGazeCell = null;
             Vector2 half = screen * SurvivorGazeGrid.CenterHalfSize / 2f;
-            SurvivorMeshCanvas zone = gazeZone.Canvas;
+            UiMeshCanvas zone = gazeZone.Canvas;
             zone.Begin();
             zone.Rect(new SurvivorRect((screen / 2f) - half, half * 2f), new Rgba(UiPalette.Text, 0.18f), false, 2f);
             zone.End();
@@ -458,7 +458,7 @@ namespace GameHub.Survivor
             const float stop = SurvivorGazeGrid.CenterHalfSize;
             const float sector = SurvivorGazeGrid.SectorAngle;
             SurvivorRect stopRect = new(Screen(-stop, -stop), Screen(stop, stop) - Screen(-stop, -stop));
-            SurvivorMeshCanvas canvas = gazeGrid.Canvas;
+            UiMeshCanvas canvas = gazeGrid.Canvas;
             canvas.Begin();
             if (column == 0 && row == 0)
             {
@@ -502,7 +502,7 @@ namespace GameHub.Survivor
         private void PlaceExperienceFill()
         {
             UiRect track = new(LevelLabelWidth, 11f, ExperienceBarWidth, 12f);
-            SurvivorMeshCanvas canvas = experienceBar.Canvas;
+            UiMeshCanvas canvas = experienceBar.Canvas;
             canvas.Begin();
             SurvivorSigil.Chamfer(canvas, track, 4f, new Rgba(UiPalette.Backdrop, 0.9f), new Rgba(skin.Accent, 0.35f), 1f);
             if (experienceProgress > 0f)
@@ -515,7 +515,7 @@ namespace GameHub.Survivor
         {
             float ratio = shownBoss?.Permille / 1000f ?? 1f;
             UiRect track = new(0f, 32f, BossBarWidth, BossBarHeight);
-            SurvivorMeshCanvas canvas = bossBar.Canvas;
+            UiMeshCanvas canvas = bossBar.Canvas;
             canvas.Begin();
             SurvivorSigil.Chamfer(canvas, track, 4f, new Rgba(UiPalette.Backdrop, 0.9f), new Rgba(UiPalette.Danger, 0.4f), 1f);
             if (ratio > 0f)
@@ -535,7 +535,7 @@ namespace GameHub.Survivor
         {
             const float margin = UiType.Margin;
             const float capHeight = 30f;
-            SurvivorMeshCanvas canvas = keys.Canvas;
+            UiMeshCanvas canvas = keys.Canvas;
             canvas.Begin();
             float y = margin;
             foreach ((IUiText cap, IUiText label) in new[] { (controlKey, controlMode), (voiceKey, voiceInput) })
@@ -559,7 +559,7 @@ namespace GameHub.Survivor
             const float layerWidth = 9f;
             Vector2 size = layer.Size;
             float pulse = 0.55f + (0.45f * MathF.Sin(vignetteTime * 5f));
-            SurvivorMeshCanvas canvas = vignette.Canvas;
+            UiMeshCanvas canvas = vignette.Canvas;
             canvas.Begin();
             for (int i = 0; i < layers; i++)
             {
