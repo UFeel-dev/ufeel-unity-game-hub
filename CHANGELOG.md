@@ -52,6 +52,7 @@
 - Shared screens can draw meshes through `IUiLayer.Drawing`. `UiMeshCanvas` and `UiTriangulation` moved from Survivor to `Shared/Common/UI/Layer`.
 - Car: the path is drawn on the ground without text. It is green with chevrons ahead when driving, yellow and shortening to a stop line when braking, red with chevrons pointing back in reverse, and it bends with the steering. The gear pad is gone, and in the look up and down mode the path blends toward the next gear while the gaze holds. The camera sits higher, the car tilts much less, and an overturned car no longer sinks through the ground. Its HUD is engine-free in `Shared/Car`.
 - Maze: the level menu is a fogged map of one route through the 7 levels and the unlimited mode, with corridors in each level's emotion colors, a marker that walks room by room, the best time per level, and **R** twice to reset. After a level it shows the time and walks to the next level, which starts by itself (**Enter** skips). Each closed door fills like a liquid with its own emotion, and the nearest full door opens. Its screens are engine-free in `Shared/Maze`.
+- The F1 panel is a two-column table: emotion, eye tracking, heart rate (or the pairing code while not connected), heart-rate variability, speech and processing times.
 
 ### Fixed
 
