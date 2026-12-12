@@ -10,18 +10,22 @@ namespace GameHub.Common
     public sealed class UnityUiMeshCanvas : UiMeshCanvas
     {
         private const int MaxVertices = 60000;
+        private const float AdditiveAlpha = 0.002f;
         private const string ShaderResource = "UiPremultiplied";
+        private const string GammaKeyword = "UI_GAMMA_BLEND";
 
         private static readonly Dictionary<(int Size, int Outline, int Color), Material> Outlines = new();
         private static Material? premultiplied;
+        private static Material? gammaPremultiplied;
 
         private readonly RectTransform root;
         private readonly UiKit kit;
+        private readonly bool gammaBlend;
         private readonly List<UiMeshGraphic> meshes = new();
         private readonly List<TextMeshProUGUI> labels = new();
         private readonly List<Vector3> vertices = new();
         private readonly List<Color32> colors = new();
-        private readonly List<Vector2> alphas = new();
+        private readonly List<Vector4> shading = new();
         private readonly List<int> triangles = new();
         private readonly TextMeshProUGUI measure;
         private int[] remap = Array.Empty<int>();
@@ -31,12 +35,15 @@ namespace GameHub.Common
         private int usedLabels;
         private int sibling;
 
-        public UnityUiMeshCanvas(RectTransform root, UiKit kit)
+        public UnityUiMeshCanvas(RectTransform root, UiKit kit, bool gammaBlend = false)
         {
             this.root = root;
             this.kit = kit;
+            this.gammaBlend = gammaBlend;
             measure = kit.NewText("Measure", root, UiType.Small, true, TextAlignmentOptions.BaselineLeft, Color.clear);
         }
+
+        public static Material Material(bool gammaBlend) => gammaBlend ? GammaPremultiplied : Premultiplied;
 
         private static Material Premultiplied
         {
@@ -46,6 +53,20 @@ namespace GameHub.Common
                     premultiplied = new Material(Resources.Load<Shader>(ShaderResource)) { name = ShaderResource };
 
                 return premultiplied;
+            }
+        }
+
+        private static Material GammaPremultiplied
+        {
+            get
+            {
+                if (gammaPremultiplied == null)
+                {
+                    gammaPremultiplied = new Material(Resources.Load<Shader>(ShaderResource)) { name = ShaderResource + "Gamma" };
+                    gammaPremultiplied.EnableKeyword(GammaKeyword);
+                }
+
+                return gammaPremultiplied;
             }
         }
 
@@ -100,8 +121,9 @@ namespace GameHub.Common
                         remap[index] = vertices.Count;
                         Rgba shade = shades[index];
                         vertices.Add(new Vector3(mesh[index].X, -mesh[index].Y, 0f));
-                        colors.Add(new Color32(Byte(shade.R), Byte(shade.G), Byte(shade.B), 255));
-                        alphas.Add(new Vector2(shade.A, 0f));
+                        float straight = shade.A > AdditiveAlpha ? 1f / shade.A : 1f;
+                        colors.Add(new Color32(255, 255, 255, 255));
+                        shading.Add(new Vector4(shade.A, shade.R * straight, shade.G * straight, shade.B * straight));
                     }
 
                     triangles.Add(remap[index]);
@@ -116,7 +138,7 @@ namespace GameHub.Common
             TextMeshProUGUI label = NextLabel();
             label.text = text;
             label.fontSize = fontSize;
-            label.color = color.ToColor();
+            label.color = gammaBlend ? GammaBlend.Apply(color.ToColor()) : color.ToColor();
             label.fontSharedMaterial = outlineSize > 0 ? Outline(label.font, fontSize, outlineSize, outlineColor) : label.font.material;
 
             NumericsVector2 position = NumericsVector2.Transform(baseline, transform);
@@ -128,7 +150,6 @@ namespace GameHub.Common
             rect.localScale = new Vector3(scale, scale, 1f);
         }
 
-        private static byte Byte(float value) => (byte)Mathf.RoundToInt(Mathf.Clamp01(value) * 255f);
 
         private static Material Outline(TMP_FontAsset font, int fontSize, int outlineSize, Rgba color)
         {
@@ -149,7 +170,7 @@ namespace GameHub.Common
         {
             vertices.Clear();
             colors.Clear();
-            alphas.Clear();
+            shading.Clear();
             triangles.Clear();
         }
 
@@ -168,14 +189,14 @@ namespace GameHub.Common
                 rect.offsetMax = Vector2.zero;
                 UiMeshGraphic created = rect.gameObject.AddComponent<UiMeshGraphic>();
                 created.raycastTarget = false;
-                created.material = Premultiplied;
+                created.material = gammaBlend ? GammaPremultiplied : Premultiplied;
                 meshes.Add(created);
             }
 
             UiMeshGraphic graphic = meshes[usedMeshes++];
             graphic.enabled = true;
             Order(graphic.transform);
-            graphic.SetMesh(vertices, colors, alphas, triangles);
+            graphic.SetMesh(vertices, colors, shading, triangles);
             Clear();
         }
 

@@ -9,7 +9,7 @@ namespace GameHub.Common
     {
         private Mesh? mesh;
 
-        public void SetMesh(List<Vector3> vertices, List<Color32> colors, List<Vector2> alphas, List<int> triangles)
+        public void SetMesh(List<Vector3> vertices, List<Color32> colors, List<Vector4> shading, List<int> triangles)
         {
             if (mesh == null)
             {
@@ -20,7 +20,7 @@ namespace GameHub.Common
             mesh.Clear();
             mesh.SetVertices(vertices);
             mesh.SetColors(colors);
-            mesh.SetUVs(0, alphas);
+            mesh.SetUVs(0, shading);
             mesh.SetTriangles(triangles, 0, false);
             SetVerticesDirty();
         }

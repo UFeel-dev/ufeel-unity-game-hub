@@ -12,6 +12,7 @@ namespace GameHub.Common
         private bool bold;
         private TextAlign align;
         private int outline;
+        private Rgba color;
 
         public UnityUiTinted(Graphic graphic, UiRect rect, UiKit kit, UiIcon icon = UiIcon.None)
             : base(graphic.rectTransform, rect)
@@ -19,6 +20,7 @@ namespace GameHub.Common
             this.graphic = graphic;
             this.kit = kit;
             this.icon = icon;
+            color = graphic.color.ToRgba();
         }
 
         public UnityUiTinted(TextMeshProUGUI label, UiRect rect, UiKit kit, bool bold, TextAlign align)
@@ -28,10 +30,16 @@ namespace GameHub.Common
             this.align = align;
         }
 
+        public bool GammaBlend { get; set; }
+
         public Rgba Color
         {
-            get => graphic.color.ToRgba();
-            set => graphic.color = value.ToColor();
+            get => color;
+            set
+            {
+                color = value;
+                graphic.color = GammaBlend ? Common.GammaBlend.Apply(value.ToColor()) : value.ToColor();
+            }
         }
 
         public string Text

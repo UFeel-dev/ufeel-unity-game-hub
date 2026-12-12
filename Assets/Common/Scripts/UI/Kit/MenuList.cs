@@ -42,6 +42,8 @@ namespace GameHub.Common
 
         public bool PlaysSounds { get; set; } = true;
 
+        public bool GammaBlend { get; set; }
+
         public UiSkin? Skin { get; set; }
 
         private UiSkin ActiveSkin => Skin ?? UiSkin.Current;
@@ -91,7 +93,7 @@ namespace GameHub.Common
         {
             float blend = 1f - Mathf.Exp(-AnimationSpeed * deltaTime);
             for (int i = 0; i < rows.Count; i++)
-                rows[i].Animate(windowStart + i == Selected, blend, ActiveSkin);
+                rows[i].Animate(windowStart + i == Selected, blend, ActiveSkin, GammaBlend);
         }
 
         private MenuAction ReadInput(float deltaTime, PointerInput mouse)
@@ -217,7 +219,7 @@ namespace GameHub.Common
                 int index = windowStart + i;
                 rows[i].Bind(index < items.Count ? items[index] : null);
                 if (snap)
-                    rows[i].Animate(index == Selected, 1f, ActiveSkin);
+                    rows[i].Animate(index == Selected, 1f, ActiveSkin, GammaBlend);
             }
         }
 
@@ -312,7 +314,7 @@ namespace GameHub.Common
                 label.margin = new Vector4(0f, 0f, hasRight ? RightColumn : 0f, 0f);
             }
 
-            public void Animate(bool isSelected, float blend, UiSkin skin)
+            public void Animate(bool isSelected, float blend, UiSkin skin, bool gammaBlend)
             {
                 selection = Mathf.Lerp(selection, isSelected ? 1f : 0f, blend);
                 if (skin.MarkerIcon != marker)
@@ -322,7 +324,8 @@ namespace GameHub.Common
                 }
 
                 Color accent = isEnabled ? skin.Accent.ToColor() : Theme.TextFaint;
-                highlight.color = Theme.Fade(accent, (skin.Panel == UiPanelShape.Chamfered ? 0.2f : 0.05f) * selection);
+                Color plate = Theme.Fade(accent, (skin.Panel == UiPanelShape.Chamfered ? 0.2f : 0.05f) * selection);
+                highlight.color = gammaBlend ? Common.GammaBlend.Apply(plate) : plate;
                 bar.color = Theme.Fade(accent, selection);
                 label.color = isEnabled ? Color.Lerp(Theme.TextDim, Theme.Text, selection) : Color.Lerp(Theme.TextFaint, Theme.TextDim, selection * 0.5f);
                 caption.color = Color.Lerp(Theme.TextFaint, Theme.TextDim, selection);

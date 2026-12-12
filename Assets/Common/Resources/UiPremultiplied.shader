@@ -38,6 +38,7 @@ Shader "Hidden/GameHub/UiPremultiplied"
             #pragma fragment frag
             #pragma target 2.0
             #pragma multi_compile_local _ UNITY_UI_CLIP_RECT
+            #pragma multi_compile_local _ UI_GAMMA_BLEND
 
             #include "UnityCG.cginc"
             #include "UnityUI.cginc"
@@ -46,7 +47,7 @@ Shader "Hidden/GameHub/UiPremultiplied"
             {
                 float4 vertex : POSITION;
                 float4 color : COLOR;
-                float2 texcoord : TEXCOORD0;
+                float4 texcoord : TEXCOORD0;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -59,7 +60,22 @@ Shader "Hidden/GameHub/UiPremultiplied"
             };
 
             float4 _ClipRect;
-            int _UIVertexColorAlwaysGammaSpace;
+
+            half Solve(half alpha, half color, half background)
+            {
+                half span = pow(color, 2.2) - pow(background, 2.2);
+                if (abs(span) < 0.0001)
+                    return alpha;
+
+                return saturate((pow(alpha * color + (1.0 - alpha) * background, 2.2) - pow(background, 2.2)) / span);
+            }
+
+            half3 SrgbToLinear(half3 value)
+            {
+                half3 low = value / 12.92;
+                half3 high = pow((value + 0.055) / 1.055, 2.4);
+                return value <= 0.04045 ? low : high;
+            }
 
             v2f vert(appdata_t v)
             {
@@ -68,15 +84,27 @@ Shader "Hidden/GameHub/UiPremultiplied"
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
                 o.worldPosition = v.vertex;
                 o.vertex = UnityObjectToClipPos(v.vertex);
-                half3 shade = v.color.rgb;
                 half alpha = v.texcoord.x;
+                bool additive = alpha <= 0.002;
+                half3 shade = additive ? v.texcoord.yzw : saturate(v.texcoord.yzw);
                 if (!IsGammaSpace())
                 {
-                    if (!_UIVertexColorAlwaysGammaSpace)
-                        shade = LinearToGammaSpace(shade);
+                    #ifdef UI_GAMMA_BLEND
+                    if (!additive)
+                    {
+                        half luminance = dot(shade, half3(0.2126, 0.7152, 0.0722));
+                        half coverage = alpha * v.color.a;
+                        coverage = lerp(Solve(coverage, luminance, 0.35), Solve(coverage, luminance, 0.04), smoothstep(0.05, 0.25, luminance));
+                        o.color = half4(SrgbToLinear(shade) * coverage, coverage);
+                        return o;
+                    }
+                    #endif
 
-                    shade = alpha > 0.002 ? GammaToLinearSpace(saturate(shade / alpha)) * alpha : GammaToLinearSpace(shade);
+                    shade = SrgbToLinear(shade);
                 }
+
+                if (!additive)
+                    shade *= alpha;
 
                 half fade = v.color.a;
                 o.color = half4(shade * fade, alpha * fade);

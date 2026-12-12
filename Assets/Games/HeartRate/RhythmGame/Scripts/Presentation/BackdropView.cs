@@ -22,6 +22,7 @@ namespace GameHub.RhythmGame
         private readonly Image vignette;
         private readonly Image flash;
 
+        private float dimAlpha = MenuDim;
         private bool playing;
 
         public BackdropView(Transform parent, SpriteLibrary sprites)
@@ -45,11 +46,11 @@ namespace GameHub.RhythmGame
         {
             bool monitor = Skin == RhythmSkin.Monitor;
             float targetDim = playing ? (monitor ? MonitorPlayDim : PlayDim) : (monitor ? MonitorMenuDim : MenuDim);
-            float alpha = Mathf.MoveTowards(dim.color.a, targetDim, deltaTime * DimSpeed);
-            dim.color = Theme.Fade(Theme.Backdrop, alpha);
-            vignette.color = Theme.Fade(Color.Lerp(Theme.Backdrop, tint, TintShare + (TintPulse * pulse)), VignetteAlpha);
+            dimAlpha = Mathf.MoveTowards(dimAlpha, targetDim, deltaTime * DimSpeed);
+            dim.color = GammaBlend.Apply(Theme.Fade(Theme.Backdrop, dimAlpha));
+            vignette.color = GammaBlend.Apply(Theme.Fade(Color.Lerp(Theme.Backdrop, tint, TintShare + (TintPulse * pulse)), VignetteAlpha));
             float strength = flashIntensity * (FlashBase + (FlashPulse * pulse)) * (monitor ? MonitorFlash : 1f);
-            flash.color = Theme.Fade(tint, strength);
+            flash.color = GammaBlend.Apply(Theme.Fade(tint, strength));
         }
     }
 }

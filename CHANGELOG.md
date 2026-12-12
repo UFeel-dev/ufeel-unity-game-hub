@@ -54,6 +54,7 @@
 - Maze: the level menu is a fogged map of one route through the 7 levels and the unlimited mode, with corridors in each level's emotion colors, a marker that walks room by room, the best time per level, and **R** twice to reset. After a level it shows the time and walks to the next level, which starts by itself (**Enter** skips). Each closed door fills like a liquid with its own emotion, and the nearest full door opens. Its screens are engine-free in `Shared/Maze`.
 - The F1 panel is a two-column table: emotion, eye tracking, heart rate (or the pairing code while not connected), heart-rate variability, speech and processing times.
 - Rhythm Game: a heart monitor look, with a Standard skin in the options. Notes are hearts by default, and arrows and circles remain. Song select draws the difficulty as a curve against the heart rate with Base and Scaling sliders, and shows the note density, the best run and the live heart rate. Results draw the run as a monitor strip with the heart rate, level and misses, and a failed run flatlines. Pause sits beside the playfield, and the HUD layout is edited on the real playfield. Options have four tabs with live previews, the key screen shows a heart above each lane, and the offset calibration shows each tap on an early-late line. Its screens are engine-free in `Shared/RhythmGame/Presentation`.
+- Rhythm Game: its screens look like in the Godot hub. Transparent parts blend as in gamma space (opt-in `UnityUiLayers(..., gammaBlend: true)`), and mesh drawings keep their exact colors near black.
 
 ### Fixed
 
