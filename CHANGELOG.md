@@ -71,6 +71,7 @@
 - Maze: the camera no longer sees through the walls.
 - Animals: the player starts centered in front of the stage.
 - Hub: leaving a room with **Back to lobby** from the pause menu no longer keeps every door closed.
+- Hub: no error when the lobby unloads while a room door is open.
 
 ## [2026-11]
 

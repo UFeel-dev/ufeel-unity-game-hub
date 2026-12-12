@@ -119,7 +119,9 @@ namespace GameHub.Hub
         {
             Release();
             InRoom = false;
-            viewer.cullingMask = hubMask;
+            if (viewer != null)
+                viewer.cullingMask = hubMask;
+
             hubSettings = null;
             roomSettings = null;
         }
@@ -201,7 +203,9 @@ namespace GameHub.Hub
             roomScreen = null;
             roomMaterial = null;
             mirrorLight = null;
-            screen.enabled = false;
+            if (screen != null)
+                screen.enabled = false;
+
             ReleaseTexture();
         }
 
