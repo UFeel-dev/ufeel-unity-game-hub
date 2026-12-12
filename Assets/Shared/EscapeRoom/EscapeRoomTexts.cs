@@ -18,7 +18,6 @@ namespace GameHub.EscapeRoom
                 [EscapeStep.Door] = new("DoorOpen", VoicePart.Of("Open", "ouvre", "ouvrir"), VoicePart.Of("Door", 0.78f, "la porte")),
             },
             fillers: VoiceFillers.French,
-            say: "Dites :",
             or: "ou",
             endTitle: "Évasion réussie",
             radioClue: "Faites-la taire",
@@ -37,7 +36,6 @@ namespace GameHub.EscapeRoom
                 [EscapeStep.Door] = new("DoorOpen", VoicePart.Of("Open", "open"), VoicePart.Of("Door", 0.78f, "the door")),
             },
             fillers: VoiceFillers.English,
-            say: "Say:",
             or: "or",
             endTitle: "You escaped",
             radioClue: "Silence it",
@@ -46,13 +44,11 @@ namespace GameHub.EscapeRoom
             tvClue: "The right words open doors");
 
         private readonly IReadOnlyDictionary<EscapeStep, VoiceCommand> commands;
-        private readonly string say;
         private readonly string or;
 
         private EscapeRoomTexts(
             IReadOnlyDictionary<EscapeStep, VoiceCommand> commands,
             IReadOnlyList<string> fillers,
-            string say,
             string or,
             string endTitle,
             string radioClue,
@@ -61,7 +57,6 @@ namespace GameHub.EscapeRoom
             string tvClue)
         {
             this.commands = commands;
-            this.say = say;
             this.or = or;
             EndTitle = endTitle;
             RadioClue = radioClue;
@@ -103,9 +98,20 @@ namespace GameHub.EscapeRoom
             return commands.TryGetValue(step, out VoiceCommand? command) ? command.Id : null;
         }
 
-        public string Hint(EscapeStep step)
+        public IReadOnlyList<string> PromptParts(EscapeStep step)
         {
-            return commands.TryGetValue(step, out VoiceCommand? command) ? command.Hint(say, or) : string.Empty;
+            return commands.TryGetValue(step, out VoiceCommand? command) ? command.PromptParts() : System.Array.Empty<string>();
+        }
+
+        public string PromptAlternative(EscapeStep step)
+        {
+            string? alternative = commands.TryGetValue(step, out VoiceCommand? command) ? command.Alternative() : null;
+            return alternative == null ? string.Empty : $"{or} {alternative}";
+        }
+
+        public bool[] Heard(EscapeStep step, string transcript)
+        {
+            return commands.TryGetValue(step, out VoiceCommand? command) ? command.Heard(transcript) : System.Array.Empty<bool>();
         }
     }
 }

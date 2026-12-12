@@ -3,7 +3,7 @@
     "DoorHoldersPath": "Environment/CarouselSystem/CarouselTop/DoorHolders",
     "WallToDisablePath": "Environment/Room/Wall_Front/Removable",
     "DoorCount": 44,
-    "Radius": 19.7,
+    "Radius": 20.29,
     "SpecialDoors": [
         {
             "DoorIndex": 0,

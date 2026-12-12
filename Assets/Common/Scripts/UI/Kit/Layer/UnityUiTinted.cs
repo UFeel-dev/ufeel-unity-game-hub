@@ -36,7 +36,7 @@ namespace GameHub.Common
 
         public string Text
         {
-            get => Label.text;
+            get => Label.text ?? string.Empty;
             set => Label.text = value;
         }
 

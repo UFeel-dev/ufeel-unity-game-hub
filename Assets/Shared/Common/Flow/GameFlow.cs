@@ -6,6 +6,10 @@ namespace GameHub.Common
     {
         public static bool IsInHub => PlayerScene.ActiveName == SceneNames.Hub;
 
+        public static IWayBack? WayBack { get; set; }
+
+        public static bool OpenWayBack() => !IsInHub && WayBack != null && WayBack.Open();
+
         public static void ReturnToHub()
         {
             HubServices.UFeel.StopSpeech();

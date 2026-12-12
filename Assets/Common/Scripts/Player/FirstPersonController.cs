@@ -65,6 +65,10 @@ namespace GameHub.Common
             }
         }
 
+        public Light? Flashlight => flashlight;
+
+        public Camera? ViewCamera => playerCamera;
+
         public void Teleport(Vector3 position)
         {
             controller.enabled = false;

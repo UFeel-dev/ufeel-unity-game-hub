@@ -21,5 +21,11 @@ namespace GameHub.Common
         ArrowOutline,
         Hexagon,
         Door,
+        Bulb,
+        BulbLit,
+        Radio,
+        Window,
+        Screen,
+        Microphone,
     }
 }

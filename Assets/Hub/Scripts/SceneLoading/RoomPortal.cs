@@ -1,3 +1,4 @@
+using System;
 using GameHub.Common;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -9,6 +10,10 @@ namespace GameHub.Hub
         private const string HubLayerName = "Hub";
         private const string TextureProperty = "_MainTex";
         private const float MinClipDistance = 0.05f;
+        private const float SettleDistance = 1.2f;
+        private const float CrossMargin = 0.03f;
+        private const float ScreenDepth = 0.5f;
+        private const float ScreenInset = 0.998f;
 
         [SerializeField] private Camera viewer;
         [SerializeField] private Transform hubRoot;
@@ -16,11 +21,27 @@ namespace GameHub.Hub
 
         private Camera? portalCamera;
         private RenderTexture? texture;
-        private Vector3 offset;
+        private MeshRenderer? roomScreen;
+        private Material? roomMaterial;
+        private Light? mirrorLight;
+        private Mesh? screenMesh;
         private RenderSettingsSnapshot? hubSettings;
         private RenderSettingsSnapshot? roomSettings;
+        private Vector3 offset;
         private int hubMask;
         private int viewerMask;
+        private bool settled;
+        private bool hooked;
+
+        public event Action<bool>? Crossed;
+
+        public event Action<bool>? Settled;
+
+        public bool InRoom { get; private set; }
+
+        public GameObject HubRoot => hubRoot.gameObject;
+
+        private FirstPersonController Player => viewer.GetComponentInParent<FirstPersonController>();
 
         private void Awake()
         {
@@ -32,12 +53,16 @@ namespace GameHub.Hub
 
             viewerMask = viewer.cullingMask;
             viewer.cullingMask = hubMask;
+            screenMesh = ScreenMesh();
+            screen.GetComponent<MeshFilter>().sharedMesh = screenMesh;
             screen.enabled = false;
         }
 
         private void OnDestroy()
         {
             Close();
+            if (screenMesh != null)
+                Destroy(screenMesh);
         }
 
         private void LateUpdate()
@@ -45,71 +70,58 @@ namespace GameHub.Hub
             if (portalCamera == null)
                 return;
 
-            if (texture == null || texture.width != Screen.width || texture.height != Screen.height)
-                CreateTexture();
+            Vector3 door = InRoom ? transform.position + offset : transform.position;
+            float side = Vector3.Dot(viewer.transform.position - door, -transform.forward);
+            if (InRoom ? side > CrossMargin : side < -CrossMargin)
+            {
+                Cross();
+            }
+            else if (!settled && Mathf.Abs(side) > SettleDistance)
+            {
+                settled = true;
+                Settled?.Invoke(InRoom);
+                if (portalCamera == null)
+                    return;
+            }
 
-            Transform view = viewer.transform;
-            portalCamera.transform.SetPositionAndRotation(view.position + offset, view.rotation);
-            portalCamera.fieldOfView = viewer.fieldOfView;
-            portalCamera.projectionMatrix = viewer.projectionMatrix;
-            ClipAtPortal();
+            UpdateView();
         }
 
         public void Open(Vector3 roomEntry, GameObject[] roomObjects, RenderSettingsSnapshot hub, RenderSettingsSnapshot room)
         {
-            offset = roomEntry - HubLayout.HubEntry;
+            Vector3 normal = -transform.forward;
+            offset = roomEntry - HubLayout.HubEntry - (normal * Vector3.Dot(transform.position - HubLayout.HubEntry, normal));
             hubSettings = hub;
             roomSettings = room;
-            RenderPipelineManager.beginCameraRendering += OnBeginCamera;
-            RenderPipelineManager.endCameraRendering += OnEndCamera;
             foreach (GameObject roomObject in roomObjects)
             {
                 foreach (Light roomLight in roomObject.GetComponentsInChildren<Light>(true))
                     roomLight.cullingMask &= ~hubMask;
             }
 
-            GameObject cameraObject = new(nameof(RoomPortal));
-            cameraObject.transform.SetParent(transform, false);
-            portalCamera = cameraObject.AddComponent<Camera>();
-            portalCamera.CopyFrom(viewer);
-            portalCamera.cullingMask = viewerMask & ~hubMask;
-            portalCamera.depth = viewer.depth - 1f;
-            CreateTexture();
-            screen.enabled = true;
+            InRoom = false;
+            settled = true;
+            Build();
         }
 
-        public void Enter()
+        public void Wake()
         {
-            FirstPersonController player = viewer.GetComponentInParent<FirstPersonController>();
-            player.Teleport(player.transform.position + offset);
-            viewer.cullingMask = viewerMask & ~hubMask;
-            Close();
+            settled = true;
+            Build();
+        }
+
+        public void Sleep()
+        {
+            Release();
         }
 
         public void Close()
         {
-            if (portalCamera != null)
-                Destroy(portalCamera.gameObject);
-
-            portalCamera = null;
-            screen.enabled = false;
-            RenderPipelineManager.beginCameraRendering -= OnBeginCamera;
-            RenderPipelineManager.endCameraRendering -= OnEndCamera;
+            Release();
+            InRoom = false;
+            viewer.cullingMask = hubMask;
             hubSettings = null;
             roomSettings = null;
-            ReleaseTexture();
-        }
-
-        private void OnBeginCamera(ScriptableRenderContext context, Camera renderingCamera)
-        {
-            if (renderingCamera == portalCamera)
-                roomSettings?.Apply();
-        }
-
-        private void OnEndCamera(ScriptableRenderContext context, Camera renderingCamera)
-        {
-            if (renderingCamera == portalCamera)
-                hubSettings?.Apply();
         }
 
         private static void SetLayer(Transform root, int layer)
@@ -118,12 +130,127 @@ namespace GameHub.Hub
                 child.gameObject.layer = layer;
         }
 
-        private void ClipAtPortal()
+        private static Mesh ScreenMesh()
         {
-            if (portalCamera == null)
-                return;
+            float half = ScreenInset / 2f;
+            Vector3[] corners =
+            {
+                new(-half, -half, 0f), new(half, -half, 0f), new(half, half, 0f), new(-half, half, 0f),
+                new(-half, -half, ScreenDepth), new(half, -half, ScreenDepth), new(half, half, ScreenDepth), new(-half, half, ScreenDepth),
+            };
+            int[] faces = { 0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 3, 7, 6, 3, 6, 2, 0, 4, 7, 0, 7, 3, 1, 2, 6, 1, 6, 5 };
+            Mesh mesh = new() { name = "PortalScreen", vertices = corners, triangles = faces };
+            mesh.RecalculateBounds();
+            return mesh;
+        }
 
-            Vector3 planePoint = transform.position + offset;
+        private void Build()
+        {
+            Release();
+            GameObject cameraObject = new(nameof(RoomPortal));
+            cameraObject.transform.SetParent(transform, false);
+            portalCamera = cameraObject.AddComponent<Camera>();
+            portalCamera.CopyFrom(viewer);
+            portalCamera.depth = viewer.depth - 1f;
+
+            GameObject room = new("RoomScreen");
+            room.AddComponent<MeshFilter>().sharedMesh = screenMesh;
+            roomScreen = room.AddComponent<MeshRenderer>();
+            roomMaterial = new Material(screen.sharedMaterial);
+            roomScreen.sharedMaterial = roomMaterial;
+            roomScreen.shadowCastingMode = ShadowCastingMode.Off;
+            room.transform.SetPositionAndRotation(transform.position + offset, transform.rotation * Quaternion.Euler(0f, 180f, 0f));
+            room.transform.localScale = transform.lossyScale;
+
+            Light? source = Player.Flashlight;
+            if (source != null)
+            {
+                mirrorLight = Instantiate(source);
+                mirrorLight.name = "PortalFlashlight";
+            }
+
+            CreateTexture();
+            RenderPipelineManager.beginCameraRendering += OnBeginCamera;
+            RenderPipelineManager.endCameraRendering += OnEndCamera;
+            hooked = true;
+            ShowSide();
+        }
+
+        private void Release()
+        {
+            if (hooked)
+            {
+                RenderPipelineManager.beginCameraRendering -= OnBeginCamera;
+                RenderPipelineManager.endCameraRendering -= OnEndCamera;
+                hooked = false;
+            }
+
+            if (portalCamera != null)
+                Destroy(portalCamera.gameObject);
+
+            if (roomScreen != null)
+                Destroy(roomScreen.gameObject);
+
+            if (roomMaterial != null)
+                Destroy(roomMaterial);
+
+            if (mirrorLight != null)
+                Destroy(mirrorLight.gameObject);
+
+            portalCamera = null;
+            roomScreen = null;
+            roomMaterial = null;
+            mirrorLight = null;
+            screen.enabled = false;
+            ReleaseTexture();
+        }
+
+        private void Cross()
+        {
+            FirstPersonController player = Player;
+            player.Teleport(player.transform.position + (InRoom ? -offset : offset));
+            InRoom = !InRoom;
+            settled = false;
+            viewer.cullingMask = InRoom ? viewerMask & ~hubMask : hubMask;
+            (InRoom ? roomSettings : hubSettings)?.Apply();
+            ShowSide();
+            Crossed?.Invoke(InRoom);
+        }
+
+        private void ShowSide()
+        {
+            screen.enabled = !InRoom;
+            if (roomScreen != null)
+                roomScreen.enabled = InRoom;
+
+            if (portalCamera != null)
+                portalCamera.cullingMask = InRoom ? hubMask : viewerMask & ~hubMask;
+
+            Light? source = Player.Flashlight;
+            if (mirrorLight != null && source != null)
+                mirrorLight.cullingMask = source.cullingMask & (InRoom ? hubMask : ~hubMask);
+        }
+
+        private void UpdateView()
+        {
+            if (texture == null || texture.width != Screen.width || texture.height != Screen.height)
+                CreateTexture();
+
+            Vector3 shift = InRoom ? -offset : offset;
+            Light? source = Player.Flashlight;
+            if (mirrorLight != null && source != null)
+            {
+                mirrorLight.enabled = source.isActiveAndEnabled;
+                mirrorLight.intensity = source.intensity;
+                mirrorLight.transform.SetPositionAndRotation(source.transform.position + shift, source.transform.rotation);
+            }
+
+            Transform view = viewer.transform;
+            portalCamera!.transform.SetPositionAndRotation(view.position + shift, view.rotation);
+            portalCamera.fieldOfView = viewer.fieldOfView;
+            portalCamera.projectionMatrix = viewer.projectionMatrix;
+
+            Vector3 planePoint = InRoom ? transform.position : transform.position + offset;
             Vector3 cameraPosition = portalCamera.transform.position;
             Vector3 normal = transform.forward * Mathf.Sign(Vector3.Dot(transform.forward, planePoint - cameraPosition));
             if (Mathf.Abs(Vector3.Dot(normal, planePoint - cameraPosition)) < MinClipDistance)
@@ -136,6 +263,18 @@ namespace GameHub.Hub
             portalCamera.projectionMatrix = viewer.CalculateObliqueMatrix(plane);
         }
 
+        private void OnBeginCamera(ScriptableRenderContext context, Camera renderingCamera)
+        {
+            if (renderingCamera == portalCamera)
+                (InRoom ? hubSettings : roomSettings)?.Apply();
+        }
+
+        private void OnEndCamera(ScriptableRenderContext context, Camera renderingCamera)
+        {
+            if (renderingCamera == portalCamera)
+                (InRoom ? roomSettings : hubSettings)?.Apply();
+        }
+
         private void CreateTexture()
         {
             if (portalCamera == null)
@@ -145,6 +284,8 @@ namespace GameHub.Hub
             texture = new RenderTexture(Screen.width, Screen.height, 24);
             portalCamera.targetTexture = texture;
             screen.material.SetTexture(TextureProperty, texture);
+            if (roomMaterial != null)
+                roomMaterial.SetTexture(TextureProperty, texture);
         }
 
         private void ReleaseTexture()

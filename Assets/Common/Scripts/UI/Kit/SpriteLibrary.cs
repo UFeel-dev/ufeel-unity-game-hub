@@ -8,7 +8,7 @@ namespace GameHub.Common
     {
         public const float PillBorder = 31f;
 
-        private const int AtlasSize = 512;
+        private const int AtlasSize = 1024;
         private const float PixelsPerUnit = 100f;
         private const int PillSize = 64;
         private const float ArrowRounding = 6f;
@@ -33,6 +33,12 @@ namespace GameHub.Common
         private static readonly RectInt LockArea = new(216, 400, 64, 64);
         private static readonly RectInt HexagonArea = new(288, 400, 64, 64);
         private static readonly RectInt DoorArea = new(360, 400, 64, 64);
+        private static readonly RectInt BulbArea = new(0, 480, 96, 96);
+        private static readonly RectInt BulbLitArea = new(104, 480, 96, 96);
+        private static readonly RectInt RadioArea = new(208, 480, 96, 96);
+        private static readonly RectInt WindowArea = new(312, 480, 96, 96);
+        private static readonly RectInt ScreenArea = new(416, 480, 96, 96);
+        private static readonly RectInt MicrophoneArea = new(520, 480, 96, 96);
 
         private static readonly Vector2[] ArrowShape =
         {
@@ -64,6 +70,12 @@ namespace GameHub.Common
             PaintShape(pixels, LockArea, InLock);
             PaintShape(pixels, HexagonArea, InHexagon);
             PaintShape(pixels, DoorArea, InDoor);
+            PaintShape(pixels, BulbArea, UiShapes.InBulb);
+            PaintShape(pixels, BulbLitArea, UiShapes.InBulbLit);
+            PaintShape(pixels, RadioArea, UiShapes.InRadio);
+            PaintShape(pixels, WindowArea, UiShapes.InWindow);
+            PaintShape(pixels, ScreenArea, UiShapes.InScreen);
+            PaintShape(pixels, MicrophoneArea, UiShapes.InMicrophone);
             PaintArrow(pixels, ArrowArea, 0f);
             PaintArrow(pixels, ArrowOutlineArea, OutlineThickness);
 
@@ -95,6 +107,12 @@ namespace GameHub.Common
             Lock = Create(LockArea, Vector4.zero);
             Hexagon = Create(HexagonArea, Vector4.zero);
             Door = Create(DoorArea, Vector4.zero);
+            Bulb = Create(BulbArea, Vector4.zero);
+            BulbLit = Create(BulbLitArea, Vector4.zero);
+            Radio = Create(RadioArea, Vector4.zero);
+            Window = Create(WindowArea, Vector4.zero);
+            Screen = Create(ScreenArea, Vector4.zero);
+            Microphone = Create(MicrophoneArea, Vector4.zero);
         }
 
         public Sprite Vignette { get; }
@@ -135,6 +153,18 @@ namespace GameHub.Common
 
         public Sprite Door { get; }
 
+        public Sprite Bulb { get; }
+
+        public Sprite BulbLit { get; }
+
+        public Sprite Radio { get; }
+
+        public Sprite Window { get; }
+
+        public Sprite Screen { get; }
+
+        public Sprite Microphone { get; }
+
         public Sprite? Icon(UiIcon icon) => icon switch
         {
             UiIcon.Circle => Circle,
@@ -150,6 +180,12 @@ namespace GameHub.Common
             UiIcon.Lock => Lock,
             UiIcon.Hexagon => Hexagon,
             UiIcon.Door => Door,
+            UiIcon.Bulb => Bulb,
+            UiIcon.BulbLit => BulbLit,
+            UiIcon.Radio => Radio,
+            UiIcon.Window => Window,
+            UiIcon.Screen => Screen,
+            UiIcon.Microphone => Microphone,
             UiIcon.Vignette => Vignette,
             UiIcon.Glow => Glow,
             UiIcon.Pill => Pill,
