@@ -8,18 +8,21 @@ namespace GameHub.RhythmGame
     {
         private const float MenuDim = 0.72f;
         private const float PlayDim = 0.5f;
+        private const float MonitorMenuDim = 0.97f;
+        private const float MonitorPlayDim = 0.97f;
         private const float DimSpeed = 3f;
         private const float VignetteAlpha = 0.7f;
         private const float TintShare = 0.12f;
         private const float TintPulse = 0.08f;
         private const float FlashBase = 0.35f;
         private const float FlashPulse = 0.25f;
+        private const float MonitorFlash = 0.35f;
 
         private readonly Image dim;
         private readonly Image vignette;
         private readonly Image flash;
 
-        private float targetDim = MenuDim;
+        private bool playing;
 
         public BackdropView(Transform parent, SpriteLibrary sprites)
         {
@@ -31,17 +34,22 @@ namespace GameHub.RhythmGame
             UiLayout.Stretch(flash.rectTransform);
         }
 
-        public void SetPlaying(bool playing)
+        public RhythmSkin Skin { get; set; }
+
+        public void SetPlaying(bool value)
         {
-            targetDim = playing ? PlayDim : MenuDim;
+            playing = value;
         }
 
         public void Tick(float deltaTime, Color tint, float pulse, float flashIntensity)
         {
+            bool monitor = Skin == RhythmSkin.Monitor;
+            float targetDim = playing ? (monitor ? MonitorPlayDim : PlayDim) : (monitor ? MonitorMenuDim : MenuDim);
             float alpha = Mathf.MoveTowards(dim.color.a, targetDim, deltaTime * DimSpeed);
             dim.color = Theme.Fade(Theme.Backdrop, alpha);
             vignette.color = Theme.Fade(Color.Lerp(Theme.Backdrop, tint, TintShare + (TintPulse * pulse)), VignetteAlpha);
-            flash.color = Theme.Fade(tint, flashIntensity * (FlashBase + (FlashPulse * pulse)));
+            float strength = flashIntensity * (FlashBase + (FlashPulse * pulse)) * (monitor ? MonitorFlash : 1f);
+            flash.color = Theme.Fade(tint, strength);
         }
     }
 }

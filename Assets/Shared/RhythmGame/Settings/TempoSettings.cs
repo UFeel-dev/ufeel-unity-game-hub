@@ -6,9 +6,9 @@ namespace GameHub.RhythmGame
     public static class TempoSettings
     {
         public const float ChangePerSecond = 0.05f;
+        public const int MinPercent = 50;
+        public const int MaxPercent = 200;
 
-        private const int MinPercent = 50;
-        private const int MaxPercent = 200;
         private const int StepPercent = 5;
         private const int DefaultPercent = 100;
 
