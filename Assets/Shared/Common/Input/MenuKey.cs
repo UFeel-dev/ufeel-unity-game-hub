@@ -13,5 +13,6 @@ namespace GameHub.Common
         Tab,
         Space,
         Pause,
+        Reset,
     }
 }

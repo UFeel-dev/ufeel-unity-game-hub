@@ -51,6 +51,7 @@
 - UFeel carries its own D-Bus client, so Bluetooth heart rate needs no `libdbus` on the player's system, only BlueZ.
 - Shared screens can draw meshes through `IUiLayer.Drawing`. `UiMeshCanvas` and `UiTriangulation` moved from Survivor to `Shared/Common/UI/Layer`.
 - Car: the path is drawn on the ground without text. It is green with chevrons ahead when driving, yellow and shortening to a stop line when braking, red with chevrons pointing back in reverse, and it bends with the steering. The gear pad is gone, and in the look up and down mode the path blends toward the next gear while the gaze holds. The camera sits higher, the car tilts much less, and an overturned car no longer sinks through the ground. Its HUD is engine-free in `Shared/Car`.
+- Maze: the level menu is a fogged map of one route through the 7 levels and the unlimited mode, with corridors in each level's emotion colors, a marker that walks room by room, the best time per level, and **R** twice to reset. After a level it shows the time and walks to the next level, which starts by itself (**Enter** skips). Each closed door fills like a liquid with its own emotion, and the nearest full door opens. Its screens are engine-free in `Shared/Maze`.
 
 ### Fixed
 
@@ -65,6 +66,7 @@
 - The mouse stays free under the startup check. Starting a scene no longer locks it, which lost it when the window lost focus.
 - Car: the car starts on the ground under the arrow, also when the game is entered from the hub.
 - Escape Room: a command acts only when its whole phrase is said in one breath. A single word, talk around the command or speech the room does not know no longer opens the next step. UFeel 2.3 gives each spoken word with its confidence.
+- Maze: the camera no longer sees through the walls.
 
 ## [2026-11]
 

@@ -12,6 +12,8 @@ namespace GameHub.Common
 
         public static bool Back() => Consume(MenuKey.Back);
 
+        public static bool Reset() => HubServices.Keys.Down(MenuKey.Reset);
+
         /// <summary>Gets whether the pause key went down. It shares the back key's once-per-frame use, since Esc is both.</summary>
         public static bool Pause() => Consume(MenuKey.Pause);
 

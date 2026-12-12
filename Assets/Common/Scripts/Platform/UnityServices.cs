@@ -157,6 +157,7 @@ namespace GameHub.Common
                     MenuKey.Debug => KeyCode.F9,
                     MenuKey.Tab => KeyCode.Tab,
                     MenuKey.Space => KeyCode.Space,
+                    MenuKey.Reset => KeyCode.R,
                     _ => KeyCode.LeftShift,
                 };
             }
@@ -173,6 +174,7 @@ namespace GameHub.Common
                     MenuKey.Left => PadButton.Left,
                     MenuKey.Right => PadButton.Right,
                     MenuKey.Shift => PadBindings.Fine,
+                    MenuKey.Reset => PadBindings.Reset,
                     MenuKey.Tab => PadBindings.NextTab,
                     _ => null,
                 };
