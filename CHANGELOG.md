@@ -50,6 +50,7 @@
 - UFeel 2.2: an unplugged or busy camera is reopened without restarting the game. Eye-tracking calibrations from UFeel 2.0 no longer load, so players calibrate again.
 - UFeel carries its own D-Bus client, so Bluetooth heart rate needs no `libdbus` on the player's system, only BlueZ.
 - Shared screens can draw meshes through `IUiLayer.Drawing`. `UiMeshCanvas` and `UiTriangulation` moved from Survivor to `Shared/Common/UI/Layer`.
+- Car: the path is drawn on the ground without text. It is green with chevrons ahead when driving, yellow and shortening to a stop line when braking, red with chevrons pointing back in reverse, and it bends with the steering. The gear pad is gone, and in the look up and down mode the path blends toward the next gear while the gaze holds. The camera sits higher, the car tilts much less, and an overturned car no longer sinks through the ground. Its HUD is engine-free in `Shared/Car`.
 
 ### Fixed
 
