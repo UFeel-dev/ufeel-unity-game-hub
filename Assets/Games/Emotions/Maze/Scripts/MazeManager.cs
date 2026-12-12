@@ -400,7 +400,7 @@ namespace GameHub.Maze
             {
                 MazeSave.RecordUnlimited(run.Round + 1);
                 next = MazeRun.Unlimited(run.Round + 1);
-                hud.ShowResult($"Maze {run.Round + 1} cleared", $"Next: maze {run.Round + 2}");
+                hud.ShowResult($"Maze {run.Round + 1} cleared", $"Next: Maze {run.Round + 2}");
             }
             else
             {
@@ -409,8 +409,8 @@ namespace GameHub.Maze
                 bool last = number >= catalog.Levels.Count;
                 next = last ? null : MazeRun.Level(number);
                 hud.ShowResult(
-                    $"Level {number} complete",
-                    last ? "Every level is cleared: Unlimited mode is unlocked" : $"Next: Level {number + 1}");
+                    $"Level {number} cleared",
+                    last ? "Unlimited unlocked" : $"Next: Level {number + 1}");
             }
 
             StartCoroutine(ContinueAfterDelay(next));

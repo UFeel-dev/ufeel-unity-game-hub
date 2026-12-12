@@ -21,19 +21,18 @@ namespace GameHub.Survivor
         private void OpenRunMenu(Func<(string Heading, string Primary, string Details)> texts, int selected = 0)
         {
             (string heading, string primary, string details) = texts();
-            object chevron = ui.Hub.ChevronIcon;
             MenuEntry[] entries =
             {
                 new(primary),
-                new(SurvivorLocalization.Text("Stage", "Niveau"), StageName(stage), icon: chevron),
-                new(SurvivorLocalization.Text("Upgrades", "Améliorations"), EssenceText(), icon: chevron),
-                new(SurvivorLocalization.Text("Bestiary", "Bestiaire"), BestiaryProgress(), icon: chevron),
-                new(SurvivorLocalization.Text("Spellbook", "Grimoire"), SpellbookProgress(), icon: chevron),
-                new(SettingsText(), icon: chevron),
+                new(SurvivorLocalization.Text("Stage", "Niveau"), StageName(stage)),
+                new(SurvivorLocalization.Text("Upgrades", "Améliorations"), SurvivorMetaProgress.Essence.ToString(CultureInfo.InvariantCulture)),
+                new(SurvivorLocalization.Text("Bestiary", "Bestiaire"), BestiaryProgress()),
+                new(SurvivorLocalization.Text("Spellbook", "Grimoire"), SpellbookProgress()),
+                new(SettingsText()),
                 new(SurvivorLocalization.Text("Hub", "Accueil")),
                 new(ExitText()),
             };
-            ISurvivorMenuScreen menu = ui.Menu(heading, entries, 6, details, selected);
+            ISurvivorMenuScreen menu = ui.Dial(heading, details, entries, 6, selected, 2);
             OpenScreen(menu, selection =>
             {
                 switch (selection)
@@ -87,8 +86,8 @@ namespace GameHub.Survivor
                 new(SurvivorLocalization.Text("Stage", "Niveau"), Weight: 1.3f),
                 new("Boss", Weight: 1f),
                 new(SurvivorLocalization.Text("Length", "Durée"), 140f),
-                new(SurvivorLocalization.Text("Enemies", "Ennemis"), 150f, Align: TextAlign.Center),
-                new(SurvivorLocalization.Text("Status", "État"), Weight: 1f),
+                new(SurvivorLocalization.Text("Enemy health", "Vie ennemie"), 180f, Align: TextAlign.Center),
+                new(string.Empty, Weight: 1f),
             };
             List<TableRow> rows = new();
             foreach (SurvivorStageDefinition candidate in SurvivorStages.All)
@@ -156,10 +155,8 @@ namespace GameHub.Survivor
             TableCell status;
             if (!unlocked)
                 status = TableCell.Plain(SurvivorLocalization.Text($"Beat {RequiredStageName(candidate)}", $"Battez {RequiredStageName(candidate)}"), UiPalette.TextFaint);
-            else if (candidate == stage)
-                status = TableCell.Plain(SurvivorLocalization.Text("Selected", "Sélectionné"), UiPalette.Accent, true);
             else if (cleared)
-                status = TableCell.Plain(SurvivorLocalization.Text("Cleared", "Terminé"), UiPalette.TextDim);
+                status = TableCell.Empty;
             else
                 status = TableCell.Plain(SurvivorLocalization.Text("New", "Nouveau"), UiPalette.Warning);
 
@@ -191,8 +188,7 @@ namespace GameHub.Survivor
             TableColumn[] columns =
             {
                 new(SurvivorLocalization.Text("Upgrade", "Amélioration"), Weight: 1f),
-                new(SurvivorLocalization.Text("Per rank", "Par rang"), Weight: 1.3f),
-                new(SurvivorLocalization.Text("Current", "Actuel"), Weight: 1.3f),
+                new(SurvivorLocalization.Text("Effect", "Effet"), Weight: 1.6f),
                 new(SurvivorLocalization.Text("Rank", "Rang"), 150f),
                 new(SurvivorLocalization.Text("Cost", "Prix"), 130f, Align: TextAlign.Right),
             };
@@ -234,14 +230,15 @@ namespace GameHub.Survivor
                 bool maxed = rank >= max;
                 int cost = SurvivorMetaProgress.Cost(upgrade);
                 TableCell price = maxed
-                    ? TableCell.Plain("MAX", UiPalette.Accent, true)
+                    ? TableCell.Plain("Max", UiPalette.Accent, true)
                     : TableCell.Plain(cost.ToString(CultureInfo.InvariantCulture), SurvivorMetaProgress.Essence >= cost ? UiPalette.Text : UiPalette.Danger, true);
                 rows.Add(new TableRow(
                     new[]
                     {
                         TableCell.Plain(SurvivorLocalization.MetaName(upgrade), bold: true),
-                        TableCell.Plain(SurvivorLocalization.MetaEffect(upgrade, 1), UiPalette.TextDim),
-                        TableCell.Plain(rank > 0 ? SurvivorLocalization.MetaEffect(upgrade, rank) : "-", rank > 0 ? UiPalette.Accent : UiPalette.TextFaint),
+                        rank > 0
+                            ? TableCell.Plain(SurvivorLocalization.MetaEffect(upgrade, rank), UiPalette.Accent)
+                            : TableCell.Plain(SurvivorLocalization.MetaEffect(upgrade, 1), UiPalette.TextDim),
                         TableCell.Pips(rank, max, UiPalette.Warning),
                         price,
                     }));

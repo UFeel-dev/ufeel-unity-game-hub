@@ -7,7 +7,7 @@ namespace GameHub.Common
     public sealed class EmotionCalibrationScreen : IEmotionCalibrationPresenter
     {
         private const string Failed = "Emotion calibration failed, see the console";
-        private const string ResetDone = "Emotion calibration reset: emotions use the general model";
+        private const string ResetDone = "Emotion calibration reset. Emotions use the general model";
         private const string ResetKeptProfile = "Emotion calibration reset, but its profile could not be deleted";
         private const string ResetFailed = "Emotion calibration reset failed, see the console";
 

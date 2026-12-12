@@ -14,10 +14,12 @@ namespace GameHub.Car
         private const float Bottom = 84f;
         private const float ShadeDepth = 320f;
         private const float ShadeOpacity = 0.6f;
-        private const float OverlayOpacity = 0.5f;
+        private const float OverlayOpacity = 0.85f;
+        private const float InstructionSeconds = 10f;
         private const string DirectionInstructions = "Look up or down to shift, left or right to steer";
         private const string ScreenInstructions = "Look far left or right to turn, close your eyes to stop";
         private const string BrakeLabel = "Look here to brake, keep looking to reverse";
+        private const string BrakeShortLabel = "Brake";
         private const float BrakeLabelInset = 10f;
         private const float BrakeLineOpacity = 0.35f;
 
@@ -30,11 +32,13 @@ namespace GameHub.Car
         private readonly Image left;
         private readonly Image right;
         private readonly TextMeshProUGUI caption;
+        private readonly TextMeshProUGUI brakeText;
         private readonly GazeMarker marker;
         private readonly RectTransform brakeZone;
         private bool directions;
         private bool overturned;
         private int captionKeysVersion;
+        private float instructionTime;
 
         public CarHud(UiKit kit, Transform owner)
         {
@@ -71,9 +75,8 @@ namespace GameHub.Car
             brakeLine.anchorMax = Vector2.one;
             brakeLine.offsetMin = new Vector2(0f, -2f);
             brakeLine.offsetMax = Vector2.zero;
-            TextMeshProUGUI brakeText = kit.NewText("Label", brakeZone, Theme.Small, true, TextAlignmentOptions.TopLeft, Theme.Fade(Theme.Warning, OverlayOpacity));
+            brakeText = kit.NewText("Label", brakeZone, Theme.Small, true, TextAlignmentOptions.TopLeft, Theme.Fade(Theme.Warning, OverlayOpacity));
             UiLayout.Place(brakeText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(Theme.Margin, -BrakeLabelInset), new Vector2(Width * 2f, RowHeight));
-            brakeText.text = BrakeLabel;
 
             marker = new GazeMarker(kit, canvas);
 
@@ -88,6 +91,7 @@ namespace GameHub.Car
         public void SetMode(bool directions)
         {
             this.directions = directions;
+            instructionTime = InstructionSeconds;
             ShowCaption();
             brakeZone.gameObject.SetActive(!directions);
         }
@@ -106,8 +110,12 @@ namespace GameHub.Car
             captionKeysVersion = KeyBinds.Version;
             if (overturned)
                 caption.text = $"Press {KeyBinds.Label(KeyAction.UprightCar)} to put the car back on its wheels";
+            else if (instructionTime <= 0f)
+                caption.text = string.Empty;
             else
                 caption.text = directions ? DirectionInstructions : ScreenInstructions;
+
+            brakeText.text = instructionTime > 0f ? BrakeLabel : BrakeShortLabel;
         }
 
         public void Set(Gear gear, int shiftDirection, float shiftProgress, int steering, Vector2? gaze, float deltaTime)
@@ -115,12 +123,18 @@ namespace GameHub.Car
             marker.Set(gaze.HasValue ? (0.5f + (gaze.Value.x * 0.5f), 0.5f + (gaze.Value.y * 0.5f)) : null, 0f, deltaTime);
 
             for (int i = 0; i < gears.Length; i++)
-                gears[i].color = i == Row(gear) ? Theme.Accent : Theme.TextFaint;
+                gears[i].color = i == Row(gear) ? Theme.Accent : Theme.TextDim;
 
             up.color = ArrowColor(shiftDirection > 0, shiftProgress);
             down.color = ArrowColor(shiftDirection < 0, shiftProgress);
-            left.color = steering < 0 ? Theme.Accent : Theme.TextFaint;
-            right.color = steering > 0 ? Theme.Accent : Theme.TextFaint;
+            left.color = steering < 0 ? Theme.Accent : Theme.TextDim;
+            right.color = steering > 0 ? Theme.Accent : Theme.TextDim;
+            if (instructionTime > 0f)
+            {
+                instructionTime -= deltaTime;
+                if (instructionTime <= 0f)
+                    ShowCaption();
+            }
         }
 
         private static int Row(Gear gear)
@@ -130,7 +144,7 @@ namespace GameHub.Car
 
         private static Color ArrowColor(bool active, float progress)
         {
-            return active ? Color.Lerp(Theme.Text, Theme.Accent, progress) : Theme.TextFaint;
+            return active ? Color.Lerp(Theme.Text, Theme.Accent, progress) : Theme.TextDim;
         }
 
         private static Image Arrow(UiKit kit, RectTransform parent, float angle, Vector2 position)

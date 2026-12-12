@@ -19,7 +19,7 @@ namespace GameHub.Survivor
         private readonly IUiText info;
         private readonly IKeyBar keyBar;
 
-        public SurvivorTableScreen(IUiLayers layers, string heading, IReadOnlyList<TableColumn> columns, IReadOnlyList<TableRow> rows, int selected, string confirmLabel, Vector2 maximumSize)
+        public SurvivorTableScreen(ISurvivorUiBackend layers, string heading, IReadOnlyList<TableColumn> columns, IReadOnlyList<TableRow> rows, int selected, string confirmLabel, Vector2 maximumSize)
         {
             layer = layers.Layer("SurvivorTableScreen", UiLayerOrder.Screen);
             Vector2 viewport = layer.Size;
@@ -27,14 +27,15 @@ namespace GameHub.Survivor
             const float chrome = (2f * Padding) + TitleHeight + TableGap;
             float tableHeight = MathF.Min(UiType.TableHeight(rows.Count, RowHeight), MathF.Min(maximumSize.Y, viewport.Y * 0.88f) - chrome);
             UiRect frame = UiRect.Centered(viewport, new Vector2(width, chrome + tableHeight));
-            layer.Rounded(frame, new Rgba(UiPalette.Backdrop, 0.94f), 20f);
             float x = frame.X + Padding;
             float y = frame.Y + Padding;
+            layer.Scrim(0.45f).Show(true);
+            SurvivorSigil.Frame(layers, layer, frame, y + TitleHeight + 6f);
             float innerWidth = width - (2f * Padding);
 
-            IUiText title = layer.Text(new UiRect(x + 12f, y, innerWidth * 0.6f, TitleHeight), UiType.Title, true, TextAlign.Left, UiPalette.Text);
+            IUiText title = layer.Text(new UiRect(x + 12f, y, innerWidth * 0.6f, TitleHeight), UiType.Title, true, TextAlign.Left, UiSkin.Current.Ink);
             title.Text = heading;
-            info = layer.Text(new UiRect(x + (innerWidth * 0.4f), y, innerWidth * 0.6f, TitleHeight), UiType.Heading, true, TextAlign.Right, UiPalette.Warning);
+            info = layer.Text(new UiRect(x + (innerWidth * 0.4f), y, innerWidth * 0.6f, TitleHeight), UiType.Heading, false, TextAlign.Right, SurvivorSigil.Gold);
 
             y += TitleHeight + TableGap;
             table = layer.Table(new UiRect(x, y, innerWidth, tableHeight), columns, RowHeight);

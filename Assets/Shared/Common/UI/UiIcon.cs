@@ -19,5 +19,7 @@ namespace GameHub.Common
         Pill,
         Fade,
         ArrowOutline,
+        Hexagon,
+        Door,
     }
 }

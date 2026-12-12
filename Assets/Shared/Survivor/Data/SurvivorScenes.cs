@@ -1133,6 +1133,54 @@ namespace GameHub.Survivor
             },
         };
 
+        public static SurvivorStrike Mend() => new SurvivorStrike
+        {
+            HitShape = new SurvivorCircleHitShape(90f),
+            Visual = new SurvivorPart("Mend")
+            {
+                Children =
+                {
+                    new SurvivorPart("Glow")
+                    {
+                        Scale = new Vector2(2.1f, 2.1f),
+                        Modulate = new Rgba(1f, 0.52f, 0.6f, 0.45f),
+                        Shape = new SurvivorGlowShape(true),
+                    },
+                    new SurvivorPart("Ring")
+                    {
+                        Shape = new SurvivorLineShape(new[] { new Vector2(90f, 0f), new Vector2(88.9f, 14.1f), new Vector2(85.6f, 27.8f), new Vector2(80.2f, 40.9f), new Vector2(72.8f, 52.9f), new Vector2(63.6f, 63.6f), new Vector2(52.9f, 72.8f), new Vector2(40.9f, 80.2f), new Vector2(27.8f, 85.6f), new Vector2(14.1f, 88.9f), new Vector2(0f, 90f), new Vector2(-14.1f, 88.9f), new Vector2(-27.8f, 85.6f), new Vector2(-40.9f, 80.2f), new Vector2(-52.9f, 72.8f), new Vector2(-63.6f, 63.6f), new Vector2(-72.8f, 52.9f), new Vector2(-80.2f, 40.9f), new Vector2(-85.6f, 27.8f), new Vector2(-88.9f, 14.1f), new Vector2(-90f, 0f), new Vector2(-88.9f, -14.1f), new Vector2(-85.6f, -27.8f), new Vector2(-80.2f, -40.9f), new Vector2(-72.8f, -52.9f), new Vector2(-63.6f, -63.6f), new Vector2(-52.9f, -72.8f), new Vector2(-40.9f, -80.2f), new Vector2(-27.8f, -85.6f), new Vector2(-14.1f, -88.9f), new Vector2(0f, -90f), new Vector2(14.1f, -88.9f), new Vector2(27.8f, -85.6f), new Vector2(40.9f, -80.2f), new Vector2(52.9f, -72.8f), new Vector2(63.6f, -63.6f), new Vector2(72.8f, -52.9f), new Vector2(80.2f, -40.9f), new Vector2(85.6f, -27.8f), new Vector2(88.9f, -14.1f) }, new Rgba(1f, 0.62f, 0.68f, 0.85f), 3f, true),
+                    },
+                    new SurvivorPart("Plus0")
+                    {
+                        Position = new Vector2(0.0f, -58.0f),
+                        Children =
+                        {
+                            new SurvivorPart("Bar") { Shape = new SurvivorLineShape(new[] { new Vector2(-9f, 0f), new Vector2(9f, 0f) }, new Rgba(1f, 0.78f, 0.82f), 4f, false) },
+                            new SurvivorPart("Post") { Shape = new SurvivorLineShape(new[] { new Vector2(0f, -9f), new Vector2(0f, 9f) }, new Rgba(1f, 0.78f, 0.82f), 4f, false) },
+                        },
+                    },
+                    new SurvivorPart("Plus1")
+                    {
+                        Position = new Vector2(50.2f, 29.0f),
+                        Children =
+                        {
+                            new SurvivorPart("Bar") { Shape = new SurvivorLineShape(new[] { new Vector2(-9f, 0f), new Vector2(9f, 0f) }, new Rgba(1f, 0.78f, 0.82f), 4f, false) },
+                            new SurvivorPart("Post") { Shape = new SurvivorLineShape(new[] { new Vector2(0f, -9f), new Vector2(0f, 9f) }, new Rgba(1f, 0.78f, 0.82f), 4f, false) },
+                        },
+                    },
+                    new SurvivorPart("Plus2")
+                    {
+                        Position = new Vector2(-50.2f, 29.0f),
+                        Children =
+                        {
+                            new SurvivorPart("Bar") { Shape = new SurvivorLineShape(new[] { new Vector2(-9f, 0f), new Vector2(9f, 0f) }, new Rgba(1f, 0.78f, 0.82f), 4f, false) },
+                            new SurvivorPart("Post") { Shape = new SurvivorLineShape(new[] { new Vector2(0f, -9f), new Vector2(0f, 9f) }, new Rgba(1f, 0.78f, 0.82f), 4f, false) },
+                        },
+                    },
+                },
+            },
+        };
+
         public static SurvivorStrike Silence() => new SurvivorStrike
         {
             HitShape = new SurvivorCircleHitShape(220f),

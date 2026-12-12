@@ -18,6 +18,7 @@ namespace GameHub.Survivor
         CastShadow,
         CastGrapple,
         CastShield,
+        CastMend,
         ShieldBreak,
         CastHaste,
         CastSlowTime,

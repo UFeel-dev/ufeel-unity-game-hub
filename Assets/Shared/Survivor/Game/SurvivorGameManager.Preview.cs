@@ -47,9 +47,10 @@ namespace GameHub.Survivor
             debugGodMode = true;
             await spellController.BeginRunAsync(listen: false);
             spawnDirector.SpawningEnabled = screen != "boss";
+            int spellCount = screen is "hud" or "pause" or "results" or "stats" && index > 0 ? index : PreviewSpellCount;
             foreach (SurvivorSpellDefinition spell in spellController.BaseSpellDefinitions)
             {
-                if (spellController.SpellLevel(spell.Id) == 0 && spellController.CanUnlockSpell(spell.Id) && CountUnlocked() < PreviewSpellCount)
+                if (spellController.SpellLevel(spell.Id) == 0 && spellController.CanUnlockSpell(spell.Id) && CountUnlocked() < spellCount)
                     spellController.UnlockSpell(spell.Id);
             }
 

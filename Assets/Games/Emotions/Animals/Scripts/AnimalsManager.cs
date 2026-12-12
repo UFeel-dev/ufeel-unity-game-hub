@@ -106,21 +106,26 @@ namespace GameHub.Animals
             return animals;
         }
 
+        private string MatchedText()
+        {
+            return score == 1 ? "1 animal matched" : score.ToString(CultureInfo.InvariantCulture) + " animals matched";
+        }
+
         private IEnumerator GameLoop()
         {
             for (int level = 1; level <= Animals.Length; level++)
             {
                 yield return StartLevel(level);
-                yield return PlayLevel();
+                yield return PlayLevel(level);
 
                 if (remainingAnimals.Count > 0)
                 {
-                    yield return EndGame("Game over", "Back to the hub", Theme.Danger, SoundCue.Fail);
+                    yield return EndGame("Time's up", MatchedText(), Theme.Danger, SoundCue.Fail);
                     yield break;
                 }
             }
 
-            yield return EndGame("Congratulations", "You are a master of emotions!", Theme.Accent, SoundCue.Win);
+            yield return EndGame("You win", MatchedText(), Theme.Accent, SoundCue.Win);
         }
 
         private IEnumerator StartLevel(int level)
@@ -129,7 +134,7 @@ namespace GameHub.Animals
             isLevelActive = false;
             hud.SetLevel(level);
             GameSounds.Play(SoundCue.Start);
-            hud.ShowCard("Level " + level.ToString(CultureInfo.InvariantCulture), $"{newAnimal.Type}  -  {newAnimal.EmotionLabel}", Theme.Accent);
+            hud.ShowCard("Level " + level.ToString(CultureInfo.InvariantCulture), $"Show {newAnimal.EmotionLabel.ToLowerInvariant()} to the {newAnimal.Type.ToString().ToLowerInvariant()}", Theme.Text);
             yield return MessageDelay;
             hud.HideCard();
 
@@ -140,7 +145,7 @@ namespace GameHub.Animals
             isLevelActive = true;
         }
 
-        private IEnumerator PlayLevel()
+        private IEnumerator PlayLevel(int level)
         {
             SpawnNextAnimal();
 
@@ -152,7 +157,7 @@ namespace GameHub.Animals
                 if (remainingAnimals.Count == 0 && currentAnimal == null)
                 {
                     isLevelActive = false;
-                    hud.ShowCard("Level completed", string.Empty, Theme.Accent);
+                    hud.ShowCard($"Level {level} cleared", string.Empty, Theme.Accent);
                     yield return LevelCompletedDelay;
                     hud.HideCard();
                 }

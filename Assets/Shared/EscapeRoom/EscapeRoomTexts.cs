@@ -20,8 +20,7 @@ namespace GameHub.EscapeRoom
             fillers: VoiceFillers.French,
             say: "Dites :",
             or: "ou",
-            endTitle: "Félicitations !",
-            endSubtitle: "Vous avez réussi à vous échapper !",
+            endTitle: "Évasion réussie",
             radioClue: "Faites-la taire",
             windowClue: "Les traces les plus discrètes ne se révèlent qu'à la lumière violette.",
             bookClue: "Ecran",
@@ -40,8 +39,7 @@ namespace GameHub.EscapeRoom
             fillers: VoiceFillers.English,
             say: "Say:",
             or: "or",
-            endTitle: "Congratulations!",
-            endSubtitle: "You escaped the room!",
+            endTitle: "You escaped",
             radioClue: "Silence it",
             windowClue: "The faintest traces only show under purple light.",
             bookClue: "Screen",
@@ -57,7 +55,6 @@ namespace GameHub.EscapeRoom
             string say,
             string or,
             string endTitle,
-            string endSubtitle,
             string radioClue,
             string windowClue,
             string bookClue,
@@ -67,7 +64,6 @@ namespace GameHub.EscapeRoom
             this.say = say;
             this.or = or;
             EndTitle = endTitle;
-            EndSubtitle = endSubtitle;
             RadioClue = radioClue;
             WindowClue = windowClue;
             BookClue = bookClue;
@@ -82,8 +78,6 @@ namespace GameHub.EscapeRoom
         public IReadOnlyList<string> Vocabulary { get; }
 
         public string EndTitle { get; }
-
-        public string EndSubtitle { get; }
 
         public string RadioClue { get; }
 

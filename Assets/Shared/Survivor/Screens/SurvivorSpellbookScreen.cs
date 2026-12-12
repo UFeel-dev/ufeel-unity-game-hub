@@ -11,96 +11,101 @@ namespace GameHub.Survivor
     public sealed class SurvivorSpellbookScreen : ISurvivorSpellbookScreen
     {
         private const int BackAction = 1;
-        private const float Padding = 40f;
-        private const float TitleHeight = 60f;
-        private const float TabHeight = 48f;
-        private const float TabGap = 10f;
-        private const float SectionGap = 24f;
-        private const float ListWidth = 360f;
-        private const float RowHeight = 52f;
-        private const float PreviewWidth = 560f;
-        private const float PreviewHeight = 340f;
-        private const float LockSize = 72f;
+        private const int Columns = 8;
+        private const float Width = 1560f;
+        private const float Height = 780f;
+        private const float Cell = 52f;
+        private const float CellGap = 8f;
+        private const float GridLeft = 110f;
+        private const float DetailLeft = 950f;
+        private const float DetailWidth = 550f;
+        private const float PreviewTop = 140f;
+        private const float PreviewWidth = 550f;
+        private const float PreviewHeight = 300f;
+        private const float LinkRow = 684f;
+        private const float SlotRadius = 28f;
 
+        private readonly MenuRepeat repeat = new();
         private readonly IUiLayer layer;
-        private readonly IReadOnlyList<SurvivorSpellbookPage> pages;
-        private readonly IUiButton[] tabs;
-        private readonly IUiTable list;
         private readonly ISurvivorDrawing drawing;
+        private readonly ISurvivorDrawing previewDrawing;
         private readonly IUiIcon previewLock;
+        private readonly IKeyBar keyBar;
+        private readonly UiSkin skin;
+        private readonly UiRect frame;
+        private readonly List<SurvivorSpellbookEntry> cells = new();
+        private readonly Vector2[] centers;
+        private readonly IUiNode[] hits;
         private readonly IUiText nameLabel;
+        private readonly IUiText roleLabel;
         private readonly IUiText phraseLabel;
         private readonly IUiText descriptionLabel;
-        private readonly IUiText effectsCaption;
-        private readonly IUiText effectsLabel;
-        private readonly IUiText pairCaption;
-        private readonly IUiText pairLabel;
-        private readonly IUiNode panel;
-        private readonly UiRect tilesArea;
-        private readonly IKeyBar keyBar;
-        private List<IUiNode> tiles = new();
+        private readonly IUiText linkCaption;
+        private readonly IUiText[] slotLabels = new IUiText[3];
+        private readonly (string Id, bool Known)[] slots = new (string, bool)[3];
+        private SurvivorFigures? figures;
+        private SurvivorFigures? record;
         private SurvivorSpellPreview? preview;
-        private int shown = -1;
+        private bool pointerReady;
 
         public SurvivorSpellbookScreen(ISurvivorUiBackend backend, IReadOnlyList<SurvivorSpellbookPage> pages, int page = 0)
         {
-            this.pages = pages;
+            skin = UiSkin.Current;
             layer = backend.Layer("SurvivorSpellbook", UiLayerOrder.Screen);
             Vector2 viewport = layer.Size;
-            UiRect frame = UiRect.Centered(viewport, new Vector2(MathF.Min(1640f, viewport.X * 0.94f), MathF.Min(660f, viewport.Y * 0.9f)));
-            panel = layer.Rounded(frame, new Rgba(UiPalette.Backdrop, 0.96f), 20f);
-            float width = frame.Width - (2f * Padding);
+            layer.Scrim(0.5f).Show(true);
+            frame = UiRect.Centered(viewport, new Vector2(Width, Height));
+            drawing = backend.Drawing(layer, new UiRect(Vector2.Zero, viewport));
+            foreach (SurvivorSpellbookPage group in pages)
+                cells.AddRange(group.Entries);
 
-            IUiText title = layer.Text(new UiRect(Padding + 12f, Padding, width * 0.6f, TitleHeight), UiType.Title, true, TextAlign.Left, UiPalette.Text, panel);
-            title.Text = SurvivorLocalization.Text("Spellbook", "Grimoire");
+            float x = frame.X;
+            float y = frame.Y;
+            IUiText title = Text(new UiRect(x + 60f, y + 40f, 400f, 60f), 48f, true, TextAlign.Left, skin.Ink, SurvivorLocalization.Text("Spellbook", "Grimoire"));
+            float titleWidth = title.Measure(title.Text).X;
+            int known = cells.Count(cell => cell.Known);
+            Text(new UiRect(x + 60f + titleWidth + 18f, y + 50f, 200f, 50f), 26f, false, TextAlign.Left, skin.InkDim, $"{Number(known)}/{Number(cells.Count)}");
 
-            int known = pages.Sum(entry => entry.Entries.Count(spell => spell.Known));
-            int total = pages.Sum(entry => entry.Entries.Count);
-            IUiText info = layer.Text(new UiRect(Padding + (width * 0.4f), Padding, (width * 0.6f) - 12f, TitleHeight), UiType.Heading, true, TextAlign.Right, UiPalette.Warning, panel);
-            info.Text = $"{Number(known)}/{Number(total)}";
-
-            float y = Padding + TitleHeight + 12f;
-            tabs = new IUiButton[pages.Count];
-            float tabWidth = (width - ((pages.Count - 1) * TabGap)) / pages.Count;
-            for (int i = 0; i < pages.Count; i++)
+            const float stepX = (1.7320508f * Cell) + CellGap;
+            const float stepY = (1.5f * Cell) + CellGap;
+            int rows = (cells.Count + Columns - 1) / Columns;
+            float gridHeight = ((rows - 1) * stepY) + (2f * Cell);
+            float gridTop = y + 140f + ((Height - 140f - 40f - gridHeight) / 2f) + Cell;
+            centers = new Vector2[cells.Count];
+            hits = new IUiNode[cells.Count];
+            for (int i = 0; i < cells.Count; i++)
             {
-                int pageKnown = pages[i].Entries.Count(spell => spell.Known);
-                tabs[i] = layer.Button($"{pages[i].Title}  {Number(pageKnown)}/{Number(pages[i].Entries.Count)}", UiType.Small, panel);
-                tabs[i].Rect = new UiRect(Padding + (i * (tabWidth + TabGap)), y, tabWidth, TabHeight);
+                int row = i / Columns;
+                int column = i % Columns;
+                centers[i] = new Vector2(x + GridLeft + (column * stepX) + (row % 2 == 1 ? stepX / 2f : 0f), gridTop + (row * stepY));
+                hits[i] = layer.Group(new UiRect(centers[i] - new Vector2(stepX / 2f, Cell * 0.8f), new Vector2(stepX, Cell * 1.6f)));
+                if (!cells[i].Known && !cells[i].IsEvolution)
+                    Text(new UiRect(centers[i] - new Vector2(30f, 20f), new Vector2(60f, 40f)), 28f, true, TextAlign.Center, new Rgba(UiPalette.TextFaint, 0.8f), "?");
             }
 
-            y += TabHeight + SectionGap;
-            list = layer.Table(new UiRect(Padding, y, ListWidth, frame.Height - y - Padding), new TableColumn[] { new(string.Empty) }, RowHeight, showHeader: false, parent: panel);
+            float detail = x + DetailLeft;
+            nameLabel = Text(new UiRect(detail + 104f, y + 44f, DetailWidth - 104f, 52f), 40f, true, TextAlign.Left, skin.Ink, string.Empty);
+            roleLabel = Text(new UiRect(detail + 106f, y + 96f, 200f, 30f), 21f, false, TextAlign.Left, skin.InkDim, string.Empty);
+            phraseLabel = Text(new UiRect(detail + 106f, y + 96f, 300f, 30f), 21f, true, TextAlign.Left, skin.Accent, string.Empty);
 
-            const float detailX = Padding + ListWidth + 40f;
-            float detailWidth = frame.Width - detailX - Padding;
-            IUiBox previewBox = layer.Rounded(new UiRect(detailX, y, PreviewWidth, PreviewHeight), new Rgba(UiPalette.Text, 0.04f), 16f, panel);
-            IUiNode clip = layer.Group(new UiRect(0f, 0f, PreviewWidth, PreviewHeight), true, previewBox);
-            drawing = backend.Drawing(layer, new UiRect(0f, 0f, PreviewWidth, PreviewHeight), clip);
-            previewLock = layer.Icon(new UiRect((PreviewWidth - LockSize) / 2f, (PreviewHeight - LockSize) / 2f, LockSize, LockSize), UiIcon.Lock, UiPalette.TextFaint, previewBox);
+            UiRect previewRect = new(detail, y + PreviewTop, PreviewWidth, PreviewHeight);
+            IUiNode clip = layer.Group(previewRect, true);
+            previewDrawing = backend.Drawing(layer, new UiRect(0f, 0f, PreviewWidth, PreviewHeight), clip);
+            previewLock = layer.Icon(new UiRect(previewRect.Center - new Vector2(32f, 32f), new Vector2(64f, 64f)), UiIcon.Lock, UiPalette.TextFaint);
 
-            const float textX = detailX + PreviewWidth + 32f;
-            float textWidth = MathF.Max(1f, detailWidth - PreviewWidth - 32f);
-            nameLabel = layer.Text(new UiRect(textX, y, textWidth, TitleHeight), UiType.Title, true, TextAlign.Left, UiPalette.Text, panel);
-            phraseLabel = layer.Text(new UiRect(textX, y + TitleHeight, textWidth, 36f), UiType.Body, true, TextAlign.Left, UiPalette.Accent, panel);
-            descriptionLabel = layer.Text(new UiRect(textX, y + TitleHeight + 44f, textWidth, 100f), UiType.Body, false, TextAlign.TopLeft, UiPalette.Text, panel);
+            descriptionLabel = Text(new UiRect(detail, y + 540f, DetailWidth, 80f), 22f, false, TextAlign.TopLeft, skin.InkDim, string.Empty);
             descriptionLabel.Wrap = true;
-            effectsCaption = layer.Text(new UiRect(textX, y + TitleHeight + 150f, textWidth, 24f), UiType.Tiny, true, TextAlign.Left, UiPalette.Accent, panel);
-            effectsCaption.Text = SurvivorLocalization.Text("EFFECTS", "EFFETS");
-            effectsLabel = layer.Text(new UiRect(textX, y + TitleHeight + 176f, textWidth, 36f), UiType.Body, false, TextAlign.TopLeft, UiPalette.TextDim, panel);
-            pairCaption = layer.Text(new UiRect(textX, y + TitleHeight + 220f, textWidth, 24f), UiType.Tiny, true, TextAlign.Left, SurvivorLocalization.RarityColor(SurvivorUpgradeRarity.Legendary), panel);
-            pairCaption.Text = SurvivorLocalization.Text("EVOLVED FROM", "ÉVOLUTION DE");
-            pairLabel = layer.Text(new UiRect(textX, y + TitleHeight + 246f, textWidth, 36f), UiType.Body, false, TextAlign.TopLeft, UiPalette.TextDim, panel);
-            tilesArea = new UiRect(detailX, y + PreviewHeight + SectionGap, detailWidth, SurvivorTiles.Height);
+            linkCaption = Text(new UiRect(detail, y + LinkRow - 66f, DetailWidth, 26f), UiType.Tiny, false, TextAlign.Left, skin.InkDim, SurvivorLocalization.Text("Evolution", "Évolution"));
+            for (int i = 0; i < slotLabels.Length; i++)
+                slotLabels[i] = Text(new UiRect(SlotX(i) - 95f, y + LinkRow + SlotRadius + 6f, 190f, 30f), 20f, true, TextAlign.Center, skin.Ink, string.Empty);
 
             keyBar = layer.KeyBar();
             keyBar.SetHints(new[]
             {
-                new KeyHint(SurvivorLocalization.Text("Select", "Sélectionner"), 0, KeyHint.Up, KeyHint.Down),
-                new KeyHint(SurvivorLocalization.Text("Page", "Page"), 0, KeyHint.Left, KeyHint.Right),
+                new KeyHint(SurvivorLocalization.Text("Select", "Sélectionner"), 0, KeyHint.Up, KeyHint.Down, KeyHint.Left, KeyHint.Right),
                 new KeyHint(SurvivorLocalization.Text("Back", "Retour"), BackAction, HintKey.Back),
             });
-            ShowPage(Math.Clamp(page, 0, pages.Count - 1));
+            Show(Math.Clamp(page, 0, Math.Max(0, cells.Count - 1)));
             backend.ShowCursor(true);
         }
 
@@ -110,45 +115,41 @@ namespace GameHub.Survivor
         {
             IUiPointer mouse = layer.Mouse;
             mouse.Tick();
-            list.Tick(deltaTime);
-            foreach (IUiButton tab in tabs)
-                tab.Tick(deltaTime, mouse);
-
+            bool ready = pointerReady;
+            pointerReady = true;
             if (preview != null)
             {
                 preview.Tick(deltaTime);
-                preview.Draw(drawing.Canvas, new Vector2(PreviewWidth, PreviewHeight));
+                preview.Draw(previewDrawing.Canvas, new Vector2(PreviewWidth, PreviewHeight));
             }
 
             if (!UiFocus.IsFree)
                 return null;
 
-            if (keyBar.Clicked(mouse) == BackAction)
+            if (keyBar.Clicked(mouse) == BackAction || MenuKeys.Back())
                 return 0;
 
-            for (int i = 0; i < tabs.Length; i++)
+            if (mouse.Moved && ready)
             {
-                if (tabs[i].Clicked(mouse) && i != Page)
+                for (int i = 0; i < hits.Length; i++)
                 {
-                    HubServices.Sounds.Play(SoundCue.MenuMove);
-                    ShowPage(i);
+                    if (i != Page && mouse.IsOver(hits[i]))
+                    {
+                        Move(i);
+                        break;
+                    }
                 }
             }
 
-            TableEvent result = list.HandleInput(deltaTime, mouse);
-            switch (result.Action)
-            {
-                case TableAction.Back:
-                    return 0;
-                case TableAction.Decrease:
-                case TableAction.Increase:
-                    HubServices.Sounds.Play(SoundCue.MenuMove);
-                    ShowPage((Page + (result.Action == TableAction.Increase ? 1 : pages.Count - 1)) % pages.Count);
-                    break;
-            }
-
-            if (list.Selected != shown)
-                ShowEntry(list.Selected);
+            int horizontal = (MenuKeys.Right(true) ? 1 : 0) - (MenuKeys.Left(true) ? 1 : 0);
+            int vertical = (MenuKeys.Down(true) ? Columns : 0) - (MenuKeys.Up(true) ? Columns : 0);
+            int step = repeat.Step(horizontal != 0 ? horizontal : vertical, deltaTime);
+            if (step is 1 or -1)
+                Move((Page + cells.Count + step) % cells.Count);
+            else if (step < 0 && Page + step >= 0)
+                Move(Page + step);
+            else if (step > 0)
+                Move(Math.Min(cells.Count - 1, Page + step));
 
             return null;
         }
@@ -162,54 +163,159 @@ namespace GameHub.Survivor
 
         private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
 
-        private void ShowPage(int index)
+        private static string LinkName(string name, bool known) => known ? name : "???";
+
+        private float SlotX(int index) => frame.X + DetailLeft + 70f + (index * 205f);
+
+        private IUiText Text(UiRect rect, float size, bool bold, TextAlign align, Rgba color, string text)
         {
-            Page = index;
-            for (int i = 0; i < tabs.Length; i++)
-                tabs[i].Active = i == Page;
-
-            List<TableRow> rows = new();
-            foreach (SurvivorSpellbookEntry entry in pages[Page].Entries)
-            {
-                TableCell cell = entry.Known
-                    ? TableCell.Iconed(UiIcon.Circle, entry.Name, entry.Color, true)
-                    : TableCell.Iconed(UiIcon.Lock, "???", UiPalette.TextFaint);
-                rows.Add(new TableRow(new[] { cell }, entry.Known));
-            }
-
-            list.SetRows(rows, 0);
-            shown = -1;
-            ShowEntry(0);
+            IUiText label = layer.Text(rect, size, bold, align, color);
+            label.Text = text;
+            return label;
         }
 
-        private void ShowEntry(int index)
+        private void Move(int index)
         {
-            shown = index;
-            foreach (IUiNode tile in tiles)
-                tile.Remove();
-
-            tiles = new List<IUiNode>();
-            preview?.Dispose();
-            preview = null;
-            SurvivorSpellbookEntry? entry = index >= 0 && index < pages[Page].Entries.Count ? pages[Page].Entries[index] : null;
-            bool known = entry?.Known == true;
-            previewLock.Visible = !known;
-            nameLabel.Text = known ? entry!.Name : "???";
-            phraseLabel.Text = known && entry!.Phrase.Length > 0 ? SurvivorLocalization.Text("SAY", "DITES") + $" \"{entry.Phrase.ToUpperInvariant()}\"" : string.Empty;
-            descriptionLabel.Text = known ? entry!.Description : string.Empty;
-            effectsLabel.Text = known ? entry!.Effects : string.Empty;
-            effectsCaption.Visible = known && entry!.Effects.Length > 0;
-            pairLabel.Text = known ? entry!.Pair : string.Empty;
-            pairCaption.Visible = known && entry!.Pair.Length > 0;
-
-            SurvivorMeshCanvas canvas = drawing.Canvas;
-            canvas.Begin();
-            canvas.End();
-            if (!known)
+            if (index == Page)
                 return;
 
-            tiles = SurvivorTiles.Add(layer, tilesArea, entry!.Tiles, panel);
-            preview = entry.Preview?.Invoke();
+            HubServices.Sounds.Play(SoundCue.MenuMove);
+            Show(index);
+        }
+
+        private void Show(int index)
+        {
+            Page = index;
+            preview?.Dispose();
+            preview = null;
+            figures?.Remove();
+            record?.Remove();
+            figures = null;
+            record = null;
+            SurvivorMeshCanvas previewCanvas = previewDrawing.Canvas;
+            previewCanvas.Begin();
+            previewCanvas.End();
+
+            SurvivorSpellbookEntry entry = cells[index];
+            bool known = entry.Known;
+            float detail = frame.X + DetailLeft;
+            nameLabel.Text = known ? entry.Name : "???";
+            roleLabel.Text = known ? entry.Role : string.Empty;
+            bool saysName = string.Equals(entry.Phrase, entry.Name, StringComparison.OrdinalIgnoreCase);
+            phraseLabel.Text = known && !saysName && entry.Phrase.Length > 0 ? SurvivorLocalization.Text("Say", "Dites") + $" \"{entry.Phrase}\"" : string.Empty;
+            phraseLabel.Rect = new UiRect(roleLabel.Rect.X + roleLabel.Measure(roleLabel.Text).X + 32f, phraseLabel.Rect.Y, 320f, phraseLabel.Rect.Height);
+            descriptionLabel.Text = known ? entry.Description : string.Empty;
+            previewLock.Visible = !known;
+            if (known)
+            {
+                figures = new SurvivorFigures(layer, entry.Figures, 24f, skin.Ink, skin.InkDim);
+                figures.Place(detail, frame.Y + PreviewTop + PreviewHeight + 18f);
+                record = new SurvivorFigures(layer, entry.Record, 20f, skin.InkDim, UiPalette.TextFaint);
+                record.Place(detail, frame.Y + PreviewTop + PreviewHeight + 56f);
+                preview = entry.Preview?.Invoke();
+            }
+
+            SurvivorSpellbookLink? link = known ? entry.Link : null;
+            linkCaption.Visible = link != null;
+            if (link != null)
+            {
+                (string Id, string Name, bool Known)[] recipe = entry.IsEvolution
+                    ? new[] { (link.FirstId, link.FirstName, link.FirstKnown), (link.SecondId, link.SecondName, link.SecondKnown), (entry.Id, entry.Name, true) }
+                    : new[] { (entry.Id, entry.Name, true), (link.FirstId, link.FirstName, link.FirstKnown), (link.SecondId, link.SecondName, link.SecondKnown) };
+                for (int i = 0; i < recipe.Length; i++)
+                {
+                    slots[i] = (recipe[i].Id, recipe[i].Known);
+                    slotLabels[i].Text = LinkName(recipe[i].Name, recipe[i].Known);
+                    slotLabels[i].Color = recipe[i].Known ? skin.Ink : UiPalette.TextFaint;
+                }
+            }
+            else
+            {
+                foreach (IUiText label in slotLabels)
+                    label.Text = string.Empty;
+            }
+
+            Draw();
+        }
+
+        private void Draw()
+        {
+            SurvivorMeshCanvas canvas = drawing.Canvas;
+            canvas.Begin();
+            SurvivorSigil.Panel(canvas, frame, skin);
+            SurvivorSigil.Divider(canvas, new Vector2(frame.X + 60f, frame.Y + 116f), DetailLeft - 110f, skin.Accent);
+            for (int i = 0; i < cells.Count; i++)
+            {
+                if (i != Page)
+                    DrawCell(canvas, i);
+            }
+
+            DrawCell(canvas, Page);
+
+            SurvivorSpellbookEntry entry = cells[Page];
+            float detail = frame.X + DetailLeft;
+            Vector2 medallion = new(detail + 46f, frame.Y + 82f);
+            SurvivorSigil.Medallion(canvas, medallion, 44f, entry.Known ? entry.Color : UiPalette.TextFaint, skin.Fill, false, false);
+            if (entry.Known || entry.IsEvolution)
+                SurvivorGlyphs.Draw(canvas, entry.Id, medallion, 20f, entry.Known ? entry.Color : new Rgba(UiPalette.TextFaint, 0.6f), 3.6f);
+
+            SurvivorSigil.Chamfer(canvas, new UiRect(detail, frame.Y + PreviewTop, PreviewWidth, PreviewHeight), 14f, new Rgba(UiPalette.Backdrop, 0.6f), new Rgba(skin.Accent, 0.25f), 1.5f);
+
+            if (entry.Known && entry.Link != null)
+            {
+                float row = frame.Y + LinkRow;
+                for (int i = 0; i < slots.Length; i++)
+                    LinkHex(canvas, new Vector2(SlotX(i), row), slots[i].Id, slots[i].Known, i == 2);
+
+                Rgba sign = skin.InkDim;
+                Vector2 plus = new((SlotX(0) + SlotX(1)) / 2f, row);
+                canvas.Line(plus - new Vector2(9f, 0f), plus + new Vector2(9f, 0f), sign, 2.5f, true);
+                canvas.Line(plus - new Vector2(0f, 9f), plus + new Vector2(0f, 9f), sign, 2.5f, true);
+                Vector2 equals = new((SlotX(1) + SlotX(2)) / 2f, row);
+                canvas.Line(equals + new Vector2(-9f, -4.5f), equals + new Vector2(9f, -4.5f), sign, 2.5f, true);
+                canvas.Line(equals + new Vector2(-9f, 4.5f), equals + new Vector2(9f, 4.5f), sign, 2.5f, true);
+            }
+
+            canvas.End();
+        }
+
+        private void LinkHex(SurvivorMeshCanvas canvas, Vector2 center, string id, bool known, bool evolution)
+        {
+            Rgba color = SurvivorGlyphs.Color(id);
+            Rgba edge = evolution ? SurvivorSigil.Gold : color;
+            SurvivorSigil.Hexagon(canvas, center, SlotRadius, known ? SurvivorSigil.Mix(skin.Fill, color, 0.12f) : new Rgba(UiPalette.Backdrop, 0.9f));
+            SurvivorSigil.HexagonOutline(canvas, center, SlotRadius, new Rgba(edge, known ? 0.65f : 0.35f), 1.5f);
+            SurvivorGlyphs.Draw(canvas, id, center, 13f, known ? color : new Rgba(UiPalette.TextFaint, 0.6f), 2.6f);
+        }
+
+        private void DrawCell(SurvivorMeshCanvas canvas, int index)
+        {
+            SurvivorSpellbookEntry entry = cells[index];
+            Vector2 center = centers[index];
+            if (index == Page)
+            {
+                Rgba accent = entry.Known ? entry.Color : UiPalette.TextDim;
+                SurvivorSigil.Medallion(canvas, center, Cell + 2f, accent, skin.Fill, true, false);
+                if (entry.Known || entry.IsEvolution)
+                    SurvivorGlyphs.Draw(canvas, entry.Id, center, 20f, entry.Known ? entry.Color : new Rgba(UiPalette.TextFaint, 0.6f), 3.4f);
+                return;
+            }
+
+            if (!entry.Known && !entry.IsEvolution)
+            {
+                SurvivorSigil.Hexagon(canvas, center, Cell, new Rgba(UiPalette.Backdrop, 0.85f));
+                SurvivorSigil.HexagonOutline(canvas, center, Cell, new Rgba(UiPalette.TextFaint, 0.35f), 1.5f);
+                return;
+            }
+
+            bool locked = !entry.Known;
+            float shade = entry.IsEvolution ? 0.55f : 0.35f;
+            SurvivorSigil.Hexagon(canvas, center, Cell, SurvivorSigil.Mix(skin.Fill, entry.Color, locked ? 0.03f : 0.1f, 0.95f));
+            SurvivorSigil.HexagonOutline(canvas, center, Cell, new Rgba(entry.IsEvolution ? SurvivorSigil.Gold : entry.Color, locked ? 0.25f : shade), 1.5f);
+            if (entry.IsEvolution)
+                SurvivorSigil.HexagonOutline(canvas, center, Cell - 6f, new Rgba(SurvivorSigil.Gold, locked ? 0.12f : 0.25f), 1f);
+
+            SurvivorGlyphs.Draw(canvas, entry.Id, center, 20f, locked ? new Rgba(UiPalette.TextFaint, 0.45f) : new Rgba(entry.Color, 0.9f), 3f);
         }
     }
 }

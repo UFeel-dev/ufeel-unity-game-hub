@@ -68,33 +68,67 @@ namespace GameHub.Survivor
         private SurvivorSpellbookEntry SpellEntry(SurvivorSpellDefinition spell, SpeechLanguage language, bool revealAll)
         {
             string name = spell.DisplayNameFor(language);
-            if (!revealAll && !SurvivorMetaProgress.HasCast(spell.Id))
-                return new SurvivorSpellbookEntry(name, false, spell.IconColor, string.Empty, string.Empty, string.Empty, string.Empty, Array.Empty<(string, string, Rgba)>(), null);
-
             bool evolution = spellController.IsEvolution(spell.Id);
+            if (!revealAll && !SurvivorMetaProgress.HasCast(spell.Id))
+                return new SurvivorSpellbookEntry(spell.Id, name, RoleTitle(spell.Role), false, evolution, spell.IconColor, string.Empty, string.Empty, Array.Empty<(string, string)>(), Array.Empty<(string, string)>(), null, null);
+
             SurvivorSpellFacts facts = SurvivorSpellFacts.Of(spell);
-            List<(string Caption, string Value, Rgba Tint)> tiles = new()
-            {
-                (SurvivorLocalization.Text("Damage", "Dégâts"), facts.Damage > 0f ? Whole(facts.Damage) : "-", UiPalette.Danger),
-                (SurvivorLocalization.Text("Cooldown", "Recharge"), $"{spell.CooldownSeconds.ToString("0.#", CultureInfo.InvariantCulture)}s", UiPalette.Accent),
-                (SurvivorLocalization.Text("Range", "Portée"), facts.Range > 0f ? Whole(facts.Range) : "-", UiPalette.Text),
-                (SurvivorLocalization.Text("Casts", "Lancers"), Whole(SurvivorMetaProgress.CastsOf(spell.Id)), UiPalette.Text),
-                (SurvivorLocalization.Text("Kills", "Éliminations"), Whole(SurvivorMetaProgress.SpellKillsOf(spell.Id)), UiPalette.Warning),
-            };
-            string pair = string.Empty;
-            if (evolution && spellController.Evolutions.FirstOrDefault(candidate => candidate.Evolved?.Id == spell.Id) is SurvivorEvolutionDefinition definition)
-                pair = $"{definition.FirstSpell!.DisplayNameFor(language)} + {definition.SecondSpell!.DisplayNameFor(language)}";
+            List<(string Value, string Unit)> figures = new();
+            if (facts.Damage > 0f)
+                figures.Add((Whole(facts.Damage), SurvivorLocalization.Text("damage", "dégâts")));
+
+            if (facts.Healing > 0)
+                figures.Add(($"+{facts.Healing.ToString(CultureInfo.InvariantCulture)}", SurvivorLocalization.Text("health", "vie")));
+
+            figures.Add(($"{spell.CooldownSeconds.ToString("0.#", CultureInfo.InvariantCulture)}s", SurvivorLocalization.Text("cooldown", "recharge")));
+            if (facts.Range > 0f)
+                figures.Add((Whole(facts.Range), SurvivorLocalization.Text("range", "portée")));
+
+            foreach (object effect in facts.Effects)
+                figures.Add((SurvivorSpellFacts.EffectName(effect), string.Empty));
 
             return new SurvivorSpellbookEntry(
+                spell.Id,
                 name,
+                RoleTitle(spell.Role),
                 true,
+                evolution,
                 spell.IconColor,
                 Phrase(spellController.SpokenPhrases(spell.Id)),
                 spell.DescriptionFor(language),
-                string.Join(", ", facts.Effects.Select(SurvivorSpellFacts.EffectName)),
-                pair,
-                tiles,
+                figures,
+                new[]
+                {
+                    (Whole(SurvivorMetaProgress.CastsOf(spell.Id)), SurvivorLocalization.Text("casts", "lancers")),
+                    (Whole(SurvivorMetaProgress.SpellKillsOf(spell.Id)), SurvivorLocalization.Text("kills", "éliminations")),
+                },
+                Link(spell, evolution, language, revealAll),
                 () => new SurvivorSpellPreview(spell, ui));
+        }
+
+        private SurvivorSpellbookLink? Link(SurvivorSpellDefinition spell, bool evolution, SpeechLanguage language, bool revealAll)
+        {
+            foreach (SurvivorEvolutionDefinition definition in spellController.Evolutions)
+            {
+                if (definition.FirstSpell == null || definition.SecondSpell == null || definition.Evolved == null)
+                    continue;
+
+                if (evolution && definition.Evolved.Id == spell.Id)
+                    return new SurvivorSpellbookLink(definition.FirstSpell.Id, definition.FirstSpell.DisplayNameFor(language), Known(definition.FirstSpell), definition.SecondSpell.Id, definition.SecondSpell.DisplayNameFor(language), Known(definition.SecondSpell));
+
+                SurvivorSpellDefinition? partner = null;
+                if (definition.FirstSpell.Id == spell.Id)
+                    partner = definition.SecondSpell;
+                else if (definition.SecondSpell.Id == spell.Id)
+                    partner = definition.FirstSpell;
+
+                if (partner != null)
+                    return new SurvivorSpellbookLink(partner.Id, partner.DisplayNameFor(language), Known(partner), definition.Evolved.Id, definition.Evolved.DisplayNameFor(language), Known(definition.Evolved));
+            }
+
+            return null;
+
+            bool Known(SurvivorSpellDefinition candidate) => revealAll || SurvivorMetaProgress.HasCast(candidate.Id);
         }
     }
 }

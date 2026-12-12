@@ -9,7 +9,6 @@ namespace GameHub.Survivor
     {
         private const int ConfirmAction = 1;
         private const int BackAction = 2;
-        private const float PanelOpacity = 0.86f;
         private const float Padding = 36f;
         private const float TextInset = 22f;
         private const float TitleHeight = 56f;
@@ -23,7 +22,7 @@ namespace GameHub.Survivor
         private readonly IKeyBar keyBar;
         private readonly int backSelection;
 
-        public SurvivorMenuScreen(IUiLayers layers, string heading, IReadOnlyList<MenuEntry> entries, int backSelection, string details = "", int selected = 0)
+        public SurvivorMenuScreen(ISurvivorUiBackend layers, string heading, IReadOnlyList<MenuEntry> entries, int backSelection, string details = "", int selected = 0)
         {
             if (entries.Count == 0 || (uint)backSelection >= (uint)entries.Count)
                 throw new ArgumentOutOfRangeException(nameof(backSelection));
@@ -33,8 +32,9 @@ namespace GameHub.Survivor
             Vector2 viewport = layer.Size;
             float width = MathF.Min(720f, viewport.X * 0.9f);
             float innerWidth = width - (2f * Padding);
-            IUiBox panel = layer.Rounded(default, new Rgba(UiPalette.Backdrop, PanelOpacity), 20f);
-            IUiText title = layer.Text(default, UiType.Title, true, TextAlign.Left, UiPalette.Text);
+            layer.Scrim(0.45f).Show(true);
+            ISurvivorDrawing chrome = layers.Drawing(layer, new UiRect(Vector2.Zero, viewport));
+            IUiText title = layer.Text(default, UiType.Title, true, TextAlign.Left, UiSkin.Current.Ink);
             title.Text = heading;
 
             IUiText? detailsText = null;
@@ -50,7 +50,11 @@ namespace GameHub.Survivor
             float fixedHeight = (2f * Padding) + TitleHeight + detailsHeight + ListGap;
             float rowHeight = Math.Clamp(((viewport.Y * 0.9f) - fixedHeight) / entries.Count, MinimumRowHeight, RowHeight);
             UiRect frame = UiRect.Centered(viewport, new Vector2(width, fixedHeight + (entries.Count * rowHeight)));
-            panel.Rect = frame;
+            SurvivorMeshCanvas canvas = chrome.Canvas;
+            canvas.Begin();
+            SurvivorSigil.Panel(canvas, frame, UiSkin.Current);
+            SurvivorSigil.Divider(canvas, new Vector2(frame.X + Padding, frame.Y + Padding + TitleHeight + 2f), width - (2f * Padding), UiSkin.Current.Accent);
+            canvas.End();
 
             float x = frame.X + Padding;
             float y = frame.Y + Padding;

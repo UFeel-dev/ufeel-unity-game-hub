@@ -232,6 +232,20 @@ namespace GameHub.Survivor
             },
             new SurvivorCue
             {
+                Id = "CastMend",
+                Variants = new string[] { "CastMend" },
+                VolumeDb = -10f,
+                PitchMin = 0.97f,
+                PitchMax = 1.03f,
+                MaxVoices = 2,
+                MinInterval = 0f,
+                Priority = 2,
+                Bus = SurvivorCueBus.World,
+                Positional = false,
+                FollowTimeScale = true,
+            },
+            new SurvivorCue
+            {
                 Id = "ShieldBreak",
                 Variants = new string[] { "ShieldBreak" },
                 VolumeDb = -10f,

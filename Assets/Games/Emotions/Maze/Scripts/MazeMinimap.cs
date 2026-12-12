@@ -17,7 +17,7 @@ namespace GameHub.Maze
         private const float MarkerRatio = 0.7f;
         private const float ConeRatio = 2.4f;
         private const float BackgroundOpacity = 0.6f;
-        private const float BackgroundRadius = 16f;
+        private const float BackgroundRadius = 8f;
         private const float CellRadius = 6f;
         private const float RouteOpacity = 0.45f;
         private const float LegendGap = 10f;

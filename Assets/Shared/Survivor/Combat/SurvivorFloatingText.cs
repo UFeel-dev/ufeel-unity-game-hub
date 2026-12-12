@@ -14,6 +14,7 @@ namespace GameHub.Survivor
         private const int BigDamageFontSize = 26;
         private const int CriticalFontSize = 34;
         private const int ShoutFontSize = 30;
+        private const int HealthFontSize = 30;
         private const int OutlineSize = 5;
         private const int BigHit = 5;
         private const float PopDuration = 0.12f;
@@ -22,6 +23,7 @@ namespace GameHub.Survivor
         private const float DamageLifetime = 0.6f;
         private const float DamageRise = 70f;
         private const float ShoutLifetime = 0.9f;
+        private const float HealthRise = 36f;
         private const float ShoutRise = 40f;
         private const float ShoutStackWindow = 0.4f;
         private const float ShoutStackSpacing = 34f;
@@ -31,6 +33,9 @@ namespace GameHub.Survivor
         private static readonly Rgba BigDamageColor = new(1f, 0.82f, 0.25f);
         private static readonly Rgba CriticalColor = new(1f, 0.45f, 0.15f);
         private static readonly Rgba OutlineColor = new(0f, 0f, 0f, 0.85f);
+        private static readonly Rgba HealColor = new(0.5f, 1f, 0.6f);
+        private static readonly Rgba LossColor = new(1f, 0.4f, 0.4f);
+        private static readonly Vector2 HealthOffset = new(56f, -14f);
         private static readonly Vector2 DamageOffset = new(0f, -24f);
         private static readonly Vector2 ShoutOffset = new(0f, -56f);
         private static readonly string[] Numbers = CreateNumbers();
@@ -54,6 +59,23 @@ namespace GameHub.Survivor
         public void Shout(Vector2 position, string label, Rgba tint)
         {
             AddShout(position + ShoutOffset, label, tint);
+        }
+
+        public void Health(Vector2 position, int change)
+        {
+            ref Entry slot = ref damage[OldestSlot(damage, keepCritical: true)];
+            slot = new Entry
+            {
+                Active = true,
+                Critical = true,
+                Position = position + HealthOffset,
+                Lifetime = ShoutLifetime,
+                Rise = HealthRise,
+                FontSize = HealthFontSize,
+                Color = change > 0 ? HealColor : LossColor,
+                PopScale = 1.6f,
+                Text = (change > 0 ? "+" : "-") + NumberText(Math.Abs(change), false),
+            };
         }
 
         public void Clear()

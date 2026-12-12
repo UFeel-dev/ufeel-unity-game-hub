@@ -7,10 +7,12 @@ namespace GameHub.Common
         public const float DefaultPadding = 12f;
 
         private const float AnimationSpeed = 18f;
-        private const float Radius = 7f;
+        private const float Radius = 3f;
+        private const float UnderlineHeight = 2f;
 
         private readonly IUiBox background;
         private readonly IUiText label;
+        private readonly IUiBox underline;
         private float hover;
 
         public UiButton(IUiLayer layer, string text, float fontSize = UiType.Tiny, IUiNode? parent = null)
@@ -18,6 +20,7 @@ namespace GameHub.Common
             background = layer.Rounded(default, UiPalette.Text.WithAlpha(0.08f), Radius, parent);
             label = layer.Text(default, fontSize, true, TextAlign.Center, UiPalette.TextDim, background);
             label.Text = text;
+            underline = layer.Solid(default, Rgba.Transparent, background);
             Paint();
         }
 
@@ -25,7 +28,9 @@ namespace GameHub.Common
 
         public bool Active { get; set; }
 
-        public Rgba Accent { get; set; } = UiPalette.Accent;
+        public bool Tab { get; set; }
+
+        public Rgba Accent { get; set; } = UiSkin.Current.Accent;
 
         public UiRect Rect
         {
@@ -34,6 +39,7 @@ namespace GameHub.Common
             {
                 background.Rect = value;
                 label.Rect = new UiRect(0f, 0f, value.Width, value.Height);
+                underline.Rect = new UiRect(0f, value.Height - UnderlineHeight, value.Width, UnderlineHeight);
             }
         }
 
@@ -78,10 +84,21 @@ namespace GameHub.Common
 
         private void Paint()
         {
+            underline.Color = Rgba.Transparent;
+            if (Tab)
+                underline.Color = Active ? Accent : UiPalette.Line;
+
             if (!Enabled)
             {
-                background.Color = UiPalette.Text.WithAlpha(0.04f);
+                background.Color = Tab ? Rgba.Transparent : UiPalette.Text.WithAlpha(0.04f);
                 label.Color = UiPalette.TextFaint;
+                return;
+            }
+
+            if (Tab)
+            {
+                background.Color = UiPalette.Text.WithAlpha(0.05f * hover);
+                label.Color = Active ? UiPalette.Text : UiPalette.TextDim.Lerp(UiPalette.Text, hover);
                 return;
             }
 

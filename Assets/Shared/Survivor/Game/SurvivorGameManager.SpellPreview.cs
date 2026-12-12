@@ -63,6 +63,7 @@ namespace GameHub.Survivor
             ClearRunEntities();
             World.Random.Reseed(SpellPreviewSeed);
             player.ResetForRun(scene.Caster);
+            playerHealth.Reset();
             player.ScriptedAim = null;
             player.ScriptedPoints.Clear();
             spellController.ResetCooldowns();

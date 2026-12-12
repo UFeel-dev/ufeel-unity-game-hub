@@ -103,7 +103,7 @@ namespace GameHub.Survivor
             return true;
         }
 
-        public string ChoosePrompt => $"\"{CultureInfo.InvariantCulture.TextInfo.ToTitleCase(chooseCommand)}\"";
+        public string ChoosePrompt => $"\"{chooseCommand}\"";
 
         public event Action<SurvivorSpellDefinition>? SpellChanged;
 

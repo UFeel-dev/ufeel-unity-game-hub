@@ -9,8 +9,8 @@ namespace GameHub.Survivor
         {
             Id = "arcane_nova",
             DisplayName = "Arcane Nova",
-            Description = "A burst of arcane power that blasts enemies away.",
-            FrenchDescription = "Une explosion arcanique qui projette les ennemis au loin.",
+            Description = "Blasts nearby enemies away.",
+            FrenchDescription = "Projette les ennemis proches au loin.",
             FrenchDisplayName = "Nova",
             StartsUnlocked = true,
             EnglishCommandPhrases = new string[] { "arcane nova", "nova" },
@@ -60,8 +60,8 @@ namespace GameHub.Survivor
         {
             Id = "blizzard",
             DisplayName = "Blizzard",
-            Description = "A storm that chills every enemy inside it.",
-            FrenchDescription = "Une tempête qui glace tous les ennemis à l'intérieur.",
+            Description = "Calls a storm that chills every enemy inside it.",
+            FrenchDescription = "Invoque une tempête qui glace tous les ennemis à l'intérieur.",
             FrenchDisplayName = "Blizzard",
             StartsUnlocked = false,
             EnglishCommandPhrases = new string[] { "blizzard" },
@@ -86,8 +86,8 @@ namespace GameHub.Survivor
         {
             Id = "cleaver",
             DisplayName = "Cleaver",
-            Description = "A slow, heavy chop that corrodes armor.",
-            FrenchDescription = "Un coup lourd et lent qui ronge l'armure.",
+            Description = "Chops slow and hard, eating through armor.",
+            FrenchDescription = "Frappe lourdement et lentement, et ronge l'armure.",
             FrenchDisplayName = "Hachoir",
             StartsUnlocked = false,
             EnglishCommandPhrases = new string[] { "cleaver" },
@@ -142,8 +142,8 @@ namespace GameHub.Survivor
         {
             Id = "dash",
             DisplayName = "Dash",
-            Description = "Dash forward, untouchable during the move.",
-            FrenchDescription = "Fonce en avant, intouchable pendant le mouvement.",
+            Description = "Dashes forward. Nothing can hit you on the way.",
+            FrenchDescription = "Fonce en avant. Rien ne vous touche pendant la ruée.",
             FrenchDisplayName = "Ruée",
             StartsUnlocked = false,
             EnglishCommandPhrases = new string[] { "dash" },
@@ -277,8 +277,8 @@ namespace GameHub.Survivor
         {
             Id = "meteor_shower",
             DisplayName = "Meteor Shower",
-            Description = "Meteors rain down around you and set enemies on fire.",
-            FrenchDescription = "Une pluie de météores autour de vous qui enflamme les ennemis.",
+            Description = "Rains meteors around you that set enemies on fire.",
+            FrenchDescription = "Fait pleuvoir autour de vous des météores qui enflamment les ennemis.",
             FrenchDisplayName = "Pluie de météores",
             StartsUnlocked = false,
             EnglishCommandPhrases = new string[] { "meteor shower" },
@@ -313,8 +313,8 @@ namespace GameHub.Survivor
         {
             Id = "armageddon",
             DisplayName = "Armageddon",
-            Description = "Two meteor showers and a volley of fireballs.",
-            FrenchDescription = "Deux pluies de météores et une salve de boules de feu.",
+            Description = "Drops two meteor showers and a volley of fireballs.",
+            FrenchDescription = "Lâche deux pluies de météores et une salve de boules de feu.",
             FrenchDisplayName = "Armageddon",
             StartsUnlocked = false,
             Effect = new SurvivorCompositeSpellEffect
@@ -356,8 +356,8 @@ namespace GameHub.Survivor
         {
             Id = "whirlwind",
             DisplayName = "Whirlwind",
-            Description = "A spinning wind around you that pushes enemies back.",
-            FrenchDescription = "Un tourbillon autour de vous qui repousse les ennemis.",
+            Description = "Spins a wind around you that pushes enemies back.",
+            FrenchDescription = "Fait tourner autour de vous un vent qui repousse les ennemis.",
             FrenchDisplayName = "Tourbillon",
             StartsUnlocked = false,
             EnglishCommandPhrases = new string[] { "whirlwind" },
@@ -381,8 +381,8 @@ namespace GameHub.Survivor
         {
             Id = "blade_cyclone",
             DisplayName = "Blade Cyclone",
-            Description = "Six blades orbit you inside a whirlwind.",
-            FrenchDescription = "Six lames tournent autour de vous dans un tourbillon.",
+            Description = "Spins six blades around you inside a whirlwind.",
+            FrenchDescription = "Fait tourner six lames autour de vous dans un tourbillon.",
             FrenchDisplayName = "Cyclone de lames",
             StartsUnlocked = false,
             Effect = new SurvivorCompositeSpellEffect
@@ -419,8 +419,8 @@ namespace GameHub.Survivor
         {
             Id = "thrust",
             DisplayName = "Thrust",
-            Description = "A quick stab whose lightning jumps to nearby enemies.",
-            FrenchDescription = "Un coup d'estoc rapide dont l'éclair rebondit sur les ennemis proches.",
+            Description = "Stabs fast. The lightning jumps to nearby enemies.",
+            FrenchDescription = "Frappe d'estoc. L'éclair rebondit sur les ennemis proches.",
             FrenchDisplayName = "Transpercer",
             StartsUnlocked = false,
             EnglishCommandPhrases = new string[] { "thrust" },
@@ -444,7 +444,7 @@ namespace GameHub.Survivor
         {
             Id = "comet_lance",
             DisplayName = "Comet Lance",
-            Description = "Dash, then strike five times with lightning.",
+            Description = "Dashes, then strikes five times with lightning.",
             FrenchDescription = "Fonce, puis frappe cinq fois avec la foudre.",
             FrenchDisplayName = "Lance comète",
             StartsUnlocked = false,
@@ -472,7 +472,7 @@ namespace GameHub.Survivor
         {
             Id = "leap",
             DisplayName = "Leap",
-            Description = "Jump forward and slam the ground where you land.",
+            Description = "Jumps forward and slams the ground where you land.",
             FrenchDescription = "Bondit en avant et frappe le sol à l'atterrissage.",
             FrenchDisplayName = "Bondir",
             StartsUnlocked = false,
@@ -503,8 +503,8 @@ namespace GameHub.Survivor
         {
             Id = "shockwave",
             DisplayName = "Shockwave",
-            Description = "A ring of force that stuns and pushes enemies.",
-            FrenchDescription = "Une onde qui étourdit et repousse les ennemis.",
+            Description = "Sends out a ring that stuns and pushes enemies.",
+            FrenchDescription = "Envoie une onde qui étourdit et repousse les ennemis.",
             FrenchDisplayName = "Onde de choc",
             StartsUnlocked = false,
             EnglishCommandPhrases = new string[] { "shockwave" },
@@ -533,8 +533,8 @@ namespace GameHub.Survivor
         {
             Id = "earthshatter",
             DisplayName = "Earthshatter",
-            Description = "A leap followed by three shockwaves.",
-            FrenchDescription = "Un bond suivi de trois ondes de choc.",
+            Description = "Leaps, then sends out three shockwaves.",
+            FrenchDescription = "Bondit, puis envoie trois ondes de choc.",
             FrenchDisplayName = "Brise-terre",
             StartsUnlocked = false,
             Effect = new SurvivorCompositeSpellEffect
@@ -566,7 +566,7 @@ namespace GameHub.Survivor
         {
             Id = "shadow_step",
             DisplayName = "Shadow Step",
-            Description = "Dash and leave a shadow trail that marks enemies.",
+            Description = "Dashes and leaves a shadow trail that marks enemies.",
             FrenchDescription = "Fonce en laissant une traînée d'ombre qui marque les ennemis.",
             FrenchDisplayName = "Pas de l'ombre",
             StartsUnlocked = false,
@@ -598,8 +598,8 @@ namespace GameHub.Survivor
         {
             Id = "phantom_legion",
             DisplayName = "Phantom Legion",
-            Description = "A shadow step that leaves three exploding decoys.",
-            FrenchDescription = "Un pas de l'ombre qui laisse trois leurres explosifs.",
+            Description = "Steps through the shadows and leaves three exploding decoys.",
+            FrenchDescription = "Passe par l'ombre et laisse trois leurres explosifs.",
             FrenchDisplayName = "Légion fantôme",
             StartsUnlocked = false,
             Effect = new SurvivorCompositeSpellEffect
@@ -630,8 +630,8 @@ namespace GameHub.Survivor
         {
             Id = "toxic_cloud",
             DisplayName = "Toxic Cloud",
-            Description = "A drifting cloud that poisons enemies.",
-            FrenchDescription = "Un nuage dérivant qui empoisonne les ennemis.",
+            Description = "Releases a drifting cloud that poisons enemies.",
+            FrenchDescription = "Libère un nuage dérivant qui empoisonne les ennemis.",
             FrenchDisplayName = "Nuage toxique",
             StartsUnlocked = false,
             EnglishCommandPhrases = new string[] { "toxic cloud" },
@@ -657,8 +657,8 @@ namespace GameHub.Survivor
         {
             Id = "plague_vortex",
             DisplayName = "Plague Vortex",
-            Description = "A black hole wrapped in a poison cloud.",
-            FrenchDescription = "Un trou noir enveloppé d'un nuage toxique.",
+            Description = "Opens a black hole wrapped in a poison cloud.",
+            FrenchDescription = "Ouvre un trou noir enveloppé d'un nuage toxique.",
             FrenchDisplayName = "Vortex de peste",
             StartsUnlocked = false,
             Effect = new SurvivorCompositeSpellEffect
@@ -689,7 +689,7 @@ namespace GameHub.Survivor
         {
             Id = "grapple",
             DisplayName = "Grapple",
-            Description = "Hook an enemy and pull yourself to it.",
+            Description = "Hooks an enemy and pulls you to it.",
             FrenchDescription = "Accroche un ennemi et vous tire jusqu'à lui.",
             FrenchDisplayName = "Grappin",
             StartsUnlocked = false,
@@ -747,7 +747,7 @@ namespace GameHub.Survivor
         {
             Id = "reapers_harvest",
             DisplayName = "Reaper's Harvest",
-            Description = "Grapple to an enemy, then reap four times around you.",
+            Description = "Grapples to an enemy, then reaps four times around you.",
             FrenchDescription = "S'accroche à un ennemi, puis fauche quatre fois autour de vous.",
             FrenchDisplayName = "Moisson de la faucheuse",
             StartsUnlocked = false,
@@ -780,8 +780,8 @@ namespace GameHub.Survivor
         {
             Id = "haste",
             DisplayName = "Haste",
-            Description = "Move faster and recharge spells faster for 5 seconds.",
-            FrenchDescription = "Plus rapide, et les sorts se rechargent plus vite pendant 5 secondes.",
+            Description = "Speeds up your moves and recharges for 5 seconds.",
+            FrenchDescription = "Accélère vos déplacements et vos recharges pendant 5 secondes.",
             FrenchDisplayName = "Hâte",
             StartsUnlocked = false,
             EnglishCommandPhrases = new string[] { "haste" },
@@ -810,6 +810,34 @@ namespace GameHub.Survivor
             Role = SurvivorSpellRole.Defense,
             IconColor = new Rgba(0.45f, 0.8f, 1f),
             CastCue = "CastShield",
+        };
+
+        public static readonly SurvivorSpellDefinition Mend = new SurvivorSpellDefinition
+        {
+            Id = "mend",
+            DisplayName = "Mend",
+            Description = "Restores 1 health.",
+            FrenchDescription = "Rend 1 point de vie.",
+            FrenchDisplayName = "Soin",
+            StartsUnlocked = false,
+            EnglishCommandPhrases = new string[] { "mend", "heal" },
+            FrenchCommandPhrases = new string[] { "soin" },
+            GermanCommandPhrases = new string[] { "heilung" },
+            Effect = new SurvivorMendSpellEffect
+            {
+                Health = 1,
+                Pulse = new SurvivorStrikeSpellEffect
+                {
+                    Strike = SurvivorScenes.Mend,
+                    FollowCaster = true,
+                    ActiveDuration = 0.45f,
+                    StartScale = 0.3f,
+                },
+            },
+            CooldownSeconds = 40f,
+            Role = SurvivorSpellRole.Defense,
+            IconColor = new Rgba(1f, 0.52f, 0.6f),
+            CastCue = "CastMend",
         };
 
         public static readonly SurvivorSpellDefinition Silence = new SurvivorSpellDefinition
@@ -858,7 +886,7 @@ namespace GameHub.Survivor
         {
             Id = "teleport",
             DisplayName = "Teleport",
-            Description = "Blink next to your target and blast enemies away.",
+            Description = "Blinks next to your target and blasts enemies away.",
             FrenchDescription = "Se téléporte près de la cible et repousse les ennemis.",
             FrenchDisplayName = "Téléportation",
             StartsUnlocked = false,
@@ -904,6 +932,7 @@ namespace GameHub.Survivor
             SurvivorSpells.Silence,
             SurvivorSpells.Confusion,
             SurvivorSpells.Shield,
+            SurvivorSpells.Mend,
             SurvivorSpells.Haste,
             SurvivorSpells.Decoy,
             SurvivorSpells.SlowTime,

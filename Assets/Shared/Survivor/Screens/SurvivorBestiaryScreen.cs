@@ -34,7 +34,7 @@ namespace GameHub.Survivor
         private readonly IUiNode panel;
         private readonly UiRect tilesArea;
         private readonly IKeyBar keyBar;
-        private List<IUiNode> tiles = new();
+        private SurvivorFigures? figures;
         private int shown = -1;
 
         public SurvivorBestiaryScreen(ISurvivorUiBackend backend, IReadOnlyList<SurvivorBestiaryPage> pages, int page = 0)
@@ -43,25 +43,31 @@ namespace GameHub.Survivor
             layer = backend.Layer("SurvivorBestiary", UiLayerOrder.Screen);
             Vector2 viewport = layer.Size;
             UiRect frame = UiRect.Centered(viewport, new Vector2(MathF.Min(1640f, viewport.X * 0.94f), MathF.Min(650f, viewport.Y * 0.88f)));
-            panel = layer.Rounded(frame, new Rgba(UiPalette.Backdrop, 0.96f), 20f);
+            UiSkin skin = UiSkin.Current;
+            layer.Scrim(0.45f).Show(true);
+            ISurvivorDrawing chrome = backend.Drawing(layer, new UiRect(Vector2.Zero, viewport));
+            panel = layer.Group(frame);
             float width = frame.Width - (2f * Padding);
 
-            IUiText title = layer.Text(new UiRect(Padding + 12f, Padding, width * 0.6f, TitleHeight), UiType.Title, true, TextAlign.Left, UiPalette.Text, panel);
+            IUiText title = layer.Text(new UiRect(Padding + 12f, Padding, width * 0.6f, TitleHeight), UiType.Title, true, TextAlign.Left, skin.Ink, panel);
             title.Text = SurvivorLocalization.Text("Bestiary", "Bestiaire");
 
             int known = pages.Sum(entry => entry.Entries.Count(enemy => enemy.Known));
             int total = pages.Sum(entry => entry.Entries.Count);
-            IUiText info = layer.Text(new UiRect(Padding + (width * 0.4f), Padding, (width * 0.6f) - 12f, TitleHeight), UiType.Heading, true, TextAlign.Right, UiPalette.Warning, panel);
+            IUiText info = layer.Text(new UiRect(Padding + (width * 0.4f), Padding, (width * 0.6f) - 12f, TitleHeight), UiType.Heading, false, TextAlign.Right, UiPalette.TextDim, panel);
             info.Text = $"{Number(known)}/{Number(total)}";
 
-            float y = Padding + TitleHeight + 12f;
+            float y = Padding + TitleHeight + 20f;
             tabs = new IUiButton[pages.Count];
-            float tabWidth = (width - ((pages.Count - 1) * TabGap)) / pages.Count;
+            float tabX = Padding;
             for (int i = 0; i < pages.Count; i++)
             {
                 int pageKnown = pages[i].Entries.Count(enemy => enemy.Known);
-                tabs[i] = layer.Button($"{pages[i].Title}  {Number(pageKnown)}/{Number(pages[i].Entries.Count)}", UiType.Small, panel);
-                tabs[i].Rect = new UiRect(Padding + (i * (tabWidth + TabGap)), y, tabWidth, TabHeight);
+                tabs[i] = layer.Button(pageKnown < pages[i].Entries.Count ? $"{pages[i].Title}  {Number(pageKnown)}/{Number(pages[i].Entries.Count)}" : pages[i].Title, UiType.Body, panel);
+                tabs[i].Tab = true;
+                float tabWidth = tabs[i].PreferredWidth(18f);
+                tabs[i].Rect = new UiRect(tabX, y, tabWidth, TabHeight);
+                tabX += tabWidth + TabGap;
             }
 
             y += TabHeight + SectionGap;
@@ -70,7 +76,13 @@ namespace GameHub.Survivor
 
             const float detailX = Padding + ListWidth + 40f;
             float detailWidth = frame.Width - detailX - Padding;
-            IUiBox previewBox = layer.Rounded(new UiRect(detailX, y, PreviewSize, PreviewSize), new Rgba(UiPalette.Text, 0.04f), 16f, panel);
+            SurvivorMeshCanvas chromeCanvas = chrome.Canvas;
+            chromeCanvas.Begin();
+            SurvivorSigil.Panel(chromeCanvas, frame, skin);
+            SurvivorSigil.Divider(chromeCanvas, new Vector2(frame.X + Padding, frame.Y + Padding + TitleHeight + 4f), width, skin.Accent);
+            SurvivorSigil.Chamfer(chromeCanvas, new UiRect(frame.X + detailX, frame.Y + y, PreviewSize, PreviewSize), 14f, new Rgba(UiPalette.Backdrop, 0.6f), new Rgba(skin.Accent, 0.25f), 1.5f);
+            chromeCanvas.End();
+            IUiNode previewBox = layer.Group(new UiRect(detailX, y, PreviewSize, PreviewSize), false, panel);
             IUiNode clip = layer.Group(new UiRect(0f, 0f, PreviewSize, PreviewSize), true, previewBox);
             preview = backend.Drawing(layer, new UiRect(0f, 0f, PreviewSize, PreviewSize), clip);
             previewLock = layer.Icon(new UiRect((PreviewSize - LockSize) / 2f, (PreviewSize - LockSize) / 2f, LockSize, LockSize), UiIcon.Lock, UiPalette.TextFaint, previewBox);
@@ -80,9 +92,9 @@ namespace GameHub.Survivor
             nameLabel = layer.Text(new UiRect(textX, y, textWidth, TitleHeight), UiType.Title, true, TextAlign.Left, UiPalette.Text, panel);
             abilityLabel = layer.Text(new UiRect(textX, y + TitleHeight + 8f, textWidth, 120f), UiType.Body, false, TextAlign.TopLeft, UiPalette.Text, panel);
             abilityLabel.Wrap = true;
-            counterCaption = layer.Text(new UiRect(textX, y + TitleHeight + 140f, textWidth, 24f), UiType.Tiny, true, TextAlign.Left, UiPalette.Accent, panel);
-            counterCaption.Text = SurvivorLocalization.Text("COUNTER", "PARADE");
-            counterLabel = layer.Text(new UiRect(textX, y + TitleHeight + 166f, textWidth, 70f), UiType.Body, false, TextAlign.TopLeft, UiPalette.TextDim, panel);
+            counterCaption = layer.Text(new UiRect(textX, y + TitleHeight + 140f, textWidth, 24f), UiType.Small, false, TextAlign.Left, UiPalette.TextDim, panel);
+            counterCaption.Text = SurvivorLocalization.Text("Counter", "Parade");
+            counterLabel = layer.Text(new UiRect(textX, y + TitleHeight + 166f, textWidth, 70f), UiType.Body, false, TextAlign.TopLeft, UiPalette.Text, panel);
             counterLabel.Wrap = true;
             tilesArea = new UiRect(detailX, y + PreviewSize + SectionGap, detailWidth, SurvivorTiles.Height);
 
@@ -153,9 +165,9 @@ namespace GameHub.Survivor
             List<TableRow> rows = new();
             foreach (SurvivorBestiaryEntry entry in pages[Page].Entries)
             {
-                TableCell cell = entry.Known
-                    ? TableCell.Iconed(UiIcon.Circle, entry.Name, entry.Ring ?? UiPalette.Accent, true)
-                    : TableCell.Iconed(UiIcon.Lock, "???", UiPalette.TextFaint);
+                TableCell cell = TableCell.Iconed(UiIcon.Lock, "???", UiPalette.TextFaint);
+                if (entry.Known)
+                    cell = entry.Ring is Rgba ring ? TableCell.Iconed(UiIcon.Ring, entry.Name, ring, true) : TableCell.Plain(entry.Name, bold: true);
                 rows.Add(new TableRow(new[] { cell }, entry.Known));
             }
 
@@ -167,10 +179,8 @@ namespace GameHub.Survivor
         private void ShowEntry(int index)
         {
             shown = index;
-            foreach (IUiNode tile in tiles)
-                tile.Remove();
-
-            tiles = new List<IUiNode>();
+            figures?.Remove();
+            figures = null;
             SurvivorBestiaryEntry? entry = index >= 0 && index < pages[Page].Entries.Count ? pages[Page].Entries[index] : null;
             bool known = entry?.Known == true;
             previewLock.Visible = !known;
@@ -184,7 +194,12 @@ namespace GameHub.Survivor
             canvas.Begin();
             if (known)
             {
-                tiles = SurvivorTiles.Add(layer, tilesArea, entry!.Tiles, panel);
+                List<(string, string)> items = new();
+                foreach ((string caption, string value, _) in entry!.Tiles)
+                    items.Add((value, caption));
+
+                figures = new SurvivorFigures(layer, items, 26f, UiPalette.Text, UiPalette.TextDim, panel);
+                figures.Place(tilesArea.X, tilesArea.Y + 8f);
                 canvas.PushTransform(new Vector2(PreviewSize, PreviewSize) / 2f, 0f, Vector2.One);
                 if (entry.Create != null)
                     SurvivorStill.Draw(entry.Create(), canvas, entry.PreviewScale);

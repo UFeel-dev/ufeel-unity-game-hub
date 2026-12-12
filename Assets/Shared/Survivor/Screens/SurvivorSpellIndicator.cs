@@ -1,70 +1,59 @@
 using System;
 using System.Numerics;
 using GameHub.Common;
+using GameHub.Platform;
 
 namespace GameHub.Survivor
 {
     internal sealed class SurvivorSpellIndicator
     {
-        private const float ChargeHeight = 4f;
-        private const float PipSize = 5f;
         private const float FlashDuration = 0.35f;
-        private const int MinimumNameFontSize = 11;
+        private const float NameLeft = 40f;
+        private const float CooldownWidth = 26f;
+        private const int MinimumNameFontSize = 13;
+        private const float NameFontSize = 18f;
 
-        private readonly IUiBox panel;
+        private readonly IUiNode root;
+        private readonly ISurvivorDrawing drawing;
         private readonly IUiText cooldownLabel;
         private readonly IUiText nameLabel;
-        private readonly IUiIcon icon;
-        private readonly IUiBox charge;
-        private readonly IUiIcon[] pips;
+        private readonly IUiText? evolvedLabel;
         private readonly SurvivorSpellDefinition definition;
         private readonly Func<SurvivorSpellDefinition, string> name;
-        private readonly Rgba panelColor;
-        private readonly float nameWidth;
-        private readonly UiRect chargeRect;
+        private readonly UiSkin skin;
+        private readonly Rgba nameColor;
+        private readonly Vector2 size;
 
         private int level;
         private float flash;
+        private bool ready = true;
         private int shownSeconds = -1;
-        private int shownChargeWidth = -1;
+        private int shownCharge = -1;
+        private float charge = 1f;
 
         public SurvivorSpellIndicator(
+            ISurvivorUiBackend backend,
             IUiLayer layer,
             IUiNode parent,
             SurvivorSpellDefinition definition,
             Func<SurvivorSpellDefinition, string> name,
             bool isEvolution,
             float width,
-            float height,
-            Rgba panelColor,
-            Rgba legendary)
+            float height)
         {
             this.definition = definition;
             this.name = name;
-            this.panelColor = panelColor;
             IsEvolution = isEvolution;
-            nameWidth = width - 24f;
-            Vector2 size = new(width, height);
-            panel = layer.Rounded(new UiRect(Vector2.Zero, size), panelColor, 10f, parent);
+            skin = UiSkin.Current;
+            size = new Vector2(width, height);
+            nameColor = isEvolution ? SurvivorSigil.Gold : UiPalette.Text;
+            root = layer.Group(new UiRect(Vector2.Zero, size), false, parent);
+            drawing = backend.Drawing(layer, new UiRect(Vector2.Zero, size), root);
+            nameLabel = layer.Text(new UiRect(NameLeft, 0f, width - NameLeft - 8f, height - 4f), NameFontSize, true, TextAlign.Left, nameColor, root);
             if (isEvolution)
-                layer.Solid(new UiRect(10f, 0f, width - 20f, 2f), legendary, panel);
+                evolvedLabel = layer.Text(new UiRect(NameLeft, 0f, width - NameLeft - CooldownWidth - 14f, height - 4f), 15f, false, TextAlign.Right, new Rgba(SurvivorSigil.Gold, 0.55f), root);
 
-            Rgba color = definition.IconColor;
-            icon = layer.Icon(SurvivorHud.Place(size, Vector2.Zero, Vector2.Zero, new Vector2(8f, 9f), new Vector2(10f, 10f)), UiIcon.Circle, color, panel);
-            nameLabel = layer.Text(SurvivorHud.Place(size, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(6f, 3f), new Vector2(nameWidth, 22f)), UiType.Tiny, true, TextAlign.Center, isEvolution ? legendary : UiPalette.Text, panel);
-            layer.Solid(SurvivorHud.Place(size, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 29f), new Vector2(nameWidth + 4f, ChargeHeight)), UiPalette.Line, panel);
-            chargeRect = SurvivorHud.Place(size, new Vector2(0.5f, 0f), Vector2.Zero, new Vector2(-(nameWidth + 4f) / 2f, 29f), new Vector2(nameWidth + 4f, ChargeHeight));
-            charge = layer.Solid(chargeRect, color, panel);
-
-            UiRect cooldownRect = isEvolution
-                ? SurvivorHud.Place(size, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -3f), new Vector2(nameWidth + 8f, 20f))
-                : SurvivorHud.Place(size, Vector2.One, Vector2.One, new Vector2(-8f, -3f), new Vector2(nameWidth * 0.55f, 20f));
-            cooldownLabel = layer.Text(cooldownRect, UiType.Tiny, true, isEvolution ? TextAlign.Center : TextAlign.Right, UiPalette.Accent, panel);
-
-            pips = new IUiIcon[isEvolution ? 0 : SurvivorSpellController.MaximumSpellLevel];
-            for (int i = 0; i < pips.Length; i++)
-                pips[i] = layer.Icon(SurvivorHud.Place(size, Vector2.Zero, Vector2.Zero, new Vector2(8f + (i * (PipSize + 2f)), 40f), new Vector2(PipSize, PipSize)), UiIcon.Circle, color, panel);
-
+            cooldownLabel = layer.Text(new UiRect(width - CooldownWidth - 10f, 0f, CooldownWidth, height - 4f), UiType.Tiny, false, TextAlign.Right, UiPalette.TextDim, root);
             SetLevel(definition.StartsUnlocked ? 1 : 0);
             SetCooldown(0f, 1f);
         }
@@ -77,32 +66,34 @@ namespace GameHub.Survivor
 
         public UiRect Rect
         {
-            set => panel.Rect = value;
+            set => root.Rect = value;
         }
 
         public void SetLevel(int newLevel)
         {
             level = newLevel;
             flash = 0f;
-            panel.Color = panelColor;
-            panel.Visible = IsUnlocked;
-            for (int i = 0; i < pips.Length; i++)
-                pips[i].Color = i < level ? definition.IconColor : new Rgba(UiPalette.TextFaint, 0.5f);
-
+            root.Visible = IsUnlocked;
             RefreshName();
+            Draw();
         }
 
         public void RefreshName()
         {
             shownSeconds = -1;
             string text = name(definition);
+            float available = size.X - NameLeft - CooldownWidth - 12f;
             nameLabel.Text = text;
-            float size = UiType.Tiny;
-            nameLabel.FontSize = size;
-            while (size > MinimumNameFontSize && nameLabel.Measure(text).X > nameWidth)
-                nameLabel.FontSize = --size;
+            float fontSize = NameFontSize;
+            nameLabel.FontSize = fontSize;
+            while (fontSize > MinimumNameFontSize && nameLabel.Measure(text).X > available)
+                nameLabel.FontSize = --fontSize;
 
-            nameLabel.Wrap = nameLabel.Measure(text).X > nameWidth;
+            if (evolvedLabel == null)
+                return;
+
+            evolvedLabel.Text = definition.DisplayNameFor(HubServices.UFeel.SpeechLanguage);
+            evolvedLabel.Visible = nameLabel.Measure(text).X + evolvedLabel.Measure(evolvedLabel.Text).X + 24f <= available;
         }
 
         public void Flash() => flash = FlashDuration;
@@ -113,7 +104,7 @@ namespace GameHub.Survivor
                 return;
 
             flash = MathF.Max(0f, flash - deltaTime);
-            panel.Color = panelColor.Lerp(new Rgba(UiPalette.Danger, 0.9f), flash / FlashDuration);
+            Draw();
         }
 
         public void SetCooldown(float remaining, float duration)
@@ -122,23 +113,54 @@ namespace GameHub.Survivor
                 return;
 
             float cooldown = Math.Clamp(remaining, 0f, duration);
-            bool ready = cooldown <= 0f;
+            ready = cooldown <= 0f;
             int seconds = (int)MathF.Ceiling(cooldown);
             if (seconds != shownSeconds)
             {
                 shownSeconds = seconds;
-                cooldownLabel.Text = ready ? SurvivorLocalization.Text("READY", "PRÊT") : $"{seconds}s";
-                cooldownLabel.Color = ready ? UiPalette.Accent : UiPalette.TextDim;
-                icon.Color = ready ? definition.IconColor : UiPalette.TextFaint;
+                cooldownLabel.Text = ready ? string.Empty : $"{seconds}s";
+                nameLabel.Color = ready ? nameColor : new Rgba(nameColor.Lerp(UiPalette.TextDim, 0.6f), 0.8f);
             }
 
-            float chargeProgress = duration <= 0f ? 1f : 1f - (cooldown / duration);
-            int chargeWidth = (int)MathF.Round((nameWidth + 4f) * chargeProgress);
-            if (chargeWidth == shownChargeWidth)
+            charge = duration <= 0f ? 1f : 1f - (cooldown / duration);
+            int step = (int)MathF.Round(charge * 100f);
+            if (step == shownCharge)
                 return;
 
-            shownChargeWidth = chargeWidth;
-            charge.Rect = new UiRect(chargeRect.X, chargeRect.Y, chargeWidth, ChargeHeight);
+            shownCharge = step;
+            Draw();
+        }
+
+        private void Draw()
+        {
+            if (!IsUnlocked)
+                return;
+
+            Rgba color = definition.IconColor;
+            UiRect chip = new(Vector2.Zero, size);
+            Rgba fill = SurvivorSigil.Mix(skin.Fill, color, ready ? 0.12f : 0.02f, 0.93f);
+            if (flash > 0f)
+                fill = fill.Lerp(new Rgba(UiPalette.Danger, 0.9f), flash / FlashDuration);
+
+            Rgba edge = IsEvolution ? SurvivorSigil.Gold : color;
+            SurvivorMeshCanvas canvas = drawing.Canvas;
+            canvas.Begin();
+            SurvivorSigil.Chamfer(canvas, chip, 9f, fill, new Rgba(edge, ready ? 0.6f : 0.25f), 1.5f);
+            if (IsEvolution)
+                SurvivorSigil.Chamfer(canvas, chip.Grow(-4f), 7f, default, new Rgba(SurvivorSigil.Gold, 0.22f), 1f);
+
+            float barWidth = (size.X - 18f) * charge;
+            if (barWidth > 0f)
+                canvas.Rect(new SurvivorRect(9f, size.Y - 7f, barWidth, 3f), new Rgba(color, ready ? 0.9f : 0.55f));
+
+            SurvivorGlyphs.Draw(canvas, definition.Id, new Vector2(22f, (size.Y / 2f) - 2f), 11f, new Rgba(color, ready ? 1f : 0.45f), 2.4f);
+            if (!IsEvolution)
+            {
+                for (int i = 0; i < level; i++)
+                    SurvivorSigil.Hexagon(canvas, new Vector2(18f + (i * 10f), 0f), 3.6f, new Rgba(UiPalette.Text, 0.92f));
+            }
+
+            canvas.End();
         }
     }
 }

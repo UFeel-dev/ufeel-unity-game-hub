@@ -33,6 +33,11 @@ namespace GameHub.Survivor
             return new SurvivorMenuScreen(backend, heading, entries, backSelection, details, selected);
         }
 
+        public ISurvivorMenuScreen Dial(string heading, string subtitle, IReadOnlyList<MenuEntry> entries, int backSelection, int selected, int coinEntry)
+        {
+            return new SurvivorDialScreen(backend, heading, subtitle, entries, backSelection, selected, coinEntry);
+        }
+
         public ISurvivorTableScreen Table(string title, IReadOnlyList<TableColumn> columns, IReadOnlyList<TableRow> rows, int selected, string confirmLabel, Vector2 size)
         {
             return new SurvivorTableScreen(backend, title, columns, rows, selected, confirmLabel, size);

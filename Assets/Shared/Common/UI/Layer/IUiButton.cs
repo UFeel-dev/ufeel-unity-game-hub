@@ -8,6 +8,8 @@ namespace GameHub.Common
 
         bool Active { get; set; }
 
+        bool Tab { get; set; }
+
         Rgba Accent { get; set; }
 
         float PreferredWidth(float padding = 12f);

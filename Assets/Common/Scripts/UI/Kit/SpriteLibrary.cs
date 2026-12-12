@@ -31,6 +31,8 @@ namespace GameHub.Common
         private static readonly RectInt CheckedArea = new(72, 400, 64, 64);
         private static readonly RectInt UncheckedArea = new(144, 400, 64, 64);
         private static readonly RectInt LockArea = new(216, 400, 64, 64);
+        private static readonly RectInt HexagonArea = new(288, 400, 64, 64);
+        private static readonly RectInt DoorArea = new(360, 400, 64, 64);
 
         private static readonly Vector2[] ArrowShape =
         {
@@ -60,6 +62,8 @@ namespace GameHub.Common
             PaintShape(pixels, CheckedArea, InChecked);
             PaintShape(pixels, UncheckedArea, InUnchecked);
             PaintShape(pixels, LockArea, InLock);
+            PaintShape(pixels, HexagonArea, InHexagon);
+            PaintShape(pixels, DoorArea, InDoor);
             PaintArrow(pixels, ArrowArea, 0f);
             PaintArrow(pixels, ArrowOutlineArea, OutlineThickness);
 
@@ -89,6 +93,8 @@ namespace GameHub.Common
             Checked = Create(CheckedArea, Vector4.zero);
             Unchecked = Create(UncheckedArea, Vector4.zero);
             Lock = Create(LockArea, Vector4.zero);
+            Hexagon = Create(HexagonArea, Vector4.zero);
+            Door = Create(DoorArea, Vector4.zero);
         }
 
         public Sprite Vignette { get; }
@@ -125,6 +131,10 @@ namespace GameHub.Common
 
         public Sprite Lock { get; }
 
+        public Sprite Hexagon { get; }
+
+        public Sprite Door { get; }
+
         public Sprite? Icon(UiIcon icon) => icon switch
         {
             UiIcon.Circle => Circle,
@@ -138,6 +148,8 @@ namespace GameHub.Common
             UiIcon.Checked => Checked,
             UiIcon.Unchecked => Unchecked,
             UiIcon.Lock => Lock,
+            UiIcon.Hexagon => Hexagon,
+            UiIcon.Door => Door,
             UiIcon.Vignette => Vignette,
             UiIcon.Glow => Glow,
             UiIcon.Pill => Pill,
@@ -252,6 +264,32 @@ namespace GameHub.Common
         private static bool InPlay(float u, float v)
         {
             return u >= 0.3f && Mathf.Abs(v - 0.5f) <= 0.3f * (0.8f - u) / 0.5f;
+        }
+
+        private static bool InHexagon(float u, float v)
+        {
+            const float radius = 0.44f;
+            float dx = Mathf.Abs(u - 0.5f);
+            float dy = Mathf.Abs(v - 0.5f);
+            return dx <= radius * 0.866f && dy <= radius - (dx * 0.577f);
+        }
+
+        private static bool InDoor(float u, float v)
+        {
+            const float left = 0.2f;
+            const float right = 0.8f;
+            const float bottom = 0.06f;
+            const float top = 0.94f;
+            const float stroke = 0.08f;
+            const float swing = 0.56f;
+            bool inFrame = u >= left && u <= right && v >= bottom && v <= top;
+            bool frame = inFrame && (u >= right - stroke || v <= bottom + stroke || v >= top - stroke);
+            float t = (u - left) / (swing - left);
+            bool panel = t >= 0f && t <= 1f && v >= Mathf.Lerp(bottom, 0.01f, t) && v <= Mathf.Lerp(top, 0.99f, t);
+            float kx = u - 0.48f;
+            float ky = v - 0.48f;
+            bool knob = (kx * kx) + (ky * ky) <= 0.0016f;
+            return (frame && u > swing + 0.04f) || (panel && !knob);
         }
 
         private static bool InReset(float u, float v)

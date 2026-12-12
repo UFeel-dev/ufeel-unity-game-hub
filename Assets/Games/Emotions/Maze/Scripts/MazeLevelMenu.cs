@@ -6,12 +6,12 @@ namespace GameHub.Maze
 {
     public sealed class MazeLevelMenu
     {
-        private const float Width = 760f;
+        private const float Width = 560f;
         private const float RowHeight = 62f;
         private const float PanelPadding = 32f;
-        private const float PanelExtra = 140f;
+        private const float PanelExtra = 90f;
         private const float PanelOpacity = 0.78f;
-        private const float PanelRadius = 20f;
+        private const float PanelRadius = 8f;
         private const float NoticeOffset = 96f;
         private const int PlayAction = 1;
 
@@ -55,7 +55,6 @@ namespace GameHub.Maze
             screen.List.AllowBack = false;
             BuildEntries();
             screen.Show("Maze", entries, Mathf.Min(MazeSave.UnlockedLevels, levelCount) - 1);
-            screen.SetFooter("Clear a level to unlock the next one.");
 
             keys = new KeyBar(kit, canvas);
             keys.Set(Hints);

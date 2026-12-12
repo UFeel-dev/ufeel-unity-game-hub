@@ -5,13 +5,16 @@ using GameHub.Common;
 namespace GameHub.Survivor
 {
     public sealed record SurvivorSpellbookEntry(
+        string Id,
         string Name,
+        string Role,
         bool Known,
+        bool IsEvolution,
         Rgba Color,
         string Phrase,
         string Description,
-        string Effects,
-        string Pair,
-        IReadOnlyList<(string Caption, string Value, Rgba Tint)> Tiles,
+        IReadOnlyList<(string Value, string Unit)> Figures,
+        IReadOnlyList<(string Value, string Unit)> Record,
+        SurvivorSpellbookLink? Link,
         Func<SurvivorSpellPreview>? Preview);
 }

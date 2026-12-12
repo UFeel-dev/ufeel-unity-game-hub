@@ -9,38 +9,40 @@ namespace GameHub.Survivor
 {
     public sealed class SurvivorHud : ISurvivorHud
     {
-        private const float SpellPanelWidth = 128f;
-        private const float EvolutionPanelWidth = 210f;
-        private const float SpellPanelHeight = 58f;
-        private const float SpellPanelGap = 6f;
-        private const int MaxSpellColumns = 8;
-        private const float ExperienceBarWidth = 320f;
+        private const float SpellCellWidth = 188f;
+        private const float SpellPanelHeight = 46f;
+        private const float SpellPanelGap = 10f;
+        private const int EvolutionSpan = 2;
+        private const float ExperienceBarWidth = 400f;
+        private const float LevelLabelWidth = 120f;
         private const float BossBarWidth = 560f;
         private const float BossBarHeight = 12f;
         private const int ComboVisibleCount = 3;
         private const float BannerDuration = 1.4f;
         private const float BannerPopDuration = 0.15f;
-        private static readonly Rgba PanelColor = new(UiPalette.Backdrop, 0.88f);
 
         private readonly SurvivorGameManager game;
         private readonly IUiLayer layer;
         private readonly IUiNode root;
         private readonly IUiNode targetRoot;
         private readonly IUiNode gazeRoot;
-        private readonly IUiText stats;
+        private readonly IUiText time;
+        private readonly IUiText score;
         private readonly IUiText controlMode;
         private readonly IUiText voiceInput;
+        private readonly IUiText controlKey;
+        private readonly IUiText voiceKey;
+        private readonly ISurvivorDrawing keys;
         private readonly IUiText encounter;
         private readonly IUiText progression;
         private readonly IUiText combo;
         private readonly IUiText banner;
-        private readonly IUiBox progressionPanel;
-        private readonly IUiBox experienceTrack;
-        private readonly IUiBox experienceFill;
-        private readonly IUiBox bossPanel;
+        private readonly IUiNode progressionPanel;
+        private readonly ISurvivorDrawing experienceBar;
+        private readonly IUiNode bossPanel;
         private readonly IUiText bossName;
-        private readonly IUiBox bossTrack;
-        private readonly IUiBox bossFill;
+        private readonly ISurvivorDrawing bossBar;
+        private readonly UiSkin skin;
         private readonly ISurvivorDrawing vignette;
         private readonly ISurvivorDrawing targetMarker;
         private readonly ISurvivorDrawing gazeZone;
@@ -84,18 +86,22 @@ namespace GameHub.Survivor
 
             layer = backend.Layer("SurvivorHud", UiLayerOrder.Hud);
             root = layer.Group(new UiRect(Vector2.Zero, layer.Size));
-            stats = layer.Text(default, UiType.Heading, true, TextAlign.TopRight, UiPalette.Text, root);
-            controlMode = layer.Text(default, UiType.Tiny, true, TextAlign.Left, UiPalette.TextDim, root);
-            voiceInput = layer.Text(default, UiType.Tiny, true, TextAlign.Left, UiPalette.TextDim, root);
-            encounter = layer.Text(default, UiType.Small, true, TextAlign.Left, UiPalette.Accent, root);
+            skin = UiSkin.Current;
+            time = layer.Text(default, 46f, true, TextAlign.TopRight, UiPalette.Text, root);
+            score = layer.Text(default, 26f, false, TextAlign.TopRight, UiPalette.TextDim, root);
+            keys = backend.Drawing(layer, default, root);
+            controlKey = layer.Text(default, UiType.Tiny, true, TextAlign.Center, UiPalette.Text, root);
+            voiceKey = layer.Text(default, UiType.Tiny, true, TextAlign.Center, UiPalette.Text, root);
+            controlMode = layer.Text(default, UiType.Small, false, TextAlign.Left, UiPalette.TextDim, root);
+            voiceInput = layer.Text(default, UiType.Small, false, TextAlign.Left, UiPalette.TextDim, root);
+            encounter = layer.Text(default, UiType.Small, true, TextAlign.Right, UiPalette.Accent, root);
             for (int i = 0; i < maxHealth; i++)
                 healthIcons.Add(layer.Icon(default, UiIcon.Heart, UiPalette.Danger, root));
 
-            Rgba legendary = SurvivorLocalization.RarityColor(SurvivorUpgradeRarity.Legendary);
             foreach (SurvivorSpellDefinition spell in spells)
             {
                 bool evolution = isEvolution(spell);
-                SurvivorSpellIndicator indicator = new(layer, root, spell, spellName, evolution, evolution ? EvolutionPanelWidth : SpellPanelWidth, SpellPanelHeight, PanelColor, legendary);
+                SurvivorSpellIndicator indicator = new(backend, layer, root, spell, spellName, evolution, SpanWidth(evolution ? EvolutionSpan : 1), SpellPanelHeight);
                 if (indicator.IsUnlocked)
                     indicator.UnlockOrder = ++unlockCounter;
 
@@ -103,20 +109,18 @@ namespace GameHub.Survivor
                 orderedSpellIndicators.Add(indicator);
             }
 
-            progressionPanel = layer.Rounded(default, new Rgba(UiPalette.Backdrop, 0.84f), 8f, root);
-            progression = layer.Text(default, UiType.Tiny, true, TextAlign.Center, UiPalette.Text, progressionPanel);
-            experienceTrack = layer.Solid(default, UiPalette.Line, progressionPanel);
-            experienceFill = layer.Solid(default, UiPalette.Accent, progressionPanel);
+            progressionPanel = layer.Group(default, false, root);
+            experienceBar = backend.Drawing(layer, default, progressionPanel);
+            progression = layer.Text(default, 22f, true, TextAlign.Right, UiPalette.Text, progressionPanel);
 
-            combo = layer.Text(default, UiType.Heading, true, TextAlign.Center, UiPalette.Accent, root);
+            combo = layer.Text(default, UiType.Heading, true, TextAlign.Right, UiPalette.Accent, root);
             combo.Visible = false;
             banner = layer.Text(default, UiType.Display, true, TextAlign.Center, UiPalette.Warning, root);
             banner.Visible = false;
 
-            bossPanel = layer.Rounded(default, new Rgba(UiPalette.Backdrop, 0.88f), 8f, root);
+            bossPanel = layer.Group(default, false, root);
+            bossBar = backend.Drawing(layer, default, bossPanel);
             bossName = layer.Text(default, UiType.Small, true, TextAlign.Center, UiPalette.Danger, bossPanel);
-            bossTrack = layer.Solid(default, UiPalette.Line, bossPanel);
-            bossFill = layer.Solid(default, UiPalette.Danger, bossPanel);
             bossPanel.Visible = false;
 
             vignette = backend.Drawing(layer, default, root);
@@ -215,7 +219,7 @@ namespace GameHub.Survivor
                 comboPop = 0.08f;
 
             shownCombo = count;
-            combo.Text = $"COMBO x{count}";
+            combo.Text = $"Combo x{count}";
             Rgba color = count >= 50 ? UiPalette.Danger : UiPalette.Warning;
             combo.Color = count >= 10 ? color : UiPalette.Accent;
         }
@@ -264,11 +268,13 @@ namespace GameHub.Survivor
 
             shownControlMode = key;
             string mode = mouseControl
-                ? SurvivorLocalization.Text("MOUSE", "SOURIS")
-                : SurvivorLocalization.Text("EYE / KEYS", "YEUX / CLAV.");
-            string movement = SurvivorLocalization.Text("MOVE", "DÉPL.");
-            controlMode.Text = $"{movement}: {mode} ({HubServices.Keys.Label(KeyAction.FreeMouse)})";
-            controlMode.Color = mouseControl ? UiPalette.Accent : UiPalette.TextDim;
+                ? SurvivorLocalization.Text("mouse", "souris")
+                : SurvivorLocalization.Text("eyes or keys", "yeux ou clavier");
+            string movement = SurvivorLocalization.Text("Move", "Déplacement");
+            controlMode.Text = $"{movement}: {mode}";
+            controlKey.Text = HubServices.Keys.Label(KeyAction.FreeMouse);
+            controlMode.Color = UiPalette.TextDim;
+            DrawKeys();
         }
 
         public void SetVoiceInput(bool enabled)
@@ -280,9 +286,11 @@ namespace GameHub.Survivor
             shownVoiceInput = shown;
             string key = HubServices.Keys.Label(KeyAction.ToggleVoiceInput);
             voiceInput.Text = enabled
-                ? SurvivorLocalization.Text($"VOICE ON ({key})", $"VOIX ON ({key})")
-                : SurvivorLocalization.Text($"VOICE OFF ({key})", $"VOIX OFF ({key})");
-            voiceInput.Color = enabled ? UiPalette.Accent : UiPalette.TextDim;
+                ? SurvivorLocalization.Text("Voice on", "Voix activée")
+                : SurvivorLocalization.Text("Voice off", "Voix coupée");
+            voiceKey.Text = key;
+            voiceInput.Color = enabled ? UiPalette.TextDim : UiPalette.Warning;
+            DrawKeys();
         }
 
         public void SetStats(float survivalTime, int score, int health, int maxHealth)
@@ -293,8 +301,8 @@ namespace GameHub.Survivor
                 return;
 
             shownStats = key;
-            string time = $"{(totalSeconds / 60).ToString("00", CultureInfo.InvariantCulture)}:{(totalSeconds % 60).ToString("00", CultureInfo.InvariantCulture)}";
-            stats.Text = $"{time}   {score.ToString("0000", CultureInfo.InvariantCulture)}";
+            time.Text = $"{(totalSeconds / 60).ToString("00", CultureInfo.InvariantCulture)}:{(totalSeconds % 60).ToString("00", CultureInfo.InvariantCulture)}";
+            this.score.Text = score.ToString(CultureInfo.InvariantCulture);
 
             while (healthIcons.Count < maxHealth)
             {
@@ -320,8 +328,7 @@ namespace GameHub.Survivor
                 return;
 
             shownProgression = key;
-            string levelLabel = SurvivorLocalization.Text("LVL", "NIV");
-            progression.Text = $"{levelLabel} {level}  {experience}/{experienceToNextLevel} XP";
+            progression.Text = SurvivorLocalization.Text($"Level {level}", $"Niveau {level}");
             experienceProgress = Math.Clamp((float)experience / experienceToNextLevel, 0f, 1f);
             PlaceExperienceFill();
         }
@@ -373,20 +380,26 @@ namespace GameHub.Survivor
 
         private static string LanguageKey => SurvivorLocalization.Text("en", "fr");
 
-        private static float PackRow(List<SurvivorSpellIndicator> indicators, float width, float availableWidth, Vector2 screen, float y)
+        private static float SpanWidth(int cells) => (cells * SpellCellWidth) + ((cells - 1) * SpellPanelGap);
+
+        private static float PackRows(List<SurvivorSpellIndicator> indicators, int span, int columns, Vector2 screen, float y)
         {
             if (indicators.Count == 0)
                 return y;
 
-            int columns = Math.Min(indicators.Count, Math.Min(MaxSpellColumns, Math.Max(1, (int)MathF.Floor((availableWidth + SpellPanelGap) / (width + SpellPanelGap)))));
-            int rows = (int)MathF.Ceiling((float)indicators.Count / columns);
-            for (int i = 0; i < indicators.Count; i++)
+            int perRow = Math.Max(1, columns / span);
+            int rows = (indicators.Count + perRow - 1) / perRow;
+            int index = 0;
+            for (int row = 0; row < rows; row++)
             {
-                int row = i / columns;
-                int inRow = Math.Min(columns, indicators.Count - (row * columns));
-                float rowWidth = (inRow * width) + ((inRow - 1) * SpellPanelGap);
-                float x = (-rowWidth / 2f) + (width / 2f) + ((i % columns) * (width + SpellPanelGap));
-                indicators[i].Rect = Place(screen, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(x, y + (row * (SpellPanelHeight + SpellPanelGap))), new Vector2(width, SpellPanelHeight));
+                int count = (indicators.Count / rows) + (row < indicators.Count % rows ? 1 : 0);
+                float step = SpanWidth(span) + SpellPanelGap;
+                float left = -SpanWidth(count * span) / 2f;
+                for (int i = 0; i < count; i++)
+                {
+                    Vector2 position = new(left + (i * step) + (SpanWidth(span) / 2f), y + (row * (SpellPanelHeight + SpellPanelGap)));
+                    indicators[index++].Rect = Place(screen, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), position, new Vector2(SpanWidth(span), SpellPanelHeight));
+                }
             }
 
             return y + (rows * (SpellPanelHeight + SpellPanelGap));
@@ -398,21 +411,21 @@ namespace GameHub.Survivor
             laidOut = screen;
             const float margin = UiType.Margin;
             root.Rect = new UiRect(Vector2.Zero, screen);
-            stats.Rect = Place(screen, Vector2.One, Vector2.One, new Vector2(-margin, -margin), new Vector2(300f, 52f));
-            controlMode.Rect = Place(screen, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(margin, -margin - 32f), new Vector2(260f, 24f));
-            voiceInput.Rect = Place(screen, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(margin, -margin - 56f), new Vector2(380f, 24f));
-            encounter.Rect = Place(screen, Vector2.Zero, Vector2.Zero, new Vector2(margin, margin), new Vector2(300f, 28f));
+            time.Rect = Place(screen, Vector2.One, Vector2.One, new Vector2(-margin, -margin + 14f), new Vector2(300f, 58f));
+            score.Rect = Place(screen, Vector2.One, Vector2.One, new Vector2(-margin, -margin - 44f), new Vector2(300f, 34f));
+            keys.Rect = new UiRect(Vector2.Zero, screen);
+            DrawKeys();
+            encounter.Rect = Place(screen, Vector2.One, Vector2.One, new Vector2(-margin, -margin - 84f), new Vector2(360f, 28f));
             for (int i = 0; i < healthIcons.Count; i++)
                 PlaceHealthIcon(i);
 
             LayoutSpellIndicators();
-            combo.Rect = Place(screen, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-margin, margin), new Vector2(260f, 44f));
+            combo.Rect = Place(screen, Vector2.One, Vector2.One, new Vector2(-margin, -margin - 124f), new Vector2(260f, 44f));
             banner.Rect = Place(screen, new Vector2(0.5f, 0.3f), new Vector2(0.5f, 0.3f), Vector2.Zero, new Vector2(900f, 110f));
 
-            bossPanel.Rect = Place(screen, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(BossBarWidth + 24f, 52f));
-            Vector2 boss = bossPanel.Rect.Size;
-            bossName.Rect = Place(boss, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 2f), new Vector2(BossBarWidth, 24f));
-            bossTrack.Rect = Place(boss, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(BossBarWidth, BossBarHeight));
+            bossPanel.Rect = Place(screen, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(BossBarWidth, 52f));
+            bossName.Rect = new UiRect(0f, 0f, BossBarWidth, 28f);
+            bossBar.Rect = new UiRect(Vector2.Zero, bossPanel.Rect.Size);
             PlaceBossFill();
 
             vignette.Rect = new UiRect(Vector2.Zero, screen);
@@ -474,29 +487,41 @@ namespace GameHub.Survivor
             Vector2 screen = layer.Size;
             List<SurvivorSpellIndicator> unlocked = orderedSpellIndicators.FindAll(indicator => indicator.IsUnlocked);
             unlocked.Sort((first, second) => first.UnlockOrder.CompareTo(second.UnlockOrder));
-            float availableWidth = MathF.Max(EvolutionPanelWidth, screen.X - (UiType.Margin * 2f));
+            int columns = Math.Max(EvolutionSpan, (int)MathF.Floor((screen.X - (UiType.Margin * 2f) + SpellPanelGap) / (SpellCellWidth + SpellPanelGap)));
             float y = UiType.Margin;
-            y = PackRow(unlocked.FindAll(indicator => !indicator.IsEvolution), SpellPanelWidth, availableWidth, screen, y);
-            y = PackRow(unlocked.FindAll(indicator => indicator.IsEvolution), EvolutionPanelWidth, availableWidth, screen, y);
+            y = PackRows(unlocked.FindAll(indicator => !indicator.IsEvolution), 1, columns, screen, y);
+            y = PackRows(unlocked.FindAll(indicator => indicator.IsEvolution), EvolutionSpan, columns, screen, y);
 
-            progressionPanel.Rect = Place(screen, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, y), new Vector2(ExperienceBarWidth + 32f, 48f));
-            Vector2 panel = progressionPanel.Rect.Size;
-            progression.Rect = Place(panel, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 4f), new Vector2(ExperienceBarWidth, 24f));
-            experienceTrack.Rect = Place(panel, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(ExperienceBarWidth, 6f));
+            const float width = (2f * LevelLabelWidth) + ExperienceBarWidth;
+            progressionPanel.Rect = Place(screen, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, y), new Vector2(width, 34f));
+            progression.Rect = new UiRect(0f, 0f, LevelLabelWidth - 16f, 34f);
+            experienceBar.Rect = new UiRect(0f, 0f, width, 34f);
             PlaceExperienceFill();
         }
 
         private void PlaceExperienceFill()
         {
-            UiRect full = Place(progressionPanel.Rect.Size, new Vector2(0.5f, 1f), new Vector2(0f, 1f), new Vector2(-ExperienceBarWidth / 2f, -10f), new Vector2(ExperienceBarWidth, 6f));
-            experienceFill.Rect = new UiRect(full.X, full.Y, full.Width * experienceProgress, full.Height);
+            UiRect track = new(LevelLabelWidth, 11f, ExperienceBarWidth, 12f);
+            SurvivorMeshCanvas canvas = experienceBar.Canvas;
+            canvas.Begin();
+            SurvivorSigil.Chamfer(canvas, track, 4f, new Rgba(UiPalette.Backdrop, 0.9f), new Rgba(skin.Accent, 0.35f), 1f);
+            if (experienceProgress > 0f)
+                SurvivorSigil.Chamfer(canvas, new UiRect(track.X + 2f, track.Y + 2f, MathF.Max(8f, (track.Width - 4f) * experienceProgress), track.Height - 4f), 3f, skin.Accent);
+
+            canvas.End();
         }
 
         private void PlaceBossFill()
         {
             float ratio = shownBoss?.Permille / 1000f ?? 1f;
-            UiRect full = Place(bossPanel.Rect.Size, new Vector2(0.5f, 1f), new Vector2(0f, 1f), new Vector2(-BossBarWidth / 2f, -10f), new Vector2(BossBarWidth, BossBarHeight));
-            bossFill.Rect = new UiRect(full.X, full.Y, full.Width * ratio, full.Height);
+            UiRect track = new(0f, 32f, BossBarWidth, BossBarHeight);
+            SurvivorMeshCanvas canvas = bossBar.Canvas;
+            canvas.Begin();
+            SurvivorSigil.Chamfer(canvas, track, 4f, new Rgba(UiPalette.Backdrop, 0.9f), new Rgba(UiPalette.Danger, 0.4f), 1f);
+            if (ratio > 0f)
+                SurvivorSigil.Chamfer(canvas, new UiRect(track.X + 2f, track.Y + 2f, MathF.Max(8f, (track.Width - 4f) * ratio), track.Height - 4f), 3f, UiPalette.Danger);
+
+            canvas.End();
         }
 
         private void PlaceHealthIcon(int index)
@@ -504,6 +529,28 @@ namespace GameHub.Survivor
             int row = index / 5;
             int column = index % 5;
             healthIcons[index].Rect = Place(layer.Size, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(UiType.Margin + (column * 30f), -UiType.Margin - 112f - (row * 28f)), new Vector2(24f, 24f));
+        }
+
+        private void DrawKeys()
+        {
+            const float margin = UiType.Margin;
+            const float capHeight = 30f;
+            SurvivorMeshCanvas canvas = keys.Canvas;
+            canvas.Begin();
+            float y = margin;
+            foreach ((IUiText cap, IUiText label) in new[] { (controlKey, controlMode), (voiceKey, voiceInput) })
+            {
+                float capWidth = MathF.Max(32f, cap.Measure(cap.Text).X + 18f);
+                UiRect rect = new(margin, y, capWidth, capHeight);
+                cap.Rect = rect;
+                label.Rect = new UiRect(margin + capWidth + 10f, y, 420f, capHeight);
+                if (cap.Text.Length > 0)
+                    SurvivorSigil.Chamfer(canvas, rect, 5f, new Rgba(0.2f, 0.24f, 0.24f, 0.9f));
+
+                y += capHeight + 8f;
+            }
+
+            canvas.End();
         }
 
         private void DrawVignette()

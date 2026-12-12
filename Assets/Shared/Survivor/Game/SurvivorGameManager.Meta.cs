@@ -92,8 +92,9 @@ namespace GameHub.Survivor
             if (shuffles <= 0)
                 return null;
 
-            string word = SurvivorSpellController.ShuffleCommand(HubServices.UFeel.SpeechLanguage).ToUpperInvariant();
-            return SurvivorLocalization.Text($"\"{word}\" OR R TO SHUFFLE ({shuffles})", $"\"{word}\" OU R POUR MÉLANGER ({shuffles})");
+            string word = SurvivorSpellController.ShuffleCommand(HubServices.UFeel.SpeechLanguage);
+            word = char.ToUpperInvariant(word[0]) + word[1..];
+            return SurvivorLocalization.Text($"{word} - {shuffles} left", $"{word} - {shuffles} restant{(shuffles > 1 ? "s" : string.Empty)}");
         }
 
         private bool TryShuffle()

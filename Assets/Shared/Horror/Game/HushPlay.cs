@@ -20,6 +20,7 @@ namespace GameHub.Horror
         private readonly HushEndScreen end;
         private readonly HushDebugView debug;
         private readonly bool debugAvailable;
+        private readonly HushPreview? preview;
 
         public HushPlay(IHushStage stage, IUiLayers layers, IAffectSource live, IReadOnlyList<string> arguments, bool isDebugBuild)
         {
@@ -33,6 +34,10 @@ namespace GameHub.Horror
             debug = new HushDebugView(layers);
             tools = new HushDebugTools(Game, simulated, live);
             options = new HushOptionsScreen(layers, tools);
+            string? previewScreen = arguments.FirstOrDefault(argument => argument.StartsWith(HushPreview.Argument, StringComparison.Ordinal));
+            if (previewScreen != null)
+                preview = new HushPreview(previewScreen.Substring(HushPreview.Argument.Length));
+
             Game.Caught += hud.Flash;
             Game.Session.ScareMeasured += debug.Measured;
         }
@@ -47,6 +52,12 @@ namespace GameHub.Horror
 
         public void Update(float deltaTime)
         {
+            if (preview != null)
+            {
+                preview.Show(hud, breathing, hiding, end, deltaTime);
+                return;
+            }
+
             if (end.IsShown)
             {
                 if (end.Update())
@@ -87,13 +98,13 @@ namespace GameHub.Horror
             bool guiding = session.Stage == HorrorStage.Prologue || session.Hiding != null;
             breathing.Update(guiding, session.Hiding?.Guide ?? session.Breathing, deltaTime);
             hiding.Update(session.Hiding, session.Sample.EyesClosed, deltaTime);
-            hud.Update(Game.Objective(), Game.Prompt(keys.Label(KeyAction.Interact)), deltaTime);
+            hud.Update(Game, keys.Label(KeyAction.Interact), deltaTime);
             debug.Update(tools, deltaTime);
         }
 
         public void UpdatePhysics(float deltaTime)
         {
-            if (!options.IsOpen)
+            if (!options.IsOpen && preview == null)
                 Game.TickMonster(deltaTime);
         }
 

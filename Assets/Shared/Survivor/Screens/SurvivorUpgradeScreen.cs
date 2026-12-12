@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using GameHub.Common;
 using GameHub.Platform;
 using UFeel;
@@ -9,36 +10,45 @@ namespace GameHub.Survivor
 {
     public sealed class SurvivorUpgradeScreen : ISurvivorUpgradeScreen
     {
-        private const float MaximumPanelWidth = 1320f;
-        private const float MaximumPanelHeight = 740f;
+        private const int StatsAction = 1;
         private const float RepeatDelay = 0.35f;
         private const float RepeatInterval = 0.12f;
-        private const float PipSize = 14f;
-        private const float PipGap = 8f;
-        private const float PipRowHeight = 28f;
-        private static readonly Rgba UnselectedCard = new(0.045f, 0.055f, 0.065f);
-        private static readonly Rgba SelectedCard = new(0.035f, 0.15f, 0.095f);
-        private static readonly Rgba ButtonColor = new(0.1f, 0.15f, 0.13f);
-        private static readonly Rgba EmptyPip = new(1f, 1f, 1f, 0.16f);
+        private const float Radius = 96f;
+        private const float SelectedRadius = 108f;
+        private const float Spacing = 400f;
+        private const float ArcTop = 340f;
+        private const float ArcDrop = 70f;
+        private const float TextWidth = 360f;
+        private const float SweepSeconds = 0.3f;
 
         private readonly IUiLayer layer;
+        private readonly ISurvivorDrawing drawing;
         private readonly IUiBox statsOverlay;
         private readonly SurvivorStatsView statsView;
-        private readonly IUiBox statsButton;
-        private readonly IUiBox[] cards;
-        private readonly IUiBox[] selectionAccents;
-        private readonly IUiText[] phraseLabels;
-        private readonly List<IUiIcon> newPips = new();
+        private readonly IKeyBar keyBar;
+        private readonly UiSkin skin;
         private readonly IReadOnlyList<SurvivorUpgradeCard> choices;
         private readonly SurvivorSounds sounds;
-        private float time;
+        private readonly Vector2[] spots;
+        private readonly string[] glyphs;
+        private readonly Rgba[] glyphColors;
+        private readonly Rgba[] rarityColors;
+        private readonly bool[] hasPips;
+        private readonly float[] pipRows;
+        private readonly IUiText[] names;
+        private readonly IUiText[] phrases;
+        private readonly IUiText[] descriptions;
+        private readonly IUiNode[] hits;
         private int selectedIndex = -1;
         private int repeatDirection;
         private float repeatTimer;
-        private bool debugKeySelection;
+        private float sweep = 1f;
+        private bool keySelection;
+        private bool dirty = true;
+        private bool pointerReady;
 
         public SurvivorUpgradeScreen(
-            IUiLayers layers,
+            ISurvivorUiBackend backend,
             SurvivorSounds sounds,
             IReadOnlyList<SurvivorUpgradeCard> choices,
             int level,
@@ -51,103 +61,109 @@ namespace GameHub.Survivor
 
             this.choices = choices;
             this.sounds = sounds;
-            layer = layers.Layer("SurvivorUpgradeMenu", UiLayerOrder.Screen);
-            System.Numerics.Vector2 viewport = layer.Size;
-            float panelWidth = MathF.Max(1f, MathF.Min(MaximumPanelWidth, viewport.X * 0.96f));
-            float panelHeight = MathF.Max(1f, MathF.Min(MaximumPanelHeight, viewport.Y * 0.94f));
-            float cardGap = MathF.Min(panelWidth * 0.025f, 32f);
-            float panelPadding = MathF.Min(36f, panelWidth * 0.04f);
-            float cardWidth = MathF.Max(1f, (panelWidth - (2f * panelPadding) - ((choices.Count - 1) * cardGap)) / choices.Count);
-            float titleTop = MathF.Min(20f, panelHeight * 0.05f);
-            float titleHeight = MathF.Min(48f, panelHeight * 0.2f);
-            float instructionTop = titleTop + titleHeight + 12f;
-            float instructionHeight = MathF.Min(32f, panelHeight * 0.14f);
-            float cardTop = instructionTop + instructionHeight + 12f;
-            float cardBottomPadding = MathF.Min(52f, panelHeight * 0.3f);
-            float statsButtonHeight = MathF.Min(40f, cardBottomPadding * 0.7f);
-            float statsButtonBottom = MathF.Min(12f, cardBottomPadding * 0.1f);
-            float cardHeight = MathF.Max(1f, panelHeight - cardTop - cardBottomPadding);
-
-            IUiBox panel = layer.Rounded(UiRect.Centered(viewport, new System.Numerics.Vector2(panelWidth, panelHeight)), UiPalette.Backdrop, 20f);
-
-            IUiText title = layer.Text(new UiRect(24f, titleTop, MathF.Max(1f, panelWidth - 48f), titleHeight), UiType.Title, true, TextAlign.Center, UiPalette.Text, panel);
-            title.Text = SurvivorLocalization.Text($"LEVEL {level}", $"NIV {level}");
-
-            IUiText instruction = layer.Text(new UiRect(24f, instructionTop, MathF.Max(1f, panelWidth - 48f), instructionHeight), UiType.Small, false, TextAlign.Center, UiPalette.TextDim, panel);
-            instruction.Text = SurvivorLocalization.Text($"SAY A NAME, THEN {choosePrompt}", $"DITES UN NOM, PUIS {choosePrompt}") + (shufflePrompt == null ? string.Empty : $" - {shufflePrompt}");
-
-            float statsButtonWidth = MathF.Max(1f, MathF.Min(280f, panelWidth - 32f));
-            statsButton = layer.Rounded(new UiRect((panelWidth - statsButtonWidth) / 2f, panelHeight - statsButtonBottom - statsButtonHeight, statsButtonWidth, statsButtonHeight), ButtonColor, 10f, panel);
-            IUiText statsButtonLabel = layer.Text(new UiRect(8f, 8f, statsButtonWidth - 16f, statsButtonHeight - 16f), UiType.Tiny, true, TextAlign.Center, UiPalette.Accent, statsButton);
-            statsButtonLabel.Text = "STATS";
-
-            cards = new IUiBox[choices.Count];
-            selectionAccents = new IUiBox[choices.Count];
-            phraseLabels = new IUiText[choices.Count];
-            float cardRowWidth = (choices.Count * cardWidth) + ((choices.Count - 1) * cardGap);
-            float nameTop = MathF.Min(46f, cardHeight * 0.16f);
-            float nameHeight = MathF.Min(72f, cardHeight * 0.22f);
-            float pipTop = nameTop + nameHeight + 4f;
-            float descriptionTop = pipTop + PipRowHeight + 8f;
-            float phraseHeight = MathF.Min(56f, cardHeight * 0.24f);
-            float phraseTop = MathF.Max(0f, cardHeight - phraseHeight - 8f);
-            float descriptionHeight = MathF.Max(1f, phraseTop - descriptionTop - 8f);
+            skin = UiSkin.Current;
+            layer = backend.Layer("SurvivorUpgradeMenu", UiLayerOrder.Screen);
+            Vector2 viewport = layer.Size;
             SpeechLanguage language = HubServices.UFeel.SpeechLanguage;
-            for (int i = 0; i < choices.Count; i++)
+            layer.Scrim(0.74f).Show(true);
+            drawing = backend.Drawing(layer, new UiRect(Vector2.Zero, viewport));
+
+            float middle = viewport.X / 2f;
+            IUiText title = layer.Text(new UiRect(middle - 400f, 96f, 800f, 72f), 60f, true, TextAlign.Center, skin.Ink);
+            title.Text = SurvivorLocalization.Text($"Level {level}", $"Niveau {level}");
+            IUiText instruction = layer.Text(new UiRect(middle - 400f, 168f, 800f, 32f), 24f, false, TextAlign.Center, skin.InkDim);
+            instruction.Text = SurvivorLocalization.Text($"Say a name, then {choosePrompt}", $"Dites un nom, puis {choosePrompt}");
+
+            int count = choices.Count;
+            float spacing = MathF.Min(Spacing, (viewport.X - 240f) / count);
+            spots = new Vector2[count];
+            glyphs = new string[count];
+            glyphColors = new Rgba[count];
+            rarityColors = new Rgba[count];
+            hasPips = new bool[count];
+            pipRows = new float[count];
+            names = new IUiText[count];
+            phrases = new IUiText[count];
+            descriptions = new IUiText[count];
+            hits = new IUiNode[count];
+            for (int i = 0; i < count; i++)
             {
-                SurvivorUpgradeDefinition definition = choices[i].Definition;
-                float x = (i * (cardWidth + cardGap)) - (cardRowWidth / 2f) + (cardWidth / 2f);
-                IUiBox card = layer.Rounded(new UiRect((panelWidth / 2f) + x - (cardWidth / 2f), cardTop, cardWidth, cardHeight), UnselectedCard, 14f, panel);
-                cards[i] = card;
+                SurvivorUpgradeCard card = choices[i];
+                SurvivorUpgradeDefinition definition = card.Definition;
+                float offset = i - ((count - 1) / 2f);
+                Vector2 spot = new(middle + (offset * spacing), ArcTop + (ArcDrop * offset * offset));
+                spots[i] = spot;
+                string? spellId = definition.Effect?.SpellId;
+                glyphs[i] = spellId ?? definition.Id;
+                glyphColors[i] = spellId != null ? SurvivorGlyphs.Color(spellId) : skin.Ink;
+                rarityColors[i] = SurvivorLocalization.RarityColor(definition.Rarity);
+                hasPips[i] = card.SpellLevel > 0 || definition.Effect is SurvivorUnlockSpellUpgradeEffect;
 
-                selectionAccents[i] = layer.Solid(new UiRect(12f, 0f, MathF.Max(1f, cardWidth - 24f), 5f), UiPalette.Accent, card);
-                selectionAccents[i].Visible = false;
-
-                IUiText rarity = layer.Text(
-                    new UiRect(14f, MathF.Min(12f, cardHeight * 0.04f), MathF.Max(1f, cardWidth - 28f), MathF.Min(24f, cardHeight * 0.12f)),
-                    UiType.Tiny,
-                    true,
-                    TextAlign.Center,
-                    SurvivorLocalization.RarityColor(definition.Rarity),
-                    card);
+                IUiText rarity = layer.Text(new UiRect(spot.X - 90f, spot.Y + 30f, 180f, 26f), 19f, true, TextAlign.Center, rarityColors[i]);
                 rarity.Text = SurvivorLocalization.RarityName(definition.Rarity);
 
-                IUiText name = layer.Text(new UiRect(14f, nameTop, MathF.Max(1f, cardWidth - 28f), nameHeight), UiType.Heading, true, TextAlign.Center, UiPalette.Text, card);
-                name.Wrap = true;
-                name.Text = definition.DisplayNameFor(language);
+                float y = spot.Y + SelectedRadius + 24f;
+                names[i] = layer.Text(new UiRect(spot.X - (TextWidth / 2f), y, TextWidth, 52f), 34f, true, TextAlign.Center, skin.InkDim);
+                names[i].Text = definition.DisplayNameFor(language);
+                y += 52f;
 
-                IUiText description = layer.Text(new UiRect(17f, descriptionTop, MathF.Max(1f, cardWidth - 34f), descriptionHeight), UiType.Small, false, TextAlign.Center, UiPalette.TextDim, card);
-                description.Wrap = true;
-                description.Text = definition.DescriptionFor(language);
+                string phrase = card.Phrases[0];
+                phrases[i] = layer.Text(new UiRect(spot.X - (TextWidth / 2f), y, TextWidth, 30f), 22f, false, TextAlign.Center, skin.InkDim);
+                if (!string.Equals(phrase, names[i].Text, StringComparison.OrdinalIgnoreCase))
+                {
+                    phrases[i].Text = $"\"{phrase}\"";
+                    y += 32f;
+                }
 
-                if (choices[i].SpellLevel > 0)
-                    AddLevelPips(card, cardWidth, pipTop, choices[i].SpellLevel);
+                if (hasPips[i])
+                {
+                    pipRows[i] = y + 16f;
+                    y += 38f;
+                }
 
-                phraseLabels[i] = layer.Text(new UiRect(14f, phraseTop, MathF.Max(1f, cardWidth - 28f), phraseHeight), UiType.Body, true, TextAlign.Center, UiPalette.Accent, card);
-                phraseLabels[i].Wrap = true;
-                string phrase = choices[i].Phrases[0];
-                bool saysName = string.Equals(phrase, name.Text, StringComparison.OrdinalIgnoreCase);
-                phraseLabels[i].Text = saysName ? string.Empty : SurvivorLocalization.Text("SAY", "DITES") + $" \"{phrase.ToUpperInvariant()}\"";
+                string description = definition.DescriptionFor(language);
+                bool figures = description.Length > 0 && (description[0] == '+' || description[0] == '-');
+                descriptions[i] = layer.Text(new UiRect(spot.X - (TextWidth / 2f), y + 6f, TextWidth, 120f), figures ? 25f : 22f, figures, TextAlign.Top, skin.InkDim);
+                descriptions[i].Wrap = true;
+                descriptions[i].Text = description;
+
+                float top = spot.Y - SelectedRadius;
+                hits[i] = layer.Group(new UiRect(spot.X - (spacing / 2f), top, spacing, y + 120f - top));
             }
 
-            statsOverlay = layer.Rounded(new UiRect(16f, 16f, panelWidth - 32f, panelHeight - 32f - cardBottomPadding), UiPalette.Backdrop, 14f, panel);
-            statsView = new SurvivorStatsView(layer, new UiRect(16f, 16f, panelWidth - 64f, panelHeight - 64f - cardBottomPadding), stats, statsOverlay);
+            keyBar = layer.KeyBar();
+            List<KeyHint> hints = new();
+            if (shufflePrompt != null)
+                hints.Add(new KeyHint(shufflePrompt, 0, "R"));
+
+            hints.Add(new KeyHint(SurvivorLocalization.Text("Keys", "Touches"), 0, "Tab"));
+            hints.Add(new KeyHint(SurvivorLocalization.Text("Stats", "Stats"), StatsAction));
+            keyBar.SetHints(hints);
+
+            UiRect statsFrame = UiRect.Centered(viewport, new Vector2(MathF.Min(1320f, viewport.X - 80f), MathF.Min(stats.Spells.Count > 16 ? 900f : 720f, viewport.Y - 120f)));
+            statsOverlay = layer.Solid(statsFrame, new Rgba(skin.Fill, 0.97f));
+            statsView = new SurvivorStatsView(backend, layer, new UiRect(24f, 24f, statsFrame.Width - 48f, statsFrame.Height - 48f), stats, statsOverlay);
             statsOverlay.Visible = false;
-            RefreshCardSelection();
+            Refresh();
         }
 
         public int? Tick(float deltaTime)
         {
             IUiPointer mouse = layer.Mouse;
             mouse.Tick();
-            time += deltaTime;
-            foreach (IUiIcon pip in newPips)
-                pip.Color = new Rgba(pip.Color, 0.55f + (0.45f * MathF.Sin(time * 6f)));
+            if (sweep < 1f)
+            {
+                sweep = MathF.Min(1f, sweep + (deltaTime / SweepSeconds));
+                dirty = true;
+            }
+
+            if (dirty)
+                Draw();
 
             if (!UiFocus.IsFree)
                 return null;
 
-            if (mouse.Pressed && mouse.IsOver(statsButton))
+            if (keyBar.Clicked(mouse) == StatsAction)
             {
                 statsOverlay.Visible = !statsOverlay.Visible;
                 HubServices.Sounds.Play(statsOverlay.Visible ? SoundCue.MenuConfirm : SoundCue.MenuBack);
@@ -167,15 +183,14 @@ namespace GameHub.Survivor
             }
 
             if (HubServices.Keys.Down(MenuKey.Tab))
-                debugKeySelection = !debugKeySelection;
+                keySelection = !keySelection;
 
-            if (debugKeySelection)
+            if (keySelection)
                 UpdateKeyboardSelection(deltaTime);
             else
                 UpdatePointerSelection(mouse);
 
-            RefreshCardSelection();
-            return debugKeySelection && MenuKeys.Confirm() ? ConfirmSelection() : null;
+            return keySelection && MenuKeys.Confirm() ? ConfirmSelection() : null;
         }
 
         public int? ConfirmSelection()
@@ -204,9 +219,8 @@ namespace GameHub.Survivor
 
             if (best >= 0 && best != selectedIndex)
             {
-                selectedIndex = best;
+                Select(best);
                 HubServices.Sounds.Play(SoundCue.MenuMove);
-                RefreshCardSelection();
             }
 
             return commandIds.Contains(chooseId) ? ConfirmSelection() : null;
@@ -223,32 +237,28 @@ namespace GameHub.Survivor
             return -1;
         }
 
-        private void AddLevelPips(IUiNode card, float cardWidth, float top, int level)
+        private void Select(int index)
         {
-            const int count = SurvivorSpellController.MaximumSpellLevel;
-            const float rowWidth = (count * PipSize) + ((count - 1) * PipGap);
-            for (int i = 0; i < count; i++)
-            {
-                Rgba color = i < level ? UiPalette.Accent : EmptyPip;
-                if (i == level)
-                    color = UiPalette.Warning;
+            if (index == selectedIndex)
+                return;
 
-                IUiIcon pip = layer.Icon(new UiRect((cardWidth / 2f) - (rowWidth / 2f) + (i * (PipSize + PipGap)), top + ((PipRowHeight - PipSize) / 2f), PipSize, PipSize), UiIcon.Circle, color, card);
-                if (i == level)
-                    newPips.Add(pip);
-            }
+            selectedIndex = index;
+            sweep = 0f;
+            Refresh();
         }
 
         private void UpdatePointerSelection(IUiPointer mouse)
         {
-            if (!mouse.Moved)
+            bool ready = pointerReady;
+            pointerReady = true;
+            if (!mouse.Moved || !ready)
                 return;
 
-            for (int i = 0; i < cards.Length; i++)
+            for (int i = 0; i < hits.Length; i++)
             {
-                if (mouse.IsOver(cards[i]))
+                if (mouse.IsOver(hits[i]))
                 {
-                    selectedIndex = i;
+                    Select(i);
                     return;
                 }
             }
@@ -283,18 +293,52 @@ namespace GameHub.Survivor
         {
             int start = direction > 0 ? -1 : 0;
             int current = selectedIndex < 0 ? start : selectedIndex;
-            selectedIndex = (current + direction + choices.Count) % choices.Count;
+            Select((current + direction + choices.Count) % choices.Count);
         }
 
-        private void RefreshCardSelection()
+        private void Refresh()
         {
-            for (int i = 0; i < cards.Length; i++)
+            for (int i = 0; i < names.Length; i++)
             {
                 bool selected = i == selectedIndex;
-                cards[i].Color = selected ? SelectedCard : UnselectedCard;
-                selectionAccents[i].Visible = selected;
-                phraseLabels[i].Color = selected ? UiPalette.Accent : UiPalette.TextDim;
+                names[i].FontSize = selected ? 42f : 34f;
+                names[i].Color = selected ? skin.Ink : new Rgba(skin.Ink, 0.86f);
+                descriptions[i].Color = selected ? skin.Ink : new Rgba(skin.Ink, 0.8f);
+                phrases[i].Color = selected ? skin.Accent : skin.InkDim;
             }
+
+            dirty = true;
+        }
+
+        private void Draw()
+        {
+            dirty = false;
+            SurvivorMeshCanvas canvas = drawing.Canvas;
+            canvas.Begin();
+            for (int i = 0; i < spots.Length; i++)
+            {
+                bool selected = i == selectedIndex;
+                Vector2 spot = spots[i];
+                SurvivorSigil.Medallion(canvas, spot, selected ? SelectedRadius : Radius, rarityColors[i], skin.Fill, selected);
+                SurvivorGlyphs.Draw(canvas, glyphs[i], spot - new Vector2(0f, 14f), 32f, glyphColors[i], 5f);
+                if (hasPips[i])
+                {
+                    const int total = SurvivorSpellController.MaximumSpellLevel;
+                    SurvivorSigil.Pips(canvas, new Vector2(spot.X - (SurvivorSigil.PipsWidth(total) / 2f), pipRows[i]), choices[i].SpellLevel, total, true);
+                }
+
+                if (!selected)
+                    continue;
+
+                IUiText name = names[i];
+                float width = name.Measure(name.Text).X;
+                float left = spot.X - (width / 2f);
+                float underline = name.Rect.Y + name.Rect.Height + 2f;
+                float eased = 1f - ((1f - sweep) * (1f - sweep));
+                canvas.Line(new Vector2(left, underline), new Vector2(left + (width * eased), underline), skin.Accent, 3f, true);
+            }
+
+            canvas.End();
         }
     }
 }

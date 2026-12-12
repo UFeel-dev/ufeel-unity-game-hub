@@ -194,19 +194,26 @@ namespace GameHub.Horror
 
         public string Prompt(string key)
         {
+            HushPrompt prompt = CurrentPrompt();
+            string action = prompt.Keyed ? $"{key} {prompt.Verb}" : prompt.Verb;
+            return prompt.Hint.Length == 0 ? action : $"{prompt.Hint} | {action}";
+        }
+
+        public HushPrompt CurrentPrompt()
+        {
             if (HidingIn != null)
-                return Session.Sample.EyesClosed ? $"{key} Leave" : $"Close your eyes | {key} Leave";
+                return new HushPrompt(Session.Sample.EyesClosed ? string.Empty : "Close your eyes", "Leave", true);
             if (Focus == null)
-                return string.Empty;
+                return HushPrompt.None;
 
             return Focus.Kind switch
             {
-                HushInteraction.Fuse => $"{key} Take",
-                HushInteraction.Wardrobe => $"{key} Hide",
-                HushInteraction.FuseBox when Session.Stage == HorrorStage.Hunt && Session.Fuses == HorrorSession.FuseCount => $"{key} Power on",
-                HushInteraction.Exit when Session.Stage == HorrorStage.Escape => $"{key} Escape",
-                HushInteraction.Exit => "Locked",
-                _ => string.Empty,
+                HushInteraction.Fuse => new HushPrompt(string.Empty, "Take", true),
+                HushInteraction.Wardrobe => new HushPrompt(string.Empty, "Hide", true),
+                HushInteraction.FuseBox when Session.Stage == HorrorStage.Hunt && Session.Fuses == HorrorSession.FuseCount => new HushPrompt(string.Empty, "Power on", true),
+                HushInteraction.Exit when Session.Stage == HorrorStage.Escape => new HushPrompt(string.Empty, "Escape", true),
+                HushInteraction.Exit => new HushPrompt(string.Empty, "Locked", false),
+                _ => HushPrompt.None,
             };
         }
 

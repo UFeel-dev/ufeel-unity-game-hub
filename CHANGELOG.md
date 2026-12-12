@@ -6,6 +6,7 @@
 
 ### Added
 
+- Survivor: Mend, a defense spell that restores 1 health. Health changes show as `+1` and `-1` on the player.
 - Hush (Mixed), a horror demo whose lights, music, heartbeat, scares and monster follow the heart rate, stress and face. It has a breathing prologue, fuses, a monster that hears the heartbeat, wardrobe meditation, an escape and a heart timeline at the end. In debug builds or with `--horror-debug`, **F9** shows the signals and **F8** opens the debug options, with rebindable debug keys that are off by default. Its game is engine-free in `Shared/Horror` and also runs in the Godot hub. It replaces the Horror Room proof of concept and its Heart Rate - Horror door. `IUFeel.HeartRateStress` exposes `UFeelAPI.HeartRate.Stress`.
 - **Settings > Controls > Key bindings** groups the keys in tabs by game.
 - The hub requires ufeel 2.3.0 (`UFeelVersion.Required`). UFeel does not start when the package is pinned to another version or holds another native library, and the startup check shows why.
@@ -30,6 +31,10 @@
 
 ### Changed
 
+- The Survivor has its own interface style. The main menu is a dial around the arena, level-up choices are medallions, and panels, the spellbook, results and the HUD share one sigil style with a glyph for each spell and upgrade. Results list each spell by full name with its damage, kills and casts. HUD spell chips sit on one grid, with evolutions two cells wide.
+- Hush has its own warm interface. Fuses show as icons, prompts as a keycap with a verb, the wardrobe breathing guide as a thin ring, and the end screen draws the heart rate as a line colored by fear with the scares marked on it.
+- The hub room menu shows each door as a plate in its door color with its number, and marks the selected row with an ajar door. Eye control shows the same plate on its card.
+- Animals shows its level, matches and time inline, and its cards say which emotion to show. Maze, Car and Escape Room cards and hints are shorter, the Car control instructions fade after 10 s, and the Escape Room end card shows the escape time.
 - CI is split into the Lint, Test and Build workflows, run on pull requests to `main`. Lint checks the C# formatting, the workflows, the UFeel version and the `.meta` files. Pushing to `release` runs only the release workflow, which reuses Build to create the release archives.
 - The UFeel package moved to its own repository, [ufeel-unity](https://github.com/UFeel-dev/ufeel-unity), used as a Git submodule in `Packages/com.ufcorp.ufeel`. Clone with `--recurse-submodules`. `tools/update-ufeel.sh` moved there as `Tools~/update-ufeel.sh`.
 - UFeel speech now uses the official Vosk 0.3.45 library. A voice command ends 0.4 to 0.6 s after its last word, and the debug End silence goes down to 0.2 s, its new floor.
