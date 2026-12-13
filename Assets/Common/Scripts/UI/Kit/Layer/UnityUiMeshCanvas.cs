@@ -12,15 +12,12 @@ namespace GameHub.Common
         private const int MaxVertices = 60000;
         private const float AdditiveAlpha = 0.002f;
         private const string ShaderResource = "UiPremultiplied";
-        private const string GammaKeyword = "UI_GAMMA_BLEND";
 
         private static readonly Dictionary<(int Size, int Outline, int Color), Material> Outlines = new();
-        private static Material? premultiplied;
-        private static Material? gammaPremultiplied;
+        private static Material? sharedMaterial;
 
         private readonly RectTransform root;
         private readonly UiKit kit;
-        private readonly bool gammaBlend;
         private readonly List<UiMeshGraphic> meshes = new();
         private readonly List<TextMeshProUGUI> labels = new();
         private readonly List<Vector3> vertices = new();
@@ -35,38 +32,21 @@ namespace GameHub.Common
         private int usedLabels;
         private int sibling;
 
-        public UnityUiMeshCanvas(RectTransform root, UiKit kit, bool gammaBlend = false)
+        public UnityUiMeshCanvas(RectTransform root, UiKit kit)
         {
             this.root = root;
             this.kit = kit;
-            this.gammaBlend = gammaBlend;
             measure = kit.NewText("Measure", root, UiType.Small, true, TextAlignmentOptions.BaselineLeft, Color.clear);
         }
 
-        public static Material Material(bool gammaBlend) => gammaBlend ? GammaPremultiplied : Premultiplied;
-
-        private static Material Premultiplied
+        public static Material SharedMaterial
         {
             get
             {
-                if (premultiplied == null)
-                    premultiplied = new Material(Resources.Load<Shader>(ShaderResource)) { name = ShaderResource };
+                if (sharedMaterial == null)
+                    sharedMaterial = new Material(Resources.Load<Shader>(ShaderResource)) { name = ShaderResource };
 
-                return premultiplied;
-            }
-        }
-
-        private static Material GammaPremultiplied
-        {
-            get
-            {
-                if (gammaPremultiplied == null)
-                {
-                    gammaPremultiplied = new Material(Resources.Load<Shader>(ShaderResource)) { name = ShaderResource + "Gamma" };
-                    gammaPremultiplied.EnableKeyword(GammaKeyword);
-                }
-
-                return gammaPremultiplied;
+                return sharedMaterial;
             }
         }
 
@@ -138,7 +118,7 @@ namespace GameHub.Common
             TextMeshProUGUI label = NextLabel();
             label.text = text;
             label.fontSize = fontSize;
-            label.color = gammaBlend ? GammaBlend.Apply(color.ToColor()) : color.ToColor();
+            label.color = GammaBlend.Apply(color.ToColor());
             label.fontSharedMaterial = outlineSize > 0 ? Outline(label.font, fontSize, outlineSize, outlineColor) : label.font.material;
 
             NumericsVector2 position = NumericsVector2.Transform(baseline, transform);
@@ -189,7 +169,7 @@ namespace GameHub.Common
                 rect.offsetMax = Vector2.zero;
                 UiMeshGraphic created = rect.gameObject.AddComponent<UiMeshGraphic>();
                 created.raycastTarget = false;
-                created.material = gammaBlend ? GammaPremultiplied : Premultiplied;
+                created.material = SharedMaterial;
                 meshes.Add(created);
             }
 

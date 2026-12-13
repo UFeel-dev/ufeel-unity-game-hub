@@ -11,7 +11,7 @@ namespace GameHub.RhythmGame
         {
             Transform back = UiCanvas.Create("RhythmBackdrop", owner, UiCanvas.GameOrder - 2);
             backdrop = new BackdropView(back, kit.Sprites);
-            Shared = new RhythmStage(new UnityUiLayers(kit, owner, gammaBlend: true));
+            Shared = new RhythmStage(new UnityUiLayers(kit, owner));
             SongSelect = new RhythmSongSelect(Shared.Layers);
             Transform parent = UiCanvas.Create("RhythmStage", owner, UiCanvas.FullScreenGameOrder);
             KeyBar = new KeyBar(kit, parent);

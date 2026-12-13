@@ -38,7 +38,6 @@ Shader "Hidden/GameHub/UiPremultiplied"
             #pragma fragment frag
             #pragma target 2.0
             #pragma multi_compile_local _ UNITY_UI_CLIP_RECT
-            #pragma multi_compile_local _ UI_GAMMA_BLEND
 
             #include "UnityCG.cginc"
             #include "UnityUI.cginc"
@@ -89,7 +88,6 @@ Shader "Hidden/GameHub/UiPremultiplied"
                 half3 shade = additive ? v.texcoord.yzw : saturate(v.texcoord.yzw);
                 if (!IsGammaSpace())
                 {
-                    #ifdef UI_GAMMA_BLEND
                     if (!additive)
                     {
                         half luminance = dot(shade, half3(0.2126, 0.7152, 0.0722));
@@ -98,7 +96,6 @@ Shader "Hidden/GameHub/UiPremultiplied"
                         o.color = half4(SrgbToLinear(shade) * coverage, coverage);
                         return o;
                     }
-                    #endif
 
                     shade = SrgbToLinear(shade);
                 }

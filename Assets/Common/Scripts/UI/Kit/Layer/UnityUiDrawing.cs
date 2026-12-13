@@ -4,10 +4,10 @@ namespace GameHub.Common
 {
     public sealed class UnityUiDrawing : UnityUiNode, IUiDrawing
     {
-        public UnityUiDrawing(RectTransform transform, UiRect rect, UiKit kit, bool gammaBlend = false)
+        public UnityUiDrawing(RectTransform transform, UiRect rect, UiKit kit)
             : base(transform, rect)
         {
-            Canvas = new UnityUiMeshCanvas(transform, kit, gammaBlend);
+            Canvas = new UnityUiMeshCanvas(transform, kit);
         }
 
         public UiMeshCanvas Canvas { get; }

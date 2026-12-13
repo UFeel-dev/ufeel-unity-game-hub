@@ -8,12 +8,10 @@ namespace GameHub.Common
     {
         private readonly UiKit kit;
         private readonly PointerInput pointer = new();
-        private readonly bool gammaBlend;
 
-        public UnityUiLayer(UiKit kit, Transform owner, string name, UiLayerOrder order, bool hideUnderMenus = true, bool gammaBlend = false)
+        public UnityUiLayer(UiKit kit, Transform owner, string name, UiLayerOrder order, bool hideUnderMenus = true)
         {
             this.kit = kit;
-            this.gammaBlend = gammaBlend;
             Canvas = UiCanvas.Create(name, owner, Order(order), hideUnderMenus);
             Hub = new UnityHubUi(kit, Canvas);
         }
@@ -39,44 +37,41 @@ namespace GameHub.Common
 
         public IUiBox Solid(UiRect rect, Rgba color, IUiNode? parent = null)
         {
-            if (!gammaBlend)
-                return new UnityUiTinted(kit.NewSolid("Solid", Parent(Canvas, parent), color.ToColor()), rect, kit) { Color = color };
-
             UiSolidGraphic solid = UiKit.NewRect("Solid", Parent(Canvas, parent)).gameObject.AddComponent<UiSolidGraphic>();
-            solid.material = UnityUiMeshCanvas.Material(true);
+            solid.material = UnityUiMeshCanvas.SharedMaterial;
             solid.raycastTarget = false;
             return new UnityUiTinted(solid, rect, kit) { Color = color };
         }
 
-        public IUiBox Rounded(UiRect rect, Rgba color, float radius, IUiNode? parent = null) => new UnityUiTinted(kit.NewRounded("Rounded", Parent(Canvas, parent), color.ToColor(), radius), rect, kit) { GammaBlend = gammaBlend, Color = color };
+        public IUiBox Rounded(UiRect rect, Rgba color, float radius, IUiNode? parent = null) => new UnityUiTinted(kit.NewRounded("Rounded", Parent(Canvas, parent), color.ToColor(), radius), rect, kit) { GammaBlend = true, Color = color };
 
         public IUiText Text(UiRect rect, float size, bool bold, TextAlign align, Rgba color, IUiNode? parent = null)
         {
             TextMeshProUGUI label = kit.NewText("Text", Parent(Canvas, parent), size, bold, UnityUiTinted.Alignment(align), color.ToColor());
-            return new UnityUiTinted(label, rect, kit, bold, align) { GammaBlend = gammaBlend, Color = color };
+            return new UnityUiTinted(label, rect, kit, bold, align) { GammaBlend = true, Color = color };
         }
 
         public IUiIcon Icon(UiRect rect, UiIcon icon, Rgba color, IUiNode? parent = null)
         {
             Image image = UiKit.NewImage("Icon", Parent(Canvas, parent), kit.Sprites.Icon(icon) ?? kit.Sprites.Solid, color.ToColor());
             image.preserveAspect = true;
-            return new UnityUiTinted(image, rect, kit, icon) { GammaBlend = gammaBlend, Color = color };
+            return new UnityUiTinted(image, rect, kit, icon) { GammaBlend = true, Color = color };
         }
 
-        public IUiDrawing Drawing(UiRect rect, IUiNode? parent = null) => new UnityUiDrawing(UiKit.NewRect("Drawing", Parent(Canvas, parent)), rect, kit, gammaBlend);
+        public IUiDrawing Drawing(UiRect rect, IUiNode? parent = null) => new UnityUiDrawing(UiKit.NewRect("Drawing", Parent(Canvas, parent)), rect, kit);
 
         public IUiMenuList MenuList(UiRect rect, int visibleRows, float rowHeight, float labelSize)
         {
             RectTransform area = UiKit.NewRect("List", Canvas);
             UnityUiNode.Place(area, rect);
-            return new UnityUiMenuList(new MenuList(kit, area, visibleRows, rowHeight, labelSize) { GammaBlend = gammaBlend });
+            return new UnityUiMenuList(new MenuList(kit, area, visibleRows, rowHeight, labelSize) { GammaBlend = true });
         }
 
         public IUiGazeMarker GazeMarker() => new UnityUiGazeMarker(new GazeMarker(kit, Canvas));
 
         public IKeyBar KeyBar() => new KeyBar(kit, Canvas);
 
-        public IScrim Scrim(float opacity) => new Scrim(kit, Canvas, gammaBlend ? Common.GammaBlend.Coverage(opacity, 0f) : opacity);
+        public IScrim Scrim(float opacity) => new Scrim(kit, Canvas, Common.GammaBlend.Coverage(opacity, 0f));
 
         public void Close() => Object.Destroy(Canvas.gameObject);
 
