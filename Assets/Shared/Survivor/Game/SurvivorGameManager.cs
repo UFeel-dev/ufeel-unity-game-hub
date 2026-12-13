@@ -178,6 +178,9 @@ namespace GameHub.Survivor
                 if (activeScreen is ISurvivorUpgradeScreen && HubServices.Keys.LetterDown('r') && TryShuffle())
                     return;
 
+                if (TrySwapRunMenu())
+                    return;
+
                 int? selection = activeScreen.Tick(unscaledDelta);
                 if (selection.HasValue)
                     screenSelected!(selection.Value);

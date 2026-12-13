@@ -12,6 +12,12 @@ namespace GameHub.Survivor
     {
         private static readonly Vector2 StageMenuSize = new(1240f, 720f);
         private static readonly Vector2 ShopSize = new(1760f, 980f);
+        private static readonly int[] RunMenuGroups = { 2, 3, 3 };
+        private const string DialMenuKey = "Survivor.DialMenu";
+
+        private readonly SurvivorSecretCode secretCode = new();
+        private ISurvivorMenuScreen? runMenu;
+        private Func<(string Heading, string Primary, string Details)>? runMenuTexts;
 
         private void OpenMainMenu()
         {
@@ -32,7 +38,9 @@ namespace GameHub.Survivor
                 new(SurvivorLocalization.Text("Hub", "Accueil")),
                 new(ExitText()),
             };
-            ISurvivorMenuScreen menu = ui.Dial(heading, details, entries, 6, selected, 2);
+            ISurvivorMenuScreen menu = HubServices.Preferences.GetInt(DialMenuKey, 0) == 1
+                ? ui.Dial(heading, details, entries, 6, selected, 2)
+                : ui.MainMenu(heading, details, entries, RunMenuGroups, 6, selected, 2);
             OpenScreen(menu, selection =>
             {
                 switch (selection)
@@ -67,6 +75,19 @@ namespace GameHub.Survivor
                 }
             });
             reopenScreen = () => OpenRunMenu(texts, menu.Selected);
+            runMenu = menu;
+            runMenuTexts = texts;
+        }
+
+        private bool TrySwapRunMenu()
+        {
+            if (activeScreen is not ISurvivorMenuScreen menu || menu != runMenu || !secretCode.Tick())
+                return false;
+
+            HubServices.Preferences.SetInt(DialMenuKey, HubServices.Preferences.GetInt(DialMenuKey, 0) == 1 ? 0 : 1);
+            HubServices.Sounds.Play(SoundCue.MenuConfirm);
+            OpenRunMenu(runMenuTexts!, menu.Selected);
+            return true;
         }
 
         private static string StageName(SurvivorStageDefinition definition)

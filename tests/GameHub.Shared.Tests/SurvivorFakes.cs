@@ -26,6 +26,8 @@ public sealed class FakeSurvivorUi : ISurvivorUi
 
     public ISurvivorMenuScreen Menu(string heading, IReadOnlyList<MenuEntry> entries, int backSelection, string details = "", int selected = 0) => Open<ISurvivorMenuScreen>(heading);
 
+    public ISurvivorMenuScreen MainMenu(string heading, string subtitle, IReadOnlyList<MenuEntry> entries, IReadOnlyList<int> groups, int backSelection, int selected, int coinEntry) => Open<ISurvivorMenuScreen>(heading);
+
     public ISurvivorMenuScreen Dial(string heading, string subtitle, IReadOnlyList<MenuEntry> entries, int backSelection, int selected, int coinEntry) => Open<ISurvivorMenuScreen>(heading);
 
     public ISurvivorTableScreen Table(string title, IReadOnlyList<TableColumn> columns, IReadOnlyList<TableRow> rows, int selected, string confirmLabel, Vector2 size) => Open<ISurvivorTableScreen>(title);
