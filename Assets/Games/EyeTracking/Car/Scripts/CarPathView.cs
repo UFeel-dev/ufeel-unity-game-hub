@@ -47,6 +47,8 @@ namespace GameHub.Car
                 return;
 
             forward.Normalize();
+            // The hub shifts every root object of a room scene after it loads.
+            root.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
             Vector3 right = Vector3.Cross(Vector3.up, forward);
             Color tint = path.Color.ToColor().linear;
             vertices.Clear();

@@ -58,6 +58,7 @@
 
 ### Fixed
 
+- Car: the driving path shows when the Car is opened from the hub, not only when its scene runs alone.
 - The French upgrade texts with "œ" and the key hint arrows show every character, and measuring them no longer logs a static font asset warning.
 - The F1 panel gives the speech its own row and shows its latest words, so a long sentence no longer runs over the heart rate.
 - Car: the car no longer falls through the terrain or drives off the edge of the map. A car that still ends up under the terrain is put back on the surface.
