@@ -113,6 +113,7 @@ namespace GameHub.Survivor
                 return;
 
             float cooldown = Math.Clamp(remaining, 0f, duration);
+            bool wasReady = ready;
             ready = cooldown <= 0f;
             int seconds = (int)MathF.Ceiling(cooldown);
             if (seconds != shownSeconds)
@@ -124,7 +125,7 @@ namespace GameHub.Survivor
 
             charge = duration <= 0f ? 1f : 1f - (cooldown / duration);
             int step = (int)MathF.Round(charge * 100f);
-            if (step == shownCharge)
+            if (step == shownCharge && ready == wasReady)
                 return;
 
             shownCharge = step;
