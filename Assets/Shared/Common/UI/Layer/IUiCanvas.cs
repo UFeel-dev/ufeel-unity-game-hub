@@ -31,6 +31,8 @@ namespace GameHub.Common
 
         void Glow(Vector2 center, float radius, Rgba color, bool additive = true);
 
+        void Mesh(UiMeshBatch batch);
+
         void Text(Vector2 baseline, string text, int fontSize, Rgba color, int outlineSize = 0, Rgba outlineColor = default);
 
         Vector2 MeasureText(string text, int fontSize);

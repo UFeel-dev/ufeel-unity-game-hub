@@ -12,6 +12,7 @@ namespace GameHub.Common
         private const int MaxVertices = 60000;
         private const float AdditiveAlpha = 0.002f;
         private const string ShaderResource = "UiPremultiplied";
+        private const int BatchLife = 120;
 
         private static readonly Dictionary<(int Size, int Outline, int Color), Material> Outlines = new();
         private static Material? sharedMaterial;
@@ -24,6 +25,8 @@ namespace GameHub.Common
         private readonly List<Color32> colors = new();
         private readonly List<Vector4> shading = new();
         private readonly List<int> triangles = new();
+        private readonly Dictionary<UiMeshBatch, (Mesh Mesh, int Frame)> batches = new();
+        private readonly List<UiMeshBatch> stale = new();
         private readonly TextMeshProUGUI measure;
         private int[] remap = Array.Empty<int>();
         private int[] stamps = Array.Empty<int>();
@@ -31,6 +34,7 @@ namespace GameHub.Common
         private int usedMeshes;
         private int usedLabels;
         private int sibling;
+        private int frame;
 
         public UnityUiMeshCanvas(RectTransform root, UiKit kit)
         {
@@ -63,6 +67,40 @@ namespace GameHub.Common
             usedLabels = 0;
             sibling = 0;
             Clear();
+            frame++;
+            foreach (KeyValuePair<UiMeshBatch, (Mesh Mesh, int Frame)> entry in batches)
+            {
+                if (frame - entry.Value.Frame > BatchLife)
+                    stale.Add(entry.Key);
+            }
+
+            foreach (UiMeshBatch batch in stale)
+            {
+                UnityEngine.Object.Destroy(batches[batch].Mesh);
+                batches.Remove(batch);
+            }
+
+            stale.Clear();
+        }
+
+        protected override bool CanDrawBatch(Matrix3x2 transform, Rgba modulate)
+        {
+            return modulate == Rgba.White && MathF.Abs(transform.M11 - transform.M22) < 0.0001f && MathF.Abs(transform.M12 + transform.M21) < 0.0001f;
+        }
+
+        protected override void DrawBatch(UiMeshBatch batch, Matrix3x2 transform, Rgba modulate)
+        {
+            FinishMesh();
+            stamp++;
+            if (!batches.TryGetValue(batch, out (Mesh Mesh, int Frame) entry))
+                entry.Mesh = Bake(batch);
+
+            batches[batch] = (entry.Mesh, frame);
+            UiMeshGraphic graphic = NextMesh();
+            graphic.Show(entry.Mesh);
+            float angle = MathF.Atan2(transform.M12, transform.M11) * Mathf.Rad2Deg;
+            float scale = MathF.Sqrt((transform.M11 * transform.M11) + (transform.M12 * transform.M12));
+            Place(graphic.rectTransform, new Vector2(transform.M31, -transform.M32), -angle, scale);
         }
 
         protected override void OnEnd()
@@ -154,11 +192,59 @@ namespace GameHub.Common
             triangles.Clear();
         }
 
+        private static Mesh Bake(UiMeshBatch batch)
+        {
+            Vector3[] points = new Vector3[batch.Vertices.Length];
+            Color32[] tints = new Color32[points.Length];
+            Vector4[] tones = new Vector4[points.Length];
+            for (int i = 0; i < points.Length; i++)
+            {
+                Rgba shade = batch.Shades[i];
+                float straight = shade.A > AdditiveAlpha ? 1f / shade.A : 1f;
+                points[i] = new Vector3(batch.Vertices[i].X, -batch.Vertices[i].Y, 0f);
+                tints[i] = new Color32(255, 255, 255, 255);
+                tones[i] = new Vector4(shade.A, shade.R * straight, shade.G * straight, shade.B * straight);
+            }
+
+            Mesh mesh = new() { name = "UiBatch" };
+            if (points.Length > 65535)
+                mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+
+            mesh.SetVertices(points);
+            mesh.SetColors(tints);
+            mesh.SetUVs(0, tones);
+            mesh.SetTriangles(batch.Indices, 0, true);
+            mesh.UploadMeshData(false);
+            return mesh;
+        }
+
+        private static void Place(RectTransform rect, Vector2 position, float angle, float scale)
+        {
+            if (rect.anchoredPosition != position)
+                rect.anchoredPosition = position;
+
+            Quaternion rotation = Quaternion.Euler(0f, 0f, angle);
+            if (rect.localRotation != rotation)
+                rect.localRotation = rotation;
+
+            Vector3 size = new(scale, scale, 1f);
+            if (rect.localScale != size)
+                rect.localScale = size;
+        }
+
         private void FinishMesh()
         {
             if (triangles.Count == 0)
                 return;
 
+            UiMeshGraphic graphic = NextMesh();
+            Place(graphic.rectTransform, Vector2.zero, 0f, 1f);
+            graphic.SetMesh(vertices, colors, shading, triangles);
+            Clear();
+        }
+
+        private UiMeshGraphic NextMesh()
+        {
             if (usedMeshes == meshes.Count)
             {
                 RectTransform rect = UiKit.NewRect("Mesh", root);
@@ -176,8 +262,7 @@ namespace GameHub.Common
             UiMeshGraphic graphic = meshes[usedMeshes++];
             graphic.enabled = true;
             Order(graphic.transform);
-            graphic.SetMesh(vertices, colors, shading, triangles);
-            Clear();
+            return graphic;
         }
 
         private TextMeshProUGUI NextLabel()

@@ -196,6 +196,33 @@ namespace GameHub.Common
             }
         }
 
+        public void Mesh(UiMeshBatch batch)
+        {
+            Rgba modulate = modulates[^1];
+            if (batch.Indices.Length == 0 || modulate.A <= 0f)
+                return;
+
+            Matrix3x2 transform = transforms[^1];
+            if (CanDrawBatch(transform, modulate))
+            {
+                Flush();
+                DrawBatch(batch, transform, modulate);
+                return;
+            }
+
+            bool plain = modulate == Rgba.White;
+            Reserve(batch.Vertices.Length, batch.Indices.Length);
+            int start = vertexCount;
+            for (int i = 0; i < batch.Vertices.Length; i++)
+            {
+                Rgba shade = batch.Shades[i];
+                Add(Vector2.Transform(batch.Vertices[i], transform), plain ? shade : new Rgba(shade.R * modulate.R * modulate.A, shade.G * modulate.G * modulate.A, shade.B * modulate.B * modulate.A, shade.A * modulate.A));
+            }
+
+            foreach (int index in batch.Indices)
+                indices[indexCount++] = start + index;
+        }
+
         public void Text(Vector2 baseline, string text, int fontSize, Rgba color, int outlineSize = 0, Rgba outlineColor = default)
         {
             if (string.IsNullOrEmpty(text) || Hidden(color))
@@ -207,6 +234,8 @@ namespace GameHub.Common
 
         public abstract Vector2 MeasureText(string text, int fontSize);
 
+        protected virtual bool CanDrawBatch(Matrix3x2 transform, Rgba modulate) => false;
+
         protected abstract void OnBegin();
 
         protected virtual void OnEnd()
@@ -214,6 +243,10 @@ namespace GameHub.Common
         }
 
         protected abstract void Submit(ReadOnlySpan<Vector2> mesh, ReadOnlySpan<Rgba> shades, ReadOnlySpan<int> order);
+
+        protected virtual void DrawBatch(UiMeshBatch batch, Matrix3x2 transform, Rgba modulate)
+        {
+        }
 
         protected abstract void DrawText(Matrix3x2 transform, Vector2 baseline, string text, int fontSize, Rgba color, int outlineSize, Rgba outlineColor);
 

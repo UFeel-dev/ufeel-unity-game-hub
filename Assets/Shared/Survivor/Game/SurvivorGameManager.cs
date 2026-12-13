@@ -351,8 +351,8 @@ namespace GameHub.Survivor
             if (stage.Theme != null)
                 arena.Theme = stage.Theme;
 
-            Rgba rune = arena.Theme.SanctuaryRune;
-            UiSkin.Current = UiSkin.Survivor.WithAccent(new Rgba(MathF.Min(1f, rune.R * 1.2f), MathF.Min(1f, rune.G * 1.2f), MathF.Min(1f, rune.B * 1.2f)));
+            Rgba accent = arena.Theme.Accent;
+            UiSkin.Current = UiSkin.Survivor.WithAccent(new Rgba(MathF.Min(1f, accent.R * 1.2f), MathF.Min(1f, accent.G * 1.2f), MathF.Min(1f, accent.B * 1.2f)));
         }
 
         private SurvivorStageDefinition? StageFromArguments()
@@ -580,6 +580,7 @@ namespace GameHub.Survivor
             ClearRunEntities();
             score.BeginRun();
             playerHealth.Reset();
+            arena.Reseed(World.EffectsRandom.Range(0, 1 << 30));
             player.ResetForRun(Vector2.Zero);
             state = SurvivorGameState.Playing;
             hud.SetVisible(true);
