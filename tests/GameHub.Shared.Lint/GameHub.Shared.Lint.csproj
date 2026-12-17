@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../../Assets/Shared/**/*.cs" LinkBase="Shared" />
+    <Compile Include="../../Packages/com.ufcorp.ufeel/Runtime/Core/**/*.cs" LinkBase="UFeel.Core" />
+  </ItemGroup>
+
+</Project>

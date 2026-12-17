@@ -36,6 +36,7 @@
 - Shared screens draw meshes through `IUiLayer.Drawing`. `UiMeshBatch` keeps a drawing as a GPU mesh.
 - `IUFeel.HeartRateStress` exposes `UFeelAPI.HeartRate.Stress`.
 - The renderer uses Forward+.
+- CI runs the C# analyzers on `Assets/Shared`.
 - `RoomExitTrigger` and the `RoomReturn` anchor are removed.
 
 ## [2.3.0] - 2026-12-08
