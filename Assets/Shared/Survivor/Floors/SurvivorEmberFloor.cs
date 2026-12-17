@@ -13,9 +13,9 @@ namespace GameHub.Survivor
         private const float NodeSpacing = 2000f;
         private const int NodeRing = 3;
         private const float VentSpacing = 700f;
+        private const float RowStep = Radius * 1.5f;
 
         private static readonly float ColumnWidth = Radius * MathF.Sqrt(3f);
-        private static readonly float RowStep = Radius * 1.5f;
         private static readonly Rgba Cold = new(0.075f, 0.066f, 0.062f);
         private static readonly Rgba ColdHigh = new(0.11f, 0.095f, 0.085f);
         private static readonly Rgba Warm = new(0.16f, 0.08f, 0.045f);
@@ -36,7 +36,7 @@ namespace GameHub.Survivor
             wander = Noise(5, 260f);
             SurvivorFloorRandom random = Random(1);
             wind = random.Angle();
-            int side = (NodeRing * 2) + 1;
+            const int side = (NodeRing * 2) + 1;
             Vector2[,] nodes = new Vector2[side, side];
             for (int y = -NodeRing; y <= NodeRing; y++)
             {
@@ -87,7 +87,7 @@ namespace GameHub.Survivor
 
             painter.Circle(Vector2.Zero, 70f, new Rgba(0.07f, 0.06f, 0.06f));
             painter.SoftBlob(Vector2.Zero, 64f, random.Seed(), new Rgba(Ash, 0.4f), 4);
-            int pillars = 40;
+            const int pillars = 40;
             Span<Vector2> top = stackalloc Vector2[6];
             for (int k = 0; k < pillars; k++)
             {
@@ -156,7 +156,7 @@ namespace GameHub.Survivor
                     });
                     break;
                 case SurvivorFloorLayer.Structure:
-                    Columns(chunk, (center, corners, random) => PaintJoints(painter, corners));
+                    Columns(chunk, (_, corners, _) => PaintJoints(painter, corners));
                     break;
                 case SurvivorFloorLayer.Detail:
                     Owned(chunk, vents, vent => vent, vent => PaintVent(painter, vent));

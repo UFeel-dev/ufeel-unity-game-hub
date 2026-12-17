@@ -101,7 +101,7 @@ namespace GameHub.Survivor
             foreach (SurvivorSpellDefinition spell in spells)
             {
                 bool evolution = isEvolution(spell);
-                SurvivorSpellIndicator indicator = new(backend, layer, root, spell, spellName, evolution, SpanWidth(evolution ? EvolutionSpan : 1), SpellPanelHeight);
+                SurvivorSpellIndicator indicator = new(layer, root, spell, spellName, evolution, SpanWidth(evolution ? EvolutionSpan : 1), SpellPanelHeight);
                 if (indicator.IsUnlocked)
                     indicator.UnlockOrder = ++unlockCounter;
 

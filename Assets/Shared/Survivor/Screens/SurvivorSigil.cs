@@ -56,7 +56,7 @@ namespace GameHub.Survivor
             Hexagon(canvas, new Vector2(rect.X + rect.Width - half, rect.Y + rect.Height - half), 3.5f, stud);
         }
 
-        public static IUiDrawing Frame(ISurvivorUiBackend backend, IUiLayer layer, UiRect frame, float dividerY, float inset = 40f)
+        public static IUiDrawing Frame(IUiLayer layer, UiRect frame, float dividerY, float inset = 40f)
         {
             UiSkin skin = UiSkin.Current;
             IUiDrawing drawing = layer.Drawing(new UiRect(Vector2.Zero, layer.Size));

@@ -68,7 +68,7 @@ namespace GameHub.RhythmGame
 
         public static NoteStyle StepNoteStyle(int steps)
         {
-            NoteStyle style = (NoteStyle)((((int)NoteStyle + steps) % StyleCount + StyleCount) % StyleCount);
+            NoteStyle style = (NoteStyle)(((((int)NoteStyle + steps) % StyleCount) + StyleCount) % StyleCount);
             Preferences.SetInt(StyleKey, (int)style);
             return style;
         }

@@ -32,7 +32,6 @@ namespace GameHub.Survivor
         private float charge = 1f;
 
         public SurvivorSpellIndicator(
-            ISurvivorUiBackend backend,
             IUiLayer layer,
             IUiNode parent,
             SurvivorSpellDefinition definition,

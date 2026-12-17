@@ -101,7 +101,7 @@ namespace GameHub.Survivor
             rowFont = Math.Clamp(rowHeight * 0.8f, 16f, RowFont);
             Text(new UiRect(frame.X + SpellsLeft, y + 50f, SpellsWidth, 36f), 26f, true, TextAlign.Left, skin.Ink, SurvivorLocalization.Text("Spells", "Sorts"));
             const float listTop = RowsTop - SurvivorSpellList.CaptionHeight;
-            _ = new SurvivorSpellList(backend, layer, new UiRect(frame.X + SpellsLeft, y + listTop, SpellsWidth, height - listTop - Inset), result.Spells, rowCount);
+            _ = new SurvivorSpellList(layer, new UiRect(frame.X + SpellsLeft, y + listTop, SpellsWidth, height - listTop - Inset), result.Spells, rowCount);
             AddEnemies(frame.X + EnemiesLeft, y, (int)(rowsHeight / rowHeight));
 
             keyBar = layer.KeyBar();

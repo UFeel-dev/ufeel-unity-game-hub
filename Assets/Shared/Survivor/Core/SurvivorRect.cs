@@ -25,13 +25,17 @@ namespace GameHub.Survivor
 
         public Vector2 Center => Position + (Size / 2f);
 
-        public static implicit operator UiRect(SurvivorRect rect) => new(rect.Position, rect.Size);
+        public static implicit operator UiRect(SurvivorRect rect) => rect.ToUiRect();
 
-        public static implicit operator SurvivorRect(UiRect rect) => new(rect.Position, rect.Size);
+        public static implicit operator SurvivorRect(UiRect rect) => FromUiRect(rect);
 
         public static bool operator ==(SurvivorRect left, SurvivorRect right) => left.Equals(right);
 
         public static bool operator !=(SurvivorRect left, SurvivorRect right) => !left.Equals(right);
+
+        public static SurvivorRect FromUiRect(UiRect rect) => new(rect.Position, rect.Size);
+
+        public UiRect ToUiRect() => new(Position, Size);
 
         public bool HasPoint(Vector2 point) => point.X >= Position.X && point.Y >= Position.Y && point.X < End.X && point.Y < End.Y;
 

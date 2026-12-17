@@ -179,7 +179,7 @@ namespace GameHub.RhythmGame
             canvas.Circle(peak, 5f, ink);
         }
 
-        private void DrawMisses(UiMeshCanvas canvas, UiRect paper, UiRect plot, RunResult result)
+        private static void DrawMisses(UiMeshCanvas canvas, UiRect paper, UiRect plot, RunResult result)
         {
             if (result.Duration <= 0f || result.MissTimes.Count == 0)
                 return;

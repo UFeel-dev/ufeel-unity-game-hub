@@ -89,8 +89,10 @@ namespace GameHub.Car
             instructionTime = MathF.Max(0f, instructionTime - deltaTime);
             if (overturned)
                 caption.Text = $"Press {uprightKey} to put the car back on its wheels";
+            else if (instructionTime > 0f)
+                caption.Text = directions ? DirectionInstructions : ScreenInstructions;
             else
-                caption.Text = instructionTime > 0f ? (directions ? DirectionInstructions : ScreenInstructions) : string.Empty;
+                caption.Text = string.Empty;
 
             brakeText.Text = instructionTime > 0f ? BrakeLabel : BrakeShortLabel;
             leftFill.Color = new Rgba(UiPalette.Accent, ZoneFillOpacity * Math.Clamp(-steering, 0f, 1f));

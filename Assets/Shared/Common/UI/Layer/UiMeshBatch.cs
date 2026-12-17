@@ -5,11 +5,15 @@ namespace GameHub.Common
 {
     public sealed class UiMeshBatch
     {
+        private readonly Vector2[] vertices;
+        private readonly Rgba[] shades;
+        private readonly int[] indices;
+
         public UiMeshBatch(Vector2[] vertices, Rgba[] shades, int[] indices)
         {
-            Vertices = vertices;
-            Shades = shades;
-            Indices = indices;
+            this.vertices = vertices;
+            this.shades = shades;
+            this.indices = indices;
             Vector2 min = new(float.MaxValue);
             Vector2 max = new(float.MinValue);
             foreach (Vector2 vertex in vertices)
@@ -21,11 +25,11 @@ namespace GameHub.Common
             Bounds = vertices.Length == 0 ? default : new UiRect(min, max - min);
         }
 
-        public Vector2[] Vertices { get; }
+        public ReadOnlySpan<Vector2> Vertices => vertices;
 
-        public Rgba[] Shades { get; }
+        public ReadOnlySpan<Rgba> Shades => shades;
 
-        public int[] Indices { get; }
+        public ReadOnlySpan<int> Indices => indices;
 
         public UiRect Bounds { get; }
 

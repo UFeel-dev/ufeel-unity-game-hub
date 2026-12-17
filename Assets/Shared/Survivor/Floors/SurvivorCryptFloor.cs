@@ -123,7 +123,7 @@ namespace GameHub.Survivor
             for (int k = 0; k < 24; k++)
                 painter.Sector(Vector2.Zero, 450f, 470f, k * SurvivorMath.Tau / 24f, (k + 1) * SurvivorMath.Tau / 24f, new Rgba(0.135f, 0.13f, 0.145f));
             Span<Vector2> diamond = stackalloc Vector2[4];
-            int motifs = 96;
+            const int motifs = 96;
             for (int k = 0; k < motifs; k++)
             {
                 Vector2 along = SurvivorMath.FromAngle(k * SurvivorMath.Tau / motifs);
@@ -332,7 +332,7 @@ namespace GameHub.Survivor
 
         private void AisleStones(SurvivorFloorPainter painter, SurvivorRect chunk, float center, bool vertical, float low, float high)
         {
-            float laneSize = AisleHalf * 2f / 3f;
+            const float laneSize = AisleHalf * 2f / 3f;
             float from = MathF.Max(low, vertical ? chunk.Position.Y : chunk.Position.X);
             float to = MathF.Min(high, vertical ? chunk.End.Y : chunk.End.X);
             if (to <= from)
@@ -611,8 +611,7 @@ namespace GameHub.Survivor
             {
                 float a0 = start + (k * SurvivorMath.Tau / pieces);
                 float a1 = start + ((k + 1) * SurvivorMath.Tau / pieces);
-                Vector2 hub = center + random.Spread(6f);
-                piece[0] = hub;
+                piece[0] = center + random.Spread(6f);
                 piece[1] = center + (SurvivorMath.FromAngle(a0) * radius * random.Range(0.8f, 1.05f));
                 piece[2] = center + (SurvivorMath.FromAngle((a0 + a1) / 2f) * radius * random.Range(0.85f, 1.1f));
                 piece[3] = center + (SurvivorMath.FromAngle(a1) * radius * random.Range(0.8f, 1.05f));

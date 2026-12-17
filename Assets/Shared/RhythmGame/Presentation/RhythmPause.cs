@@ -38,7 +38,7 @@ namespace GameHub.RhythmGame
             layer.Scrim(0.72f).Show(true);
             float height = Entries.Length * RowHeight;
             float top = (size.Y - height) / 2f;
-            float left = UiType.Margin;
+            const float left = UiType.Margin;
             float width = MathF.Min(Width, (size.X / 2f) - (RhythmPlayfield.Width / 2f) - left - Gap);
             IUiText title = layer.Text(new UiRect(left, top - 96f, width, 64f), UiType.Title, true, TextAlign.Left, UiPalette.Text);
             title.Text = "Paused";

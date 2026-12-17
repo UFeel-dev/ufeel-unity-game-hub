@@ -11,7 +11,6 @@ namespace GameHub.Survivor
         private const int Capacity = 96;
         private static readonly int ChunksPerSide = (int)MathF.Ceiling(SurvivorArena.WorldExtent * 2f / ChunkSize);
 
-        private readonly SurvivorFloor floor;
         private readonly SurvivorFloorPainter painter = new();
         private readonly Dictionary<int, UiMeshBatch?[]> chunks = new();
         private readonly Dictionary<int, int> used = new();
@@ -22,10 +21,10 @@ namespace GameHub.Survivor
 
         public SurvivorFloorCache(SurvivorFloor floor)
         {
-            this.floor = floor;
+            Floor = floor;
         }
 
-        public SurvivorFloor Floor => floor;
+        public SurvivorFloor Floor { get; }
 
         public int Baked => chunks.Count;
 
@@ -46,7 +45,7 @@ namespace GameHub.Survivor
                 layers[layer] = UiMeshBatch.Record(rect, canvas =>
                 {
                     painter.Canvas = canvas;
-                    floor.Paint(painter, rect, current);
+                    Floor.Paint(painter, rect, current);
                 });
             }
 
@@ -57,7 +56,7 @@ namespace GameHub.Survivor
         {
             frame++;
             visible.Clear();
-            Visit(view.Grow(floor.Reach), key =>
+            Visit(view.Grow(Floor.Reach), key =>
             {
                 Get(key);
                 visible.Add(key);
@@ -77,11 +76,11 @@ namespace GameHub.Survivor
             if (!sanctuaryBaked)
             {
                 sanctuaryBaked = true;
-                float size = SurvivorArenaSanctuary.Radius + floor.Reach;
+                float size = SurvivorArenaSanctuary.Radius + Floor.Reach;
                 sanctuary = UiMeshBatch.Record(new UiRect(-size, -size, size * 2f, size * 2f), recorder =>
                 {
                     painter.Canvas = recorder;
-                    floor.PaintSanctuary(painter);
+                    Floor.PaintSanctuary(painter);
                 });
             }
 
@@ -89,7 +88,7 @@ namespace GameHub.Survivor
                 canvas.Mesh(sanctuary);
 
             bool prefetched = false;
-            Visit(view.Grow(floor.Reach + ChunkSize), key =>
+            Visit(view.Grow(Floor.Reach + ChunkSize), key =>
             {
                 if (prefetched || chunks.ContainsKey(key))
                     return;

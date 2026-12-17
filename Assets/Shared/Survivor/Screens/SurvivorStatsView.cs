@@ -15,7 +15,7 @@ namespace GameHub.Survivor
         private readonly IUiNode root;
         private readonly IUiTable statsTable;
 
-        public SurvivorStatsView(ISurvivorUiBackend backend, IUiLayer layer, UiRect area, SurvivorStatsSnapshot snapshot, IUiNode? parent = null)
+        public SurvivorStatsView(IUiLayer layer, UiRect area, SurvivorStatsSnapshot snapshot, IUiNode? parent = null)
         {
             root = layer.Group(area, parent: parent);
             float width = area.Width;
@@ -37,7 +37,7 @@ namespace GameHub.Survivor
             statsTable.Interactive = false;
             statsTable.SetRows(StatRows(snapshot), 0);
 
-            _ = new SurvivorSpellList(backend, layer, new UiRect(statsWidth + ColumnGap, top + 8f, width - statsWidth - ColumnGap - 12f, height - 8f), snapshot.Spells, parent: root);
+            _ = new SurvivorSpellList(layer, new UiRect(statsWidth + ColumnGap, top + 8f, width - statsWidth - ColumnGap - 12f, height - 8f), snapshot.Spells, parent: root);
         }
 
         public bool Visible

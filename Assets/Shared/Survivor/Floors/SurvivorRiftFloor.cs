@@ -181,7 +181,7 @@ namespace GameHub.Survivor
                 float taper = 1f - (i / (float)steps);
                 bool joins = i > 3 && paths.Distance(point, 40f) < 40f;
                 points.Add(point);
-                widths.Add(MathF.Max(1.5f, ((8f + (5f * MathF.Sin((i * 0.7f) + random.Value()))) * (0.35f + (0.65f * taper))) + (width - 8f) * MathF.Max(0f, 1f - (i / 4f))));
+                widths.Add(MathF.Max(1.5f, ((8f + (5f * MathF.Sin((i * 0.7f) + random.Value()))) * (0.35f + (0.65f * taper))) + ((width - 8f) * MathF.Max(0f, 1f - (i / 4f)))));
                 if (joins)
                     break;
             }
@@ -249,7 +249,7 @@ namespace GameHub.Survivor
             }
         }
 
-        private void PaintTear(SurvivorFloorPainter painter, Tear tear)
+        private static void PaintTear(SurvivorFloorPainter painter, Tear tear)
         {
             SurvivorFloorRandom random = new(tear.Seed, 3, 4);
             painter.FillBlob(tear.Center, 34f, tear.Seed, Edge, 14, 0.3f, 0.7f, tear.Angle);
@@ -257,7 +257,7 @@ namespace GameHub.Survivor
             for (int i = 0; i < 24; i++)
             {
                 Vector2 offset = SurvivorMath.FromAngle(random.Angle()) * random.Range(0f, 20f);
-                painter.Circle(tear.Center + offset.Rotated(tear.Angle) * new Vector2(1f, 0.6f), random.Range(0.5f, 1.3f), new Rgba(0.9f, 0.8f, 1f, 0.85f));
+                painter.Circle(tear.Center + (offset.Rotated(tear.Angle) * new Vector2(1f, 0.6f)), random.Range(0.5f, 1.3f), new Rgba(0.9f, 0.8f, 1f, 0.85f));
             }
         }
 
@@ -302,7 +302,7 @@ namespace GameHub.Survivor
             }
         }
 
-        private void PaintFragment(SurvivorFloorPainter painter, Fragment fragment)
+        private static void PaintFragment(SurvivorFloorPainter painter, Fragment fragment)
         {
             SurvivorFloorRandom random = new(fragment.Seed, 7, 8);
             int count = random.Range(13, 18);
@@ -340,12 +340,13 @@ namespace GameHub.Survivor
 
             painter.Outline(outline, new Rgba(Glow, 0.1f), 22f);
             painter.Outline(outline, Rim, 8f);
-            painter.Polygon(outline, fragment.Kind switch
+            Rgba ground = fragment.Kind switch
             {
                 0 => SurvivorCryptFloor.Ground,
                 1 => SurvivorGroveFloor.Ground,
                 _ => SurvivorEmberFloor.Ground,
-            });
+            };
+            painter.Polygon(outline, ground);
             switch (fragment.Kind)
             {
                 case 0:

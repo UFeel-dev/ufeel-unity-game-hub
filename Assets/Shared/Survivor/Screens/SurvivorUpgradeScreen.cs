@@ -166,7 +166,7 @@ namespace GameHub.Survivor
             IUiText statsTitle = layer.Text(new UiRect(StatsPadding + 12f, StatsPadding - 12f, statsFrame.Width - (2f * StatsPadding), StatsTitleHeight), UiType.Title, true, TextAlign.Left, skin.Ink, statsOverlay);
             statsTitle.Text = "Stats";
             const float statsTop = StatsPadding + StatsTitleHeight + 20f;
-            statsView = new SurvivorStatsView(backend, layer, new UiRect(StatsPadding, statsTop, statsFrame.Width - (2f * StatsPadding), statsFrame.Height - statsTop - StatsPadding), stats, statsOverlay);
+            statsView = new SurvivorStatsView(layer, new UiRect(StatsPadding, statsTop, statsFrame.Width - (2f * StatsPadding), statsFrame.Height - statsTop - StatsPadding), stats, statsOverlay);
             statsOverlay.Visible = false;
             statsScrim.Visible = false;
 
@@ -375,7 +375,6 @@ namespace GameHub.Survivor
                 descriptions[i].Color = selected ? skin.Ink : new Rgba(skin.Ink, 0.8f);
                 phrases[i].Color = selected ? skin.Accent : skin.InkDim;
             }
-
         }
 
         private void Draw()

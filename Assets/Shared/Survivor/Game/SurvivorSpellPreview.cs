@@ -1,6 +1,6 @@
-using GameHub.Common;
 using System;
 using System.Numerics;
+using GameHub.Common;
 
 namespace GameHub.Survivor
 {

@@ -176,7 +176,12 @@ namespace GameHub.Maze
                 name.Text = door.Name;
                 name.Alpha = 1f - card;
                 float width = name.Measure(door.Name).X + 4f;
-                name.Align = edge == MazeEdge.Right ? TextAlign.Right : edge == MazeEdge.Left ? TextAlign.Left : TextAlign.Center;
+                name.Align = edge switch
+                {
+                    MazeEdge.Right => TextAlign.Right,
+                    MazeEdge.Left => TextAlign.Left,
+                    _ => TextAlign.Center,
+                };
                 name.Rect = edge switch
                 {
                     MazeEdge.Right => new UiRect(position.X - (DoorWidth / 2f) - NameGap - width, position.Y - 16f, width, 32f),

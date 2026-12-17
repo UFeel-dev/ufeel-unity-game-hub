@@ -213,7 +213,7 @@ namespace GameHub.Common
             mesh.SetVertices(points);
             mesh.SetColors(tints);
             mesh.SetUVs(0, tones);
-            mesh.SetTriangles(batch.Indices, 0, true);
+            mesh.SetTriangles(batch.Indices.ToArray(), 0, true);
             mesh.UploadMeshData(false);
             return mesh;
         }

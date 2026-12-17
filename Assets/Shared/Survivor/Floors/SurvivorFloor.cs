@@ -55,7 +55,7 @@ namespace GameHub.Survivor
 
         protected static bool NearSanctuary(Vector2 point, float margin) => point.Length() < SurvivorArenaSanctuary.Radius + margin;
 
-        protected SurvivorFloorNoise Noise(int salt, float scale) => new(Seed * 977 + salt, scale);
+        protected SurvivorFloorNoise Noise(int salt, float scale) => new((Seed * 977) + salt, scale);
 
         protected SurvivorFloorRandom Random(int salt) => new(Seed, salt, 0x5EED);
 
@@ -70,7 +70,7 @@ namespace GameHub.Survivor
                 for (int x = left; x < right; x++)
                 {
                     SurvivorFloorRandom random = new(x, y, (Seed * 131) + salt);
-                    Vector2 point = new(x * step + random.Range(-jitter, jitter), y * step + random.Range(-jitter, jitter));
+                    Vector2 point = new((x * step) + random.Range(-jitter, jitter), (y * step) + random.Range(-jitter, jitter));
                     if (InArena(point, 0f))
                         action(point, ref random);
                 }

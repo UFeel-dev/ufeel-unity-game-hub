@@ -117,7 +117,7 @@ namespace GameHub.Survivor
             }
 
             Altar(painter, ref random);
-            int stones = 11;
+            const int stones = 11;
             float start = random.Angle();
             for (int k = 0; k < stones; k++)
             {
@@ -191,7 +191,14 @@ namespace GameHub.Survivor
         private void Patch(SurvivorFloorPainter painter, Vector2 point, ref SurvivorFloorRandom random)
         {
             float m = moss.At(point);
-            Rgba? color = dirt.At(point) > 0.62f ? Earth : m > 0.55f ? MossHigh : m < 0.35f ? MossLow : (Rgba?)null;
+            Rgba? color = null;
+            if (dirt.At(point) > 0.62f)
+                color = Earth;
+            else if (m > 0.55f)
+                color = MossHigh;
+            else if (m < 0.35f)
+                color = MossLow;
+
             if (color is Rgba patch)
                 painter.SoftBlob(point, random.Range(70f, 140f), random.Seed(), patch, 4, random.Range(0.6f, 1f), random.Range(0f, 3f));
         }
@@ -340,7 +347,7 @@ namespace GameHub.Survivor
             }
         }
 
-        private static float Heading(IReadOnlyList<Vector2> points, int index)
+        private static float Heading(List<Vector2> points, int index)
         {
             Vector2 delta = points[Math.Min(points.Count - 1, index + 1)] - points[Math.Max(0, index - 1)];
             return MathF.Atan2(delta.Y, delta.X);

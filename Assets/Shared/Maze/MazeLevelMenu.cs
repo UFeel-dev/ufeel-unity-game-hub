@@ -199,9 +199,9 @@ namespace GameHub.Maze
             if (clicked == ResetAction || MenuKeys.Reset())
                 return ArmReset();
 
-            int step = MenuKeys.Left(false) ? -1 : MenuKeys.Right(false) ? 1 : 0;
+            int step = (MenuKeys.Right(false) ? 1 : 0) - (MenuKeys.Left(false) ? 1 : 0);
             if (step == 0 && selected == stopAt && marker == target && restTime >= HoldPause)
-                step = MenuKeys.Left(true) ? -1 : MenuKeys.Right(true) ? 1 : 0;
+                step = (MenuKeys.Right(true) ? 1 : 0) - (MenuKeys.Left(true) ? 1 : 0);
             if (step != 0)
                 Select(selected + step);
 
@@ -356,9 +356,10 @@ namespace GameHub.Maze
             int shown = cleared ? clearedLevel : selected;
             MazeLevelInfo info = levels[Math.Min(shown, levels.Count - 1)];
             bool unlimited = shown >= route.LevelCount;
-            title.Text = cleared
-                ? string.Format(CultureInfo.InvariantCulture, "Level {0} cleared", clearedLevel + 1)
-                : unlimited ? "Unlimited" : string.Format(CultureInfo.InvariantCulture, "Level {0}", shown + 1);
+            if (cleared)
+                title.Text = string.Format(CultureInfo.InvariantCulture, "Level {0} cleared", clearedLevel + 1);
+            else
+                title.Text = unlimited ? "Unlimited" : string.Format(CultureInfo.InvariantCulture, "Level {0}", shown + 1);
             detail.Text = cleared ? MazeClock.Format(clearedSeconds) : string.Empty;
             detail.Visible = cleared;
             if (!cleared)

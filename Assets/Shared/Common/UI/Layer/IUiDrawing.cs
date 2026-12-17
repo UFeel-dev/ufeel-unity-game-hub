@@ -1,4 +1,3 @@
-
 namespace GameHub.Common
 {
     public interface IUiDrawing : IUiNode

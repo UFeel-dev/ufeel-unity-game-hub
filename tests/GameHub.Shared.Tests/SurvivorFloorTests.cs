@@ -17,8 +17,8 @@ public class SurvivorFloorTests
 
         for (int layer = 0; layer < SurvivorFloor.LayerCount; layer++)
         {
-            Assert.Equal(first[layer]?.Vertices, second[layer]?.Vertices);
-            Assert.Equal(first[layer]?.Indices, second[layer]?.Indices);
+            Assert.Equal(first[layer]?.Vertices.ToArray(), second[layer]?.Vertices.ToArray());
+            Assert.Equal(first[layer]?.Indices.ToArray(), second[layer]?.Indices.ToArray());
         }
     }
 

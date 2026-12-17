@@ -36,8 +36,6 @@ namespace GameHub.RhythmGame
         private readonly float[] press = new float[LaneMask.LaneCount];
         private readonly float[] burstTime = new float[LaneMask.LaneCount];
         private readonly Rgba[] burstColor = new Rgba[LaneMask.LaneCount];
-        private readonly float left;
-        private readonly float judgeY;
         private readonly float height;
         private int barCount;
         private float health = 1f;
@@ -49,12 +47,12 @@ namespace GameHub.RhythmGame
         {
             Vector2 size = layer.Size;
             height = size.Y;
-            left = (size.X - Width) / 2f;
-            judgeY = size.Y - JudgeInset;
+            Left = (size.X - Width) / 2f;
+            JudgeY = size.Y - JudgeInset;
             drawing = layer.Drawing(new UiRect(Vector2.Zero, size));
             for (int lane = 0; lane < LaneMask.LaneCount; lane++)
             {
-                keyLabels[lane] = layer.Text(new UiRect(LaneCenter(lane) - (LaneWidth / 2f), judgeY + (NoteSize / 2f) + 8f, LaneWidth, 40f), UiType.Heading, true, TextAlign.Center, UiPalette.Text);
+                keyLabels[lane] = layer.Text(new UiRect(LaneCenter(lane) - (LaneWidth / 2f), JudgeY + (NoteSize / 2f) + 8f, LaneWidth, 40f), UiType.Heading, true, TextAlign.Center, UiPalette.Text);
                 keyLabels[lane].Alpha = 0f;
             }
         }
@@ -63,11 +61,11 @@ namespace GameHub.RhythmGame
 
         public RhythmSkin Skin { get; set; } = RhythmSkin.Monitor;
 
-        public float JudgeY => judgeY;
+        public float JudgeY { get; }
 
-        public float Left => left;
+        public float Left { get; }
 
-        public float LaneCenter(int lane) => left + ((lane + 0.5f) * LaneWidth);
+        public float LaneCenter(int lane) => Left + ((lane + 0.5f) * LaneWidth);
 
         public void SetVisible(bool visible)
         {
@@ -104,19 +102,19 @@ namespace GameHub.RhythmGame
 
         public void Render(double songTime, IReadOnlyList<PlayableNote> playable, double scrollTime, SongAnalysis? analysis)
         {
-            float top = -NoteSize / 2f;
-            float pixelsPerSecond = (float)((judgeY - top) / scrollTime);
+            const float top = -NoteSize / 2f;
+            float pixelsPerSecond = (float)((JudgeY - top) / scrollTime);
             notes.Clear();
             foreach (PlayableNote note in playable)
             {
                 if (note.IsCleared)
                     continue;
 
-                float headY = note.IsHolding ? judgeY : judgeY - (float)((note.Time - songTime) * pixelsPerSecond);
+                float headY = note.IsHolding ? JudgeY : JudgeY - (float)((note.Time - songTime) * pixelsPerSecond);
                 if (headY < top - NoteSize)
                     break;
 
-                float tailY = judgeY - (float)((note.EndTime - songTime) * pixelsPerSecond);
+                float tailY = JudgeY - (float)((note.EndTime - songTime) * pixelsPerSecond);
                 if (Math.Min(headY, tailY) > height + NoteSize)
                     continue;
 
@@ -127,13 +125,13 @@ namespace GameHub.RhythmGame
             if (analysis == null)
                 return;
 
-            int first = analysis.MeasureAt(songTime - ((height - judgeY) / pixelsPerSecond));
+            int first = analysis.MeasureAt(songTime - ((height - JudgeY) / pixelsPerSecond));
             for (int i = 0; i < MaxBars && barCount < MaxBars; i++)
             {
                 if (first + i < 0)
                     continue;
 
-                float y = judgeY - (float)((analysis.MeasureTime(first + i) - songTime) * pixelsPerSecond);
+                float y = JudgeY - (float)((analysis.MeasureTime(first + i) - songTime) * pixelsPerSecond);
                 if (y >= 0f && y <= height)
                     bars[barCount++] = y;
             }
@@ -163,17 +161,17 @@ namespace GameHub.RhythmGame
             UiMeshCanvas canvas = drawing.Canvas;
             canvas.Begin();
             bool monitor = Skin == RhythmSkin.Monitor;
-            canvas.Rect(new UiRect(left, 0f, Width, height), new Rgba(monitor ? RhythmColors.Screen : RhythmColors.Plain, 0.92f));
+            canvas.Rect(new UiRect(Left, 0f, Width, height), new Rgba(monitor ? RhythmColors.Screen : RhythmColors.Plain, 0.92f));
             Rgba divider = monitor ? RhythmColors.Grid : new Rgba(UiPalette.Text, 0.04f);
             for (int lane = 1; lane < LaneMask.LaneCount; lane++)
-                canvas.Line(new Vector2(left + (lane * LaneWidth), 0f), new Vector2(left + (lane * LaneWidth), height), divider, 1f);
+                canvas.Line(new Vector2(Left + (lane * LaneWidth), 0f), new Vector2(Left + (lane * LaneWidth), height), divider, 1f);
 
             for (int i = 0; i < barCount; i++)
-                canvas.Line(new Vector2(left, bars[i]), new Vector2(left + Width, bars[i]), new Rgba(UiPalette.Text, 0.07f), 1f);
+                canvas.Line(new Vector2(Left, bars[i]), new Vector2(Left + Width, bars[i]), new Rgba(UiPalette.Text, 0.07f), 1f);
 
             Rgba edge = new(levelColor, 0.25f + (0.25f * pulse));
-            canvas.Line(new Vector2(left, 0f), new Vector2(left, height), edge, 2f);
-            canvas.Line(new Vector2(left + Width, 0f), new Vector2(left + Width, height), edge, 2f);
+            canvas.Line(new Vector2(Left, 0f), new Vector2(Left, height), edge, 2f);
+            canvas.Line(new Vector2(Left + Width, 0f), new Vector2(Left + Width, height), edge, 2f);
 
             DrawReceptors(canvas, pulse);
             foreach (NoteSprite note in notes)
@@ -188,7 +186,7 @@ namespace GameHub.RhythmGame
         {
             for (int lane = 0; lane < LaneMask.LaneCount; lane++)
             {
-                Vector2 center = new(LaneCenter(lane), judgeY);
+                Vector2 center = new(LaneCenter(lane), JudgeY);
                 Rgba color = RhythmColors.Lane(lane);
                 float amount = press[lane];
                 float size = NoteSize * (1f + (PulseScale * pulse) - (0.06f * amount));
@@ -220,21 +218,21 @@ namespace GameHub.RhythmGame
 
         private void DrawTopFade(UiMeshCanvas canvas, Rgba background)
         {
-            Span<Vector2> shape = stackalloc Vector2[] { new(left, 0f), new(left + Width, 0f), new(left + Width, TopFade), new(left, TopFade) };
+            Span<Vector2> shape = stackalloc Vector2[] { new(Left, 0f), new(Left + Width, 0f), new(Left + Width, TopFade), new(Left, TopFade) };
             Span<Rgba> shades = stackalloc Rgba[] { background, background, new Rgba(background, 0f), new Rgba(background, 0f) };
             canvas.Polygon(shape, shades);
         }
 
         private void DrawBars(UiMeshCanvas canvas, float pulse)
         {
-            float top = judgeY - BarHeight;
-            float healthX = left - BarGap - BarWidth;
+            float top = JudgeY - BarHeight;
+            float healthX = Left - BarGap - BarWidth;
             canvas.Rect(new UiRect(healthX, top, BarWidth, BarHeight), new Rgba(UiPalette.Text, 0.1f));
-            canvas.Rect(new UiRect(healthX, judgeY - (BarHeight * health), BarWidth, BarHeight * health), HealthColor(pulse));
+            canvas.Rect(new UiRect(healthX, JudgeY - (BarHeight * health), BarWidth, BarHeight * health), HealthColor(pulse));
 
-            float progressX = left + Width + BarGap;
+            float progressX = Left + Width + BarGap;
             canvas.Rect(new UiRect(progressX, top, BarWidth, BarHeight), new Rgba(UiPalette.Text, 0.1f));
-            canvas.Rect(new UiRect(progressX, judgeY - (BarHeight * progress), BarWidth, BarHeight * progress), new Rgba(UiPalette.Text, 0.45f));
+            canvas.Rect(new UiRect(progressX, JudgeY - (BarHeight * progress), BarWidth, BarHeight * progress), new Rgba(UiPalette.Text, 0.45f));
         }
 
         private Rgba HealthColor(float pulse)

@@ -19,7 +19,7 @@ namespace GameHub.Survivor
         private readonly IUiNode root;
         private readonly UiSkin skin;
 
-        public SurvivorSpellList(ISurvivorUiBackend backend, IUiLayer layer, UiRect area, IReadOnlyList<SurvivorSpellLine> spells, int minRows = 0, IUiNode? parent = null)
+        public SurvivorSpellList(IUiLayer layer, UiRect area, IReadOnlyList<SurvivorSpellLine> spells, int minRows = 0, IUiNode? parent = null)
         {
             this.layer = layer;
             skin = UiSkin.Current;

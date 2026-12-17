@@ -80,7 +80,7 @@ namespace GameHub.Car
         {
             strokes.Clear();
             float end = Start + length;
-            float period = DashLength + DashGap;
+            const float period = DashLength + DashGap;
             for (float dash = Start - Wrap(Start + travel, period); dash < end; dash += period)
             {
                 float from = MathF.Max(dash, Start);
@@ -94,7 +94,7 @@ namespace GameHub.Car
 
             if (gear == Gear.Stop)
             {
-                float edge = HalfWidth + (EdgeWidth / 2f);
+                const float edge = HalfWidth + (EdgeWidth / 2f);
                 strokes.Add(new CarPathStroke(Point(end, -edge, Curvature), Point(end, edge, Curvature), StopLineWidth, 1f));
                 return;
             }

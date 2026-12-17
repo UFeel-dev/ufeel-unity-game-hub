@@ -128,7 +128,7 @@ namespace GameHub.RhythmGame
 
         private void DrawFrames()
         {
-            if (frames == null)
+            if (frames == null || layer == null)
                 return;
 
             UiMeshCanvas canvas = frames.Canvas;
@@ -149,7 +149,7 @@ namespace GameHub.RhythmGame
 
         private void HandleKeys(float deltaTime)
         {
-            int direction = MenuKeys.Up(true) ? 1 : MenuKeys.Down(true) ? -1 : 0;
+            int direction = (MenuKeys.Up(true) ? 1 : 0) - (MenuKeys.Down(true) ? 1 : 0);
             if (direction == 0)
             {
                 holdTime = 0f;

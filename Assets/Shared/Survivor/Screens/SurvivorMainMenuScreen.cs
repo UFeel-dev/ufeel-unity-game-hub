@@ -52,7 +52,7 @@ namespace GameHub.Survivor
             int[] sizes = GroupSizes(groups, entries.Count);
             float height = (2f * Padding) + TitleHeight + ListGap + (entries.Count * RowHeight) + ((sizes.Length - 1) * GroupGap);
             frame = UiRect.Centered(layer.Size, new Vector2(Width, height));
-            float innerWidth = Width - (2f * Padding);
+            const float innerWidth = Width - (2f * Padding);
             UiRect titleRow = new(frame.X + Padding + RowInset, frame.Y + Padding, innerWidth - (2f * RowInset), TitleHeight);
             IUiText title = layer.Text(titleRow, UiType.Title, true, TextAlign.Left, skin.Ink);
             title.Text = heading;

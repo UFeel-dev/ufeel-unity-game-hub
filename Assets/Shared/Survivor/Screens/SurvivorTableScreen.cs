@@ -30,7 +30,7 @@ namespace GameHub.Survivor
             float x = frame.X + Padding;
             float y = frame.Y + Padding;
             layer.Scrim(0.45f).Show(true);
-            SurvivorSigil.Frame(layers, layer, frame, y + TitleHeight + 6f);
+            SurvivorSigil.Frame(layer, frame, y + TitleHeight + 6f);
             float innerWidth = width - (2f * Padding);
 
             IUiText title = layer.Text(new UiRect(x + 12f, y, innerWidth * 0.6f, TitleHeight), UiType.Title, true, TextAlign.Left, UiSkin.Current.Ink);
