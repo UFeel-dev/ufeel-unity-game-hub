@@ -45,7 +45,6 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
-      # The runner also has newer SDKs, whose analyzers report other warnings.
       - name: Use the .NET SDK set up above
         run: dotnet new globaljson --sdk-version "${{ steps.dotnet.outputs.dotnet-version }}"
 
