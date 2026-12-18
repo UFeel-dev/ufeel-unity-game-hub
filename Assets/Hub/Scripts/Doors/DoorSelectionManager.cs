@@ -15,7 +15,8 @@ namespace GameHub.Hub
         private const string RootTitle = "Rooms";
         private const string BackLabel = "Back";
         private const string InProgressCaption = "In progress";
-        private const string RoomSeparator = "  -  ";
+        private const string RoomSeparator = "      ";
+        private const float InProgressPlateAlpha = 0.4f;
 
         [SerializeField] private CarouselRotator carouselRotator;
         [SerializeField] private Transform doorHoldersParent;
@@ -43,6 +44,11 @@ namespace GameHub.Hub
             return separator < 0
                 ? (OtherCategory, doorName)
                 : (doorName[..separator], doorName[(separator + CategorySeparator.Length)..]);
+        }
+
+        private static Color DoorColor(DoorIdentifier door)
+        {
+            return door.TryGetComponent(out DoorReferences references) && references.Controller != null ? references.Controller.DoorColor : Color.white;
         }
 
         private static bool IsInProgress(DoorIdentifier door)
@@ -233,8 +239,11 @@ namespace GameHub.Hub
             entries.Clear();
             foreach (DoorIdentifier door in category.Doors)
             {
-                string caption = IsInProgress(door) ? InProgressCaption : string.Empty;
-                entries.Add(new MenuEntry(SplitName(door.DoorName).Room, door.Number.ToString(CultureInfo.InvariantCulture), caption));
+                bool inProgress = IsInProgress(door);
+                Color color = DoorColor(door);
+                Rgba plate = new(color.r, color.g, color.b, inProgress ? InProgressPlateAlpha : 1f);
+                string caption = inProgress ? InProgressCaption : string.Empty;
+                entries.Add(new MenuEntry(SplitName(door.DoorName).Room, door.Number.ToString(CultureInfo.InvariantCulture), caption, plate: plate));
             }
 
             entries.Add(new MenuEntry(BackLabel));

@@ -50,6 +50,8 @@ namespace GameHub.Common
 
         public float? HeartRateVariability => UFeelAPI.HeartRate.Variability;
 
+        public float? HeartRateStress => UFeelAPI.HeartRate.Stress;
+
         public string PairingCode => UFeelAPI.HeartRate.PairingCode;
 
         public string? SelectedCameraId => UFeelAPI.Cameras.SelectedId;

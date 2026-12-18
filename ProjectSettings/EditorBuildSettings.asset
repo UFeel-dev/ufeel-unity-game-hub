@@ -18,11 +18,11 @@ EditorBuildSettings:
     path: Assets/Games/Mixed/Survivor/Scenes/Survivor.unity
     guid: 4e4a33e4774e6a0cd9d884f8d3bcb7dc
   - enabled: 1
+    path: Assets/Games/Mixed/Horror/Scenes/Horror.unity
+    guid: 3b702f65407342409908132fab78fbaa
+  - enabled: 1
     path: Assets/Games/SpeechToText/EscapeRoom/Scenes/EscapeRoom.unity
     guid: 6455e8cf3238604b3bdc1381928d3e48
-  - enabled: 1
-    path: Assets/Games/HeartRate/HorrorRoom/Scenes/HorrorRoom.unity
-    guid: 57a982748e7ce0b839aac53579df0df8
   - enabled: 1
     path: Assets/Games/HeartRate/RhythmGame/Scenes/RhythmGame.unity
     guid: a7efac3f0da73e7439004acd29203987

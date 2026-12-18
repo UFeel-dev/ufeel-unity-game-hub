@@ -9,30 +9,6 @@ namespace GameHub.RhythmGame
     public sealed class RhythmGameManager : MonoBehaviour
     {
         private const float ResumeCountdown = 1.5f;
-        private const int ContinueAction = 1;
-        private const int RetryAction = 2;
-        private const int RetryRow = 1;
-        private const int SongListRow = 2;
-
-        private static readonly KeyHint[] PauseHints =
-        {
-            new("Select", 0, KeyHint.Up, KeyHint.Down),
-            new("Confirm", 0, HintKey.Confirm),
-            new("Resume", 0, HintKey.Back),
-        };
-
-        private static readonly KeyHint[] ResultHints =
-        {
-            new("Continue", ContinueAction, HintKey.Confirm),
-            new("Retry", RetryAction, HintKey.Of("R", PadBindings.Reset)),
-        };
-
-        private static readonly MenuEntry[] PauseEntries =
-        {
-            new("Resume"),
-            new("Retry"),
-            new("Song list"),
-        };
 
         [Header("Songs")]
         [SerializeField] private RhythmSongLibrary library;
@@ -50,7 +26,9 @@ namespace GameHub.RhythmGame
         private OptionsController options;
         private KeyBindingController keys;
         private OffsetCalibrationController offsetCalibration;
-        private HudLayoutController hudLayout;
+        private RhythmHudLayoutEditor hudLayout;
+        private RhythmPause? pause;
+        private RhythmResults? results;
         private FlatlineSequence flatline;
         private GameSession? session;
         private RhythmState state;
@@ -74,7 +52,7 @@ namespace GameHub.RhythmGame
             options = new OptionsController(context);
             keys = new KeyBindingController(context);
             offsetCalibration = new OffsetCalibrationController(context, new[] { CreateSource("Click A", AudioChannel.Effects), CreateSource("Click B", AudioChannel.Effects) }, clickClip);
-            hudLayout = new HudLayoutController(context);
+            hudLayout = new RhythmHudLayoutEditor(stage.Shared, context.Monitor);
             flatline = new FlatlineSequence(context);
             GamePause.UseCustomPause(OnFocusLost);
         }
@@ -113,13 +91,14 @@ namespace GameHub.RhythmGame
                     Route(options.Tick(deltaTime));
                     break;
                 case RhythmState.Keys:
-                    Route(keys.Tick());
+                    Route(keys.Tick(deltaTime));
                     break;
                 case RhythmState.OffsetCalibration:
                     Route(offsetCalibration.Tick());
                     break;
                 case RhythmState.HudLayout:
-                    Route(hudLayout.Tick(deltaTime));
+                    if (hudLayout.Tick(deltaTime))
+                        Route(Navigation.Back);
                     break;
                 default:
                     UpdateRun(deltaTime);
@@ -150,9 +129,9 @@ namespace GameHub.RhythmGame
         private Color Tint()
         {
             if (state == RhythmState.HudLayout)
-                return RhythmTheme.Level(HudLayoutController.DemoLevel);
+                return RhythmColors.Level(RhythmHudLayoutEditor.DemoLevel).ToColor();
             if (session != null && state is RhythmState.Playing or RhythmState.Paused or RhythmState.Resuming or RhythmState.Flatline)
-                return RhythmTheme.Level(session.Level);
+                return RhythmColors.Level(session.Level).ToColor();
             return Theme.Accent;
         }
 
@@ -201,7 +180,8 @@ namespace GameHub.RhythmGame
                 case Navigation.HudLayout:
                     LeaveCurrent();
                     flash = RhythmSettings.FlashPercent / 100f;
-                    hudLayout.Enter();
+                    Stage.KeyBar.SetVisible(false);
+                    hudLayout.Enter(KeyBindings.LaneLabels());
                     state = RhythmState.HudLayout;
                     break;
                 case Navigation.Back:
@@ -248,12 +228,23 @@ namespace GameHub.RhythmGame
             }
         }
 
+        private void CloseRunScreens()
+        {
+            pause?.Close();
+            pause = null;
+            results?.Close();
+            results = null;
+            flatline.Close();
+        }
+
         private void EnterSongSelect()
         {
             session?.End();
             session = null;
+            CloseRunScreens();
             Stage.HideScreens();
-            Stage.Overlay.SetHeadline(string.Empty, Color.clear);
+            Stage.ApplySettings();
+            Stage.Overlay.SetHeadline(string.Empty, Rgba.Transparent);
             Stage.ShowGameplay(false);
             songSelect.Enter();
             state = RhythmState.SongSelect;
@@ -263,8 +254,9 @@ namespace GameHub.RhythmGame
         {
             session?.End();
             preview.Stop();
+            CloseRunScreens();
             Stage.HideScreens();
-            Stage.Overlay.SetHeadline(string.Empty, Color.clear);
+            Stage.Overlay.SetHeadline(string.Empty, Rgba.Transparent);
             Stage.KeyBar.SetVisible(false);
             flash = RhythmSettings.FlashPercent / 100f;
             session = new GameSession(song, set, settings, context);
@@ -323,11 +315,9 @@ namespace GameHub.RhythmGame
                 return;
 
             session.Pause();
-            Stage.Overlay.SetHeadline(string.Empty, Color.clear);
-            Stage.ShowScrim(true);
-            Stage.Pause.Show("Paused", PauseEntries, 0);
-            Stage.KeyBar.Set(PauseHints);
-            Stage.KeyBar.SetVisible(true);
+            Stage.Overlay.SetHeadline(string.Empty, Rgba.Transparent);
+            pause?.Close();
+            pause = new RhythmPause(Stage.Layers);
             PointerInput.ShowCursor(true);
             context.Sounds.Back();
             state = RhythmState.Paused;
@@ -335,18 +325,18 @@ namespace GameHub.RhythmGame
 
         private void UpdatePaused(float deltaTime)
         {
-            switch (Stage.Pause.List.HandleInput(deltaTime, context.Mouse))
+            if (pause == null)
+                return;
+
+            switch (pause.Tick(deltaTime))
             {
-                case MenuAction.Moved:
-                    context.Sounds.Move();
-                    break;
                 case MenuAction.Back:
                     BeginResume();
                     break;
-                case MenuAction.Confirmed when Stage.Pause.List.Selected == RetryRow:
+                case MenuAction.Confirmed when pause.Selected == RhythmPause.RetryRow:
                     Retry();
                     break;
-                case MenuAction.Confirmed when Stage.Pause.List.Selected == SongListRow:
+                case MenuAction.Confirmed when pause.Selected == RhythmPause.SongListRow:
                     context.Sounds.Back();
                     EnterSongSelect();
                     break;
@@ -359,9 +349,8 @@ namespace GameHub.RhythmGame
         private void BeginResume()
         {
             context.Sounds.Confirm();
-            Stage.Pause.Hide();
-            Stage.ShowScrim(false);
-            Stage.KeyBar.SetVisible(false);
+            pause?.Close();
+            pause = null;
             PointerInput.ShowCursor(false);
             countdown = ResumeCountdown;
             shownCountdown = -1;
@@ -381,7 +370,7 @@ namespace GameHub.RhythmGame
             if (remaining != shownCountdown)
             {
                 shownCountdown = remaining;
-                Stage.Overlay.SetHeadline(remaining > 0 ? remaining.ToString(CultureInfo.InvariantCulture) : string.Empty, Theme.Text);
+                Stage.Overlay.SetHeadline(remaining > 0 ? remaining.ToString(CultureInfo.InvariantCulture) : string.Empty, UiPalette.Text);
             }
 
             if (countdown > 0f || session == null)
@@ -402,27 +391,32 @@ namespace GameHub.RhythmGame
                 flatline.End();
 
             bool isNewBest = SongRecords.TrySaveBest(result);
-            Stage.Results.Show(result, isNewBest);
-            Stage.KeyBar.Set(ResultHints);
-            Stage.KeyBar.SetVisible(true);
+            if (failed && flatline.Screen != null)
+                flatline.Screen.ShowSummary(result);
+            else
+                results = new RhythmResults(Stage.Layers, result, isNewBest, Stage.Shared.Skin);
+
             PointerInput.ShowCursor(true);
             state = RhythmState.Results;
         }
 
         private void UpdateResults()
         {
-            int clicked = Stage.KeyBar.Clicked(context.Mouse);
-            if (clicked == RetryAction || LayoutInput.GetKeyDown(KeyCode.R) || PadInput.Down(PadBindings.Reset))
+            RhythmChoice choice = results?.Tick() ?? flatline.Screen?.Choice() ?? RhythmChoice.Continue;
+            switch (choice)
             {
-                Retry();
-                return;
+                case RhythmChoice.Retry:
+                    Retry();
+                    break;
+                case RhythmChoice.Continue:
+                    context.Sounds.Confirm();
+                    EnterSongSelect();
+                    break;
+                case RhythmChoice.SongList:
+                    context.Sounds.Back();
+                    EnterSongSelect();
+                    break;
             }
-
-            if (clicked != ContinueAction && !MenuKeys.Confirm() && !MenuKeys.Back())
-                return;
-
-            context.Sounds.Confirm();
-            EnterSongSelect();
         }
 
         private void Retry()

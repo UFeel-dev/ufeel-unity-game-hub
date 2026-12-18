@@ -140,6 +140,8 @@ public sealed class FakeUFeel : IUFeel
 
     public float? HeartRateVariability { get; set; }
 
+    public float? HeartRateStress { get; set; }
+
     public string PairingCode { get; set; } = "4821";
 
     public string? SelectedCameraId => null;

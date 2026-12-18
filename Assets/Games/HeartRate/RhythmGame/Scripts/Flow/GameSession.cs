@@ -49,10 +49,10 @@ namespace GameHub.RhythmGame
             context.Conductor.Begin(Song.Clip, LeadIn, TempoSettings.Rate(exertion));
             Level = Settings.Level(exertion);
             StageView stage = context.Stage;
+            stage.ApplySettings();
             stage.ShowGameplay(true);
             stage.Hud.ResetRun();
             stage.Hud.ApplyLayout();
-            stage.Playfield.SetStyle(RhythmSettings.NoteStyle);
             ShowLaneLabels();
             PointerInput.ShowCursor(false);
         }
@@ -120,7 +120,8 @@ namespace GameHub.RhythmGame
 
         public RunResult BuildResult(bool failed)
         {
-            return new RunResult(Song.Id, Song.Title, score, stats, Settings, failed);
+            float progress = (float)(context.Conductor.SongTime / Set.Analysis.Length);
+            return new RunResult(Song.Id, Song.Title, score, stats, Settings, failed, progress);
         }
 
         private void ApplySettings()
@@ -134,8 +135,10 @@ namespace GameHub.RhythmGame
         {
             score.Apply(judgementEvent);
             context.Stage.Hud.ShowJudgement(judgementEvent);
-            if (judgementEvent.Judgement != Judgement.Miss)
-                context.Stage.Playfield.Burst(judgementEvent.Lane, RhythmTheme.Judgement(judgementEvent.Judgement));
+            if (judgementEvent.Judgement == Judgement.Miss)
+                stats.MarkMiss();
+            else
+                context.Stage.Playfield.Burst(judgementEvent.Lane, RhythmColors.Judgement(judgementEvent.Judgement));
         }
 
         private void Present(float deltaTime, double songTime, float playRate)
@@ -143,9 +146,9 @@ namespace GameHub.RhythmGame
             StageView stage = context.Stage;
             HeartRateMonitor monitor = context.Monitor;
             stage.Playfield.Render(songTime, judge.Notes, scrollTime * playRate, Set.Analysis);
-            stage.Playfield.Tick(deltaTime, input, monitor.Pulse, RhythmTheme.Level(Level));
-            stage.Playfield.SetHealth(score.Health, monitor.Pulse);
+            stage.Playfield.SetHealth(score.Health);
             stage.Playfield.SetProgress((float)(songTime / Set.Analysis.Length));
+            stage.Playfield.Tick(deltaTime, input, monitor.Pulse, RhythmColors.Level(Level));
             stage.Hud.Tick(deltaTime, score);
             stage.Hud.TickHeart(deltaTime, monitor.SmoothedBpm, monitor.HasReading, monitor.Pulse, Level, showSpeed ? playRate : 0f, false);
         }

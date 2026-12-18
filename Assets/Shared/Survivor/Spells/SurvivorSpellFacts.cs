@@ -17,6 +17,8 @@ namespace GameHub.Survivor
 
         public bool AroundCaster { get; private set; }
 
+        public int Healing { get; private set; }
+
         public IReadOnlyList<object> Effects => effects;
 
         public static SurvivorSpellFacts Of(SurvivorSpellDefinition spell)
@@ -97,6 +99,10 @@ namespace GameHub.Survivor
                 case SurvivorScatterSpellEffect scatter:
                     Reach(scatter.Radius);
                     Walk(scatter.Strike, damage);
+                    break;
+                case SurvivorMendSpellEffect mend:
+                    Healing = Math.Max(Healing, mend.Health);
+                    Walk(mend.Pulse, damage);
                     break;
                 case SurvivorSlowTimeSpellEffect slow:
                     AddEffect(slow.Status);

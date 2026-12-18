@@ -8,7 +8,7 @@ namespace GameHub.Common
 {
     public static class CameraReadout
     {
-        public const int SpeechCharacters = 32;
+        public const int SpeechCharacters = 24;
 
         private const string Ellipsis = "...";
 
@@ -52,23 +52,28 @@ namespace GameHub.Common
                 : $"{Ellipsis} {string.Join(" ", words, start, words.Length - start)}";
         }
 
-        public static string HeartRate(IUFeel ufeel)
+        public static void Rows(IUFeel ufeel, List<(string Label, string Value)> rows)
         {
+            rows.Clear();
+            rows.Add(("Emotion", Emotion(ufeel.Emotions)));
+            rows.Add(("Eye tracking", ufeel.EyeTracking.Directions.ToString()));
             uint bpm = ufeel.HeartRate;
-            return bpm == 0 ? $"Code {ufeel.PairingCode}" : $"{bpm} BPM";
-        }
+            if (bpm == 0)
+            {
+                rows.Add(("Heart rate", "Not connected"));
+                rows.Add(("Pairing code", ufeel.PairingCode));
+            }
+            else
+            {
+                rows.Add(("Heart rate", $"{bpm} BPM"));
+            }
 
-        public static string ProcessingTime(IUFeel ufeel)
-        {
-            List<string> parts = new();
-            AddTiming(parts, ufeel, "Emotions", DetectionType.Emotions);
-            AddTiming(parts, ufeel, "Eyes", DetectionType.EyeTracking);
-            return parts.Count == 0 ? "None" : string.Join(" - ", parts);
-        }
+            if (ufeel.HeartRateVariability is float rmssd)
+                rows.Add(("Heart rate variability", $"{rmssd:0} ms"));
 
-        public static string? HeartRateVariability(IUFeel ufeel)
-        {
-            return ufeel.HeartRateVariability is float rmssd ? $"{rmssd:0} ms" : null;
+            rows.Add(("Speech", Speech(ufeel)));
+            AddTiming(rows, ufeel, "Emotion processing", DetectionType.Emotions);
+            AddTiming(rows, ufeel, "Eye processing", DetectionType.EyeTracking);
         }
 
         public static string Status(IUFeel ufeel)
@@ -80,11 +85,11 @@ namespace GameHub.Common
                 ?? (ufeel.DemoVideo is null ? string.Empty : $"Demo video: {Path.GetFileName(ufeel.DemoVideo)}");
         }
 
-        private static void AddTiming(List<string> parts, IUFeel ufeel, string label, DetectionType feature)
+        private static void AddTiming(List<(string Label, string Value)> rows, IUFeel ufeel, string label, DetectionType feature)
         {
             FeatureTiming timing = ufeel.Timing(feature);
             if (timing.HasResult)
-                parts.Add($"{label} {timing.ProcessingTime.TotalMilliseconds:0} ms");
+                rows.Add((label, $"{timing.ProcessingTime.TotalMilliseconds:0} ms"));
         }
     }
 }

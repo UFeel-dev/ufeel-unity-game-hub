@@ -19,12 +19,6 @@ namespace GameHub.Survivor
 
         public IUiLayer Layer(string name, UiLayerOrder order, bool hideUnderMenus = true) => new UnityUiLayer(kit, owner, name, order, hideUnderMenus);
 
-        public ISurvivorDrawing Drawing(IUiLayer layer, UiRect rect, IUiNode? parent = null)
-        {
-            RectTransform transform = UiKit.NewRect("Drawing", UnityUiLayer.Parent(((UnityUiLayer)layer).Canvas, parent));
-            return new UnitySurvivorDrawing(transform, rect, kit);
-        }
-
         public IEnumerable<string> EngineLines()
         {
             CultureInfo c = CultureInfo.InvariantCulture;

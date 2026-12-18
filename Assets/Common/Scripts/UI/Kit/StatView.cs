@@ -5,24 +5,24 @@ namespace GameHub.Common
 {
     public sealed class StatView
     {
-        private const float CaptionHeight = 26f;
-        private const float CaptionGap = 2f;
+        private const float CaptionScale = 0.5f;
 
         private readonly TextMeshProUGUI value;
+        private readonly string caption;
+        private readonly bool captionFirst;
 
-        public StatView(UiKit kit, Transform parent, string caption, bool alignRight, float valueSize = Theme.Heading)
+        public StatView(UiKit kit, Transform parent, string caption, bool alignRight, float valueSize = Theme.Heading, bool captionFirst = false)
         {
-            Root = UiKit.NewRect(caption, parent);
-            float valueHeight = valueSize * 1.3f;
-            Root.sizeDelta = new Vector2(Root.sizeDelta.x, valueHeight + CaptionGap + CaptionHeight);
+            Root = UiKit.NewRect(caption.Length > 0 ? caption : "Stat", parent);
+            Root.sizeDelta = new Vector2(Root.sizeDelta.x, valueSize * 1.3f);
 
             value = kit.NewText("Value", Root, valueSize, true, alignRight ? TextAlignmentOptions.BottomRight : TextAlignmentOptions.BottomLeft, Theme.Text);
             value.overflowMode = TextOverflowModes.Ellipsis;
-            UiLayout.Row(value.rectTransform, 0f, valueHeight);
+            UiLayout.Stretch(value.rectTransform);
 
-            TextMeshProUGUI label = kit.NewText("Caption", Root, Theme.Tiny, false, alignRight ? TextAlignmentOptions.TopRight : TextAlignmentOptions.TopLeft, Theme.TextDim);
-            UiLayout.Row(label.rectTransform, valueHeight + CaptionGap, CaptionHeight);
-            label.text = caption;
+            int captionSize = Mathf.RoundToInt(Mathf.Max(Theme.Small, valueSize * CaptionScale));
+            this.caption = caption.Length == 0 ? string.Empty : $"<size={captionSize}><color=#{Theme.Hex(Theme.TextDim)}>{caption}</color></size>";
+            this.captionFirst = captionFirst;
         }
 
         public RectTransform Root { get; }
@@ -31,13 +31,21 @@ namespace GameHub.Common
 
         public void Set(string text)
         {
-            value.text = text;
+            value.text = Compose(text);
         }
 
         public void Set(string text, Color color)
         {
-            value.text = text;
+            value.text = Compose(text);
             value.color = color;
+        }
+
+        private string Compose(string text)
+        {
+            if (caption.Length == 0)
+                return text;
+
+            return captionFirst ? $"{caption} {text}" : $"{text} {caption}";
         }
     }
 }

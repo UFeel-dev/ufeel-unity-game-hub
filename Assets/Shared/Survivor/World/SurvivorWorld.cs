@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using GameHub.Common;
 
 namespace GameHub.Survivor
 {
@@ -134,7 +135,7 @@ namespace GameHub.Survivor
             }
         }
 
-        public void Draw(ISurvivorCanvas canvas)
+        public void Draw(IUiCanvas canvas)
         {
             drawOrder.Clear();
             foreach (SurvivorEntity entity in entities)

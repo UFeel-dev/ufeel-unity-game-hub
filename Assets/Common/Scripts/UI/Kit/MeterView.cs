@@ -8,7 +8,7 @@ namespace GameHub.Common
     {
         public const float Height = 40f;
 
-        private const float TrackThickness = 4f;
+        private const float TrackThickness = 6f;
         private const float Gap = 16f;
         private const float AnimationSpeed = 12f;
 
@@ -29,7 +29,7 @@ namespace GameHub.Common
             label.overflowMode = TextOverflowModes.Ellipsis;
             UiLayout.Place(label.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(labelWidth - Gap, Height));
 
-            Image track = kit.NewSolid("Track", Root, Theme.Line);
+            Image track = kit.NewSolid("Track", Root, Theme.Fade(Theme.Text, 0.2f));
             UiLayout.Place(track.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(labelWidth, 0f), new Vector2(width - labelWidth - valueWidth - Gap, TrackThickness));
             fill = kit.NewSolid("Fill", track.rectTransform, Theme.Accent);
             UiLayout.Stretch(fill.rectTransform);

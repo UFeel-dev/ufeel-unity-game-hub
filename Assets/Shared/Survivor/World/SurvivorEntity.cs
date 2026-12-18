@@ -52,7 +52,7 @@ namespace GameHub.Survivor
         {
         }
 
-        public virtual void Draw(ISurvivorCanvas canvas)
+        public virtual void Draw(IUiCanvas canvas)
         {
         }
 

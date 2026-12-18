@@ -42,7 +42,7 @@ namespace GameHub.Survivor
                 Remove();
         }
 
-        public override void Draw(ISurvivorCanvas canvas)
+        public override void Draw(IUiCanvas canvas)
         {
             Vector2[] line = points.ToArray();
             canvas.Polyline(line, new Rgba(color, GlowAlpha), GlowWidth, true);

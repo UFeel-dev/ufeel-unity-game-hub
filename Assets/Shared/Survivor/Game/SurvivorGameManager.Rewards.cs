@@ -46,7 +46,7 @@ namespace GameHub.Survivor
                 case SurvivorPickupKind.Magnet:
                     World.Sounds.Play(SurvivorSound.MagnetPickup);
                     AttractAllOrbs();
-                    Shout(SurvivorLocalization.WaveEventName(SurvivorWaveEvent.Magnet), MagnetColor);
+                    Shout(SurvivorLocalization.WaveEventShout(SurvivorWaveEvent.Magnet), MagnetColor);
                     break;
                 case SurvivorPickupKind.Chest:
                     World.Sounds.Play(SurvivorSound.ChestOpen);
@@ -142,7 +142,7 @@ namespace GameHub.Survivor
                     break;
             }
 
-            hud!.ShowBanner(SurvivorLocalization.WaveEventName(waveEvent), UiPalette.Accent);
+            hud!.ShowBanner(SurvivorLocalization.WaveEventShout(waveEvent), UiPalette.Accent);
             World.Sounds.Play(SurvivorSound.WaveEvent);
         }
 

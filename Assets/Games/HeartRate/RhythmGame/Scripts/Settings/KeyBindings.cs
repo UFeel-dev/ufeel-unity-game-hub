@@ -7,7 +7,7 @@ namespace GameHub.RhythmGame
 {
     public static class KeyBindings
     {
-        public const int SlotCount = 2;
+        public const int SlotCount = RhythmKeys.SlotCount;
 
         private const string Prefix = "GameHub.RhythmGame.Key.";
 
@@ -65,8 +65,8 @@ namespace GameHub.RhythmGame
                 PadButton button = PadBindings.Lane(lane, PadInput.Style);
                 labels[lane] = button switch
                 {
-                    PadButton.Left => "LEFT",
-                    PadButton.Right => "RIGHT",
+                    PadButton.Left => "Left",
+                    PadButton.Right => "Right",
                     _ => PadInput.Label(button),
                 };
             }
@@ -81,13 +81,13 @@ namespace GameHub.RhythmGame
                 case Key.None:
                     return string.Empty;
                 case Key.LeftArrow:
-                    return "LEFT";
+                    return "Left";
                 case Key.RightArrow:
-                    return "RIGHT";
+                    return "Right";
                 case Key.UpArrow:
-                    return "UP";
+                    return "Up";
                 case Key.DownArrow:
-                    return "DOWN";
+                    return "Down";
             }
 
             string? name = KeyLayout.Character(key);

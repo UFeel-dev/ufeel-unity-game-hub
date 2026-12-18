@@ -8,8 +8,6 @@ namespace GameHub.Car
     [RequireComponent(typeof(Rigidbody))]
     public class VehicleController : MonoBehaviour
     {
-        public const float BrakeLine = 0.5f;
-
         private const float SteeringScale = 0.3f;
         private const float ReverseSpeedShare = 0.5f;
         private const float BrakeStrength = 2f;
@@ -17,8 +15,6 @@ namespace GameHub.Car
         private const float RevVolume = 0.25f;
         private const float IdlePitch = 0.8f;
         private const float RevPitch = 0.9f;
-        private const float GazeDeadZone = 0.5f;
-        private const float GazeFullAt = 0.85f;
         private const float CruiseShare = 0.6f;
         private const float ReverseDelay = 1.2f;
         private const float ClosedEyesStop = 0.5f;
@@ -26,6 +22,11 @@ namespace GameHub.Car
         private const float OverturnedUp = 0.7f;
         private const float UprightLift = 1f;
         private const float SunkDepth = 0.5f;
+        private const float TiltDamping = 8f;
+        private const float LevelRate = 6f;
+
+        private static readonly Vector3 RoofCenter = new(0f, 0.7f, 0f);
+        private static readonly Vector3 RoofSize = new(1.3f, 0.9f, 3f);
 
         [Header("Movement")]
         [SerializeField] private float accelerationForce = 800f;
@@ -41,6 +42,8 @@ namespace GameHub.Car
         private Rigidbody body;
         private AudioSource engine;
         private CarHud hud;
+        private CarPathView pathView;
+        private readonly CarPath path = new();
         private VehicleModel model;
         private Gear gear;
         private bool directionMode;
@@ -55,7 +58,8 @@ namespace GameHub.Car
         private void Awake()
         {
             body = GetComponent<Rigidbody>();
-            hud = new CarHud(UiKit.Shared, transform);
+            hud = new CarHud(new UnityUiLayers(UiKit.Shared, transform));
+            pathView = new CarPathView(transform, terrain);
             model = new VehicleModel(transform);
             engine = gameObject.AddComponent<AudioSource>();
             engine.clip = GameSounds.Clip(SoundCue.Engine);
@@ -63,6 +67,12 @@ namespace GameHub.Car
             engine.playOnAwake = false;
             engine.spatialBlend = 0f;
             GameAudio.Route(engine, AudioChannel.Effects);
+
+            Vector3 scale = transform.lossyScale;
+            Vector3 inverse = new(1f / scale.x, 1f / scale.y, 1f / scale.z);
+            BoxCollider roof = gameObject.AddComponent<BoxCollider>();
+            roof.center = Vector3.Scale(RoofCenter, inverse);
+            roof.size = Vector3.Scale(RoofSize, inverse);
 
             if (centerOfMass != null)
                 body.centerOfMass = transform.InverseTransformPoint(centerOfMass.position);
@@ -79,6 +89,7 @@ namespace GameHub.Car
             shift.Reset();
             hud.SetMode(directionMode);
             hud.SetVisible(true);
+            pathView.SetVisible(true);
             engine.Play();
         }
 
@@ -87,6 +98,7 @@ namespace GameHub.Car
             throttleInput = 0f;
             steeringInput = 0f;
             hud.SetVisible(false);
+            pathView.SetVisible(false);
             engine.Stop();
         }
 
@@ -104,7 +116,6 @@ namespace GameHub.Car
             }
 
             bool overturned = Vector3.Dot(transform.up, Vector3.up) < OverturnedUp;
-            hud.SetOverturned(overturned);
             if (overturned && KeyBinds.Down(KeyAction.UprightCar))
                 Upright();
 
@@ -121,10 +132,26 @@ namespace GameHub.Car
                 keyThrottle = PadInput.RightTrigger - PadInput.LeftTrigger;
             throttleInput = keyThrottle != 0f ? keyThrottle : gazeThrottle;
 
-            if (directionMode)
-                hud.Set(gear, shift.Direction, shift.Progress, Math.Sign(steeringInput), null, Time.deltaTime);
-            else
-                hud.Set((Gear)Math.Sign(throttleInput), Math.Sign(throttleInput), Mathf.Abs(throttleInput), Math.Sign(steeringInput), trackedGaze, Time.deltaTime);
+            Gear state = directionMode && keyThrottle == 0f ? gear : (Gear)Math.Sign(throttleInput);
+            Gear next = state;
+            float progress = 0f;
+            if (directionMode && keyThrottle == 0f)
+            {
+                next = (Gear)Mathf.Clamp((int)gear + shift.Direction, (int)Gear.Reverse, (int)Gear.Drive);
+                progress = shift.Progress;
+            }
+            else if (keyThrottle == 0f && lookDownTime > 0f && lookDownTime < ReverseDelay)
+            {
+                next = Gear.Reverse;
+                progress = lookDownTime / ReverseDelay;
+            }
+
+            float speed = Vector3.Dot(body.linearVelocity, transform.forward);
+            path.Update(state, next, progress, speed, steeringInput * steeringTorque * Mathf.Deg2Rad, BrakeStrength, Time.deltaTime);
+            pathView.SetVisible(!overturned);
+            pathView.Draw(path);
+            (float X, float Y)? gazePoint = trackedGaze.HasValue ? (trackedGaze.Value.x, trackedGaze.Value.y) : null;
+            hud.Tick(steeringInput / SteeringScale, gazePoint, overturned, KeyBinds.Label(KeyAction.UprightCar), Time.deltaTime);
 
             model.Steer(steeringInput / SteeringScale);
             float revs = Mathf.Clamp01(body.linearVelocity.magnitude / maxSpeed);
@@ -145,7 +172,6 @@ namespace GameHub.Car
             body.position = position;
             body.rotation = Quaternion.LookRotation(heading.normalized, Vector3.up);
             body.WakeUp();
-            hud.SetOverturned(false);
         }
 
         private float GroundHeight()
@@ -153,9 +179,11 @@ namespace GameHub.Car
             return terrain.SampleHeight(body.position) + terrain.GetPosition().y;
         }
 
-        private static float Zone(float value)
+        private Vector3 GroundNormal()
         {
-            return Mathf.Sign(value) * Mathf.Clamp01((Mathf.Abs(value) - GazeDeadZone) / (GazeFullAt - GazeDeadZone));
+            TerrainData data = terrain.terrainData;
+            Vector3 local = body.position - terrain.GetPosition();
+            return data.GetInterpolatedNormal(local.x / data.size.x, local.z / data.size.z);
         }
 
         private void ReadDirections()
@@ -191,12 +219,17 @@ namespace GameHub.Car
             closedTime = 0f;
             Vector2 gaze = new(eyes.GazeX, eyes.GazeY);
             trackedGaze = gaze;
-            gazeSteering = Mathf.Lerp(gazeSteering, Zone(gaze.x), 1f - Mathf.Exp(-SteeringFollow * deltaTime));
-            lookDownTime = gaze.y > BrakeLine ? lookDownTime + deltaTime : 0f;
+            gazeSteering = Mathf.Lerp(gazeSteering, CarHud.SteerZone(gaze.x), 1f - Mathf.Exp(-SteeringFollow * deltaTime));
+            lookDownTime = gaze.y > CarHud.BrakeLine ? lookDownTime + deltaTime : 0f;
             if (lookDownTime <= 0f)
                 gazeThrottle = CruiseShare;
             else
                 gazeThrottle = lookDownTime >= ReverseDelay ? -CruiseShare : 0f;
+        }
+
+        private void OnDestroy()
+        {
+            pathView?.Release();
         }
 
         private void FixedUpdate()
@@ -216,7 +249,10 @@ namespace GameHub.Car
 
             Vector3 up = body.rotation * Vector3.up;
             float turnRate = steeringInput * steeringTorque * Mathf.Deg2Rad;
-            body.angularVelocity += up * (turnRate - Vector3.Dot(body.angularVelocity, up));
+            Vector3 spin = body.angularVelocity;
+            Vector3 tilt = spin - (up * Vector3.Dot(spin, up));
+            Vector3 level = Vector3.Cross(up, GroundNormal()) * LevelRate;
+            body.angularVelocity = Vector3.Lerp(tilt, level, 1f - Mathf.Exp(-TiltDamping * Time.fixedDeltaTime)) + (up * turnRate);
         }
     }
 }

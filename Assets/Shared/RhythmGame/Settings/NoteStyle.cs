@@ -4,5 +4,6 @@ namespace GameHub.RhythmGame
     {
         Arrows,
         Circles,
+        Hearts,
     }
 }

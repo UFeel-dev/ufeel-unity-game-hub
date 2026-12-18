@@ -88,9 +88,9 @@ namespace GameHub.Survivor
 
         public static string WaveLabel(int wave, bool isBreak, SurvivorWaveEvent waveEvent)
         {
-            string label = $"{Text("WAVE", "VAGUE")} {wave}";
+            string label = $"{Text("Wave", "Vague")} {wave}";
             if (isBreak)
-                label += Text(" - BREAK", " - ACCALMIE");
+                label += Text(" - break", " - accalmie");
 
             bool showEvent = waveEvent == SurvivorWaveEvent.DoubleExperience || (isBreak && waveEvent != SurvivorWaveEvent.None);
             return showEvent ? $"{label} - {WaveEventName(waveEvent)}" : label;
@@ -100,11 +100,17 @@ namespace GameHub.Survivor
         {
             return waveEvent switch
             {
-                SurvivorWaveEvent.Magnet => Text("MAGNET!", "AIMANT !"),
-                SurvivorWaveEvent.Treasure => Text("TREASURE!", "TR\u00c9SOR !"),
-                SurvivorWaveEvent.DoubleExperience => Text("DOUBLE XP!", "XP DOUBLE !"),
+                SurvivorWaveEvent.Magnet => Text("magnet", "aimant"),
+                SurvivorWaveEvent.Treasure => Text("treasure", "tr\u00e9sor"),
+                SurvivorWaveEvent.DoubleExperience => Text("double XP", "XP double"),
                 _ => string.Empty,
             };
+        }
+
+        public static string WaveEventShout(SurvivorWaveEvent waveEvent)
+        {
+            string name = WaveEventName(waveEvent).ToUpperInvariant();
+            return Text($"{name}!", $"{name} !");
         }
 
         public static string ComboMilestone(int count)
@@ -122,17 +128,13 @@ namespace GameHub.Survivor
 
         public static string RarityName(SurvivorUpgradeRarity rarity)
         {
-            if (!IsFrench)
-                return rarity.ToString().ToUpperInvariant();
-
             return rarity switch
             {
-                SurvivorUpgradeRarity.Common => "COMMUN",
-                SurvivorUpgradeRarity.Uncommon => "PEU COMMUN",
-                SurvivorUpgradeRarity.Rare => "RARE",
-                SurvivorUpgradeRarity.Epic => "ÉPIQUE",
-                SurvivorUpgradeRarity.Legendary => "LÉGENDAIRE",
-                _ => rarity.ToString().ToUpperInvariant(),
+                SurvivorUpgradeRarity.Common => Text("Common", "Commun"),
+                SurvivorUpgradeRarity.Uncommon => Text("Uncommon", "Peu commun"),
+                SurvivorUpgradeRarity.Rare => "Rare",
+                SurvivorUpgradeRarity.Epic => Text("Epic", "Épique"),
+                _ => Text("Legendary", "Légendaire"),
             };
         }
 

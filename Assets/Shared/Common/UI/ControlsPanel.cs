@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using GameHub.Platform;
 
@@ -6,13 +7,15 @@ namespace GameHub.Common
     public sealed class ControlsPanel
     {
         private const float ScrimOpacity = 0.9f;
-        private const int VisibleRows = 10;
+        private const float TabsHeight = 52f;
+        private const float Width = 860f;
         private const int BackAction = 1;
         private const int CancelAction = 2;
         private const string Reserved = "Esc, Enter, arrows, digits and Backspace are reserved";
 
         private static readonly KeyHint[] Hints =
         {
+            new("Category", 0, HintKey.Tabs),
             new("Select", 0, KeyHint.Up, KeyHint.Down),
             new("Change", 0, HintKey.Confirm),
             new("Back", BackAction, HintKey.Back),
@@ -27,6 +30,7 @@ namespace GameHub.Common
         private readonly IHubUi ui;
         private readonly IScrim scrim;
         private readonly IListScreen screen;
+        private readonly ITabStrip tabs;
         private readonly IKeyBar keys;
         private readonly List<MenuEntry> entries = new();
 
@@ -36,16 +40,29 @@ namespace GameHub.Common
         {
             this.ui = ui;
             scrim = ui.Scrim(ScrimOpacity);
-            screen = ui.ListScreen("KeyBindings", VisibleRows);
+            screen = ui.ListScreen("KeyBindings", RowCount, Width, TabsHeight);
+            string[] names = new string[KeyActionNames.Categories.Count];
+            for (int i = 0; i < names.Length; i++)
+                names[i] = KeyActionNames.Categories[i].Name;
+            tabs = ui.TabStrip(screen, TabsHeight, names);
             keys = ui.KeyBar();
             keys.SetVisible(false);
         }
 
         public bool IsVisible { get; private set; }
 
-        private static int ResetRow => KeyActionNames.Count;
+        private static int RowCount
+        {
+            get
+            {
+                int count = 0;
+                foreach ((_, KeyAction[] actions) in KeyActionNames.Categories)
+                    count = Math.Max(count, actions.Length + 1);
+                return count;
+            }
+        }
 
-        private static int BackRow => KeyActionNames.Count + 1;
+        private KeyAction[] Actions => KeyActionNames.Categories[tabs.Selected].Actions;
 
         public void Show()
         {
@@ -58,9 +75,8 @@ namespace GameHub.Common
             scrim.Show(true, Fader.DefaultSeconds);
             keys.SetHints(Hints);
             keys.SetVisible(true);
-            Rebuild();
-            screen.Show("Key bindings", entries, 0);
-            screen.SetFooter(Reserved);
+            tabs.SelectTab(0);
+            ShowCategory();
         }
 
         public void Hide()
@@ -81,6 +97,7 @@ namespace GameHub.Common
         {
             scrim.Tick(deltaTime);
             screen.Tick(deltaTime);
+            tabs.Tick(deltaTime);
             if (!IsVisible || !UiFocus.Has(this))
                 return;
 
@@ -97,6 +114,12 @@ namespace GameHub.Common
                 return;
             }
 
+            if (tabs.HandleInput(mouse))
+            {
+                ShowCategory();
+                return;
+            }
+
             switch (screen.List.HandleInput(deltaTime, mouse))
             {
                 case MenuAction.Back:
@@ -108,22 +131,23 @@ namespace GameHub.Common
             }
         }
 
+        private static string Keys(KeyAction action)
+        {
+            string key = HubServices.Keys.KeyLabel(action);
+            string button = HubServices.Keys.PadLabel(action);
+            return button.Length == 0 ? key : $"{key}   {button}";
+        }
+
         private void Confirm(int row)
         {
-            if (row == BackRow)
-            {
-                Hide();
-                return;
-            }
-
-            if (row == ResetRow)
+            if (row == Actions.Length)
             {
                 HubServices.Keys.ResetBindings();
                 Refresh("Default keys restored");
                 return;
             }
 
-            listening = (KeyAction)row;
+            listening = Actions[row];
             HubServices.Keys.IsCapturing = true;
             keys.SetHints(ListeningHints);
             Refresh(Reserved);
@@ -134,7 +158,7 @@ namespace GameHub.Common
             if (keys.Clicked(mouse) == CancelAction || MenuKeys.Back())
             {
                 HubServices.Sounds.Play(SoundCue.MenuBack);
-                StopListening(Reserved);
+                StopListening(string.Empty);
                 return;
             }
 
@@ -151,7 +175,7 @@ namespace GameHub.Common
             HubServices.Sounds.Play(SoundCue.MenuConfirm);
             StopListening(result.Swapped is KeyAction swapped
                 ? $"{KeyActionNames.Of(swapped)} moved to {HubServices.Keys.KeyLabel(swapped)}"
-                : Reserved);
+                : string.Empty);
         }
 
         private void StopListening(string footer)
@@ -162,6 +186,14 @@ namespace GameHub.Common
             Refresh(footer);
         }
 
+        private void ShowCategory()
+        {
+            Rebuild();
+            screen.Show("Key bindings", entries, 0);
+            screen.SetFooter(string.Empty);
+            tabs.Layout();
+        }
+
         private void Refresh(string footer)
         {
             Rebuild();
@@ -170,24 +202,13 @@ namespace GameHub.Common
             screen.SetFooter(footer);
         }
 
-        private static string Keys(KeyAction action)
-        {
-            string key = HubServices.Keys.KeyLabel(action);
-            string button = HubServices.Keys.PadLabel(action);
-            return button.Length == 0 ? key : $"{key}   {button}";
-        }
-
         private void Rebuild()
         {
             entries.Clear();
-            for (int i = 0; i < KeyActionNames.Count; i++)
-            {
-                KeyAction action = (KeyAction)i;
+            foreach (KeyAction action in Actions)
                 entries.Add(new MenuEntry(KeyActionNames.Of(action), listening == action ? "Press a key" : Keys(action)));
-            }
 
             entries.Add(new MenuEntry("Reset to defaults", icon: ui.ResetIcon));
-            entries.Add(new MenuEntry("Back"));
         }
     }
 }

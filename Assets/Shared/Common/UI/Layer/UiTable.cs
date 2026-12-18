@@ -10,7 +10,7 @@ namespace GameHub.Common
         private const float RepeatDelay = 0.35f;
         private const float RepeatInterval = 0.07f;
         private const float AnimationSpeed = 18f;
-        private const float BarWidth = 3f;
+        private const float CursorSize = 22f;
         private const float HoverStrength = 0.6f;
         private const float ScrollbarWidth = 4f;
         private const float ScrollbarGap = 6f;
@@ -40,8 +40,8 @@ namespace GameHub.Common
                 for (int i = 0; i < columns.Count; i++)
                 {
                     UiRect rect = new(x[i] + CellPadding, 0f, Math.Max(1f, widths[i] - (2f * CellPadding)), UiType.TableHeader);
-                    IUiText header = layer.Text(rect, UiType.Tiny, true, Vertical(columns[i].Align), UiPalette.TextFaint, root);
-                    header.Text = columns[i].Header.ToUpperInvariant();
+                    IUiText header = layer.Text(rect, UiType.Tiny, false, Vertical(columns[i].Align), UiPalette.TextDim, root);
+                    header.Text = columns[i].Header;
                 }
 
                 layer.Solid(new UiRect(0f, UiType.TableHeader - 1f, width, 1f), UiPalette.Line, root);
@@ -337,7 +337,7 @@ namespace GameHub.Common
             for (int i = 0; i < views.Count; i++)
             {
                 int index = windowStart + i;
-                views[i].Bind(index < rows.Count ? rows[index] : null, index);
+                views[i].Bind(index < rows.Count ? rows[index] : null);
                 if (snap)
                     views[i].Animate(Interactive && HasFocus && index == Selected, IsHovered(views[i]), 1f, 0f, pointer);
             }

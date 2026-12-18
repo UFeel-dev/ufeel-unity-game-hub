@@ -2,314 +2,187 @@
 
 > [<- Back to README](README.md)
 
-## [2026-12]
+## [Unreleased]
 
 ### Added
 
-- The hub requires ufeel 2.3.0 (`UFeelVersion.Required`). UFeel does not start when the package is pinned to another version or holds another native library, and the startup check shows why.
-- Windows x86_64 builds. Pull requests and releases build the game for Linux and Windows, and releases publish `GameHub-v<VERSION>-windows-x86_64.zip` next to the Linux archive.
-- Gamepad support, wired Switch pads included: movement, look, game actions, menus and settings. **+** pauses. On-screen hints follow the device used last. See the controls page.
-- A privacy screen at the first launch. UFeel opens no camera or microphone before the player accepts. **Settings > Sensors > Privacy** shows it again. [Privacy](PRIVACY.md) page.
-- A startup check after it, and on **F5**, for the camera, face, lighting, microphone and heart rate, each with its fix, then both calibrations. It opens by itself at the first launch only, unless **Hide at startup** is unticked in it.
-- Demo mode: `--ufeel-video PATH` or `UFEEL_VIDEO=PATH` plays a video instead of the camera, from an MJPEG .avi file or an image sequence (see the UFeel API page to convert a video).
-- The watch is paired with the code shown in the F1 panel and the startup check. Packets without it are ignored, so the watch app needs the code. **Settings > Sensors > Watch code** draws a new one.
-- The F1 panel shows the processing time of emotions and eye tracking, and why the camera is unavailable.
-- UFeel messages go to the game log instead of stderr.
-- The UFeel license, its third-party notices and licenses ship with the game.
-- UFeel reads paired Bluetooth heart-rate straps and watches. Their heart-rate variability is shown in the F1 panel, and gives `UFeelAPI.HeartRate.Stress`.
-- **Settings > Sensors > Camera** and the startup check pick the camera, and can ask it for 1280x720 in MJPG for sharper eyes. The menu shows the size the camera delivers. The choice is saved. An infrared default camera is skipped. Each camera and microphone is listed once, with the default one marked.
-- Room menu eye control (**N**) shows the selected room on a large card, with the previous and next rooms on the sides of the screen. A quick glance to a side and back changes room, and keeping the eyes closed for 1 s opens it. Slow eye-tracking drift and blinks do nothing. A ring like in the Car shows the glance and fills while the eyes are closed. It needs no calibration.
-- Jump in the hub with **Space**, like in the Godot hub.
-- **Settings > Audio > Speech language** switches speech recognition between French (default) and English without restarting. The Escape Room commands, hints, clues and end card follow it. The game ships the English speech model next to the French one.
-- Survivor, from the Godot hub, replaces the eye-tracking prototype, behind the "Mixed - Survivor" door. Spells are cast by voice, with four stages and their bosses, evolutions, elites, wave events, permanent upgrades, a Bestiary, a results screen, a debug menu on **F9** and layered music. [Survivor README](Documentation/Mixed/Survivor/README.md).
-- Survivor: a Spellbook in the start menu, by role, with the phrase, effects, damage, cooldown, range, casts and kills of each spell and evolution. A spell cast once shows a live preview on dummies, staged for that spell.
-- Survivor: the debug Player tab shows the gaze grid, with the direction the eyes pick.
-- Table, button and chip grid UI components in `Shared/Common/UI/Layer`, drawn through `IUiLayer` (`UnityUiLayer`), and a lock icon.
+- **Hush**: a horror demo that follows the heart rate, stress and face. It replaces the Horror Room and its Heart Rate - Horror door.
+- **Survivor**: Mend, a spell that restores 1 health.
+- **Escape Room**: a trail of the six objects shows progress, and the end screen shows the time spent on each.
+- **Settings**: key bindings are grouped in tabs by game.
 
 ### Changed
 
-- CI is split into the Lint, Test and Build workflows, run on pull requests to `main`. Lint checks the C# formatting, the workflows, the UFeel version and the `.meta` files. Pushing to `release` runs only the release workflow, which reuses Build to create the release archives.
-- The UFeel package moved to its own repository, [ufeel-unity](https://github.com/UFeel-dev/ufeel-unity), used as a Git submodule in `Packages/com.ufcorp.ufeel`. Clone with `--recurse-submodules`. `tools/update-ufeel.sh` moved there as `Tools~/update-ufeel.sh`.
-- UFeel speech now uses the official Vosk 0.3.45 library. A voice command ends 0.4 to 0.6 s after its last word, and the debug End silence goes down to 0.2 s, its new floor.
-- Both game hubs share their engine-free code (`Shared/`, from the Unity hub), with unit tests run in CI: the Rhythm Game logic and records, the Escape Room speech matching, the pause menu, settings, key bindings, UFeel screens, scene flow, door categories, the sound synths and the whole Survivor game. The engine parts are injected (`HubServices`, `IHubUi`, `IUFeelViews`, `IUiLayer`).
-- Escape Room: words spoken more than 4 s apart no longer combine into a command.
-- The hub welcome screen waits until the privacy screen, the startup check and the calibrations started from it are closed.
-- The pause menu opens when the game window loses focus.
-- UFeel 2.2: an unplugged or busy camera is reopened without restarting the game. Eye-tracking calibrations from UFeel 2.0 no longer load, so players calibrate again.
-- UFeel carries its own D-Bus client, so Bluetooth heart rate needs no `libdbus` on the player's system, only BlueZ.
+- **Interface**: Survivor, Maze, Car, Rhythm Game, Escape Room and Animals each have a redesigned interface with less text. Screens now look the same as in the Godot hub.
+- **Hub**: the room menu shows each door as a plate with its color and number.
+- **Rooms**: you walk through the door both ways, without reloading the hub, for rooms that supports it.
+- **Survivor**: each stage has its own floor, generated again for every run.
+- **Maze**: the level menu is a map with the best time of each level.
+- **Car**: the path on the ground shows driving, braking and reversing by color, and replaces the gear pad. The car tilts less.
+- **Rhythm Game**: a heart monitor look, with the Standard skin in the options. Song select draws the difficulty against the heart rate, and results draw the run.
+- **F1 panel**: a two-column table.
 
 ### Fixed
 
-- The French upgrade texts with "œ" and the key hint arrows show every character, and measuring them no longer logs a static font asset warning.
-- The F1 panel gives the speech its own row and shows its latest words, so a long sentence no longer runs over the heart rate.
-- Car: the car no longer falls through the terrain or drives off the edge of the map. A car that still ends up under the terrain is put back on the surface.
-- Hub: a game that finishes loading after another door was picked no longer replaces the hub.
-- Hub: the Car and Escape Room no longer act inside the hub while their door is open. They load away from the hub, and the Escape Room starts its radio, hints and speech detection once the player walks in.
-- Hub: pressing Interact while standing in a doorway enters the room instead of letting the player walk out of the hub.
-- Hub: closing a calibration started from the startup check, or finishing it, returns to the check.
-- Hub: the camera picker opened from the startup check hides the check until it closes.
-- The mouse stays free under the startup check. Starting a scene no longer locks it, which lost it when the window lost focus.
-- Car: the car starts on the ground under the arrow, also when the game is entered from the hub.
-- Escape Room: a command acts only when its whole phrase is said in one breath. A single word, talk around the command or speech the room does not know no longer opens the next step. UFeel 2.3 gives each spoken word with its confidence.
+- **Survivor**: a spell lights up again when its cooldown ends.
+- **Hub**: **Back to lobby** no longer keeps every door closed.
+- **Hub**: no error when the lobby unloads while a room door is open.
+- **Escape Room**: objects no longer go dark under the flashlight.
+- **Maze**: the camera no longer sees through the walls.
+- **Animals**: the player starts centered in front of the stage.
 
-## [2026-11]
+### Internal
 
-### Changed
+- Shared screens draw meshes through `IUiLayer.Drawing`. `UiMeshBatch` keeps a drawing as a GPU mesh.
+- `IUFeel.HeartRateStress` exposes `UFeelAPI.HeartRate.Stress`.
+- The renderer uses Forward+.
+- CI runs the C# analyzers on `Assets/Shared`.
+- `RoomExitTrigger` and the `RoomReturn` anchor are removed.
 
-- Car eye driving: the car only turns when the player looks far left or far right, and goes straight around the middle of the screen.
-- Escape Room commands need full sentences again (an action and an object, such as "allume la lumière" or "active la lampe"). One table defines each command's alternatives, and the recognition, the speech vocabulary and the hints come from it.
-- UFeel 2.0: the Escape Room only recognizes its commands, which makes it more accurate. The package ships only the French speech model and a library without debug info (116 MB instead of 417 MB).
-- UFeel library updated to the latest release, used through the shared `UFeel.Core` C# adapter (`Runtime/Core`).
-- UFeel library update: camera frames are processed without copying them through C#, and an exception in a `SnapshotPublished` handler no longer stops the UFeel thread.
-- Native processing runs on a background thread. Features run only while read.
-- `UFeelAPI.Gaze`/`GazeDirection` renamed to `UFeelAPI.EyeTracking`/`EyeTrackingDirection`.
-- `EyeTracking.Directions` and `IsBlinking` work without calibration. `IsBlinking` means both eyes closed, with hysteresis. Blinks no longer interrupt the position or directions.
-- Project reorganized by feature: `Assets/Hub`, `Assets/Common`, `Assets/Games/<Category>/<Game>` and `Assets/ThirdParty`, with one `GameHub.*` assembly and namespace per feature.
-- The Testing Room is now the Game Hub (`GameHub` scene, `Documentation/GameHub`).
-- Game scripts use private serialized fields, shared input, scene flow and heart rate helpers, and no longer compile into the UFeel package assembly.
-- Rhythm game rebuilt in the style of osu!mania. The heart rate sets the difficulty level instead of the tempo.
-- The rhythm game's UI kit moved to `GameHub.Common` (`Common/Scripts/UI/Kit`). The hub, the pause menu, the Animals, Maze and Escape Room HUDs and the door labels use it, with the Barlow Semi Condensed font.
-- Door selection is a room menu with one sub-menu per category, driven by the mouse, the arrow keys, a typed door number or the eyes. The hub shows its key shortcuts.
-- While the mouse is free (Tab), the player stands still and the arrow keys drive the menus.
-- Eye control of the room menu: looking left or right moves after a short dwell and repeats while held, closing the eyes for 0.7 s selects, with an indicator under the menu. It replaces the double blink.
-- The car is now fully driven with the eyes. By default it heads where the player looks on screen, and **G** switches to the direction mode (looking up or down shifts between Drive, Stop and Reverse, left or right steers). The keyboard stays as a fallback. The car can no longer be left, and has a body, cabin, wheels and lights instead of a box.
-- Settings are split into Audio, Display, Controls and Calibration tabs (Tab or click). The microphone selector moved from the pause menu to Audio, and key bindings to Controls. Submenus, calibrations and the calibration reset have their own icons. New settings: field of view and invert mouse Y.
-- Car eye driving: the car cruises toward where the player looks, the bottom of the screen brakes then reverses, and closing the eyes stops it. Gaze steering is smoothed.
-- Key hints and bindings show **Tab**, **Space** and **Enter** by name instead of their invisible characters.
-- Rhythm Game hotkeys: **Page Down / Page Up** change the scroll speed and **- / =** the audio offset, clear of the F2 to F4 calibration and microphone keys.
-- Rhythm Game options are split into Gameplay, Timing, Display and Heart rate tabs, with a **Reset to defaults** (press twice) that keeps the keys and HUD layout. Keys and HUD layout show a submenu arrow, Calibrate offset a play arrow.
-- Door numbers in the room menu start at 1. The pause menu's Quit entry is now Exit.
-- The pause menu offers Lobby only outside the hub.
-- The Maze is now a generated labyrinth with seven levels, walkable fog doors instead of teleports, and new room visuals.
-- The flashlight now follows where the player looks, in the hub and the Maze.
-- The player's capsule is hidden from the camera but still casts a shadow.
-- The emotion model now runs through ONNX, without libtorch.
-- Calibration screens pause the game time while shown.
-- The pause menu opens with Esc instead of M. Esc still goes back in menus first.
-- Softer menu sounds, played by every menu, including eye-driven moves.
-- All room music, hub and Maze included, crossfades on room changes. The Maze track is tenser.
-- Footsteps in every walkable room, the Car and Escape Room included, and quieter. The Escape Room TV is a soft generated murmur, and the TV and radio voice are much quieter.
+## [2.3.0] - 2026-12-08
+
+### Breaking
+
+- Players calibrate eye tracking again. Calibrations from UFeel 2.0 no longer load.
+- The watch app needs the pairing code shown in the F1 panel and the startup check.
+- The UFeel package is now the [ufeel-unity](https://github.com/UFeel-dev/ufeel-unity) submodule. Clone with `--recurse-submodules`.
 
 ### Added
 
-- Car: **R** puts an overturned car back on its wheels.
-- Pull requests build the game with GameCI.
-- `UFeelAPI.SpeechToText.SetVocabulary`, `ClearVocabulary` and `SetClearDelay`.
-- The camera panel outlines the detected face and shows the dominant emotion's probability.
-- `VERSION` holds the release version and sets the build version. The release workflow validates it, tags `v<VERSION>` and publishes pre-releases ([Versioning](VERSIONING.md)).
-- **Settings > Controls > Key bindings**: rebind gameplay keys, with swap on conflict and reset to defaults. Key hints follow the bindings.
-- Music in the Animals, Car, Survivor, Horror Room and Escape Room scenes, with a distinct track for Car (driving groove), Animals (marimba) and the Escape Room (music box melody and clock), and sound cues in Animals, Car, Survivor and the Escape Room.
-- Animals plays the Maze charge sound while the expected emotion fills the bar.
-- Emotion calibration (F2, or **Settings > Calibration > Emotion calibration**): the player acts each emotion for a few seconds in front of the camera and the emotion model adapts to their face. The profile is saved and loaded at startup, and **Settings > Calibration > Reset emotion calibration** returns to the general model. Emotion games hint at it once per session while the emotions are not calibrated.
-- **Settings > Calibration > Eye-tracking calibration** starts the eye-tracking calibration (F3).
-- Settings screen in the pause menu: master, music and effects volume, mouse sensitivity, flashlight intensity, fullscreen and VSync, saved between sessions. Every audio source goes through the `GameMixer` Music or Effects group.
-- Eye-tracking calibration overlay (F3) and automatic loading of the shared calibration profile.
-- Linux player builds ship `dependencies/` and `models/`.
-- `tools/update-ufeel.sh` to sync a ufeel package.
-- `EyeTracking.Gaze`, `BlinkCount` and `HeadWeight`.
-- `EyeTracking.IsInUse`, `EyeTracking.CancelCalibration()` and `UFeelAPI.CameraFeed`.
-- Rhythm game song select, Base and Scaling difficulty sliders, options and a results screen with a heart rate graph.
-- Rhythm game charts generated from the song audio, with hold notes.
-- Rhythm game options: arrow or circle notes, key labels, and song speed from 50% to 200% following the heart rate (100% by default).
-- **Tools > Rhythm Game > Add Song** to add rhythm game songs.
-- Maze level select with saved progress and an Unlimited mode.
-- Maze levels defined as assets (`MazeLevelDefinition`, `MazeCatalog`).
-- Maze special rooms (hint, bonus, trap), one-way and closing doors, room shapes and a minimap.
-- Maze sound design: ambient drone, footsteps, door charge, open and close sounds, and special room cues.
-- New round hub room with textures, dust, fog and a coloured light above each room door.
-- The selected door stops halfway down and a staircase rises up to it.
-- Hub sounds (ambient music, menu, carousel, footsteps) and a welcome screen on first launch.
-- Rooms with a `Root` are shown through the doorway. Walking through teleports the player inside, and picking another door unloads the room.
-- **T** toggles the flashlight.
-- `MenuEntry` icon and disabled state, `UiCanvas.Create` option to stay visible under menus.
+- **Survivor**: the game from the Godot hub replaces the prototype. Steer with the eyes and cast spells by voice, through four stages with bosses, spell evolutions, elites and permanent upgrades. See its [README](Documentation/Mixed/Survivor/README.md).
+- **Windows**: x86_64 builds.
+- **Gamepad**: movement, look, game actions and menus. On-screen hints follow the device used last.
+- **Privacy**: a consent screen at the first launch, before any camera or microphone opens. See [Privacy](PRIVACY.md).
+- **Startup check** (**F5**): tests the camera, face, lighting, microphone and heart rate, with a fix for each.
+- **Speech language**: French or English, in **Settings > Audio**.
+- **Camera choice**: in **Settings > Sensors** and the startup check, with an optional 1280x720 mode.
+- **Heart rate**: Bluetooth straps and watches, with heart-rate variability and `UFeelAPI.HeartRate.Stress`.
+- **Hub**: jump with **Space**. Eye control (**N**) changes room with a side glance and opens it when the eyes stay closed for 1 s, without calibration.
+- **Car**: **R** puts an overturned car back on its wheels.
+- **Demo mode**: `--ufeel-video PATH` or `UFEEL_VIDEO=PATH` plays a video instead of the camera.
+- **F1 panel**: processing times, and why the camera is unavailable.
+
+### Changed
+
+- **Car**: it only turns when the player looks far left or far right.
+- **Pause**: losing the window focus opens the pause menu.
+- **Camera**: an unplugged or busy camera reopens without restarting the game.
+- **Speech**: a voice command ends 0.4 to 0.6 s after its last word.
+
+### Fixed
+
+- **Escape Room**: a command acts only when its whole phrase is said in one breath.
+- **Car**: it no longer falls through the terrain or drives off the map, and it starts on the ground under the arrow.
+- **Hub**: a game that finishes loading after another door was picked no longer replaces the hub.
+- **Hub**: the Car and Escape Room no longer act inside the hub while their door is open.
+- **Hub**: pressing Interact in a doorway enters the room instead of letting the player walk out of the hub.
+- **F1 panel**: a long sentence no longer runs over the heart rate.
+- **Text**: "œ" and the arrows in key hints show.
+
+### Internal
+
+- Both hubs share their engine-free code in `Assets/Shared`, with unit tests in CI.
+- The hub requires UFeel 2.3.0 and refuses to start UFeel with another version.
+- CI is split into Lint, Test and Build. Pushing to `release` runs only the release workflow.
+- UFeel logs to the game log, needs no `libdbus`, and ships its licenses with the game.
+
+## [2.0.0] - 2026-11-30
+
+### Added
+
+- **Maze**: a generated labyrinth with seven levels, an Unlimited mode, special rooms, a minimap and saved progress. Fog doors replace the teleports.
+- **Rhythm Game**: rebuilt in the style of osu!mania, with song select, hold notes, options and a results screen. The heart rate sets the difficulty instead of the tempo. **Tools > Rhythm Game > Add Song** adds songs.
+- **Hub**: a round room with a staircase up to the selected door, a welcome screen, and rooms visible through their doorway.
+- **Settings**: volumes, mouse, field of view, flashlight, fullscreen, VSync and key bindings, saved between sessions.
+- **Calibration**: emotion (**F2**) and eye tracking (**F3**).
+- **Sound**: music and footsteps in the rooms, and new sounds in the hub and games.
+- **Flashlight**: **T** toggles it, and it follows where the player looks.
+- **Camera panel**: it outlines the detected face and shows the probability of the emotion.
+
+### Changed
+
+- **Car**: driven entirely with the eyes, with the keyboard as a fallback. **G** switches to the direction mode. It has a real body and cabin, and can no longer be left.
+- **Hub**: doors are picked in a room menu with the mouse, arrow keys, door number or eyes.
+- **Escape Room**: only its commands are recognized, as full sentences with an action and an object.
+- **Pause**: the menu opens with **Esc** instead of **M**, and calibrations pause the game.
+- **Rhythm Game**: **Page Down / Page Up** change the scroll speed, and **- / =** the audio offset.
 
 ### Removed
 
-- The contemptuous emotion (`EmotionType.Contemptuous`), which the model never reports. Maze levels keep their emotions.
-- Empty Environment, Runner and UnlockWorld scenes, the API testing scene, third-party demo scenes and unused assets.
-- Unused packages (HDRP, Visual Scripting, Timeline, AI Navigation, Collab, VS Code, Multiplayer Center, Test Framework).
-- The inactive mirror workflow and the `tools/refresh-package` script.
-- Rhythm game lane-changing notes, camera panning and the `Activator` and `PerturbatorDetector` tags.
-- UFeel IMGUI overlays, `EyeTracking.CalibrationKey`, `EyeTracking.Calibrate()`, `SpeechToText.MicrophoneSelectorKey`, `IsMicrophoneSelectorVisible` and `Show/HideMicrophoneSelector`.
+- The contemptuous emotion, which the model never reports.
+- `EyeTracking.CalibrationKey`, `EyeTracking.Calibrate()`, and the microphone selector members of `SpeechToText`.
+- The UFeel IMGUI overlays.
 
 ### Fixed
 
-- Car eye driving: the car pushes with full force at the gaze cruise speed, so it no longer stays stuck where friction held the reduced force back.
-- `tools/update-ufeel.sh` removes the folders and `.meta` files of deleted models.
-- Linux builds named keys as on QWERTY whatever the layout. Key names now come from the X11 keymap.
-- Touching a closed hub door no longer hides the hub and drops the player into the void.
-- UFeel kept the camera open after a script reload in Play mode until Unity was closed. It now stops before the reload and starts again after.
-- Changing a script in Play mode broke the running game. Play mode now stops before recompiling.
-- Speech rules matched in the wrong direction and fired on empty speech.
-- Calibration profile paths were passed as UTF-16.
-- The Heart Rate - Horror door targeted a missing scene.
-- Picking another door before the carousel stopped left a door lowered, and picking a door twice kept it raised.
-- The pause menu Quit and hub door selection buttons targeted wrong assemblies.
-- The Escape Room camera and Horror Room red filter references were lost.
-- The rhythm game stalled and the Horror Room effects stopped without a heart rate reading.
-- The pause state persisted across play sessions in the editor.
+- **Hub**: touching a closed door no longer drops the player into the void.
+- **Hub**: picking a door twice, or another one too early, no longer leaves a door in the wrong place.
+- **Linux**: key names follow the keyboard layout.
+- **Editor**: the camera is released after a script reload, and Play mode stops before recompiling.
 
-## [2026-07]
+### Internal
 
-### Added
+- UFeel 2.0 ships only the French speech model, 116 MB instead of 417 MB. The emotion model runs on ONNX, without libtorch.
+- `UFeelAPI` adds `CameraFeed`, `SpeechToText.SetVocabulary`, `ClearVocabulary` and `SetClearDelay`, `EyeTracking.IsInUse` and `CancelCalibration()`.
+- An exception in a `SnapshotPublished` handler no longer stops the UFeel thread.
+- The UI kit is in `GameHub.Common`, and Maze levels are assets.
+- Pull requests build the game. Releases use the version in `VERSION` ([Versioning](VERSIONING.md)).
 
-- Adding Levenshtein distance in Escape room scene to improve speech recognition tolerance.
-- Adding progress bar in Animals's memory game.
-- Adding back Eye Tracking Car scene
-- Integrating our own emotion detection model
-
-
-## [2026-06]
-
-### Added
-
-- Animals's memory game.
-
-### Fixed
-
-- Escape room can now be access through Hub (fix name issue).
-
-## [2026-05]
-
-### Added
-
-- Debug HUD toggle (`UseDefaultDebugHUD`) and Escape Room-specific HUD customization.
-
-### Fixed
-
-- Speech manager now starts the API reliably, general cleanup.
-
-## [2026-04]
-
-### Added
-
-- Static analysis baseline via `.editorconfig` and `Directory.Build.props`.
-- Heartbeat rhythm game content for Testing Room (scenes/assets/models) and in-room guidance elements.
-
-### Fixed
-
-- Removed unused Heartbeat room assets and tuned gameplay values.
-
-## [2026-03]
-
-### Added
-
-- Heart rate Horror Room POC (scene, effects scripts, audio assets).
-- Escape Room scene.
-
-## [2026-02]
-
-### Added
-
-- Reworked carousel system with a cleaned-up file/scene structure.
-- Debug stack: `UFeelDebugHUD` and visual debug mode for API/receivers.
-- Project documentation: API README, internal documentation links, and `ARCHITECTURE.md`.
-- Expanded `DISCLAIMER.md` with additional prohibited use cases and non-responsibility clauses.
+## [1.1.0] - 2026-11-22
 
 ### Changed
 
-- Refactored `UFeelAPI` to static usage.
-- Updated trigger behavior and Python server integration.
-- Improved door selection UI sizing.
+- The Testing Room is now the Game Hub.
+- The project is organized by feature, with one `GameHub.*` assembly and namespace each.
+
+### Removed
+
+- Empty and demo scenes, unused assets and packages, the mirror workflow and `tools/refresh-package`.
 
 ### Fixed
 
-- Naming consistency for UFeel and asmdef/asmref files.
-- Unique file handling per data type.
-- Removed outdated code and corrected graphics settings details.
-- Fixed carousel door behavior and Testing Room door setup.
+- The Horror door, the pause menu Quit button and the door selection buttons work again.
+- The Escape Room camera and the Horror Room red filter work again.
+- The Rhythm Game and Horror Room keep running without a heart rate reading.
+- The pause state no longer persists across play sessions in the editor.
 
-### Merged
-
-- Merged `api-unity` into Testing Room.
-- Merged Testing Room into `main`.
-
-## [2026-01]
+## [1.0.0] - 2026-11-22
 
 ### Added
 
-- Apache 2.0 license.
-- `CONTRIBUTING.md`.
-- `DISCLAIMER.md`.
-- Documentation move/restructure for Testing Room.
-
-## [2025-12]
-
-### Added
-
-- Speech-to-text detection integrated into API (Python + Unity receiver).
-- Heart rate sensor (Python) and Unity API receiver.
-- Frame text rendering for debugging.
-
-## [2025-10 - 2025-11]
-
-### Added
-
-- Doors and Testing Room scenes for speech recognition and heartbeat.
-- Base version without detection.
+- Eye-tracking calibration overlay. Its profile loads by itself.
+- `EyeTracking.Gaze`, `BlinkCount` and `HeadWeight`.
+- Linux builds ship the UFeel dependencies and models.
+- `tools/update-ufeel.sh` syncs the UFeel package.
 
 ### Changed
 
-- Upgraded Unity to stable LTS version and restored flashlight support.
+- UFeel runs natively on a background thread, through the shared `UFeel.Core` adapter. Features run only while read.
+- `UFeelAPI.Gaze` and `GazeDirection` are renamed to `EyeTracking` and `EyeTrackingDirection`.
+- `EyeTracking.Directions` and `IsBlinking` work without calibration. `IsBlinking` means both eyes closed.
 
 ### Fixed
 
-- Emotion detection and eye tracking behavior in Unity scenes.
+- Speech rules no longer match in the wrong direction or fire on empty speech.
+- Calibration profile paths are no longer passed as UTF-16.
 
-## [2025-07]
+## Before 1.0.0
 
-### Changed
+- **2026-07**: our own emotion detection model. The eye-tracking Car scene is back, Animals has a progress bar, and Escape Room speech tolerates small errors.
+- **2026-06**: Animals memory game. The Escape Room opens from the hub.
+- **2026-05**: debug HUD toggle (`UseDefaultDebugHUD`), and a more reliable speech start.
+- **2026-04**: rhythm game, and static analysis.
+- **2026-03**: Horror Room and Escape Room.
+- **2026-02**: static `UFeelAPI`, debug HUD, reworked carousel and project documentation.
+- **2026-01**: Apache 2.0 license, `CONTRIBUTING.md` and `DISCLAIMER.md`.
+- **2025-12**: speech-to-text and heart rate in the API.
+- **2025-10 to 2025-11**: speech and heartbeat scenes, and the upgrade to Unity LTS.
+- **2025-06 to 2025-07**: base API over TCP, emotion detection in the Testing Room, and eye-tracking terrain.
+- **2025-05**: Testing Room, with the door carousel and additive scene loading.
+- **2025-03**: first Unity project, with emotion and eye-tracking demos.
 
-- Model activation logic improvements and notes on multi-model frame handling.
-
-## [2025-06]
-
-### Added
-
-- Base API and initial API documentation.
-- TCP transport and `ClientBase` foundation.
-- Enable/disable Python detectors from C#.
-- Integrated emotion detection into Testing Room.
-- Eye tracking template improvements (sphere movement, distance handling, vehicle control, finish line).
-- Textured terrain for eye tracking scene.
-
-### Changed
-
-- Door behavior improvements (lowering/rotation) and scene-loading synchronization before door opening.
-- Disable room after entering a new scene.
-
-### Fixed
-
-- Asynchronous Python process handling.
-
-## [2025-05]
-
-### Added
-
-- Testing Room base lighting and scene improvements.
-- Carousel system, door prefabs, automated door placement tooling, and door selection panel.
-- Chain extension system, scene swapping, and door open-before-swap flow.
-- Base corridor with additive scene loading, additive load on door trigger.
-
-### Changed
-
-- Directory restructuring and door setup workflow improvements.
-- Larger door trigger and scene alignment adjustments.
-- Front-wall split/open logic for transitions, door positioning against walls.
-
-## [2025-03]
-
-### Added
-
-- Initial Unity project setup and configuration.
-- Emotion detection and eye tracking scenes, servers, and Unity integration.
-- Generic receiver/server-controller layer and singleton-based management.
-- Demo game with emotion-driven door logic, scoring, and debug controls.
-
-### Changed
-
-- Dependency/requirements updates and demo scene refinements.
-
-### Fixed
-
-- Disabled/adjusted mirroring GitHub Actions and improved eye-tracker stability.
+[Unreleased]: https://github.com/UFeel-dev/ufeel-unity-game-hub/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/UFeel-dev/ufeel-unity-game-hub/compare/v2.0.0...v2.3.0
+[2.0.0]: https://github.com/UFeel-dev/ufeel-unity-game-hub/compare/v1.1.0...v2.0.0
+[1.1.0]: https://github.com/UFeel-dev/ufeel-unity-game-hub/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/UFeel-dev/ufeel-unity-game-hub/releases/tag/v1.0.0

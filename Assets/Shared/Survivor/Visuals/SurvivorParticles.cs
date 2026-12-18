@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using GameHub.Common;
 
 namespace GameHub.Survivor
 {
@@ -76,7 +77,7 @@ namespace GameHub.Survivor
             Count = write;
         }
 
-        public void Draw(ISurvivorCanvas canvas)
+        public void Draw(IUiCanvas canvas)
         {
             for (int i = 0; i < Count; i++)
             {

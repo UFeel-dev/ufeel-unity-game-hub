@@ -24,7 +24,6 @@ namespace GameHub.RhythmGame
 
         private static readonly KeyHint[] ListeningHints =
         {
-            new("Press a key", 0),
             new("Cancel", CancelAction, HintKey.Back),
         };
 
@@ -39,13 +38,14 @@ namespace GameHub.RhythmGame
             this.context = context;
         }
 
-        private KeyBindingView View => context.Stage.Keys;
+        private RhythmKeys? view;
+
+        private RhythmKeys View => view!;
 
         public void Enter()
         {
             listening = false;
-            View.SetVisible(true);
-            context.Stage.ShowScrim(true);
+            view = new RhythmKeys(context.Stage.Layers);
             RefreshLabels();
             SetListening(false);
             PointerInput.ShowCursor(true);
@@ -53,12 +53,13 @@ namespace GameHub.RhythmGame
 
         public void Leave()
         {
-            View.SetVisible(false);
-            context.Stage.ShowScrim(false);
+            view?.Close();
+            view = null;
         }
 
-        public Navigation Tick()
+        public Navigation Tick(float deltaTime)
         {
+            View.Tick(deltaTime);
             return listening ? Listen() : Browse();
         }
 
@@ -101,14 +102,12 @@ namespace GameHub.RhythmGame
                     return Navigation.None;
             }
 
-            for (int i = 0; i < LaneMask.LaneCount * KeyBindings.SlotCount; i++)
+            int? pressed = View.PressedSlot();
+            if (pressed.HasValue)
             {
-                if (context.Mouse.Pressed && context.Mouse.IsOver(View.Cap(i)))
-                {
-                    selected = i;
-                    SetListening(true);
-                    return Navigation.None;
-                }
+                selected = pressed.Value;
+                SetListening(true);
+                return Navigation.None;
             }
 
             if (MenuKeys.Back())
@@ -167,7 +166,7 @@ namespace GameHub.RhythmGame
             else
                 return;
 
-            selected = KeyBindingView.Index(lane, slot);
+            selected = RhythmKeys.Index(lane, slot);
             context.Sounds.Move();
             View.SetSelection(selected, false);
         }

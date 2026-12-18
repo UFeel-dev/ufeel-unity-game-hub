@@ -137,6 +137,7 @@ namespace GameHub.Survivor
 
             SelectStage(stage);
             playerHealth.Depleted += OnPlayerDepleted;
+            playerHealth.Changed += OnPlayerHealthChanged;
             spellController.SetUpgradeChoices(SurvivorUpgrades.All);
             spellController.ChoiceVoiceRecognized += OnChoiceVoiceRecognized;
             spellController.CastDenied += OnCastDenied;
@@ -164,7 +165,7 @@ namespace GameHub.Survivor
             perfOverlay!.Tick(unscaledDelta);
             voiceOverlay!.Tick(unscaledDelta);
             UpdateTimeScale(unscaledDelta);
-            hud!.SetGaze(player.GazePoint, IsPlaying && !player.IsMouseControl, unscaledDelta);
+            hud!.SetGaze(player.GazePoint, IsPlaying && activeScreen == null && !player.IsMouseControl, unscaledDelta);
             hud.SetGazeGrid(debugGazeGrid && IsPlaying, player.GazeCell.Column, player.GazeCell.Row);
             hud.Tick(unscaledDelta);
             TickMusic(unscaledDelta);
@@ -175,6 +176,9 @@ namespace GameHub.Survivor
                     return;
 
                 if (activeScreen is ISurvivorUpgradeScreen && HubServices.Keys.LetterDown('r') && TryShuffle())
+                    return;
+
+                if (TrySwapRunMenu())
                     return;
 
                 int? selection = activeScreen.Tick(unscaledDelta);
@@ -218,6 +222,8 @@ namespace GameHub.Survivor
                 PauseGame();
         }
 
+        private void OnPlayerHealthChanged(int change) => World.Texts.Health(player.Position, change);
+
         public void DamagePlayer(int amount, Vector2 sourcePosition)
         {
             if (!IsPlaying || playerDamageCooldown > 0f || player.Buffs.IsInvulnerable || debugGodMode || previewScene?.PlayerTakesHits == false)
@@ -237,6 +243,8 @@ namespace GameHub.Survivor
             player.ApplyHitKnockback(player.Position - sourcePosition);
             if (!IsSpellPreview)
                 playerHealth.TakeDamage(unabsorbedDamage);
+            else if (playerHealth.CurrentHealth > 1)
+                playerHealth.TakeDamage(1);
         }
 
         public void AnnounceEnemy(SurvivorEnemyDefinition definition)
@@ -305,6 +313,7 @@ namespace GameHub.Survivor
         protected override void OnRemoved()
         {
             playerHealth.Depleted -= OnPlayerDepleted;
+            playerHealth.Changed -= OnPlayerHealthChanged;
             spellController.ChoiceVoiceRecognized -= OnChoiceVoiceRecognized;
             spellController.CastDenied -= OnCastDenied;
             spellController.SpellChanged -= OnSpellChanged;
@@ -313,6 +322,7 @@ namespace GameHub.Survivor
             HubServices.Clock.TimeScale = 1f;
             music.Layered = false;
             activeScreen?.Close();
+            UiSkin.Current = UiSkin.Default;
         }
 
         private static string BossName(SurvivorEnemyBase enemy)
@@ -340,6 +350,9 @@ namespace GameHub.Survivor
             stage = selected;
             if (stage.Theme != null)
                 arena.Theme = stage.Theme;
+
+            Rgba accent = arena.Theme.Accent;
+            UiSkin.Current = UiSkin.Survivor.WithAccent(new Rgba(MathF.Min(1f, accent.R * 1.2f), MathF.Min(1f, accent.G * 1.2f), MathF.Min(1f, accent.B * 1.2f)));
         }
 
         private SurvivorStageDefinition? StageFromArguments()
@@ -567,6 +580,7 @@ namespace GameHub.Survivor
             ClearRunEntities();
             score.BeginRun();
             playerHealth.Reset();
+            arena.Reseed(World.EffectsRandom.Range(0, 1 << 30));
             player.ResetForRun(Vector2.Zero);
             state = SurvivorGameState.Playing;
             hud.SetVisible(true);
@@ -772,7 +786,8 @@ namespace GameHub.Survivor
 
                 SurvivorSpellStats.Entry? entry = SpellStats.For(spell.Id);
                 spells.Add(new SurvivorSpellLine(
-                    spellController.HudName(spell),
+                    spell.Id,
+                    spell.DisplayNameFor(HubServices.UFeel.SpeechLanguage),
                     spell.IconColor,
                     level,
                     spellController.IsEvolution(spell.Id),

@@ -8,6 +8,8 @@ namespace GameHub.RhythmGame
     public sealed class SongSelectController
     {
         private const double IdleBudgetMs = 3.0;
+        private const float AdjustRepeatDelay = 0.35f;
+        private const float AdjustRepeatRate = 0.07f;
         private const double PreparingBudgetMs = 10.0;
         private const int PlayAction = 1;
         private const int OptionsAction = 2;
@@ -27,7 +29,7 @@ namespace GameHub.RhythmGame
         private readonly PreviewPlayer preview;
         private readonly Dictionary<RhythmSong, ChartSet> sets;
         private readonly HashSet<RhythmSong> failed = new();
-        private readonly List<MenuEntry> items = new();
+        private readonly List<RhythmSongRow> items = new();
 
         private OnsetAnalyzer? analyzer;
         private RhythmSong? pending;
@@ -36,6 +38,7 @@ namespace GameHub.RhythmGame
         private float baseLevel = DifficultySettings.BaseDefault;
         private float scaling = DifficultySettings.ScalingDefault;
         private int difficultyKey = int.MinValue;
+        private float adjustHold;
         private int densityKey = int.MinValue;
 
         public SongSelectController(IReadOnlyList<RhythmSong> songs, SessionContext context, PreviewPlayer preview, Dictionary<RhythmSong, ChartSet> sets)
@@ -50,7 +53,7 @@ namespace GameHub.RhythmGame
 
         public RunSettings ChosenSettings => new(baseLevel, scaling, context.Resting.Bpm);
 
-        private SongSelectView View => context.Stage.SongSelect;
+        private RhythmSongSelect View => context.Stage.SongSelect;
 
         private RhythmSong? Current => selection < songs.Count ? songs[selection] : null;
 
@@ -64,9 +67,7 @@ namespace GameHub.RhythmGame
             foreach (RhythmSong song in songs)
                 items.Add(EntryFor(song));
 
-            View.List.UseVerticalKeys = false;
-            View.List.AllowBack = false;
-            View.List.SetItems(items, selection);
+            View.SetSongs(items, selection);
             View.SetVisible(true);
             context.Stage.KeyBar.Set(Hints);
             PointerInput.ShowCursor(true);
@@ -85,8 +86,9 @@ namespace GameHub.RhythmGame
         public Navigation Tick(float deltaTime)
         {
             context.Resting.Observe(deltaTime, context.Monitor);
-            View.TickHeart(deltaTime, context.Monitor, context.Resting.Bpm);
-            View.Tick(deltaTime);
+            HeartRateMonitor monitor = context.Monitor;
+            View.TickHeart(deltaTime, monitor.SmoothedBpm, monitor.HasReading, monitor.Pulse, context.Resting.Bpm);
+            View.Tick();
             StepAnalysis();
             RefreshDifficulty();
             RefreshDensity();
@@ -101,7 +103,7 @@ namespace GameHub.RhythmGame
             HandleSliderPointer();
             HandleFocusKeys();
             int songStep = SongStep();
-            if (songStep != 0 && View.List.Step(songStep) == MenuAction.Moved)
+            if (songStep != 0 && View.Step(songStep))
                 OnMoved();
             if (LayoutInput.GetKeyDown(KeyCode.O) || PadInput.Down(PadBindings.Options))
             {
@@ -109,14 +111,17 @@ namespace GameHub.RhythmGame
                 return Navigation.Options;
             }
 
-            return HandleList(deltaTime);
+            return HandleSongKeys(deltaTime);
         }
 
-        private static MenuEntry EntryFor(RhythmSong song)
+        private static RhythmSongRow EntryFor(RhythmSong song)
         {
-            SongRecord record = SongRecords.Load(song.Id);
-            string grade = record.HasRecord ? $"<color=#{Theme.Hex(RhythmTheme.Grade(record.Grade))}>{GradeCalculator.Label(record.Grade)}</color>" : string.Empty;
-            return new MenuEntry(song.Title, grade, song.Artist);
+            return new RhythmSongRow(song.Title, song.Artist, Length(song), SongRecords.Load(song.Id));
+        }
+
+        private static float Length(RhythmSong song)
+        {
+            return song.Clip != null ? song.Clip.length : 0f;
         }
 
         private static float SliderStep()
@@ -129,24 +134,37 @@ namespace GameHub.RhythmGame
             return (float)Math.Round(value / step) * step;
         }
 
-        private Navigation HandleList(float deltaTime)
+        private Navigation HandleSongKeys(float deltaTime)
         {
-            switch (View.List.HandleInput(deltaTime, context.Mouse))
+            if (View.PressedRow() is int row)
             {
-                case MenuAction.Moved:
-                    OnMoved();
-                    return Navigation.None;
-                case MenuAction.Confirmed:
+                if (row == View.Selected)
                     return Confirm();
-                case MenuAction.Decrease:
-                    Adjust(-1);
-                    return Navigation.None;
-                case MenuAction.Increase:
-                    Adjust(1);
-                    return Navigation.None;
-                default:
-                    return Navigation.None;
+
+                if (View.Select(row))
+                    OnMoved();
             }
+
+            if (MenuKeys.Confirm())
+                return Confirm();
+
+            int direction = MenuKeys.Left(true) ? -1 : MenuKeys.Right(true) ? 1 : 0;
+            if (direction == 0)
+            {
+                adjustHold = 0f;
+                return Navigation.None;
+            }
+
+            bool first = MenuKeys.Left(false) || MenuKeys.Right(false);
+            adjustHold += deltaTime;
+            if (first || adjustHold >= AdjustRepeatDelay)
+            {
+                if (!first)
+                    adjustHold -= AdjustRepeatRate;
+                Adjust(direction);
+            }
+
+            return Navigation.None;
         }
 
         private Navigation HandleKeyBar()
@@ -159,7 +177,7 @@ namespace GameHub.RhythmGame
                     context.Sounds.Confirm();
                     return Navigation.Options;
                 case NextSongAction:
-                    if (View.List.Step(1) == MenuAction.Moved)
+                    if (View.Step(1))
                         OnMoved();
                     return Navigation.None;
                 default:
@@ -169,14 +187,14 @@ namespace GameHub.RhythmGame
 
         private void HandleSliderPointer()
         {
-            float? baseDrag = View.BaseSlider.Drag(context.Mouse);
+            float? baseDrag = View.Drag(false);
             if (baseDrag.HasValue)
             {
                 scalingFocused = false;
                 baseLevel = Snap(DifficultySettings.BaseMin + (baseDrag.Value * (DifficultySettings.BaseMax - DifficultySettings.BaseMin)), SliderStep());
             }
 
-            float? scalingDrag = View.ScalingSlider.Drag(context.Mouse);
+            float? scalingDrag = View.Drag(true);
             if (scalingDrag.HasValue)
             {
                 scalingFocused = true;
@@ -199,7 +217,7 @@ namespace GameHub.RhythmGame
         {
             context.Sounds.Move();
             SaveDifficulty();
-            selection = View.List.Selected;
+            selection = View.Selected;
             OnSelectionChanged();
         }
 
@@ -215,8 +233,7 @@ namespace GameHub.RhythmGame
 
         private void RefreshDifficulty()
         {
-            View.BaseSlider.SetFocus(!scalingFocused);
-            View.ScalingSlider.SetFocus(scalingFocused);
+            View.SetFocus(scalingFocused);
             HeartRateMonitor monitor = context.Monitor;
             float exertion = monitor.Exertion(context.Resting.Bpm);
             bool live = monitor.HasReading;
@@ -303,7 +320,7 @@ namespace GameHub.RhythmGame
             baseLevel = SongPreferences.Base(song);
             scaling = SongPreferences.Scaling(song);
             double bpm = sets.TryGetValue(song, out ChartSet? set) ? set.Analysis.Bpm : song.Bpm;
-            View.ShowSong(song, SongRecords.Load(song.Id), bpm);
+            View.ShowSong(song.Title, song.Artist, Length(song), bpm, SongRecords.Load(song.Id));
             densityKey = int.MinValue;
         }
 

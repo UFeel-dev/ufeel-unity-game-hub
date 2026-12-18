@@ -53,6 +53,8 @@ namespace GameHub.Platform
 
         float? HeartRateVariability { get; }
 
+        float? HeartRateStress { get; }
+
         string PairingCode { get; }
 
         string? SelectedCameraId { get; }

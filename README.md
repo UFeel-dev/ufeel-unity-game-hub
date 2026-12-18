@@ -41,7 +41,7 @@ The UFeel package is the [ufeel-unity](https://github.com/UFeel-dev/ufeel-unity)
 
 Pull requests to `main` run three workflows:
 
-- Lint: C# formatting, workflows, the UFeel version of the hub, package and adapter, and the `.meta` files.
+- Lint: C# formatting, C# analyzers on the shared code with warnings as errors, workflows, the UFeel version of the hub, package and adapter, and the `.meta` files.
 - Test: the shared game logic tests.
 - Build: the game for Linux and Windows with GameCI, which needs the `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD` secrets. The release workflow reuses it.
 

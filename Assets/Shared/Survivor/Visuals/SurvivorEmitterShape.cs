@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using GameHub.Common;
 
 namespace GameHub.Survivor
 {
@@ -19,7 +20,7 @@ namespace GameHub.Survivor
 
         public override SurvivorShape Clone() => new SurvivorEmitterShape(Settings) { Emitting = Emitting };
 
-        public override void Draw(ISurvivorCanvas canvas, SurvivorEntity owner)
+        public override void Draw(IUiCanvas canvas, SurvivorEntity owner)
         {
         }
 

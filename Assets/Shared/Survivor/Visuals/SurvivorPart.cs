@@ -78,7 +78,7 @@ namespace GameHub.Survivor
                 child.Tick(deltaTime, world, global, emit);
         }
 
-        public void Draw(ISurvivorCanvas canvas, SurvivorEntity owner)
+        public void Draw(IUiCanvas canvas, SurvivorEntity owner)
         {
             if (!Visible)
                 return;

@@ -68,7 +68,7 @@ namespace GameHub.Survivor
             }
         }
 
-        public override void Draw(ISurvivorCanvas canvas)
+        public override void Draw(IUiCanvas canvas)
         {
             for (int i = 0; i < Capacity; i++)
             {

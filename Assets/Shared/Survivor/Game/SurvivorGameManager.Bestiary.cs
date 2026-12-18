@@ -78,19 +78,19 @@ namespace GameHub.Survivor
             float radius = DefaultPreviewRadius;
             if (enemy.Create?.Invoke() is SurvivorEnemyBase root)
             {
-                tiles.Add((SurvivorLocalization.Text("Health", "Vie"), Whole(root.Health.StartingMaxHealth), UiPalette.Accent));
-                tiles.Add((SurvivorLocalization.Text("Damage", "Dégâts"), Whole(root.ContactDamage), UiPalette.Danger));
+                tiles.Add((SurvivorLocalization.Text("health", "vie"), Whole(root.Health.StartingMaxHealth), UiPalette.Text));
+                tiles.Add((SurvivorLocalization.Text("damage", "dégâts"), Whole(root.ContactDamage), UiPalette.Text));
                 if (Speed(root) is float speed)
-                    tiles.Add((SurvivorLocalization.Text("Speed", "Vitesse"), Whole(speed), UiPalette.Text));
+                    tiles.Add((SurvivorLocalization.Text("speed", "vitesse"), Whole(speed), UiPalette.Text));
 
                 if (root.Armor > 0)
-                    tiles.Add((SurvivorLocalization.Text("Armor", "Armure"), Whole(root.Armor), UiPalette.Text));
+                    tiles.Add((SurvivorLocalization.Text("armor", "armure"), Whole(root.Armor), UiPalette.Text));
 
-                tiles.Add(("XP", Whole(root.ExperienceReward), UiPalette.Warning));
+                tiles.Add(("XP", Whole(root.ExperienceReward), UiPalette.Text));
                 radius = Math.Max(4f, root.BodyRadius);
             }
 
-            tiles.Add((SurvivorLocalization.Text("Kills", "Éliminations"), Whole(SurvivorMetaProgress.KillsOf(enemy.Id)), UiPalette.Text));
+            tiles.Add((SurvivorLocalization.Text("kills", "éliminations"), Whole(SurvivorMetaProgress.KillsOf(enemy.Id)), UiPalette.Text));
             return new SurvivorBestiaryEntry(name, true, enemy.AbilityFor(language), enemy.CounterFor(language), tiles, enemy.Create, enemy.Tier == SurvivorEnemyTier.Boss ? BossPreviewScale : Math.Clamp(100f / radius, 0.8f, 5f));
         }
 
@@ -113,12 +113,12 @@ namespace GameHub.Survivor
             float speed = SurvivorElites.SpeedMultiplier * (modifier == SurvivorEliteModifier.Swift ? 1.5f : 1f);
             List<(string Caption, string Value, Rgba Tint)> tiles = new()
             {
-                (SurvivorLocalization.Text("Health", "Vie"), $"x{Whole(SurvivorElites.HealthMultiplier)}", UiPalette.Accent),
-                (SurvivorLocalization.Text("Damage", "Dégâts"), $"+{Whole(SurvivorElites.ExtraDamage)}", UiPalette.Danger),
-                (SurvivorLocalization.Text("Speed", "Vitesse"), $"x{speed.ToString("0.##", CultureInfo.InvariantCulture)}", UiPalette.Text),
-                ("XP", $"x{Whole(SurvivorElites.ExperienceMultiplier)}", UiPalette.Warning),
-                (SurvivorLocalization.Text("Drop", "Butin"), SurvivorLocalization.Text("Chest", "Coffre"), UiPalette.Warning),
-                (SurvivorLocalization.Text("Kills", "Éliminations"), Whole(SurvivorMetaProgress.KillsOf(id)), UiPalette.Text),
+                (SurvivorLocalization.Text("health", "vie"), $"x{Whole(SurvivorElites.HealthMultiplier)}", UiPalette.Text),
+                (SurvivorLocalization.Text("damage", "dégâts"), $"+{Whole(SurvivorElites.ExtraDamage)}", UiPalette.Text),
+                (SurvivorLocalization.Text("speed", "vitesse"), $"x{speed.ToString("0.##", CultureInfo.InvariantCulture)}", UiPalette.Text),
+                ("XP", $"x{Whole(SurvivorElites.ExperienceMultiplier)}", UiPalette.Text),
+                (string.Empty, SurvivorLocalization.Text("Drops a chest", "Lâche un coffre"), UiPalette.Warning),
+                (SurvivorLocalization.Text("kills", "éliminations"), Whole(SurvivorMetaProgress.KillsOf(id)), UiPalette.Text),
             };
             return new SurvivorBestiaryEntry(name, true, ability, counter, tiles, create, 2.5f, SurvivorElites.Color(modifier));
         }

@@ -42,6 +42,7 @@ namespace GameHub.Hub
             menu.blocksRaycasts = false;
 
             screen = new ListScreen(kit, menuRoot, "Doors", Mathf.Clamp(rows, 1, MaxRows), new Vector2(0f, 0.5f), new Vector2(Theme.Margin - 22f, 0f), Width, RowHeight);
+            screen.List.Skin = UiSkin.Hub;
             keys = new KeyBar(kit, canvas);
 
             carousel = new DoorCarousel(kit, canvas);

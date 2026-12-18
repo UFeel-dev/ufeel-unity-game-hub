@@ -17,6 +17,6 @@ namespace GameHub.Survivor
 
         public override SurvivorShape Clone() => new SurvivorRectShape(Size, Color);
 
-        public override void Draw(ISurvivorCanvas canvas, SurvivorEntity owner) => canvas.Rect(new SurvivorRect(-Size / 2f, Size), Color);
+        public override void Draw(IUiCanvas canvas, SurvivorEntity owner) => canvas.Rect(new SurvivorRect(-Size / 2f, Size), Color);
     }
 }

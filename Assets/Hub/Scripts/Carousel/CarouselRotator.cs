@@ -11,7 +11,7 @@ namespace GameHub.Hub
 
         [Header("Layout")]
         [SerializeField] private Transform doorHoldersParent;
-        [SerializeField] private float radius = 19.7f;
+        [SerializeField] private float radius = 20.29f;
 
         [Header("Rotation")]
         [SerializeField] private float rotationSpeed = 0.5f;

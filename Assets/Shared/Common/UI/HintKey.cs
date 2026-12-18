@@ -36,6 +36,8 @@ namespace GameHub.Common
 
         public static HintKey NextTab => new("Tab", PadBindings.NextTab);
 
+        public static HintKey Reset => new("R", PadBindings.Reset);
+
         public static HintKey Lanes => new("Lane keys", lanes: true);
 
         /// <summary>Gets the direction of an arrow key, which a gamepad shows on its stick.</summary>

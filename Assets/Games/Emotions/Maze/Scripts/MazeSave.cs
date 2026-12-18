@@ -6,6 +6,8 @@ namespace GameHub.Maze
     {
         private const string UnlockedKey = "GameHub.Maze.UnlockedLevels";
         private const string BestKey = "GameHub.Maze.UnlimitedBest";
+        private const string TimeKey = "GameHub.Maze.BestTime.";
+        private const int MaxLevels = 32;
 
         public static int UnlockedLevels => Mathf.Max(1, PlayerPrefs.GetInt(UnlockedKey, 1));
 
@@ -35,10 +37,28 @@ namespace GameHub.Maze
             PlayerPrefs.Save();
         }
 
+        public static float? BestTime(int levelIndex)
+        {
+            string key = TimeKey + levelIndex;
+            return PlayerPrefs.HasKey(key) ? PlayerPrefs.GetFloat(key) : null;
+        }
+
+        public static void RecordTime(int levelIndex, float seconds)
+        {
+            if (BestTime(levelIndex) is float best && best <= seconds)
+                return;
+
+            PlayerPrefs.SetFloat(TimeKey + levelIndex, seconds);
+            PlayerPrefs.Save();
+        }
+
         public static void Reset()
         {
             PlayerPrefs.DeleteKey(UnlockedKey);
             PlayerPrefs.DeleteKey(BestKey);
+            for (int i = 0; i < MaxLevels; i++)
+                PlayerPrefs.DeleteKey(TimeKey + i);
+
             PlayerPrefs.Save();
         }
     }

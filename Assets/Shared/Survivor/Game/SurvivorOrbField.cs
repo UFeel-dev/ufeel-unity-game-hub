@@ -119,7 +119,7 @@ namespace GameHub.Survivor
                 MoveOrbs(deltaTime);
         }
 
-        public override void Draw(ISurvivorCanvas canvas)
+        public override void Draw(IUiCanvas canvas)
         {
             foreach (Orb orb in orbs)
             {

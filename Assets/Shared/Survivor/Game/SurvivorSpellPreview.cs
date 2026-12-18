@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using GameHub.Common;
 
 namespace GameHub.Survivor
 {
@@ -26,7 +27,7 @@ namespace GameHub.Survivor
             world.Tick(step, step);
         }
 
-        public void Draw(SurvivorMeshCanvas canvas, Vector2 size)
+        public void Draw(UiMeshCanvas canvas, Vector2 size)
         {
             Vector2 visible = size / zoom;
             canvas.View = new SurvivorRect(center - (visible / 2f), visible);

@@ -29,7 +29,7 @@ namespace GameHub.Hub.Editor
             public string DoorHoldersPath;
             public string WallToDisablePath;
             public int DoorCount = 44;
-            public float Radius = 19.7f;
+            public float Radius = 20.29f;
             public List<SpecialDoorConfig> SpecialDoors = new();
         }
 
