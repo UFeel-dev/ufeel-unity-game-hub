@@ -10,7 +10,7 @@
 ![C#](https://img.shields.io/badge/c%23-%23239120.svg?style=for-the-badge&logo=csharp&logoColor=white)
 ![Espressif](https://img.shields.io/badge/espressif-E7352C.svg?style=for-the-badge&logo=espressif&logoColor=white)
 
-A Unity project demonstrating the [UFeel](Packages/com.ufcorp.ufeel) input package - emotion detection, eye tracking, hand tracking, body tracking, speech recognition, and heart rate sensing as Unity gameplay inputs.
+A Unity project demonstrating the [UFeel](Packages/com.ufcorp.ufeel) input package - emotion detection, eye tracking, hand tracking, body tracking, face recognition, speech recognition, and heart rate sensing as Unity gameplay inputs.
 
 You can find the website [here](https://ufeel.guitt.re).
 
