@@ -115,6 +115,7 @@ public sealed class FakeUFeel : IUFeel
 {
     private TaskCompletionSource<EyeTrackingCalibrationResult>? eyeTrackingCalibration;
     private TaskCompletionSource<EmotionCalibrationResult>? emotionCalibration;
+    private TaskCompletionSource<uint>? remembering;
 
     public bool IsAvailable { get; set; } = true;
 
@@ -148,6 +149,22 @@ public sealed class FakeUFeel : IUFeel
 
     public BodyTrackingResult BodyTracking { get; set; } = UFeelSnapshot.Initial.BodyTracking;
 
+    public bool IsPlayerRecognitionSupported { get; set; } = true;
+
+    public bool IsPlayerRecognitionEnabled { get; set; }
+
+    public bool CanChangePlayer { get; set; }
+
+    public FaceRecognitionResult PlayerRecognition { get; set; } = UFeelSnapshot.Initial.FaceRecognition;
+
+    public uint PlayerId { get; private set; }
+
+    public IReadOnlyList<uint> Players { get; set; } = Array.Empty<uint>();
+
+    public bool IsRememberingPlayer => remembering is { Task.IsCompleted: false };
+
+    public bool CanWriteFiles { get; set; } = true;
+
     public bool IsSpeechRunning { get; set; }
 
     public string? Speech { get; set; }
@@ -177,6 +194,8 @@ public sealed class FakeUFeel : IUFeel
     public bool HasConsent => true;
 
     public Dictionary<DetectionType, FeatureTiming> Timings { get; } = new();
+
+    public event Action<uint>? PlayerChanged;
 
     public event Action? MicrophonesChanged
     {
@@ -209,6 +228,39 @@ public sealed class FakeUFeel : IUFeel
     public void CancelEmotionCalibration() => emotionCalibration?.TrySetResult(EmotionCalibrationResult.Cancel());
 
     public Task<bool> ResetEmotionCalibrationAsync() => Task.FromResult(true);
+
+    public Task<uint> RememberPlayerAsync()
+    {
+        remembering = new TaskCompletionSource<uint>();
+        return remembering.Task;
+    }
+
+    public void CancelRememberingPlayer() => remembering?.TrySetResult(0);
+
+    public void FinishRemembering(uint player)
+    {
+        Players = Players.Append(player).ToArray();
+        remembering!.SetResult(player);
+        ChangePlayer(player);
+    }
+
+    public void ChangePlayer(uint player)
+    {
+        PlayerId = player;
+        PlayerChanged?.Invoke(player);
+    }
+
+    public Task<bool> ForgetPlayerAsync(uint player)
+    {
+        Players = Players.Where(other => other != player).ToArray();
+        return Task.FromResult(CanWriteFiles);
+    }
+
+    public Task<bool> ForgetEveryPlayerAsync()
+    {
+        Players = Array.Empty<uint>();
+        return Task.FromResult(CanWriteFiles);
+    }
 
     public void StartSpeech()
     {

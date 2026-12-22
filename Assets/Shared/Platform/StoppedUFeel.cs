@@ -41,6 +41,20 @@ namespace GameHub.Platform
 
         public BodyTrackingResult BodyTracking => UFeelSnapshot.Initial.BodyTracking;
 
+        public bool IsPlayerRecognitionSupported => false;
+
+        public bool IsPlayerRecognitionEnabled { get; set; }
+
+        public bool CanChangePlayer { get; set; }
+
+        public FaceRecognitionResult PlayerRecognition => UFeelSnapshot.Initial.FaceRecognition;
+
+        public uint PlayerId => 0;
+
+        public IReadOnlyList<uint> Players => Array.Empty<uint>();
+
+        public bool IsRememberingPlayer => false;
+
         public bool IsSpeechRunning => false;
 
         public string? Speech => null;
@@ -68,6 +82,12 @@ namespace GameHub.Platform
         public bool IsCapturingCamera { get; set; }
 
         public bool HasConsent => false;
+
+        public event Action<uint>? PlayerChanged
+        {
+            add { }
+            remove { }
+        }
 
         public event Action? MicrophonesChanged
         {
@@ -102,6 +122,16 @@ namespace GameHub.Platform
         }
 
         public Task<bool> ResetEmotionCalibrationAsync() => Task.FromResult(false);
+
+        public Task<uint> RememberPlayerAsync() => Task.FromResult(0u);
+
+        public void CancelRememberingPlayer()
+        {
+        }
+
+        public Task<bool> ForgetPlayerAsync(uint player) => Task.FromResult(false);
+
+        public Task<bool> ForgetEveryPlayerAsync() => Task.FromResult(false);
 
         public void StartSpeech()
         {

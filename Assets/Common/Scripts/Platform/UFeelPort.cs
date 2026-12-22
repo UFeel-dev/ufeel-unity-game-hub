@@ -42,6 +42,28 @@ namespace GameHub.Common
 
         public BodyTrackingResult BodyTracking => UFeelAPI.BodyTracking.Current;
 
+        public bool IsPlayerRecognitionSupported => UFeelAPI.FaceRecognition.IsSupported;
+
+        public bool IsPlayerRecognitionEnabled
+        {
+            get => UFeelAPI.FaceRecognition.IsEnabled;
+            set => UFeelAPI.FaceRecognition.IsEnabled = value;
+        }
+
+        public bool CanChangePlayer
+        {
+            get => UFeelAPI.FaceRecognition.CanChangePerson;
+            set => UFeelAPI.FaceRecognition.CanChangePerson = value;
+        }
+
+        public FaceRecognitionResult PlayerRecognition => UFeelAPI.FaceRecognition.Current;
+
+        public uint PlayerId => UFeelAPI.FaceRecognition.PersonId;
+
+        public IReadOnlyList<uint> Players => UFeelAPI.FaceRecognition.People;
+
+        public bool IsRememberingPlayer => UFeelAPI.FaceRecognition.IsRemembering;
+
         public bool IsSpeechRunning => UFeelAPI.SpeechToText.IsRunning;
 
         public string? Speech => UFeelAPI.SpeechToText.Current;
@@ -74,6 +96,12 @@ namespace GameHub.Common
 
         public bool HasConsent => UFeelAPI.Consent.IsGiven;
 
+        public event Action<uint>? PlayerChanged
+        {
+            add => UFeelAPI.FaceRecognition.PersonChanged += value;
+            remove => UFeelAPI.FaceRecognition.PersonChanged -= value;
+        }
+
         public event Action? MicrophonesChanged
         {
             add => UFeelAPI.SpeechToText.MicrophonesChanged += value;
@@ -99,6 +127,14 @@ namespace GameHub.Common
         public void CancelEmotionCalibration() => UFeelAPI.Emotion.CancelCalibration();
 
         public Task<bool> ResetEmotionCalibrationAsync() => UFeelAPI.Emotion.ResetCalibrationAsync();
+
+        public Task<uint> RememberPlayerAsync() => UFeelAPI.FaceRecognition.RememberAsync();
+
+        public void CancelRememberingPlayer() => UFeelAPI.FaceRecognition.CancelRemembering();
+
+        public Task<bool> ForgetPlayerAsync(uint player) => UFeelAPI.FaceRecognition.ForgetAsync(player);
+
+        public Task<bool> ForgetEveryPlayerAsync() => UFeelAPI.FaceRecognition.ForgetEveryoneAsync();
 
         public void StartSpeech() => UFeelAPI.SpeechToText.StartDetection();
 
