@@ -2,7 +2,7 @@
 
 > [<- Back to README](README.md)
 
-The games read the camera, the microphone and a heart-rate source (Bluetooth strap or watch, watch app or sensor) to react to emotions, gaze, hands, voice and pulse.
+The games read the camera, the microphone and a heart-rate source (Bluetooth strap or watch, watch app or sensor) to react to emotions, gaze, hands, body, voice and pulse.
 
 - Nothing is opened before the player accepts the privacy screen shown at the first launch. **Settings > Sensors > Privacy** shows it again, and declining quits the game.
 - Every image, sound and reading is processed on the computer by the [UFeel](https://github.com/UFeel-dev/ufeel) library. None is sent. No image, sound or measurement is stored.

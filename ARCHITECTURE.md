@@ -2,7 +2,7 @@
 
 > [<- Back to README](README.md)
 
-The UFeel Unity Game Hub is a Unity project demonstrating the **UFeel** native library (emotions, eye tracking, hand tracking, speech to text, heart rate).
+The UFeel Unity Game Hub is a Unity project demonstrating the **UFeel** native library (emotions, eye tracking, hand tracking, body tracking, speech to text, heart rate).
 
 ```mermaid
 graph TD
@@ -43,7 +43,7 @@ Git submodule of the [ufeel-unity](https://github.com/UFeel-dev/ufeel-unity) rep
 | `Hub/` | `GameHub` scene, the first-person lobby with the door carousel, room menu (mouse, keys, door number or eyes) and additive loading of the games. `Hub/Editor/` holds the carousel builder (**Tools > Game Hub > Carousel Builder**) and its `CarouselLayout.json`. |
 | `Common/` | Code shared by the hub and the games: UI kit, pause menu, settings, UFeel screens, keyboard-layout-aware input, gaze direction, first-person controller, return to the hub, heart rate tempo, tags and scene names. `Common/Resources/Fonts` holds the Barlow Semi Condensed font assets, `Common/Resources/Audio/GameMixer` the audio mixer. |
 | `Games/<Category>/<Game>/` | One folder per game (`Scenes`, `Scripts`, and the game's own `Prefabs`, `Materials`, `Audio`, `Sprites`, `Textures` or `Models`). |
-| `Shared/` | Engine-free code shared with the Godot game hub (see [Shared code](#shared-code)): the pause menu, settings, key bindings and UFeel screens logic, `GameSettings`, scene flow, door categories, menu keys, gaze menus, UI layer widgets, sound synths, rhythm analysis, charts, judging, grading and records, speech matching, session recordings, the whole Survivor and Fireflies games and the Hush horror demo except its engine side (`Shared/Horror`). The Godot hub copies it with `tools/update-shared.sh`. Tested by `tests/GameHub.Shared.Tests` (`dotnet test tests/GameHub.Shared.Tests`). |
+| `Shared/` | Engine-free code shared with the Godot game hub (see [Shared code](#shared-code)): the pause menu, settings, key bindings and UFeel screens logic, `GameSettings`, scene flow, door categories, menu keys, gaze menus, UI layer widgets, sound synths, rhythm analysis, charts, judging, grading and records, speech matching, session recordings, the whole Survivor, Fireflies and Semaphore games and the Hush horror demo except its engine side (`Shared/Horror`). The Godot hub copies it with `tools/update-shared.sh`. Tested by `tests/GameHub.Shared.Tests` (`dotnet test tests/GameHub.Shared.Tests`). |
 | `ThirdParty/` | Imported packs and models, kept as distributed. |
 | `Settings/` | URP assets and the Input System actions. |
 
@@ -58,7 +58,7 @@ Each feature compiles into its own assembly, named after its root namespace. Gam
 | `GameHub.Hub.Editor` | `Hub/Editor` | `GameHub.Hub` |
 | `GameHub.Shared` | `Shared` | None, no engine references |
 | `GameHub.RhythmGame.Editor`, `GameHub.Survivor.Editor` | `Games/<Category>/<Game>/Editor` | Their game assembly |
-| `GameHub.Maze`, `GameHub.Animals`, `GameHub.Car`, `GameHub.Survivor`, `GameHub.Horror`, `GameHub.RhythmGame`, `GameHub.EscapeRoom`, `GameHub.Fireflies` | `Games/<Category>/<Game>/Scripts` | `GameHub.Common`, `UFeel`, `UFeel.Core`, `GameHub.Shared`, and UI, Input System or TextMesh Pro when used |
+| `GameHub.Maze`, `GameHub.Animals`, `GameHub.Car`, `GameHub.Survivor`, `GameHub.Horror`, `GameHub.RhythmGame`, `GameHub.EscapeRoom`, `GameHub.Fireflies`, `GameHub.Semaphore` | `Games/<Category>/<Game>/Scripts` | `GameHub.Common`, `UFeel`, `UFeel.Core`, `GameHub.Shared`, and UI, Input System or TextMesh Pro when used |
 
 ## Shared code
 
@@ -117,6 +117,7 @@ Gameplay keys go through `KeyBinds` (`KeyAction`, saved in `PlayerPrefs`), never
 | Maze level select | `MazeLevelMenu` |
 | Hand pointer and camera view of the hands | `HandControlView` |
 | Fireflies menus and HUD | `FirefliesMenu`, `FirefliesGame` (`Shared/Fireflies`) |
+| Semaphore menus and HUD | `SemaphoreMenu`, `SemaphoreGame` (`Shared/Semaphore`) |
 | Survivor menus, HUD and screens | `SurvivorUi` (`Shared/Survivor/UI`) |
 
 **See also:** [API Reference](Packages/com.ufcorp.ufeel/Runtime/API.md)

@@ -10,7 +10,7 @@ Unity project showcasing the [UFeel](../../Packages/com.ufcorp.ufeel) biometric 
 
 - First-person hub with a door carousel leading to each game
 - Room menu with one sub-menu per category, driven by the mouse, the arrow keys, the door number, the eyes or a hand
-- Games driven by emotion detection, eye tracking, hand tracking, speech to text and heart rate
+- Games driven by emotion detection, eye tracking, hand tracking, body tracking, speech to text and heart rate
 - Additive scene loading, one assembly per game
 - Round room with textures, floating dust and a coloured light above each room door (`Assets/Hub/Prefabs/HubRoom.prefab`)
 - The selected door stops halfway down and a staircase rises up to it, the room behind is shown through the doorway
@@ -19,7 +19,7 @@ Unity project showcasing the [UFeel](../../Packages/com.ufcorp.ufeel) biometric 
 ## Technologies
 
 - Unity 6000.0.58f2 (URP)
-- UFeel (emotion detection, eye tracking, hand tracking and speech to text through the webcam and microphone, heart rate through a Bluetooth strap or watch, the watch app or a sensor)
+- UFeel (emotion detection, eye tracking, hand tracking, body tracking and speech to text through the webcam and microphone, heart rate through a Bluetooth strap or watch, the watch app or a sensor)
 - C#, Unity Physics and the Input System
 
 ## Keyboard shortcuts
