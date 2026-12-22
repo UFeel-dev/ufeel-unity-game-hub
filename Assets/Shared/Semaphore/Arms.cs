@@ -18,8 +18,8 @@ namespace GameHub.Semaphore
 
         public static bool Hidden(Body body) => !IsVisible(body.LeftArm) || !IsVisible(body.RightArm);
 
-        private static float Angle(BodyArm arm) => IsVisible(arm) ? arm.Angle : 0f;
+        public static bool IsVisible(BodyArm arm) => arm.Visibility >= 0.5f;
 
-        private static bool IsVisible(BodyArm arm) => arm.Visibility >= 0.5f;
+        private static float Angle(BodyArm arm) => IsVisible(arm) ? arm.Angle : 0f;
     }
 }

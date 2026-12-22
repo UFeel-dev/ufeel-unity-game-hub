@@ -32,6 +32,42 @@ public sealed class SemaphoreTests
     }
 
     [Fact]
+    public void FlagsSwingToTheArms()
+    {
+        Flags flags = new();
+        Wave(flags, 0.1f, 20f);
+        Wave(flags, Frame, 90f);
+        Assert.InRange(flags.Arms.Left, 20f, 45f);
+
+        Wave(flags, 1f, 90f);
+        Assert.Equal(90f, flags.Arms.Left, 1f);
+    }
+
+    [Fact]
+    public void FlagsStayUpWhileAnArmIsBrieflyHidden()
+    {
+        Flags flags = new();
+        Wave(flags, 1f, 90f);
+        Wave(flags, 0.2f, 90f, 0.1f);
+        Assert.Equal(90f, flags.Arms.Left, 1f);
+
+        Wave(flags, 1.5f, 90f, 0.1f);
+        Assert.Equal(0f, flags.Arms.Left, 1f);
+    }
+
+    [Fact]
+    public void FlagsTakeTheShortWayAround()
+    {
+        Flags flags = new();
+        Wave(flags, 1f, 170f);
+        for (int i = 0; i < 60; i++)
+        {
+            Wave(flags, Frame, -170f);
+            Assert.InRange(flags.Arms.Left, 169f, 191f);
+        }
+    }
+
+    [Fact]
     public void EitherArmMayHoldAFlag()
     {
         Assert.Equal((true, true), Signal.Of('D').Held(new Arms(180f, 0f)));
@@ -201,6 +237,13 @@ public sealed class SemaphoreTests
         game.Close();
         Assert.False(HandControl.IsOn);
         Assert.All(layers.Layers.Values, layer => Assert.True(layer.IsClosed));
+    }
+
+    private static void Wave(Flags flags, float seconds, float angle, float visibility = 1f)
+    {
+        Body body = TestBodies.Of(angle, angle, visibility).Body!;
+        for (float time = 0f; time < seconds - 1e-4f; time += Frame)
+            flags.Tick(Frame, Arms.From(body), body);
     }
 
     private List<HarbourEvent> SignalOneShip()

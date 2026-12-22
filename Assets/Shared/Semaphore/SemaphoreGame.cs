@@ -20,10 +20,10 @@ namespace GameHub.Semaphore
         private readonly IUiDrawing drawing;
         private readonly HarbourScene scene;
         private readonly SignallerMouse mouse = new();
+        private readonly Flags flags = new();
         private readonly Vector2 size;
         private Harbour? harbour;
         private StepsMenu? menu;
-        private Arms arms;
         private string advice = string.Empty;
         private int seed;
         private bool closed;
@@ -102,7 +102,7 @@ namespace GameHub.Semaphore
         private void TickRound(float deltaTime)
         {
             Arms? held = ReadArms();
-            arms = held ?? default;
+            flags.Tick(deltaTime, held, HubServices.UFeel.BodyTracking.Body);
             harbour!.Tick(deltaTime, held);
             foreach (HarbourEvent happened in harbour.Events)
                 Play(happened);
@@ -138,7 +138,7 @@ namespace GameHub.Semaphore
         private void ShowMenu(StepsMenu shown)
         {
             menu = shown;
-            arms = default;
+            flags.Reset();
             advice = string.Empty;
             HandControl.Require(this);
             showCursor(true);
@@ -152,7 +152,7 @@ namespace GameHub.Semaphore
             scene.DrawHarbour(canvas, (IReadOnlyList<Ship>?)harbour?.Ships ?? Array.Empty<Ship>());
             if (menu == null && harbour != null)
             {
-                scene.DrawSignaller(canvas, harbour, arms);
+                scene.DrawSignaller(canvas, harbour, flags.Arms);
                 scene.DrawHud(canvas, harbour);
                 if (harbour.IsWaiting)
                     Message(canvas, "Step into view", UiPalette.Text);
