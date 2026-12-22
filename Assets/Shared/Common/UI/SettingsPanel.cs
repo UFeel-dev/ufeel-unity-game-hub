@@ -28,7 +28,7 @@ namespace GameHub.Common
             new[] { Row.MasterVolume, Row.MusicVolume, Row.EffectsVolume, Row.Microphone, Row.SpeechLanguage },
             new[] { Row.Fullscreen, Row.VSync, Row.FieldOfView, Row.FlashlightIntensity },
             new[] { Row.LookSensitivity, Row.InvertLook, Row.HandControl, Row.KeyBindings },
-            new[] { Row.Camera, Row.EyeTrackingCalibration, Row.EmotionCalibration, Row.ResetEmotionCalibration, Row.StartupCheck, Row.Privacy, Row.WatchCode },
+            new[] { Row.Camera, Row.EyeTrackingCalibration, Row.EmotionCalibration, Row.ResetEmotionCalibration, Row.Players, Row.StartupCheck, Row.Privacy, Row.WatchCode },
         };
 
         private readonly IHubUi ui;
@@ -75,6 +75,7 @@ namespace GameHub.Common
             EyeTrackingCalibration,
             EmotionCalibration,
             ResetEmotionCalibration,
+            Players,
             StartupCheck,
             Privacy,
             Camera,
@@ -213,6 +214,9 @@ namespace GameHub.Common
                 case Row.ResetEmotionCalibration:
                     ConfirmEmotionReset();
                     break;
+                case Row.Players:
+                    UFeelOverlay.ShowPlayers();
+                    break;
                 case Row.StartupCheck:
                     UFeelOverlay.ShowStartupCheck();
                     break;
@@ -350,6 +354,7 @@ namespace GameHub.Common
                 Row.EmotionCalibration => new MenuEntry("Emotion calibration", caption: emotionCalibrated ? "Personal profile" : "General model", icon: ui.PlayIcon),
                 Row.Camera => new MenuEntry("Camera", icon: ui.ChevronIcon),
                 Row.WatchCode => new MenuEntry("Watch code", HubServices.UFeel.PairingCode, $"{ConfirmLabel()}: new code"),
+                Row.Players => new MenuEntry("Players", icon: ui.ChevronIcon),
                 Row.StartupCheck => new MenuEntry("Startup check", icon: ui.ChevronIcon),
                 Row.Privacy => new MenuEntry("Privacy", icon: ui.ChevronIcon),
                 _ => new MenuEntry("Reset emotion calibration", caption: resetArmed ? "Press again to confirm" : "Back to the general model", icon: ui.ResetIcon, isEnabled: emotionCalibrated),

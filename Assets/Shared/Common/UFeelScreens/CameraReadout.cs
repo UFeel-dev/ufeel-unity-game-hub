@@ -41,6 +41,15 @@ namespace GameHub.Common
                 : "None";
         }
 
+        public static string Player(FaceRecognitionResult player) => player.Status switch
+        {
+            FaceRecognitionStatus.Valid => FormattableString.Invariant($"{PlayersPanel.Name(player.PersonId)}, {player.Similarity:0.00} similarity"),
+            FaceRecognitionStatus.Unknown => "Not remembered",
+            FaceRecognitionStatus.Checking => "Checking",
+            FaceRecognitionStatus.Remembering => FormattableString.Invariant($"Remembering, {player.RememberProgress * 100f:0}%"),
+            _ => "None",
+        };
+
         public static string Speech(IUFeel ufeel)
         {
             if (!ufeel.IsSpeechRunning)
@@ -77,6 +86,9 @@ namespace GameHub.Common
             rows.Add(("Eye tracking", ufeel.EyeTracking.Directions.ToString()));
             rows.Add(("Hands", Hands(ufeel.HandTracking)));
             rows.Add(("Body", Body(ufeel.BodyTracking)));
+            if (ufeel.IsPlayerRecognitionEnabled)
+                rows.Add(("Player", Player(ufeel.PlayerRecognition)));
+
             uint bpm = ufeel.HeartRate;
             if (bpm == 0)
             {
@@ -96,6 +108,7 @@ namespace GameHub.Common
             AddTiming(rows, ufeel, "Eye processing", DetectionType.EyeTracking);
             AddTiming(rows, ufeel, "Hand processing", DetectionType.HandTracking);
             AddTiming(rows, ufeel, "Body processing", DetectionType.BodyTracking);
+            AddTiming(rows, ufeel, "Player processing", DetectionType.FaceRecognition);
         }
 
         public static string Status(IUFeel ufeel)

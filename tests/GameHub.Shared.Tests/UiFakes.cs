@@ -52,6 +52,14 @@ public sealed class FakeListScreen : IListScreen
 
     public string Detail(string label) => entries.First(entry => entry.Label == label).Detail;
 
+    public string Footer { get; private set; } = string.Empty;
+
+    public MenuEntry Entry(string label)
+    {
+        int row = Row(label);
+        return Menu.Items.TryGetValue(row, out MenuEntry item) ? item : entries[row];
+    }
+
     public object? Icon(string label)
     {
         int row = Row(label);
@@ -60,15 +68,14 @@ public sealed class FakeListScreen : IListScreen
 
     public void Show(string heading, IReadOnlyList<MenuEntry> entries, int selected)
     {
-        this.entries = entries;
+        this.entries = entries.ToArray();
+        Menu.Items.Clear();
         IsVisible = true;
     }
 
     public void SetVisible(bool visible) => IsVisible = visible;
 
-    public void SetFooter(string text)
-    {
-    }
+    public void SetFooter(string text) => Footer = text;
 
     public void SetHeaderText(string text)
     {
@@ -169,7 +176,9 @@ public sealed class FakeUFeelViews : IUFeelViews
 {
     public ICameraPanel CameraPanel() => new FakeCameraPanel();
 
-    public IToast Toast() => new FakeToast();
+    public FakeToast Message { get; } = new();
+
+    public IToast Toast() => Message;
 
     public IEyeTrackingCalibrationView EyeTrackingCalibration() => new FakeCalibrationView();
 
@@ -193,9 +202,9 @@ public sealed class FakeCameraPanel : ICameraPanel
 
 public sealed class FakeToast : IToast
 {
-    public void Show(string message, float seconds)
-    {
-    }
+    public string? Text { get; private set; }
+
+    public void Show(string message, float seconds) => Text = message;
 
     public void Hide()
     {

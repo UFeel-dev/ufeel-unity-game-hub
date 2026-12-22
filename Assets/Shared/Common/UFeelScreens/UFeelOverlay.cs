@@ -12,6 +12,7 @@ namespace GameHub.Common
         private readonly StartupCheckScreen startupCheck;
         private readonly MicrophonePanel microphone;
         private readonly CameraSourcePanel cameraSource;
+        private readonly PlayersPanel players;
         private readonly EyeTrackingCalibrationScreen eyeTrackingCalibration;
         private readonly EmotionCalibrationScreen emotionCalibration;
         private readonly CalibrationToast toast;
@@ -24,6 +25,7 @@ namespace GameHub.Common
             startupCheck = new StartupCheckScreen(ui, ShowCameraSource, BeginEyeTrackingCalibration, BeginEmotionCalibration);
             microphone = new MicrophonePanel(ui);
             cameraSource = new CameraSourcePanel(ui);
+            players = new PlayersPanel(ui);
             toast = new CalibrationToast(views.Toast());
             eyeTrackingCalibration = new EyeTrackingCalibrationScreen(ui, views.EyeTrackingCalibration(), toast);
             emotionCalibration = new EmotionCalibrationScreen(ui, views.EmotionCalibration(), toast);
@@ -44,6 +46,12 @@ namespace GameHub.Common
         {
             if (current != null && !IsCalibrating)
                 current.cameraSource.Show();
+        }
+
+        public static void ShowPlayers()
+        {
+            if (current != null && !IsCalibrating)
+                current.players.Show();
         }
 
         public static void ShowStartupCheck()
@@ -94,6 +102,7 @@ namespace GameHub.Common
         {
             current = this;
             HubServices.UFeel.MicrophonesChanged += microphone.OnDevicesChanged;
+            HubServices.UFeel.PlayerChanged += OnPlayerChanged;
             if (!HubServices.UFeel.HasConsent)
                 consent.Show();
             else
@@ -106,8 +115,10 @@ namespace GameHub.Common
                 return;
 
             HubServices.UFeel.MicrophonesChanged -= microphone.OnDevicesChanged;
+            HubServices.UFeel.PlayerChanged -= OnPlayerChanged;
             microphone.Hide();
             cameraSource.Hide();
+            players.Hide();
             startupCheck.Hide();
             returnToStartupCheck = false;
             HubServices.UFeel.IsCapturingCamera = false;
@@ -157,14 +168,22 @@ namespace GameHub.Common
             }
 
             HubServices.UFeel.IsCapturingCamera = cameraPanel.IsVisible || emotionCalibration.IsShown || startupCheck.IsVisible;
+            HubServices.UFeel.CanChangePlayer = GameFlow.IsInHub || players.IsVisible;
             cameraPanel.Tick();
             microphone.Tick(deltaTime, mouse);
             cameraSource.Tick(deltaTime, mouse);
+            players.Tick(deltaTime, mouse);
             startupCheck.Tick(deltaTime, mouse, !microphone.IsVisible && !cameraSource.IsVisible);
             eyeTrackingCalibration.Tick(deltaTime);
             emotionCalibration.Tick();
             toast.Tick(deltaTime, eyeTrackingCalibration.Hint);
             hands.Tick();
+        }
+
+        private void OnPlayerChanged(uint player)
+        {
+            if (player != 0)
+                toast.ShowMessage($"{PlayersPanel.Name(player)} recognized");
         }
 
         private void ShowStartupCheckOnce()
