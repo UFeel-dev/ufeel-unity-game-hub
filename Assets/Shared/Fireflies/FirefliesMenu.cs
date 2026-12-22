@@ -1,100 +1,20 @@
 using System;
-using System.Collections.Generic;
 using System.Numerics;
 using GameHub.Common;
 
 namespace GameHub.Fireflies
 {
-    public enum FirefliesChoice
+    public static class FirefliesMenu
     {
-        None,
-        Play,
-        Lobby,
-    }
-
-    public sealed class FirefliesMenu
-    {
-        private const float Width = 760f;
-        private const float RowHeight = 60f;
-        private const float StepWidth = 240f;
-        private const float StepDrawing = 170f;
-        private const float StepLabel = 40f;
-        private const float StepSeconds = 2.4f;
-
-        private static readonly string[] Steps = { "Pinch to catch", "Open to let go", "Wave moths away" };
-
-        private readonly IUiLayer layer;
-        private readonly IUiMenuList list;
-        private readonly IUiDrawing? steps;
-        private float time;
-
-        private FirefliesMenu(IUiLayers layers, string heading, string detail, string play, bool showSteps)
+        public static StepsMenu Title(IUiLayers layers, int best)
         {
-            layer = layers.Layer("FirefliesMenu", UiLayerOrder.Screen);
-            layer.Scrim(0.55f).Show(true);
-            Vector2 size = layer.Size;
-            float stepsHeight = showSteps ? StepDrawing + StepLabel + 48f : 0f;
-            float height = 150f + stepsHeight + (2f * RowHeight);
-            float left = (size.X - Width) / 2f;
-            float top = (size.Y - height) / 2f;
-
-            IUiText title = layer.Text(new UiRect(left, top, Width, 84f), UiType.Display, true, TextAlign.Center, UiSkin.Current.Ink);
-            title.Text = heading;
-            IUiText caption = layer.Text(new UiRect(left, top + 88f, Width, 40f), UiType.Body, false, TextAlign.Center, UiSkin.Current.InkDim);
-            caption.Text = detail;
-
-            if (showSteps)
-            {
-                float stepsLeft = (size.X - (StepWidth * Steps.Length)) / 2f;
-                steps = layer.Drawing(new UiRect(stepsLeft, top + 150f, StepWidth * Steps.Length, StepDrawing));
-                for (int i = 0; i < Steps.Length; i++)
-                {
-                    IUiText label = layer.Text(new UiRect(stepsLeft + (i * StepWidth), top + 150f + StepDrawing, StepWidth, StepLabel), UiType.Small, false, TextAlign.Center, UiSkin.Current.Ink);
-                    label.Text = Steps[i];
-                }
-            }
-
-            list = layer.MenuList(new UiRect((size.X - 360f) / 2f, top + 150f + stepsHeight, 360f, 2f * RowHeight), 2, RowHeight, UiType.Heading);
-            list.AllowBack = false;
-            list.SetItems(new List<MenuEntry> { new(play), new("Lobby") }, 0);
+            return new StepsMenu(layers, "Fireflies", best > 0 ? $"Best {best}" : string.Empty, "Play", ("Pinch to catch", DrawCatch), ("Open to let go", DrawLetGo), ("Wave moths away", DrawWave));
         }
 
-        public static FirefliesMenu Title(IUiLayers layers, int best)
-        {
-            return new FirefliesMenu(layers, "Fireflies", best > 0 ? $"Best {best}" : string.Empty, "Play", true);
-        }
-
-        public static FirefliesMenu Results(IUiLayers layers, int score, int best)
+        public static StepsMenu Results(IUiLayers layers, int score, int best)
         {
             string caught = score == 1 ? "1 firefly" : $"{score} fireflies";
-            return new FirefliesMenu(layers, caught, score > best ? "New best" : $"Best {best}", "Play again", false);
-        }
-
-        public FirefliesChoice Tick(float deltaTime)
-        {
-            time += deltaTime;
-            layer.Mouse.Tick();
-            list.Tick(deltaTime);
-            if (steps != null)
-                DrawSteps(steps.Canvas);
-
-            if (!UiFocus.IsFree || list.HandleInput(deltaTime, layer.Mouse) != MenuAction.Confirmed)
-                return FirefliesChoice.None;
-
-            return list.Selected == 0 ? FirefliesChoice.Play : FirefliesChoice.Lobby;
-        }
-
-        public void Close() => layer.Close();
-
-        private void DrawSteps(UiMeshCanvas canvas)
-        {
-            float phase = (time % StepSeconds) / StepSeconds;
-            canvas.View = new UiRect(0f, 0f, StepWidth * Steps.Length, StepDrawing);
-            canvas.Begin();
-            DrawCatch(canvas, new Vector2(StepWidth * 0.5f, StepDrawing * 0.5f), phase);
-            DrawLetGo(canvas, new Vector2(StepWidth * 1.5f, StepDrawing * 0.5f), phase);
-            DrawWave(canvas, new Vector2(StepWidth * 2.5f, StepDrawing * 0.5f), phase);
-            canvas.End();
+            return new StepsMenu(layers, caught, score > best ? "New best" : $"Best {best}", "Play again");
         }
 
         private static void DrawCatch(UiMeshCanvas canvas, Vector2 center, float phase)

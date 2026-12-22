@@ -28,7 +28,7 @@ namespace GameHub.Fireflies
         private readonly List<PlayerHand> hands = new();
         private readonly Vector2 size;
         private Pond? pond;
-        private FirefliesMenu? menu;
+        private StepsMenu? menu;
         private int seed;
 
         public FirefliesGame(IUiLayers layers, Action<bool> showCursor, int seed)
@@ -90,14 +90,14 @@ namespace GameHub.Fireflies
         {
             switch (menu!.Tick(deltaTime))
             {
-                case FirefliesChoice.Play:
+                case StepsMenuChoice.Play:
                     menu.Close();
                     menu = null;
                     pond = new Pond(size, seed++);
                     showCursor(false);
                     HubServices.Sounds.Play(SoundCue.Start);
                     break;
-                case FirefliesChoice.Lobby:
+                case StepsMenuChoice.Lobby:
                     GameFlow.ReturnToHub();
                     break;
             }
@@ -137,7 +137,7 @@ namespace GameHub.Fireflies
                 hands.Add(mouse.Hand);
         }
 
-        private void ShowMenu(FirefliesMenu shown)
+        private void ShowMenu(StepsMenu shown)
         {
             menu = shown;
             hands.Clear();

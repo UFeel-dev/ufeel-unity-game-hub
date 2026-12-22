@@ -188,9 +188,9 @@ public sealed class FirefliesTests
         FakeUiLayers layers = new();
         List<bool> cursor = new();
         FirefliesGame game = new(layers, cursor.Add, 1);
-        Assert.Contains("Pinch to catch", layers.Layers["FirefliesMenu"].Texts);
+        Assert.Contains("Pinch to catch", layers.Layers["StepsMenu"].Texts);
 
-        layers.Layers["FirefliesMenu"].Menu.Confirm(0);
+        layers.Layers["StepsMenu"].Menu.Confirm(0);
         game.Tick(Frame, Frame);
         Assert.True(game.IsPlaying);
         Assert.Equal(new[] { true, false }, cursor);
@@ -208,7 +208,7 @@ public sealed class FirefliesTests
         for (int i = 0; i < 60 * 95 && game.IsPlaying; i++)
             game.Tick(Frame, Frame);
         Assert.False(game.IsPlaying);
-        Assert.Contains("0 fireflies", layers.Layers["FirefliesMenu"].Texts);
+        Assert.Contains("0 fireflies", layers.Layers["StepsMenu"].Texts);
         Assert.Contains(SoundCue.Win, services.Sounds.Played);
 
         game.Close();
