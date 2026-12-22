@@ -174,6 +174,8 @@ public sealed class FakeUFeelViews : IUFeelViews
     public IEyeTrackingCalibrationView EyeTrackingCalibration() => new FakeCalibrationView();
 
     public IEmotionCalibrationView EmotionCalibration() => new FakeCalibrationView();
+
+    public IUiLayer HandLayer() => new FakeUiLayer();
 }
 
 public sealed class FakeCameraPanel : ICameraPanel

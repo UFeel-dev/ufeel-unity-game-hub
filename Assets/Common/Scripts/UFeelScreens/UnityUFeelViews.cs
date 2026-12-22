@@ -22,5 +22,7 @@ namespace GameHub.Common
         public IEyeTrackingCalibrationView EyeTrackingCalibration() => new EyeTrackingCalibrationView(kit, canvas);
 
         public IEmotionCalibrationView EmotionCalibration() => new EmotionCalibrationView(kit, canvas);
+
+        public IUiLayer HandLayer() => new UnityUiLayer(kit, canvas.parent, "HandControl", UiLayerOrder.Hands, false);
     }
 }

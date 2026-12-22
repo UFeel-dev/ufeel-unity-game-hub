@@ -29,6 +29,7 @@ namespace GameHub.Common
         private const string FlashlightKey = "GameHub.Settings.FlashlightIntensity";
         private const string FieldOfViewKey = "GameHub.Settings.FieldOfView";
         private const string InvertLookKey = "GameHub.Settings.InvertLook";
+        private const string HandControlKey = "GameHub.Settings.HandControl";
         private const string HideStartupCheckKey = "GameHub.Settings.HideStartupCheck";
 
         public static int MasterVolume => Read(MasterKey, MaxVolume, 0, MaxVolume);
@@ -48,6 +49,8 @@ namespace GameHub.Common
         public static int FieldOfView => Read(FieldOfViewKey, DefaultFieldOfView, MinFieldOfView, MaxFieldOfView);
 
         public static bool InvertLook => HubServices.Preferences.GetInt(InvertLookKey, 0) != 0;
+
+        public static bool HandControl => HubServices.Preferences.GetInt(HandControlKey, 0) != 0;
 
         public static bool Fullscreen => HubServices.Preferences.GetInt(FullscreenKey, HubServices.Display.IsFullscreen ? 1 : 0) != 0;
 
@@ -93,6 +96,11 @@ namespace GameHub.Common
         public static void ToggleInvertLook()
         {
             HubServices.Preferences.SetInt(InvertLookKey, InvertLook ? 0 : 1);
+        }
+
+        public static void ToggleHandControl()
+        {
+            HubServices.Preferences.SetInt(HandControlKey, HandControl ? 0 : 1);
         }
 
         public static void ToggleFullscreen()

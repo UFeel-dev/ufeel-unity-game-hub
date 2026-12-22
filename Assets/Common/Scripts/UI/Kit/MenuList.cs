@@ -23,6 +23,9 @@ namespace GameHub.Common
         private readonly List<Row> rows = new();
         private readonly List<MenuEntry> items = new();
 
+        private readonly HandListScroll handScroll = new();
+        private readonly PointerPick pick = new(60f);
+
         private int windowStart;
         private int repeatDirection;
         private float repeatTimer;
@@ -73,6 +76,13 @@ namespace GameHub.Common
             return action;
         }
 
+        public MenuAction HandlePointerInput(float deltaTime, PointerInput mouse)
+        {
+            MenuAction action = AllowBack && HandControl.Back ? MenuAction.Back : HandlePointer(deltaTime, mouse);
+            Feedback(action);
+            return action;
+        }
+
         public void Select(int index)
         {
             if (items.Count == 0)
@@ -103,7 +113,7 @@ namespace GameHub.Common
             if (MenuKeys.Confirm() || LayoutInput.GetKeyDown(KeyCode.Space))
                 return items.Count > 0 ? MenuAction.Confirmed : MenuAction.None;
 
-            MenuAction pointerAction = HandlePointer(mouse);
+            MenuAction pointerAction = HandlePointer(deltaTime, mouse);
             if (pointerAction != MenuAction.None)
                 return pointerAction;
 
@@ -182,29 +192,48 @@ namespace GameHub.Common
             };
         }
 
-        private MenuAction HandlePointer(PointerInput mouse)
+        private MenuAction HandlePointer(float deltaTime, PointerInput mouse)
         {
+            (bool above, bool below) = PointsBeyond(mouse);
+            int scroll = handScroll.Tick(deltaTime, above && windowStart > 0, below && windowStart + rows.Count < items.Count);
+            if (scroll != 0)
+            {
+                Selected = scroll < 0 ? windowStart - 1 : windowStart + rows.Count;
+                Refresh(false);
+                return MenuAction.Moved;
+            }
+
             if (mouse.Scroll != 0f && mouse.IsOver(area))
                 return Move(mouse.Scroll > 0f ? -1 : 1);
 
+            pick.Clear();
             for (int i = 0; i < rows.Count && windowStart + i < items.Count; i++)
+                pick.Offer(windowStart + i, mouse.DistanceTo(rows[i].Rect));
+            if (pick.Index < 0)
+                return MenuAction.None;
+
+            if (mouse.Pressed)
             {
-                if (!mouse.IsOver(rows[i].Rect))
-                    continue;
-
-                if (mouse.Pressed)
-                {
-                    Selected = windowStart + i;
-                    return MenuAction.Confirmed;
-                }
-
-                if (mouse.Moved && Selected != windowStart + i)
-                {
-                    Selected = windowStart + i;
-                    return MenuAction.Moved;
-                }
+                Selected = pick.Index;
+                return MenuAction.Confirmed;
             }
-            return MenuAction.None;
+
+            if (!mouse.Moved || Selected == pick.Index)
+                return MenuAction.None;
+
+            Selected = pick.Index;
+            return MenuAction.Moved;
+        }
+
+        private (bool Above, bool Below) PointsBeyond(PointerInput mouse)
+        {
+            Rect bounds = area.rect;
+            float rowHeight = bounds.height / rows.Count;
+            Vector2 local = mouse.LocalIn(area);
+            if (!area.gameObject.activeInHierarchy || local.x < bounds.xMin || local.x > bounds.xMax)
+                return default;
+
+            return (local.y > bounds.yMax && local.y < bounds.yMax + rowHeight, local.y < bounds.yMin && local.y > bounds.yMin - rowHeight);
         }
 
         private void Refresh(bool snap)

@@ -18,6 +18,7 @@ namespace GameHub.Common
         private readonly IUiNode root;
         private readonly List<RowView> views = new();
         private readonly List<TableRow> rows = new();
+        private readonly PointerPick pick = new(60f);
         private readonly IUiBox scrollTrack;
         private readonly IUiBox scrollThumb;
         private readonly float listTop;
@@ -203,13 +204,13 @@ namespace GameHub.Common
                 return default;
             }
 
+            pick.Clear();
             for (int i = 0; i < views.Count && windowStart + i < rows.Count; i++)
+                pick.Offer(i, mouse.DistanceTo(views[i].Root));
+            if (pick.Index >= 0)
             {
-                RowView view = views[i];
-                if (!mouse.IsOver(view.Root))
-                    continue;
-
-                int index = windowStart + i;
+                RowView view = views[pick.Index];
+                int index = windowStart + pick.Index;
                 if (mouse.Pressed)
                 {
                     HasFocus = true;
@@ -235,8 +236,6 @@ namespace GameHub.Common
                     Refresh(false);
                     return new TableEvent(TableAction.Moved, index, fromPointer: true);
                 }
-
-                break;
             }
 
             if (!HasFocus)

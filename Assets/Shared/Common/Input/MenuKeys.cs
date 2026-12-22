@@ -10,12 +10,12 @@ namespace GameHub.Common
 
         public static bool Confirm() => HubServices.Keys.Down(MenuKey.Confirm);
 
-        public static bool Back() => Consume(MenuKey.Back);
+        public static bool Back() => Consume(HubServices.Keys.Down(MenuKey.Back) || HandControl.Back);
 
         public static bool Reset() => HubServices.Keys.Down(MenuKey.Reset);
 
         /// <summary>Gets whether the pause key went down. It shares the back key's once-per-frame use, since Esc is both.</summary>
-        public static bool Pause() => Consume(MenuKey.Pause);
+        public static bool Pause() => Consume(HubServices.Keys.Down(MenuKey.Pause));
 
         public static bool Up(bool held) => Pressed(MenuKey.Up, KeyAction.MoveForward, held);
 
@@ -25,10 +25,10 @@ namespace GameHub.Common
 
         public static bool Right(bool held) => Pressed(MenuKey.Right, KeyAction.MoveRight, held);
 
-        private static bool Consume(MenuKey key)
+        private static bool Consume(bool down)
         {
             long frame = HubServices.Clock.Frame;
-            if (backFrame == frame || !HubServices.Keys.Down(key))
+            if (backFrame == frame || !down)
                 return false;
 
             backFrame = frame;

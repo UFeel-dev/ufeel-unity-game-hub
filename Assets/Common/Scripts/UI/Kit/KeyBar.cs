@@ -35,6 +35,7 @@ namespace GameHub.Common
         private readonly RectTransform root;
         private readonly List<RectTransform> items = new();
         private readonly List<int> actions = new();
+        private readonly PointerPick pick = new(20f);
         private readonly List<HintCap> caps = new();
         private IReadOnlyList<KeyHint> hints = Array.Empty<KeyHint>();
 
@@ -67,12 +68,10 @@ namespace GameHub.Common
             if (!mouse.Pressed || !root.gameObject.activeInHierarchy)
                 return -1;
 
+            pick.Clear();
             for (int i = 0; i < items.Count; i++)
-            {
-                if (mouse.IsOver(items[i]))
-                    return actions[i];
-            }
-            return -1;
+                pick.Offer(i, mouse.DistanceTo(items[i]));
+            return pick.Index < 0 ? -1 : actions[pick.Index];
         }
 
         private static float ArrowAngle(CapDirections direction)

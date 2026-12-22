@@ -8,5 +8,6 @@ namespace GameHub.Common
         Gaze,
         Overlay,
         Pause,
+        Hands,
     }
 }

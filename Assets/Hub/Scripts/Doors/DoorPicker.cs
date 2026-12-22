@@ -25,7 +25,7 @@ namespace GameHub.Hub
         private readonly GazeMarker gazeMarker;
         private readonly List<KeyHint> hints = new();
 
-        private (bool UsingMenu, bool InCategory, bool EyeControl, string? EnterLabel, int KeysVersion)? shownHints;
+        private (bool UsingMenu, bool InCategory, bool EyeControl, bool HandControl, string? EnterLabel, int KeysVersion)? shownHints;
         private string title = string.Empty;
         private IReadOnlyList<MenuEntry> entries = new List<MenuEntry>();
 
@@ -69,9 +69,9 @@ namespace GameHub.Hub
             screen.SetFooter(text);
         }
 
-        public void SetHints(bool usingMenu, bool inCategory, bool eyeControl, string? enterLabel)
+        public void SetHints(bool usingMenu, bool inCategory, bool eyeControl, bool handControl, string? enterLabel)
         {
-            (bool, bool, bool, string?, int) wanted = (usingMenu, inCategory, eyeControl, enterLabel, KeyBinds.Version);
+            (bool, bool, bool, bool, string?, int) wanted = (usingMenu, inCategory, eyeControl, handControl, enterLabel, KeyBinds.Version);
             if (shownHints == wanted)
                 return;
 
@@ -94,11 +94,13 @@ namespace GameHub.Hub
             }
 
             hints.Add(new KeyHint("Door number", 0, "0-9"));
-            string state = eyeControl ? $"<color=#{Theme.Hex(Theme.Accent)}>on</color>" : "off";
-            hints.Add(new KeyHint($"Eye control {state}", 0, HintKey.Of(KeyAction.EyeControl)));
+            hints.Add(new KeyHint($"Eye control {State(eyeControl)}", 0, HintKey.Of(KeyAction.EyeControl)));
+            hints.Add(new KeyHint($"Hand control {State(handControl)}", 0, HintKey.Of(KeyAction.HandControl)));
             hints.Add(new KeyHint("Pause", 0, HintKey.Pause));
             keys.Set(hints);
         }
+
+        private static string State(bool on) => on ? $"<color=#{Theme.Hex(Theme.Accent)}>on</color>" : "off";
 
         public void SetGaze(GazeMenuInput? input, bool tracking, float deltaTime)
         {

@@ -152,6 +152,7 @@ namespace GameHub.Common
                 KeyAction.Flashlight => Key.T,
                 KeyAction.FreeMouse => Key.Tab,
                 KeyAction.EyeControl => Key.N,
+                KeyAction.HandControl => Key.X,
                 KeyAction.FastCarousel => Key.F,
                 KeyAction.LevelSelect => Key.L,
                 KeyAction.Hint => Key.H,

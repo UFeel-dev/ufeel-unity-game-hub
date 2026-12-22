@@ -16,6 +16,7 @@ namespace GameHub.Common
         private readonly IUiNode root;
         private readonly IUiNode content;
         private readonly List<UiButton> chips = new();
+        private readonly PointerPick pick = new(60f);
         private readonly List<(int Row, int Column)> cells = new();
         private readonly float chipHeight;
         private readonly float contentHeight;
@@ -110,25 +111,25 @@ namespace GameHub.Common
                 return default;
             }
 
-            for (int i = 0; i < chips.Count; i++)
+            pick.Clear();
+            for (int i = 0; i < chips.Count && mouse.IsOver(root); i++)
+                pick.Offer(i, mouse.DistanceTo(chips[i]));
+            if (pick.Index is int hit and >= 0)
             {
-                if (!mouse.IsOver(chips[i]) || !mouse.IsOver(root))
-                    continue;
-
                 if (mouse.Pressed)
                 {
                     HasFocus = true;
-                    Selected = i;
+                    Selected = hit;
                     Paint();
-                    return new TableEvent(TableAction.Confirmed, i, fromPointer: true);
+                    return new TableEvent(TableAction.Confirmed, hit, fromPointer: true);
                 }
 
-                if (mouse.Moved && (Selected != i || !HasFocus))
+                if (mouse.Moved && (Selected != hit || !HasFocus))
                 {
                     HasFocus = true;
-                    Selected = i;
+                    Selected = hit;
                     Paint();
-                    return new TableEvent(TableAction.Moved, i, fromPointer: true);
+                    return new TableEvent(TableAction.Moved, hit, fromPointer: true);
                 }
             }
 

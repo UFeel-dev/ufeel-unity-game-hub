@@ -15,6 +15,7 @@ namespace GameHub.Common
         private readonly EyeTrackingCalibrationScreen eyeTrackingCalibration;
         private readonly EmotionCalibrationScreen emotionCalibration;
         private readonly CalibrationToast toast;
+        private readonly HandControlView hands;
         private bool returnToStartupCheck;
 
         public UFeelOverlay(IHubUi ui, IUFeelViews views)
@@ -27,6 +28,7 @@ namespace GameHub.Common
             eyeTrackingCalibration = new EyeTrackingCalibrationScreen(ui, views.EyeTrackingCalibration(), toast);
             emotionCalibration = new EmotionCalibrationScreen(ui, views.EmotionCalibration(), toast);
             consent = new ConsentScreen(ui);
+            hands = new HandControlView(views.HandLayer());
         }
 
         private static bool IsCalibrating => HubServices.UFeel.IsEyeTrackingCalibrating || HubServices.UFeel.IsEmotionCalibrating;
@@ -82,7 +84,11 @@ namespace GameHub.Common
         public static void ResetEmotionCalibration() => current?.emotionCalibration.Reset();
 
         /// <summary>Shows the startup check again on the next start, for engines keeping static state between play sessions.</summary>
-        public static void ResetSession() => startupCheckShown = false;
+        public static void ResetSession()
+        {
+            startupCheckShown = false;
+            HandControl.Reset();
+        }
 
         public void Start()
         {
@@ -105,6 +111,7 @@ namespace GameHub.Common
             startupCheck.Hide();
             returnToStartupCheck = false;
             HubServices.UFeel.IsCapturingCamera = false;
+            hands.Close();
             current = null;
         }
 
@@ -157,6 +164,7 @@ namespace GameHub.Common
             eyeTrackingCalibration.Tick(deltaTime);
             emotionCalibration.Tick();
             toast.Tick(deltaTime, eyeTrackingCalibration.Hint);
+            hands.Tick();
         }
 
         private void ShowStartupCheckOnce()

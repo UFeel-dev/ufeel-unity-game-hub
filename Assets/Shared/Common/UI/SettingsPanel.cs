@@ -27,7 +27,7 @@ namespace GameHub.Common
         {
             new[] { Row.MasterVolume, Row.MusicVolume, Row.EffectsVolume, Row.Microphone, Row.SpeechLanguage },
             new[] { Row.Fullscreen, Row.VSync, Row.FieldOfView, Row.FlashlightIntensity },
-            new[] { Row.LookSensitivity, Row.InvertLook, Row.KeyBindings },
+            new[] { Row.LookSensitivity, Row.InvertLook, Row.HandControl, Row.KeyBindings },
             new[] { Row.Camera, Row.EyeTrackingCalibration, Row.EmotionCalibration, Row.ResetEmotionCalibration, Row.StartupCheck, Row.Privacy, Row.WatchCode },
         };
 
@@ -70,6 +70,7 @@ namespace GameHub.Common
             FlashlightIntensity,
             LookSensitivity,
             InvertLook,
+            HandControl,
             KeyBindings,
             EyeTrackingCalibration,
             EmotionCalibration,
@@ -159,6 +160,9 @@ namespace GameHub.Common
                 return;
             }
 
+            if (HandControl.DragSteps != 0 && IsRange(Current))
+                Adjust(HandControl.DragSteps);
+
             switch (screen.List.HandleInput(deltaTime, mouse))
             {
                 case MenuAction.Back:
@@ -183,6 +187,11 @@ namespace GameHub.Common
                 resetArmed = false;
             if (disarm || eyeTrackingCalibrated != HubServices.UFeel.IsEyeTrackingCalibrated || emotionCalibrated != HubServices.UFeel.IsEmotionCalibrated)
                 Refresh();
+        }
+
+        private static bool IsRange(Row row)
+        {
+            return row is Row.MasterVolume or Row.MusicVolume or Row.EffectsVolume or Row.FieldOfView or Row.FlashlightIntensity or Row.LookSensitivity;
         }
 
         private void Confirm(Row row)
@@ -267,6 +276,9 @@ namespace GameHub.Common
                 case Row.InvertLook:
                     GameSettings.ToggleInvertLook();
                     break;
+                case Row.HandControl:
+                    GameSettings.ToggleHandControl();
+                    break;
                 case Row.SpeechLanguage:
                     SwitchSpeechLanguage();
                     break;
@@ -332,6 +344,7 @@ namespace GameHub.Common
                 Row.FlashlightIntensity => new MenuEntry("Flashlight intensity", Percent(GameSettings.FlashlightIntensity)),
                 Row.LookSensitivity => new MenuEntry("Mouse sensitivity", Percent(GameSettings.LookSensitivity)),
                 Row.InvertLook => new MenuEntry("Invert mouse Y", OnOff(GameSettings.InvertLook)),
+                Row.HandControl => new MenuEntry("Hand control", OnOff(GameSettings.HandControl)),
                 Row.KeyBindings => new MenuEntry("Key bindings", icon: ui.ChevronIcon),
                 Row.EyeTrackingCalibration => new MenuEntry("Eye-tracking calibration", caption: eyeTrackingCalibrated ? "Calibrated" : "Not calibrated", icon: ui.PlayIcon),
                 Row.EmotionCalibration => new MenuEntry("Emotion calibration", caption: emotionCalibrated ? "Personal profile" : "General model", icon: ui.PlayIcon),

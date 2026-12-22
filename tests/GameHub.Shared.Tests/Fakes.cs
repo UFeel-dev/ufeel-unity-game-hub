@@ -16,6 +16,7 @@ public sealed class FakeServices
     public FakeServices()
     {
         HubServices.Install(Preferences, Clock, new ConsoleLog(), UFeel, Sounds, Keys, Display, new NoFlow());
+        HandControl.Reset();
     }
 
     public MemoryPreferences Preferences { get; } = new();

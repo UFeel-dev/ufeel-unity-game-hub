@@ -11,6 +11,7 @@ namespace GameHub.Common
         Flashlight,
         FreeMouse,
         EyeControl,
+        HandControl,
         FastCarousel,
         LevelSelect,
         Hint,
