@@ -1,4 +1,5 @@
 using System;
+using System.Numerics;
 using UFeel;
 
 namespace GameHub.Common
@@ -8,11 +9,18 @@ namespace GameHub.Common
         public const float WakeSeconds = 0.6f;
         public const float BackSeconds = 0.8f;
         public const float SleepSeconds = 3f;
+        public const float GapSeconds = 0.25f;
         public const float AimStrength = 0.6f;
         public const float AimSeconds = 0.4f;
         public const float DragSlack = 0.03f;
         public const float DragStepWidth = 0.04f;
 
+        private const float CatchUpSeconds = 0.12f;
+
+        private readonly Glide glide = new(Glide.PointerSeconds);
+        private int glideId;
+        private (float X, float Y)? target;
+        private (float X, float Y) lag;
         private int handId;
         private uint pinchCount;
         private float palmTime;
@@ -52,13 +60,16 @@ namespace GameHub.Common
                 TickAwake(deltaTime, hands);
             else
                 TickAsleep(deltaTime, hands);
+            MovePoint(deltaTime);
         }
 
         public void Sleep()
         {
             IsAwake = false;
             Hand = null;
+            target = null;
             Point = null;
+            glide.Reset();
             Pressed = false;
             Back = false;
             DragSteps = 0;
@@ -81,7 +92,7 @@ namespace GameHub.Common
         {
             Hand? palm = OpenPalm(hands);
             Hand = palm ?? hands.Primary;
-            Point = Hand == null ? null : (Hand.PointerX, Hand.PointerY);
+            target = Hand == null ? null : (Hand.PointerX, Hand.PointerY);
             palmTime = palm != null && palm.Id == handId ? palmTime + deltaTime : 0f;
             if (palm == null)
                 return;
@@ -99,6 +110,12 @@ namespace GameHub.Common
         private void TickAwake(float deltaTime, HandTrackingResult hands)
         {
             Hand? hand = hands.Find(handId);
+            if (hand == null && Hand != null && awayTime + deltaTime < GapSeconds)
+            {
+                awayTime += deltaTime;
+                return;
+            }
+
             if (hand == null && hands.Primary is { } other)
             {
                 Follow(other);
@@ -108,7 +125,7 @@ namespace GameHub.Common
             Hand = hand;
             if (hand == null)
             {
-                Point = null;
+                target = null;
                 Release();
                 awayTime += deltaTime;
                 if (awayTime >= SleepSeconds)
@@ -130,20 +147,28 @@ namespace GameHub.Common
             if (Pressed || (Held && !wasHeld))
             {
                 aim = Point ?? (hand.PointerX, hand.PointerY);
+                target = aim;
+                glide.Stop(new Vector2(aim.X, aim.Y));
                 dragOrigin = (hand.PointerX, hand.PointerY);
                 dragSteps = 0;
                 dragging = false;
             }
 
             aimTime = hand.PinchStrength >= AimStrength ? aimTime + deltaTime : 0f;
+            bool aiming = aimTime > 0f && aimTime < AimSeconds && hand.Gesture != HandGesture.Fist;
             if (Held)
-            {
                 TickDrag(hand);
-                return;
-            }
+            else if (!Pressed && !aiming)
+                CatchUp(deltaTime, hand);
 
-            if (!Pressed && (aimTime <= 0f || aimTime >= AimSeconds))
-                Point = (hand.PointerX, hand.PointerY);
+            if (target is { } point)
+                lag = (point.X - hand.PointerX, point.Y - hand.PointerY);
+        }
+
+        private void CatchUp(float deltaTime, Hand hand)
+        {
+            float left = MathF.Exp(-deltaTime / CatchUpSeconds);
+            target = (hand.PointerX + (lag.X * left), hand.PointerY + (lag.Y * left));
         }
 
         private void TickDrag(Hand hand)
@@ -151,7 +176,7 @@ namespace GameHub.Common
             (float X, float Y) offset = (hand.PointerX - dragOrigin.X, hand.PointerY - dragOrigin.Y);
             dragging |= MathF.Abs(offset.X) > DragSlack || MathF.Abs(offset.Y) > DragSlack;
             if (dragging)
-                Point = (aim.X + offset.X, aim.Y + offset.Y);
+                target = (aim.X + offset.X, aim.Y + offset.Y);
 
             int steps = (int)(offset.X / DragStepWidth);
             DragSteps = steps - dragSteps;
@@ -179,8 +204,25 @@ namespace GameHub.Common
         {
             handId = hand.Id;
             pinchCount = hand.PinchCount;
-            Point = (hand.PointerX, hand.PointerY);
+            target = (hand.PointerX, hand.PointerY);
+            lag = default;
             Release();
+        }
+
+        private void MovePoint(float deltaTime)
+        {
+            if (Hand is not { } hand || target is not { } point)
+            {
+                Point = null;
+                glide.Reset();
+                return;
+            }
+
+            if (hand.Id != glideId)
+                glide.Reset();
+            glideId = hand.Id;
+            Vector2 position = glide.Follow(new Vector2(point.X, point.Y), deltaTime);
+            Point = (position.X, position.Y);
         }
 
         private void Release()

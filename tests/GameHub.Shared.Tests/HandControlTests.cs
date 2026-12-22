@@ -42,13 +42,13 @@ public sealed class HandControlTests
     public void APinchPressesOnceWhereTheFingersStartedToClose()
     {
         Wake();
-        Show(Frame, TestHands.Hand(x: 0.3f));
+        Show(1f, TestHands.Hand(x: 0.3f));
         Show(Frame, TestHands.Hand(x: 0.31f, pinch: 0.7f));
         Show(Frame, TestHands.Hand(x: 0.32f, pinch: 1f, pinching: true, pinches: 1));
 
         Assert.True(HandControl.Pressed);
         Assert.True(HandControl.Held);
-        Assert.Equal(0.3f, HandControl.Point!.Value.X);
+        Assert.Equal(0.3f, HandControl.Point!.Value.X, 3);
 
         Show(Frame, TestHands.Hand(x: 0.32f, pinch: 1f, pinching: true, pinches: 1));
         Assert.False(HandControl.Pressed);
@@ -59,14 +59,57 @@ public sealed class HandControlTests
     public void AHandShiftingAsItPinchesStillPressesWhereItAimed()
     {
         Wake();
-        Show(Frame, TestHands.Hand(y: 0.65f));
+        Show(1f, TestHands.Hand(y: 0.65f));
         Show(Frame, TestHands.Hand(y: 0.7f, pinch: 1f, pinching: true, pinches: 1));
 
         Assert.True(HandControl.Pressed);
-        Assert.Equal(0.65f, HandControl.Point!.Value.Y);
+        Assert.Equal(0.65f, HandControl.Point!.Value.Y, 3);
 
-        Show(Frame, TestHands.Hand(y: 0.8f, pinch: 1f, pinching: true, pinches: 1));
+        Show(1f, TestHands.Hand(y: 0.8f, pinch: 1f, pinching: true, pinches: 1));
         Assert.Equal(0.75f, HandControl.Point!.Value.Y, 3);
+    }
+
+    [Fact]
+    public void ThePointerGlidesToWhereTheHandMoved()
+    {
+        Wake();
+        Show(Frame, TestHands.Hand(x: 0.7f));
+        Assert.InRange(HandControl.Point!.Value.X, 0.52f, 0.68f);
+
+        Show(0.5f, TestHands.Hand(x: 0.7f));
+        Assert.Equal(0.7f, HandControl.Point!.Value.X, 3);
+    }
+
+    [Fact]
+    public void AFistNeverHoldsThePointerBack()
+    {
+        Wake();
+        Show(0.2f, TestHands.Hand(x: 0.6f, pinch: 0.8f, gesture: HandGesture.Fist));
+        Assert.InRange(HandControl.Point!.Value.X, 0.58f, 0.6f);
+    }
+
+    [Fact]
+    public void ThePointerCatchesUpGentlyAfterAnAlmostPinch()
+    {
+        Wake();
+        Show(0.2f, TestHands.Hand(x: 0.7f, pinch: 0.8f));
+        Assert.Equal(0.5f, HandControl.Point!.Value.X, 3);
+
+        Show(Frame, TestHands.Hand(x: 0.7f));
+        Assert.InRange(HandControl.Point!.Value.X, 0.5f, 0.56f);
+        Show(1f, TestHands.Hand(x: 0.7f));
+        Assert.Equal(0.7f, HandControl.Point!.Value.X, 3);
+    }
+
+    [Fact]
+    public void AShortGapKeepsThePointerOnTheSameHand()
+    {
+        Wake();
+        Show(0.1f, TestHands.Hand(id: 2, x: 0.9f));
+        Assert.Equal(0.5f, HandControl.Point!.Value.X, 3);
+
+        Show(0.4f, TestHands.Hand(id: 2, x: 0.9f));
+        Assert.Equal(0.9f, HandControl.Point!.Value.X, 3);
     }
 
     [Fact]
@@ -89,7 +132,9 @@ public sealed class HandControlTests
 
         Show(Frame, TestHands.Hand(x: 0.41f, pinching: true, pinches: 1));
         Assert.Equal(0, HandControl.DragSteps);
-        Assert.Equal(0.41f, HandControl.Point!.Value.X);
+
+        Show(1f, TestHands.Hand(x: 0.41f, pinching: true, pinches: 1));
+        Assert.Equal(0.41f, HandControl.Point!.Value.X, 3);
     }
 
     [Fact]
