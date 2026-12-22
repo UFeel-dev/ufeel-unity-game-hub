@@ -8,7 +8,6 @@ namespace GameHub.Semaphore
 {
     public sealed class HarbourScene
     {
-        private const float Horizon = 0.42f;
         private const float TileWidth = 84f;
         private const float TileHeight = 96f;
         private const float TileGap = 10f;
@@ -48,7 +47,7 @@ namespace GameHub.Semaphore
         {
             this.size = size;
             Chest = new Vector2(size.X / 2f, size.Y - 440f);
-            rocks = new Vector2(size.X * 0.13f, size.Y * 0.68f);
+            rocks = ShipCourse.Rocks(size);
             lamp = new Vector2(size.X * 0.87f, size.Y * 0.235f);
             backdrop = UiMeshBatch.Record(new UiRect(Vector2.Zero, size), DrawBackdrop);
         }
@@ -132,8 +131,8 @@ namespace GameHub.Semaphore
 
             DrawLight(canvas);
             DrawWaves(canvas);
-            foreach (Ship ship in ships)
-                DrawShip(canvas, ship);
+            for (int i = ships.Count - 1; i >= 0; i--)
+                DrawShip(canvas, ships[i]);
 
             Rocks(canvas, rocks, 1.25f);
             DrawFog(canvas);
@@ -201,21 +200,14 @@ namespace GameHub.Semaphore
 
         private void DrawShip(IUiCanvas canvas, Ship ship)
         {
-            float approach = ship.Approach;
-            Vector2 start = new(size.X * 0.4f, (size.Y * Horizon) + 6f);
-            Vector2 end = rocks + new Vector2(210f, 34f);
-            Vector2 position = Vector2.Lerp(start, end, approach);
-            float scale = 0.16f + (1.04f * approach);
+            (Vector2 position, float scale) = ShipCourse.Sailing(size, ship.Approach);
             float bob = MathF.Sin(time * 1.7f) * scale;
-            float leaving = Math.Clamp(ship.StateAge / Harbour.LeavingSeconds, 0f, 1f);
             switch (ship.State)
             {
                 case ShipState.Docking:
-                    Vector2 dock = new(size.X * 0.76f, size.Y * 0.6f);
-                    float along = Smooth(leaving);
-                    canvas.PushModulate(new Rgba(1f, 1f, 1f, Math.Clamp((1f - leaving) * 4f, 0f, 1f)));
-                    DrawShip(canvas, Vector2.Lerp(position, dock, along), scale + ((0.6f - scale) * along), 1f, bob * 0.02f, time);
-                    canvas.PopModulate();
+                    float progress = Math.Clamp(ship.StateAge / Harbour.LeavingSeconds, 0f, 1f);
+                    (Vector2 course, float passing, float heading) = ShipCourse.Leaving(size, ship.Approach, progress);
+                    DrawShip(canvas, course + new Vector2(0f, bob * 3f), passing, heading, bob * 0.02f, time);
                     break;
                 case ShipState.Sinking:
                     float sunk = Math.Clamp(ship.StateAge / 1.8f, 0f, 1f);
@@ -248,7 +240,7 @@ namespace GameHub.Semaphore
 
         private void DrawWaves(IUiCanvas canvas)
         {
-            float top = size.Y * Horizon;
+            float top = size.Y * ShipCourse.Horizon;
             for (int i = 0; i < 34; i++)
             {
                 float depth = ((i * 0.382f) + 0.05f) % 1f;
@@ -261,7 +253,7 @@ namespace GameHub.Semaphore
 
         private void DrawFog(IUiCanvas canvas)
         {
-            float y = size.Y * Horizon;
+            float y = size.Y * ShipCourse.Horizon;
             for (int i = 0; i < 5; i++)
             {
                 float x = ((((i * 0.27f) + (time * 0.006f)) % 1.3f) - 0.15f) * size.X;
@@ -287,7 +279,7 @@ namespace GameHub.Semaphore
 
         private void DrawBackdrop(IUiCanvas canvas)
         {
-            float horizon = size.Y * Horizon;
+            float horizon = size.Y * ShipCourse.Horizon;
             Gradient(canvas, 0f, horizon, SkyTop, SkyLow);
             Gradient(canvas, horizon, size.Y, SeaFar, SeaNear);
             canvas.Glow(new Vector2(size.X * 0.4f, horizon), 420f, SkyLow.Lightened(0.4f).WithAlpha(0.6f), false);

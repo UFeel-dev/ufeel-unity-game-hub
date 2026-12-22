@@ -228,4 +228,25 @@ public sealed class SemaphoreTests
         for (int i = 0; i < (int)MathF.Round(seconds / Frame); i++)
             harbour.Tick(Frame, arms);
     }
+
+    [Theory]
+    [InlineData(0f)]
+    [InlineData(0.1f)]
+    [InlineData(0.5f)]
+    [InlineData(0.95f)]
+    public void ASavedShipPassesInFrontOfTheLighthouseRocks(float approach)
+    {
+        Vector2 size = new(1920f, 1080f);
+        const float rocksLeft = 1460f;
+        for (float progress = 0f; progress <= 1f; progress += 0.02f)
+        {
+            (Vector2 position, float scale, _) = ShipCourse.Leaving(size, approach, progress);
+            if (position.X + (142f * scale) >= rocksLeft)
+                Assert.True(position.Y > 712f, $"{approach} {progress} {position}");
+        }
+
+        (Vector2 end, float endScale, float heading) = ShipCourse.Leaving(size, approach, 1f);
+        Assert.True(end.X - (126f * endScale) > size.X);
+        Assert.Equal(1f, heading);
+    }
 }

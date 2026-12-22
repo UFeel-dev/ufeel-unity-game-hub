@@ -7,7 +7,7 @@ namespace GameHub.Semaphore
     {
         public const int MaxLosses = 3;
         public const float HoldSeconds = 0.5f;
-        public const float LeavingSeconds = 3.2f;
+        public const float LeavingSeconds = 4f;
 
         private const float SlipSpeed = 2f;
         private const float AbsentSeconds = 1f;
