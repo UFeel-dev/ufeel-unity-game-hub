@@ -371,7 +371,7 @@ namespace GameHub.Common.Synth
             return repeated;
         }
 
-        private static void AddNote(float[] samples, int start, float seconds, float level, Func<float, float> voice)
+        internal static void AddNote(float[] samples, int start, float seconds, float level, Func<float, float> voice)
         {
             int length = Count(seconds);
             for (int i = 0; i < length; i++)
@@ -384,7 +384,7 @@ namespace GameHub.Common.Synth
                 samples[(start + i) % samples.Length] += buffer[i] * level;
         }
 
-        private static float Pluck(float frequency, float t)
+        internal static float Pluck(float frequency, float t)
         {
             float attack = Clamp01(t * 300f);
             return attack * MathF.Exp(-t * 5f) * (Sine(frequency, t) + (Sine(frequency * 2f, t) * 0.5f * MathF.Exp(-t * 4f)) + (Sine(frequency * 3f, t) * 0.25f * MathF.Exp(-t * 8f)));
@@ -396,13 +396,13 @@ namespace GameHub.Common.Synth
             return attack * MathF.Exp(-t * 9f) * (Sine(frequency, t) + (Sine(frequency * 4f, t) * 0.3f * MathF.Exp(-t * 30f)));
         }
 
-        private static float MusicBox(float frequency, float t)
+        internal static float MusicBox(float frequency, float t)
         {
             float attack = Clamp01(t * 600f);
             return attack * MathF.Exp(-t * 3.5f) * (Sine(frequency, t) + (Sine(frequency * 2f, t) * 0.25f * MathF.Exp(-t * 6f)) + (Sine(frequency * 3f, t) * 0.1f * MathF.Exp(-t * 10f)));
         }
 
-        private static float Bass(float frequency, float t)
+        internal static float Bass(float frequency, float t)
         {
             float attack = Clamp01(t * 200f);
             return attack * MathF.Exp(-t * 5f) * (Sine(frequency, t) + (Sine(frequency * 2f, t) * 0.35f) + (Sine(frequency * 3f, t) * 0.15f));

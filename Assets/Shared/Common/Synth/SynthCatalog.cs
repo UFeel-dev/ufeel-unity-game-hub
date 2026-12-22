@@ -27,6 +27,7 @@ namespace GameHub.Common.Synth
                 new(SynthGroup.Music, "Animals", GameSynth.AnimalsMusic),
                 new(SynthGroup.Music, "Car", GameSynth.CarMusic),
                 new(SynthGroup.Music, "EscapeRoom", GameSynth.EscapeRoomMusic),
+                new(SynthGroup.Music, "Fireflies", FirefliesSynth.Music),
                 new(SynthGroup.EscapeRoom, "Tv", GameSynth.Tv),
                 new(SynthGroup.Hub, "HubCarouselHum", HubSynth.CarouselHum),
                 new(SynthGroup.Maze, "MazeDoorOpen", MazeSynth.DoorOpen),

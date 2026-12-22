@@ -13,6 +13,7 @@ namespace GameHub.Common
         Hexagon,
         Door,
         Heartbeat,
+        Firefly,
     }
 
     public sealed class UiSkin
@@ -35,6 +36,8 @@ namespace GameHub.Common
 
         public static UiSkin Hush { get; } = new(new Rgba(1f, 0.72f, 0.45f), new Rgba(0.96f, 0.9f, 0.82f), new Rgba(0.72f, 0.64f, 0.55f), new Rgba(0.05f, 0.03f, 0.016f), UiPanelShape.Open, UiMarker.Heartbeat);
 
+        public static UiSkin Fireflies { get; } = new(new Rgba(1f, 0.8f, 0.42f), new Rgba(0.92f, 0.95f, 0.92f), new Rgba(0.62f, 0.7f, 0.72f), new Rgba(0.02f, 0.045f, 0.06f), UiPanelShape.Open, UiMarker.Firefly);
+
         public static UiSkin Current { get; set; } = Default;
 
         public Rgba Accent { get; }
@@ -53,6 +56,7 @@ namespace GameHub.Common
         {
             UiMarker.Hexagon => UiIcon.Hexagon,
             UiMarker.Door => UiIcon.Door,
+            UiMarker.Firefly => UiIcon.Circle,
             _ => UiIcon.Play,
         };
 
