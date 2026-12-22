@@ -34,6 +34,13 @@ namespace GameHub.Common
             return gesture.Length > 0 ? $"{hand.Handedness}, {gesture}" : hand.Handedness.ToString();
         }
 
+        public static string Body(BodyTrackingResult tracking)
+        {
+            return tracking.Body is { } body
+                ? FormattableString.Invariant($"Arms {body.LeftArm.Angle:0} and {body.RightArm.Angle:0} degrees")
+                : "None";
+        }
+
         public static string Speech(IUFeel ufeel)
         {
             if (!ufeel.IsSpeechRunning)
@@ -69,6 +76,7 @@ namespace GameHub.Common
             rows.Add(("Emotion", Emotion(ufeel.Emotions)));
             rows.Add(("Eye tracking", ufeel.EyeTracking.Directions.ToString()));
             rows.Add(("Hands", Hands(ufeel.HandTracking)));
+            rows.Add(("Body", Body(ufeel.BodyTracking)));
             uint bpm = ufeel.HeartRate;
             if (bpm == 0)
             {
@@ -87,6 +95,7 @@ namespace GameHub.Common
             AddTiming(rows, ufeel, "Emotion processing", DetectionType.Emotions);
             AddTiming(rows, ufeel, "Eye processing", DetectionType.EyeTracking);
             AddTiming(rows, ufeel, "Hand processing", DetectionType.HandTracking);
+            AddTiming(rows, ufeel, "Body processing", DetectionType.BodyTracking);
         }
 
         public static string Status(IUFeel ufeel)

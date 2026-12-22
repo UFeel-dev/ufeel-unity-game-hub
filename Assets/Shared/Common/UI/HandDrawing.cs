@@ -23,15 +23,28 @@ namespace GameHub.Common
         public static void Bones(IUiCanvas canvas, Hand hand, UiRect view, Rgba color, float width)
         {
             foreach ((int from, int to) in HandLandmark.Bones)
-                canvas.Line(Place(hand.Landmarks[from], view), Place(hand.Landmarks[to], view), color, width, true);
+                canvas.Line(Place(hand.Landmarks[from].X, hand.Landmarks[from].Y, view), Place(hand.Landmarks[to].X, hand.Landmarks[to].Y, view), color, width, true);
         }
 
-        public static void OverCamera(IUiDrawing drawing, HandTrackingResult hands, Vector2 size)
+        public static void Bones(IUiCanvas canvas, Body body, UiRect view, Rgba color, float width)
+        {
+            foreach ((int from, int to) in BodyLandmark.Bones)
+            {
+                BodyPoint start = body.Landmarks[from];
+                BodyPoint end = body.Landmarks[to];
+                if (MathF.Min(start.Visibility, end.Visibility) >= 0.5f)
+                    canvas.Line(Place(start.X, start.Y, view), Place(end.X, end.Y, view), color, width, true);
+            }
+        }
+
+        public static void OverCamera(IUiDrawing drawing, HandTrackingResult hands, BodyTrackingResult tracking, Vector2 size)
         {
             UiRect view = new(Vector2.Zero, size);
             drawing.Rect = view;
             drawing.Canvas.View = view;
             drawing.Canvas.Begin();
+            if (tracking.Body is { } body)
+                Bones(drawing.Canvas, body, view, UiPalette.Accent, CameraLine);
             foreach (Hand hand in hands.Hands)
                 Bones(drawing.Canvas, hand, view, UiPalette.Accent, CameraLine);
             drawing.Canvas.End();
@@ -84,9 +97,9 @@ namespace GameHub.Common
             canvas.Polygon(points, color);
         }
 
-        private static Vector2 Place(HandPoint point, UiRect view)
+        private static Vector2 Place(float x, float y, UiRect view)
         {
-            return view.Position + (new Vector2(1f - point.X, point.Y) * view.Size);
+            return view.Position + (new Vector2(1f - x, y) * view.Size);
         }
     }
 }

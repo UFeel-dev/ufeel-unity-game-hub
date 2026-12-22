@@ -19,7 +19,7 @@ namespace GameHub.Common
         private const float RowHeight = 36f;
         private const float FaceLine = 2f;
         private const float LineHeight = 28f;
-        private const int MaxRows = 9;
+        private const int MaxRows = 11;
 
         private readonly RectTransform root;
         private readonly RawImage image;
@@ -99,7 +99,7 @@ namespace GameHub.Common
                 Layout();
             }
 
-            HandDrawing.OverCamera(hands, ufeel.HandTracking, image.rectTransform.rect.size.ToNumerics());
+            HandDrawing.OverCamera(hands, ufeel.HandTracking, ufeel.BodyTracking, image.rectTransform.rect.size.ToNumerics());
         }
 
         private static RectTransform FaceOutline(UiKit kit, Transform parent)
