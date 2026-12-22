@@ -38,6 +38,8 @@ namespace GameHub.Common
 
         public bool IsEyeTrackingInUse => UFeelAPI.EyeTracking.IsInUse;
 
+        public HandTrackingResult HandTracking => UFeelAPI.HandTracking.Current;
+
         public bool IsSpeechRunning => UFeelAPI.SpeechToText.IsRunning;
 
         public string? Speech => UFeelAPI.SpeechToText.Current;

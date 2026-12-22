@@ -37,6 +37,8 @@ namespace GameHub.Platform
 
         public bool IsEyeTrackingInUse => false;
 
+        public HandTrackingResult HandTracking => UFeelSnapshot.Initial.HandTracking;
+
         public bool IsSpeechRunning => false;
 
         public string? Speech => null;

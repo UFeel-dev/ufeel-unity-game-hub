@@ -40,6 +40,8 @@ namespace GameHub.Platform
         /// <summary>Gets whether a game read the eye tracking in the last seconds.</summary>
         bool IsEyeTrackingInUse { get; }
 
+        HandTrackingResult HandTracking { get; }
+
         bool IsSpeechRunning { get; }
 
         /// <summary>Gets the recognized text, null while speech detection is stopped.</summary>

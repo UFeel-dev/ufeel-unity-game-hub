@@ -128,6 +128,8 @@ public sealed class FakeUFeel : IUFeel
 
     public bool IsEyeTrackingInUse => false;
 
+    public HandTrackingResult HandTracking { get; set; } = UFeelSnapshot.Initial.HandTracking;
+
     public bool IsSpeechRunning { get; set; }
 
     public string? Speech { get; set; }
