@@ -131,6 +131,8 @@ public sealed class FakeUFeel : IUFeel
 
     public HandTrackingResult HandTracking { get; set; } = UFeelSnapshot.Initial.HandTracking;
 
+    public BodyTrackingResult BodyTracking { get; set; } = UFeelSnapshot.Initial.BodyTracking;
+
     public bool IsSpeechRunning { get; set; }
 
     public string? Speech { get; set; }

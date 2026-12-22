@@ -42,6 +42,8 @@ namespace GameHub.Platform
 
         HandTrackingResult HandTracking { get; }
 
+        BodyTrackingResult BodyTracking { get; }
+
         bool IsSpeechRunning { get; }
 
         /// <summary>Gets the recognized text, null while speech detection is stopped.</summary>
