@@ -129,6 +129,10 @@ namespace GameHub.Platform
         {
         }
 
+        public string? PlayerName(uint player) => null;
+
+        public bool RenamePlayer(uint player, string name) => false;
+
         public Task<bool> ForgetPlayerAsync(uint player) => Task.FromResult(false);
 
         public Task<bool> ForgetEveryPlayerAsync() => Task.FromResult(false);

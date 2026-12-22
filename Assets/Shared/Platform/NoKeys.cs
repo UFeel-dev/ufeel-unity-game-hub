@@ -26,6 +26,8 @@ namespace GameHub.Platform
 
         public bool LetterDown(char letter) => false;
 
+        public string TypedText => string.Empty;
+
         public KeyBindResult? BindPressedKey(KeyAction action) => null;
 
         public void ResetBindings()

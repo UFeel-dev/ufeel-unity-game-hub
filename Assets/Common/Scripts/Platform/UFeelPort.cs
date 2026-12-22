@@ -132,6 +132,10 @@ namespace GameHub.Common
 
         public void CancelRememberingPlayer() => UFeelAPI.FaceRecognition.CancelRemembering();
 
+        public string? PlayerName(uint player) => UFeelAPI.FaceRecognition.NameOf(player);
+
+        public bool RenamePlayer(uint player, string name) => UFeelAPI.FaceRecognition.Rename(player, name);
+
         public Task<bool> ForgetPlayerAsync(uint player) => UFeelAPI.FaceRecognition.ForgetAsync(player);
 
         public Task<bool> ForgetEveryPlayerAsync() => UFeelAPI.FaceRecognition.ForgetEveryoneAsync();

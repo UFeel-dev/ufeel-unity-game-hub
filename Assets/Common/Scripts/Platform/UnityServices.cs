@@ -116,6 +116,8 @@ namespace GameHub.Common
 
             public bool LetterDown(char letter) => LayoutInput.GetKeyDown((KeyCode)char.ToLowerInvariant(letter));
 
+            public string TypedText => Input.inputString;
+
             public KeyBindResult? BindPressedKey(KeyAction action)
             {
                 Key key = PressedKey();

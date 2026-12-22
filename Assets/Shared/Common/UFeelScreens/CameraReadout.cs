@@ -43,7 +43,7 @@ namespace GameHub.Common
 
         public static string Player(FaceRecognitionResult player) => player.Status switch
         {
-            FaceRecognitionStatus.Valid => FormattableString.Invariant($"{PlayersPanel.Name(player.PersonId)}, {player.Similarity:0.00} similarity"),
+            FaceRecognitionStatus.Valid => FormattableString.Invariant($"{PlayerNames.Of(player.PersonId)}, {player.Similarity:0.00} similarity"),
             FaceRecognitionStatus.Unknown => "Not remembered",
             FaceRecognitionStatus.Checking => "Checking",
             FaceRecognitionStatus.Remembering => FormattableString.Invariant($"Remembering, {player.RememberProgress * 100f:0}%"),

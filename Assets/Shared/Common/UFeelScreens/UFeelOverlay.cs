@@ -183,7 +183,7 @@ namespace GameHub.Common
         private void OnPlayerChanged(uint player)
         {
             if (player != 0)
-                toast.ShowMessage($"{PlayersPanel.Name(player)} recognized");
+                toast.ShowMessage($"{PlayerNames.Of(player)} recognized");
         }
 
         private void ShowStartupCheckOnce()

@@ -120,6 +120,12 @@ namespace GameHub.Platform
 
         void CancelRememberingPlayer();
 
+        /// <summary>Gets the name given to this player, null without one.</summary>
+        string? PlayerName(uint player);
+
+        /// <summary>An empty name removes it. Returns false when the file could not be changed.</summary>
+        bool RenamePlayer(uint player, string name);
+
         /// <summary>Returns false when a file could not be changed.</summary>
         Task<bool> ForgetPlayerAsync(uint player);
 

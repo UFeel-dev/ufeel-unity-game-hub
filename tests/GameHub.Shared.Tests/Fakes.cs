@@ -104,6 +104,8 @@ public sealed class FakeKeys : IHubKeys
 
     public bool LetterDown(char letter) => false;
 
+    public string TypedText { get; set; } = string.Empty;
+
     public KeyBindResult? BindPressedKey(KeyAction action) => null;
 
     public void ResetBindings()
@@ -162,6 +164,8 @@ public sealed class FakeUFeel : IUFeel
     public IReadOnlyList<uint> Players { get; set; } = Array.Empty<uint>();
 
     public bool IsRememberingPlayer => remembering is { Task.IsCompleted: false };
+
+    public Dictionary<uint, string> PlayerNames { get; } = new();
 
     public bool CanWriteFiles { get; set; } = true;
 
@@ -250,8 +254,18 @@ public sealed class FakeUFeel : IUFeel
         PlayerChanged?.Invoke(player);
     }
 
+    public string? PlayerName(uint player) => PlayerNames.GetValueOrDefault(player);
+
+    public bool RenamePlayer(uint player, string name)
+    {
+        if (CanWriteFiles)
+            PlayerNames[player] = name;
+        return CanWriteFiles;
+    }
+
     public Task<bool> ForgetPlayerAsync(uint player)
     {
+        PlayerNames.Remove(player);
         Players = Players.Where(other => other != player).ToArray();
         return Task.FromResult(CanWriteFiles);
     }

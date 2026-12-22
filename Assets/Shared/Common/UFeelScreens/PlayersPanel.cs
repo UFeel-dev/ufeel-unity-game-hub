@@ -31,11 +31,12 @@ namespace GameHub.Common
         private readonly IScrim scrim;
         private readonly IListScreen screen;
         private readonly IKeyBar keys;
+        private readonly PlayerPanel playerPanel;
         private readonly List<MenuEntry> entries = new();
         private readonly List<(PlayerRow Row, uint Player)> actions = new();
 
         private (bool Supported, bool Enabled, bool Remembering, int Progress, uint Player, IReadOnlyList<uint> Players) shown;
-        private (PlayerRow Row, uint Player)? armed;
+        private bool forgetArmed;
         private bool busy;
         private string message = string.Empty;
         private object? cursor;
@@ -49,6 +50,7 @@ namespace GameHub.Common
             keys = ui.KeyBar();
             keys.SetHints(Hints);
             keys.SetVisible(false);
+            playerPanel = new PlayerPanel(ui, player => Run(() => HubServices.UFeel.ForgetPlayerAsync(player)));
         }
 
         private enum PlayerRow
@@ -61,15 +63,13 @@ namespace GameHub.Common
 
         public bool IsVisible { get; private set; }
 
-        public static string Name(uint player) => FormattableString.Invariant($"Player {player}");
-
         public void Show()
         {
             if (IsVisible)
                 return;
 
             IsVisible = true;
-            armed = null;
+            forgetArmed = false;
             message = string.Empty;
             UiFocus.Capture(this);
             cursor = ui.CaptureCursor();
@@ -83,6 +83,7 @@ namespace GameHub.Common
             if (!IsVisible)
                 return;
 
+            playerPanel.Hide();
             HubServices.UFeel.CancelRememberingPlayer();
             IsVisible = false;
             UiFocus.Release(this);
@@ -98,7 +99,18 @@ namespace GameHub.Common
         {
             scrim.Tick(deltaTime);
             screen.Tick(deltaTime);
-            if (!IsVisible || !UiFocus.Has(this))
+            bool renaming = playerPanel.IsVisible;
+            playerPanel.Tick(deltaTime, mouse);
+            if (!IsVisible)
+                return;
+
+            if (renaming && !playerPanel.IsVisible)
+                Render(screen.List.Selected);
+
+            bool onTop = UiFocus.IsTop(this);
+            screen.SetVisible(onTop);
+            keys.SetVisible(onTop);
+            if (!UiFocus.Has(this))
                 return;
 
             if (keys.Clicked(mouse) == CloseAction)
@@ -119,9 +131,9 @@ namespace GameHub.Common
                     break;
             }
 
-            if (armed != null && armed != actions[screen.List.Selected])
+            if (forgetArmed && actions[screen.List.Selected].Row != PlayerRow.Everyone)
             {
-                armed = null;
+                forgetArmed = false;
                 Render(screen.List.Selected);
             }
             else if (shown != Read())
@@ -168,12 +180,15 @@ namespace GameHub.Common
                 case PlayerRow.Remember when ufeel.IsPlayerRecognitionEnabled:
                     Run(RememberAsync);
                     break;
-                case PlayerRow.Player or PlayerRow.Everyone when armed == action:
-                    armed = null;
-                    Run(() => action.Row == PlayerRow.Everyone ? ufeel.ForgetEveryPlayerAsync() : ufeel.ForgetPlayerAsync(action.Player));
+                case PlayerRow.Player when !busy:
+                    playerPanel.Show(action.Player);
                     break;
-                case PlayerRow.Player or PlayerRow.Everyone when !busy:
-                    armed = action;
+                case PlayerRow.Everyone when forgetArmed:
+                    forgetArmed = false;
+                    Run(ufeel.ForgetEveryPlayerAsync);
+                    break;
+                case PlayerRow.Everyone when !busy:
+                    forgetArmed = true;
                     break;
             }
 
@@ -231,11 +246,11 @@ namespace GameHub.Common
             foreach (uint player in ufeel.Players)
             {
                 bool playing = enabled && player == ufeel.PlayerId;
-                Add(PlayerRow.Player, new MenuEntry(Name(player), playing ? "Playing" : string.Empty, ForgetCaption(PlayerRow.Player, player), ui.ResetIcon), player);
+                Add(PlayerRow.Player, new MenuEntry(PlayerNames.Of(player), playing ? "Playing" : string.Empty, icon: ui.ChevronIcon), player);
             }
 
             if (ufeel.Players.Count > 1)
-                Add(PlayerRow.Everyone, new MenuEntry("Forget everyone", caption: ForgetCaption(PlayerRow.Everyone, 0), icon: ui.ResetIcon));
+                Add(PlayerRow.Everyone, new MenuEntry("Forget everyone", caption: forgetArmed ? "Press again to confirm" : "Removes every face, name and calibration", icon: ui.ResetIcon));
 
             if (entries.Count != previous)
             {
@@ -248,14 +263,6 @@ namespace GameHub.Common
             }
 
             screen.SetFooter(message);
-        }
-
-        private string ForgetCaption(PlayerRow row, uint player)
-        {
-            if (armed == (row, player))
-                return "Press again to confirm";
-
-            return row == PlayerRow.Player ? "Forget the face and calibrations" : "Remove every face and player calibration";
         }
 
         private void Add(PlayerRow row, MenuEntry entry, uint player = 0)

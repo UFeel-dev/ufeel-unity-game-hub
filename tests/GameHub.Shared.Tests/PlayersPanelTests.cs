@@ -30,6 +30,8 @@ public sealed class PlayersPanelTests : IDisposable
         Tick();
     }
 
+    private FakeListScreen PlayerScreen => ui.Screens["Player"];
+
     private FakeListScreen Screen => ui.Screens["Players"];
 
     public void Dispose()
@@ -101,14 +103,19 @@ public sealed class PlayersPanelTests : IDisposable
         Tick();
 
         Confirm("Player 3");
-        Assert.Equal(2, services.UFeel.Players.Count);
-        Assert.Equal("Press again to confirm", Screen.Entry("Player 3").Caption);
+        Tick();
+        Assert.False(Screen.IsVisible);
+        Confirm("Player", "Forget");
+        Assert.Equal("Press again to confirm", PlayerScreen.Entry("Forget").Caption);
 
-        Confirm("Player 1");
-        Confirm("Player 3");
+        PlayerScreen.Menu.Press(PlayerScreen.Row("Rename"), MenuAction.None);
+        Tick();
+        Confirm("Player", "Forget");
         Assert.Equal(2, services.UFeel.Players.Count);
 
-        Confirm("Player 3");
+        Confirm("Player", "Forget");
+        Tick();
+        Assert.True(Screen.IsVisible);
         Assert.Equal(new uint[] { 1 }, services.UFeel.Players);
         Assert.Equal(-1, Screen.Row("Player 3"));
         Assert.Equal(-1, Screen.Row("Forget everyone"));
@@ -173,6 +180,88 @@ public sealed class PlayersPanelTests : IDisposable
         services.UFeel.PlayerRecognition = Result(FaceRecognitionStatus.Unknown, 0, 0f);
         CameraReadout.Rows(services.UFeel, rows);
         Assert.Contains(("Player", "Not remembered"), rows);
+    }
+
+    [Fact]
+    public void ANameReplacesThePlayerNumberEverywhere()
+    {
+        services.UFeel.Players = new uint[] { 1 };
+        StartRenaming("Player 1");
+        Assert.True(services.Keys.IsCapturing);
+
+        Type("[b]Zoéx");
+        Type("\b");
+        Assert.Equal("bZoé|", PlayerScreen.Entry("Rename").Detail);
+        Press(MenuKey.Confirm);
+        Assert.False(services.Keys.IsCapturing);
+        Assert.Equal("bZoé", services.UFeel.PlayerNames[1]);
+
+        PlayerScreen.Menu.Back();
+        Tick();
+        Assert.Equal("bZoé", Screen.Entry("Player 1").Label);
+        services.UFeel.ChangePlayer(1);
+        Assert.Equal("bZoé recognized", views.Message.Text);
+        Assert.StartsWith("bZoé", CameraReadout.Player(Result(FaceRecognitionStatus.Valid, 1, 1f)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AnEmptyNameBringsThePlayerNumberBack()
+    {
+        services.UFeel.Players = new uint[] { 1 };
+        services.UFeel.PlayerNames[1] = "Al";
+        StartRenaming("Al");
+        Type("\b\b\b ");
+        Press(MenuKey.Confirm);
+
+        Assert.Equal("Player 1", PlayerNames.Of(1));
+    }
+
+    [Fact]
+    public void CancellingOrFailingKeepsTheName()
+    {
+        services.UFeel.Players = new uint[] { 1 };
+        services.UFeel.PlayerNames[1] = "Alex";
+        StartRenaming("Alex");
+        Type("a");
+        Press(MenuKey.Back);
+        Assert.True(PlayerScreen.IsVisible);
+        Assert.Equal("Alex", PlayerNames.Of(1));
+
+        services.UFeel.CanWriteFiles = false;
+        Confirm("Player", "Rename");
+        Type("a");
+        Press(MenuKey.Confirm);
+        Assert.Equal("Alex", PlayerNames.Of(1));
+        Assert.NotEmpty(PlayerScreen.Footer);
+    }
+
+    [Fact]
+    public void ANameIsShortAndHasNoMarkup()
+    {
+        Assert.Equal(PlayerNames.MaxLength, PlayerNames.Type("Alex", new string('a', 40)).Length);
+        Assert.Equal("Jean-Luc 2", PlayerNames.Type("Jean", "-Luc<> 2\n"));
+    }
+
+    private void StartRenaming(string player)
+    {
+        Tick();
+        Confirm(player);
+        Tick();
+        Confirm("Player", "Rename");
+    }
+
+    private void Type(string text)
+    {
+        services.Keys.TypedText = text;
+        Tick();
+        services.Keys.TypedText = string.Empty;
+    }
+
+    private void Press(MenuKey key)
+    {
+        services.Keys.Down.Add(key);
+        Tick();
+        services.Keys.Down.Remove(key);
     }
 
     private static FaceRecognitionResult Result(FaceRecognitionStatus status, uint player, float progress) =>
