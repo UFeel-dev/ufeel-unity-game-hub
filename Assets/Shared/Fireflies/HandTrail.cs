@@ -5,8 +5,8 @@ namespace GameHub.Fireflies
 {
     public sealed class HandTrail
     {
-        public const float WaveDistance = 200f;
-        public const float WaveSpeed = 1100f;
+        public const float WaveDistance = 280f;
+        public const float WaveSpeed = 1400f;
 
         private const float Seconds = 0.45f;
 

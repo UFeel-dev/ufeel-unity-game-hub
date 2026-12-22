@@ -25,6 +25,7 @@ namespace GameHub.Fireflies
         private readonly IUiDrawing drawing;
         private readonly PondScene scene;
         private readonly FirefliesMouse mouse = new();
+        private readonly PlayerHands tracked = new();
         private readonly List<PlayerHand> hands = new();
         private readonly Vector2 size;
         private Pond? pond;
@@ -110,7 +111,7 @@ namespace GameHub.Fireflies
 
         private void TickRound(float deltaTime)
         {
-            ReadHands();
+            ReadHands(deltaTime);
             pond!.Tick(deltaTime, hands);
             foreach (PondEvent happened in pond.Events)
                 Play(happened.Kind);
@@ -129,11 +130,10 @@ namespace GameHub.Fireflies
             ShowMenu(FirefliesMenu.Results(layers, pond.Score, best));
         }
 
-        private void ReadHands()
+        private void ReadHands(float deltaTime)
         {
             hands.Clear();
-            foreach (Hand hand in HubServices.UFeel.HandTracking.Hands)
-                hands.Add(PlayerHand.From(hand, size));
+            hands.AddRange(tracked.Read(HubServices.UFeel.HandTracking, size, deltaTime));
 
             mouse.Tick(layer.Mouse);
             if (hands.Count > 0)
@@ -174,8 +174,8 @@ namespace GameHub.Fireflies
             UiRect arrows = new(view.X, HudHeight, view.Width, view.Height - HudHeight);
             foreach (PlayerHand hand in hands)
             {
-                if (hand.Tracked is { } tracked)
-                    HandDrawing.EdgeArrows(canvas, tracked.Feedback, arrows, ArrowSize, UiPalette.Warning);
+                if (hand.Tracked is { } seen)
+                    HandDrawing.EdgeArrows(canvas, seen.Feedback, arrows, ArrowSize, UiPalette.Warning);
             }
         }
 

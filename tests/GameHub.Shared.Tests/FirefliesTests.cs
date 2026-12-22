@@ -139,9 +139,38 @@ public sealed class FirefliesTests
         Hold(0.2f, At(2, settled.Position + new Vector2(50f, 0f)));
         Assert.False(settled.IsChased);
 
-        Hold(0.4f, At(2, settled.Position + new Vector2(50f, 0f)));
+        Hold(0.6f, At(2, settled.Position + new Vector2(50f, 0f)));
         Assert.True(settled.IsChased);
         Assert.True(settled.Velocity.X < 0f);
+    }
+
+    [Theory]
+    [InlineData(1200f, false)]
+    [InlineData(1700f, true)]
+    public void OnlyAQuickMoveIsAWave(float speed, bool expected)
+    {
+        HandTrail trail = new();
+        bool waved = false;
+        for (float x = 0f; x < 500f; x += speed * Frame)
+        {
+            trail.Age(Frame);
+            trail.Follow(new Vector2(x, 0f));
+            waved |= trail.Wave() != null;
+        }
+
+        Assert.Equal(expected, waved);
+    }
+
+    [Fact]
+    public void AHandStaysThroughAShortGap()
+    {
+        PlayerHands hands = new();
+        hands.Read(TestHands.Of(TestHands.Hand(x: 0.5f)), Size, Frame);
+        Assert.Equal(Size.X / 2f, Assert.Single(hands.Read(TestHands.None, Size, 0.1f)).Position.X, 1f);
+
+        float back = Assert.Single(hands.Read(TestHands.Of(TestHands.Hand(x: 0.8f)), Size, Frame)).Position.X;
+        Assert.InRange(back, Size.X * 0.5f, Size.X * 0.65f);
+        Assert.Empty(hands.Read(TestHands.None, Size, 0.3f));
     }
 
     [Fact]

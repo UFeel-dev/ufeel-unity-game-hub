@@ -9,9 +9,9 @@ namespace GameHub.Fireflies
         public const float RoundSeconds = 90f;
         public const float CatchRadius = 160f;
         public const float LanternRadius = 190f;
-        public const float WaveRadius = 260f;
-        public const float TouchRadius = 110f;
-        public const float TouchSeconds = 0.4f;
+        public const float WaveRadius = 200f;
+        public const float TouchRadius = 100f;
+        public const float TouchSeconds = 0.6f;
         public const float LostSeconds = 0.6f;
         public const float SlipSeconds = 0.25f;
         public const float DimSeconds = 5f;
@@ -174,7 +174,7 @@ namespace GameHub.Fireflies
         {
             if (!trails.TryGetValue(hand.Id, out HandTrail? trail))
                 trails[hand.Id] = trail = new HandTrail();
-            trail.Follow(hand.Position);
+            trail.Follow(hand.RawPosition);
 
             Firefly? carried = Carried(hand.Id);
             if (carried != null)
@@ -245,8 +245,8 @@ namespace GameHub.Fireflies
 
                 bool touched = Vector2.Distance(moth.Position, hand.Position) <= TouchRadius;
                 moth.TouchTime = touched ? moth.TouchTime + deltaTime : 0f;
-                if (wave is { } start && DistanceToPath(moth.Position, start, hand.Position) <= WaveRadius)
-                    Chase(moth, hand.Position - start);
+                if (wave is { } start && DistanceToPath(moth.Position, start, hand.RawPosition) <= WaveRadius)
+                    Chase(moth, hand.RawPosition - start);
                 else if (moth.TouchTime >= TouchSeconds)
                     Chase(moth, moth.Position - hand.Position);
             }
