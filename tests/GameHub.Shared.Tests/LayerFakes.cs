@@ -49,7 +49,12 @@ public sealed class FakeUiLayer : IUiLayer
 
     public IScrim Scrim(float opacity) => new FakeScrim();
 
-    public void Close() => IsClosed = true;
+    public void Close()
+    {
+        IsClosed = true;
+        foreach (FakeUiDrawing drawing in Nodes.OfType<FakeUiDrawing>())
+            drawing.Recorder.IsClosed = true;
+    }
 
     private T Add<T>(T node, UiRect rect)
         where T : FakeUiNode
@@ -106,10 +111,13 @@ public sealed class TextCanvas : UiMeshCanvas
 
     public int Triangles { get; private set; }
 
+    public bool IsClosed { get; set; }
+
     public override Vector2 MeasureText(string text, int fontSize) => new(text.Length * fontSize * 0.5f, fontSize);
 
     protected override void OnBegin()
     {
+        ObjectDisposedException.ThrowIf(IsClosed, this);
         Texts.Clear();
         Triangles = 0;
     }

@@ -183,6 +183,19 @@ public sealed class FirefliesTests
     }
 
     [Fact]
+    public void LeavingForTheHubStopsDrawing()
+    {
+        FakeUiLayers layers = new();
+        FirefliesGame game = new(layers, _ => { }, 1);
+        services.Flow.HubLoading = game.Close;
+
+        layers.Layers["StepsMenu"].Menu.Confirm(1);
+        game.Tick(Frame, Frame);
+
+        Assert.All(layers.Layers.Values, layer => Assert.True(layer.IsClosed));
+    }
+
+    [Fact]
     public void ARoundRunsFromTheTitleToTheResults()
     {
         FakeUiLayers layers = new();

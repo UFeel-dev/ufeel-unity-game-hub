@@ -30,6 +30,7 @@ namespace GameHub.Fireflies
         private Pond? pond;
         private StepsMenu? menu;
         private int seed;
+        private bool closed;
 
         public FirefliesGame(IUiLayers layers, Action<bool> showCursor, int seed)
         {
@@ -59,12 +60,16 @@ namespace GameHub.Fireflies
             else if (deltaTime > 0f)
                 TickRound(deltaTime);
 
+            if (closed)
+                return;
+
             scene.Tick(deltaTime, pond?.Events ?? Array.Empty<PondEvent>());
             Draw();
         }
 
         public void Close()
         {
+            closed = true;
             HandControl.Release(this);
             UiSkin.Current = UiSkin.Default;
             menu?.Close();

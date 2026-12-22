@@ -15,7 +15,7 @@ public sealed class FakeServices
 {
     public FakeServices()
     {
-        HubServices.Install(Preferences, Clock, new ConsoleLog(), UFeel, Sounds, Keys, Display, new NoFlow());
+        HubServices.Install(Preferences, Clock, new ConsoleLog(), UFeel, Sounds, Keys, Display, Flow);
         HandControl.Reset();
     }
 
@@ -30,6 +30,21 @@ public sealed class FakeServices
     public FakeKeys Keys { get; } = new();
 
     public FakeDisplay Display { get; } = new();
+
+    public FakeFlow Flow { get; } = new();
+}
+
+public sealed class FakeFlow : IHubFlow
+{
+    public Action? HubLoading { get; set; }
+
+    public string LoadedScene => string.Empty;
+
+    public void LoadHub() => HubLoading?.Invoke();
+
+    public void Quit()
+    {
+    }
 }
 
 public sealed class FakeClock : IGameClock

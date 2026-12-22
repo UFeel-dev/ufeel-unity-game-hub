@@ -26,6 +26,7 @@ namespace GameHub.Semaphore
         private Arms arms;
         private string advice = string.Empty;
         private int seed;
+        private bool closed;
 
         public SemaphoreGame(IUiLayers layers, Action<bool> showCursor, int seed)
         {
@@ -54,12 +55,16 @@ namespace GameHub.Semaphore
             else if (deltaTime > 0f)
                 TickRound(deltaTime);
 
+            if (closed)
+                return;
+
             scene.Tick(deltaTime, harbour?.Events ?? Array.Empty<HarbourEvent>());
             Draw();
         }
 
         public void Close()
         {
+            closed = true;
             HandControl.Release(this);
             UiSkin.Current = UiSkin.Default;
             menu?.Close();
