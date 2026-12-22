@@ -9,8 +9,8 @@ Unity project showcasing the [UFeel](../../Packages/com.ufcorp.ufeel) biometric 
 ## Features
 
 - First-person hub with a door carousel leading to each game
-- Room menu with one sub-menu per category, driven by the mouse, the arrow keys, the door number or the eyes
-- Games driven by emotion detection, eye tracking, speech to text and heart rate
+- Room menu with one sub-menu per category, driven by the mouse, the arrow keys, the door number, the eyes or a hand
+- Games driven by emotion detection, eye tracking, hand tracking, speech to text and heart rate
 - Additive scene loading, one assembly per game
 - Round room with textures, floating dust and a coloured light above each room door (`Assets/Hub/Prefabs/HubRoom.prefab`)
 - The selected door stops halfway down and a staircase rises up to it, the room behind is shown through the doorway
@@ -19,7 +19,7 @@ Unity project showcasing the [UFeel](../../Packages/com.ufcorp.ufeel) biometric 
 ## Technologies
 
 - Unity 6000.0.58f2 (URP)
-- UFeel (emotion detection, eye tracking and speech to text through the webcam and microphone, heart rate through a Bluetooth strap or watch, the watch app or a sensor)
+- UFeel (emotion detection, eye tracking, hand tracking and speech to text through the webcam and microphone, heart rate through a Bluetooth strap or watch, the watch app or a sensor)
 - C#, Unity Physics and the Input System
 
 ## Keyboard shortcuts
@@ -32,6 +32,7 @@ Defaults below. Every key except Esc, Enter, arrows, digits and Backspace can be
 | **Mouse** | Look around |
 | **E** | Enter the door in front of you |
 | **N** | Toggle eye control of the room menu. The selected room shows on a large card. Glance at the left or right side of the screen and back to change room, keep your eyes closed for 1 s to open it. A ring shows the glance and fills while your eyes are closed |
+| **X** | Toggle hand control of every menu. Hold an open hand up to start, point with the palm, pinch to select, pinch and move to scroll or change a value, close the fist to go back. The bottom right corner shows the hand and where to move it |
 | **F** | Toggle faster carousel rotation |
 | **T** | Toggle the flashlight (intensity is in the settings) |
 | **Tab** | Toggle between looking around and using the menus |
@@ -56,6 +57,7 @@ The layout is fixed and follows the printed labels: on Nintendo Switch pads A is
 | **Y** | Toggle the flashlight, options and clear a key (Rhythm Game) |
 | **X** | Fast carousel (hub), level select (Maze), hint (Escape Room), back on the wheels (Car), retry and reset (Rhythm Game) |
 | **R** | Eye control (hub), eye driving mode (Car), listen again (Escape Room), voice input (Survivor) |
+| **L** | Hand control (hub) |
 | **L, R** | Previous and next tab in the settings |
 | **ZL** | Hold for fine steps in menus, brake in the Car |
 | **ZR** | Accelerate in the Car |

@@ -7,6 +7,8 @@
 ### Added
 
 - **Hush**: a horror demo that follows the heart rate, stress and face. It replaces the Horror Room and its Heart Rate - Horror door.
+- **Fireflies**: a hand-tracking game. Pinch fireflies, carry them to the lantern of their color and wave moths away.
+- **Hand control** (**X**): move in every menu with a hand. Point with the palm, pinch to select, close the fist to go back. A corner view shows the hand and where to move it.
 - **Survivor**: Mend, a spell that restores 1 health.
 - **Escape Room**: a trail of the six objects shows progress, and the end screen shows the time spent on each.
 - **Settings**: key bindings are grouped in tabs by game.
@@ -20,7 +22,8 @@
 - **Maze**: the level menu is a map with the best time of each level.
 - **Car**: the path on the ground shows driving, braking and reversing by color, and replaces the gear pad. The car tilts less.
 - **Rhythm Game**: a heart monitor look, with the Standard skin in the options. Song select draws the difficulty against the heart rate, and results draw the run.
-- **F1 panel**: a two-column table.
+- **Camera**: the picture is mirrored.
+- **F1 panel**: a two-column table, with the tracked hands drawn on the camera picture.
 
 ### Fixed
 

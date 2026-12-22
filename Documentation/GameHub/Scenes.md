@@ -9,7 +9,7 @@ Scenes live in `Assets/Hub/Scenes` and `Assets/Games/<Category>/<Game>/Scenes`. 
 **Role:** Lobby used to reach every game.
 
 - First-person controller with mouse look.
-- Door carousel. The room menu has one sub-menu per category, driven by the mouse, the arrow keys, the door number or the eyes.
+- Door carousel. The room menu has one sub-menu per category, driven by the mouse, the arrow keys, the door number, the eyes or a hand.
 - The picked door comes down halfway and a staircase rises to it. Climb it and press **E**. Picking another door lowers the staircase first.
 - Doors whose game is not ready show "In progress" and stay closed.
 
@@ -42,6 +42,16 @@ Scenes live in `Assets/Hub/Scenes` and `Assets/Games/<Category>/<Game>/Scenes`. 
 **Main script:** `VehicleController`
 
 **See also:** [Car README](../EyeTracking/Car/README.md)
+
+## Hand-Tracking Games
+
+### Fireflies
+
+**Role:** Arcade game played with one or two hands.
+
+**Main scripts:** `FirefliesHost`, `FirefliesGame` (`Assets/Shared/Fireflies`)
+
+**See also:** [Fireflies README](../HandTracking/Fireflies/README.md)
 
 ## Speech-To-Text Games
 
