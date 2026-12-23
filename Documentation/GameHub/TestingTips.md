@@ -45,7 +45,7 @@
 - Use the carousel to enter each game, then come back through the pause menu (**Esc**, then the lobby button).
 - Return to the hub between tests to check that transitions keep the webcam available.
 - Press **N**, glance right until **Eye tracking** shows, blink twice, then do it again on **Car**. The player walks to the car and sits in it.
-- Close your eyes for 3 s to pause, glance right to **Lobby** and blink twice.
+- Close your eyes for 1.5 s to pause, glance right to **Lobby** and blink twice.
 - Press **X**, hold an open hand up, then pinch **Speech to text** and **Escape Room**. Inside, open your hand and hold a fist to pause.
 - Press a movement key during a walk. The player takes over.
 

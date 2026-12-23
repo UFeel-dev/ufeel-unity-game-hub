@@ -14,6 +14,7 @@ namespace GameHub.Common
         public const float BaselineSeconds = 1.5f;
         public const float CloseSeconds = 1f;
         public const float BackSeconds = 3f;
+        public const float PauseSeconds = 1.5f;
 
         private readonly DoubleBlink doubleBlink = new();
         private float? baseline;
@@ -40,7 +41,7 @@ namespace GameHub.Common
             Restart();
         }
 
-        public GazeAction Tick(float deltaTime)
+        public GazeAction Tick(float deltaTime, float backSeconds = BackSeconds)
         {
             EyeTrackingResult eyes = HubServices.UFeel.EyeTracking;
             if (!eyes.IsTracked)
@@ -63,7 +64,7 @@ namespace GameHub.Common
             if (eyes.AreEyesClosed)
             {
                 Restart();
-                return TickClosed(deltaTime);
+                return TickClosed(deltaTime, backSeconds);
             }
 
             bool opens = !wentBack && closedTime >= CloseSeconds;
@@ -123,10 +124,10 @@ namespace GameHub.Common
             return GazeAction.None;
         }
 
-        private GazeAction TickClosed(float deltaTime)
+        private GazeAction TickClosed(float deltaTime, float backSeconds)
         {
             closedTime += deltaTime;
-            if (wentBack || closedTime < BackSeconds)
+            if (wentBack || closedTime < backSeconds)
                 return GazeAction.None;
 
             wentBack = true;

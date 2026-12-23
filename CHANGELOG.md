@@ -10,7 +10,7 @@
 - **Fireflies**: a hand-tracking game. Pinch fireflies, carry them to the lantern of their color and wave moths away.
 - **Semaphore**: a body-tracking game. Hold both arms like the flags to spell each word and guide ships away from the rocks.
 - **Hand control** (**X**): move in every menu with a hand. Point with the palm, pinch to select, close the fist to go back. A corner view shows the hand and where to move it.
-- **Hands-free hub**: a room picked with the eyes or a hand is entered without the keyboard, up the stairs and through the door. In a room, a held fist or eyes closed for 3 s pause the game.
+- **Hands-free hub**: a room picked with the eyes or a hand is entered without the keyboard, up the stairs and through the door. In a room, a held fist or eyes closed for 1.5 s pause the game.
 - **Players**: **Settings > Sensors > Players** recognizes the players who ask to be remembered and gives each one a name and their own calibrations. Off by default. See [Privacy](PRIVACY.md).
 - **Survivor**: Mend, a spell that restores 1 health.
 - **Survivor**: the debug menu sets the level and turns level gains off.

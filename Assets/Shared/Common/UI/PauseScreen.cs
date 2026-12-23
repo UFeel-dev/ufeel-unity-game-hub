@@ -100,9 +100,9 @@ namespace GameHub.Common
         {
             return (HandControl.CanPause, EyeControl.CanPause) switch
             {
-                (true, true) => "Hold a fist or close your eyes for 3 s to pause",
+                (true, true) => "Hold a fist or close your eyes for 1.5 s to pause",
                 (true, false) => "Open your hand, then hold a fist to pause",
-                (false, true) => "Close your eyes for 3 s to pause",
+                (false, true) => "Close your eyes for 1.5 s to pause",
                 _ => null,
             };
         }

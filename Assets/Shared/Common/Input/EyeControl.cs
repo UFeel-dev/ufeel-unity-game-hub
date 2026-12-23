@@ -92,7 +92,7 @@ namespace GameHub.Common
             float deltaTime = Math.Clamp(clock.UnscaledTime - time, 0f, MaxStep);
             time = clock.UnscaledTime;
             bool wasReady = input.CloseProgress >= 1f;
-            action = input.Tick(deltaTime);
+            action = input.Tick(deltaTime, IsListening ? GazeMenuInput.BackSeconds : GazeMenuInput.PauseSeconds);
             if (IsListening && !wasReady && input.CloseProgress >= 1f)
                 HubServices.Sounds.Play(SoundCue.MenuMove);
         }

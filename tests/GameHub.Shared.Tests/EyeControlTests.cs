@@ -44,11 +44,20 @@ public sealed class EyeControlTests
     {
         int pauses = 0;
         Run(1f, false, () => pauses += MenuKeys.PauseGesture() ? 1 : 0);
-        Run(3.5f, true, () => pauses += MenuKeys.PauseGesture() ? 1 : 0);
+        Run(1.4f, true, () => pauses += MenuKeys.PauseGesture() ? 1 : 0);
+        Assert.Equal(0, pauses);
+        Run(2f, true, () => pauses += MenuKeys.PauseGesture() ? 1 : 0);
         Assert.Equal(1, pauses);
 
         Run(2f, true, () => Listen(GazeAction.None));
         Run(1f, false, () => Listen(GazeAction.None));
+    }
+
+    [Fact]
+    public void AMenuWaitsLongerThanARoomToGoBack()
+    {
+        Run(1f, false, EyeControl.Listen);
+        Run(2.8f, true, () => Listen(GazeAction.None));
     }
 
     [Fact]
