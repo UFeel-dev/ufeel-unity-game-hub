@@ -301,7 +301,7 @@ namespace GameHub.Maze
                 {
                     new KeyHint("Choose", 0, KeyHint.Left, KeyHint.Right),
                     new KeyHint("Play", PlayAction, HintKey.Confirm),
-                    new KeyHint("Hub", HubAction, HintKey.Back),
+                    new KeyHint("Lobby", HubAction, HintKey.Back),
                     new KeyHint("Reset progress", ResetAction, HintKey.Reset),
                 });
         }

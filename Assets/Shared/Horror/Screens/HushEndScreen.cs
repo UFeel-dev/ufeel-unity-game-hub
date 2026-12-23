@@ -18,7 +18,7 @@ namespace GameHub.Horror
         private const float FigureGap = 56f;
         private const float UnitGap = 10f;
 
-        private static readonly KeyHint[] Hints = { new("Hub", ReturnAction, HintKey.Confirm) };
+        private static readonly KeyHint[] Hints = { new("Lobby", ReturnAction, HintKey.Confirm) };
 
         private readonly UiSkin skin = UiSkin.Hush;
         private readonly IUiLayer layer;

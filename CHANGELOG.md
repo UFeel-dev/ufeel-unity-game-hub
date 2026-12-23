@@ -24,7 +24,7 @@
 - **Eye control** (**N**): works in every list menu and stays on at the next launch. Eyes closed for 1 s select when they open again, and closed for 3 s go back.
 - **Rooms**: you walk through the door both ways, without reloading the hub, for rooms that supports it.
 - **Survivor**: each stage has its own floor, generated again for every run and without edges. Enemies left far behind come back around the player.
-- **Survivor**: the main menu entry that leaves the game is named Lobby.
+- **Survivor, Maze and Hush**: the entry that leaves the game is named Lobby.
 - **Survivor**: with French speech, only the spells, the level-up cards and the words to say are in French.
 - **Maze**: the level menu is a map with the best time of each level.
 - **Car**: the path on the ground shows driving, braking and reversing by color, and replaces the gear pad. The car tilts less.
