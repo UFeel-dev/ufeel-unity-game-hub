@@ -21,7 +21,7 @@
 
 - **Interface**: Survivor, Maze, Car, Rhythm Game, Escape Room and Animals each have a redesigned interface with less text. Screens now look the same as in the Godot hub.
 - **Hub**: the room menu shows each door as a plate with its color and number.
-- **Eye control** (**N**): works in every list menu and stays on at the next launch. Eyes closed for 1 s select when they open again, and closed for 3 s go back.
+- **Eye control** (**N**): works in every list menu and stays on at the next launch. Blinking twice selects, and so does closing the eyes for 1 s. Closing them for 3 s goes back.
 - **Rooms**: you walk through the door both ways, without reloading the hub, for rooms that supports it.
 - **Survivor**: each stage has its own floor, generated again for every run and without edges. Enemies left far behind come back around the player.
 - **Survivor, Maze and Hush**: the entry that leaves the game is named Lobby.

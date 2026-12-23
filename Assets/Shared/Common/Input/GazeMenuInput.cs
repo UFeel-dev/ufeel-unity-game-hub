@@ -15,6 +15,7 @@ namespace GameHub.Common
         public const float CloseSeconds = 1f;
         public const float BackSeconds = 3f;
 
+        private readonly DoubleBlink doubleBlink = new();
         private float? baseline;
         private float settleTime;
         private float glanceTime;
@@ -35,6 +36,7 @@ namespace GameHub.Common
             Point = null;
             closedTime = 0f;
             wentBack = true;
+            doubleBlink.Reset();
             Restart();
         }
 
@@ -45,8 +47,17 @@ namespace GameHub.Common
             {
                 Point = null;
                 closedTime = 0f;
+                doubleBlink.Reset();
                 Restart();
                 return GazeAction.None;
+            }
+
+            if (doubleBlink.Tick(Math.Max(eyes.LeftOpenness, eyes.RightOpenness), deltaTime) && !wentBack)
+            {
+                closedTime = 0f;
+                wentBack = eyes.AreEyesClosed;
+                Restart();
+                return GazeAction.Open;
             }
 
             if (eyes.AreEyesClosed)

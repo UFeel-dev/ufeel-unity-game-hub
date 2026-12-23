@@ -18,7 +18,7 @@ namespace GameHub.Hub
         private const float TitleHeight = 90f;
         private const float PlateGap = 24f;
         private static readonly Vector2 PlateSize = new(48f, 66f);
-        private const string Instructions = "Glance at a side and back to change room, close your eyes for 1 s to open it or 3 s to go back";
+        private const string Instructions = "Glance aside and back to change room, blink twice to open it, close your eyes for 3 s to go back";
 
         private readonly RectTransform root;
         private readonly TextMeshProUGUI heading;

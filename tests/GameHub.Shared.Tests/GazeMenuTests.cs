@@ -64,6 +64,52 @@ public sealed class GazeMenuTests
     }
 
     [Fact]
+    public void ADoubleBlinkOpensOnce()
+    {
+        Assert.Empty(Blink());
+        Assert.Equal(new[] { GazeAction.Open }, Blink());
+        Assert.Empty(Blink());
+        Assert.Empty(Look(Rest, 1f));
+    }
+
+    [Fact]
+    public void TheEyesNeedNotReopenFullyBetweenTwoBlinks()
+    {
+        Look(Rest, 0.1f, closed: true, openness: 0.3f);
+        Look(Rest, 0.1f, closed: true, openness: 0.6f);
+        Look(Rest, 0.1f, closed: true, openness: 0.3f);
+
+        Assert.Equal(new[] { GazeAction.Open }, Look(Rest, 1f));
+    }
+
+    [Fact]
+    public void BlinksFarApartDoNothing()
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            Assert.Empty(Blink());
+            Assert.Empty(Look(Rest, 0.6f));
+        }
+    }
+
+    [Fact]
+    public void ABlinkBeforeClosingTheEyesDoesNotOpenTwice()
+    {
+        Assert.Empty(Blink());
+        Assert.Equal(new[] { GazeAction.Back }, Look(Rest, 4f, closed: true));
+        Assert.Empty(Look(Rest, 1f));
+    }
+
+    [Fact]
+    public void ABlinkBeforeAMenuOpensDoesNotCount()
+    {
+        Blink();
+        gaze.Rest();
+
+        Assert.Empty(Blink());
+    }
+
+    [Fact]
     public void EyesClosedLongerGoBackOnceWithoutOpening()
     {
         Assert.Equal(new[] { GazeAction.Back }, Look(Rest, 5f, closed: true));
@@ -103,10 +149,18 @@ public sealed class GazeMenuTests
         Assert.Null(gaze.Point);
     }
 
-    private List<GazeAction> Look(float x, float seconds, float y = 0f, bool closed = false, bool tracked = true)
+    private List<GazeAction> Blink()
     {
+        List<GazeAction> actions = Look(Rest, 0.15f, closed: true);
+        actions.AddRange(Look(Rest, 0.15f));
+        return actions;
+    }
+
+    private List<GazeAction> Look(float x, float seconds, float y = 0f, bool closed = false, bool tracked = true, float? openness = null)
+    {
+        float open = openness ?? (closed ? 0f : 1f);
         EyeState eyes = !tracked ? EyeState.None : closed ? EyeState.Tracked | EyeState.LeftClosed | EyeState.RightClosed : EyeState.Tracked;
-        services.UFeel.EyeTracking = new EyeTrackingResult(EyeTrackingStatus.Valid, 0f, 0f, 0f, 0f, 1f, EyeTrackingDirection.None, x, y, eyeState: eyes);
+        services.UFeel.EyeTracking = new EyeTrackingResult(EyeTrackingStatus.Valid, 0f, 0f, 0f, 0f, 1f, EyeTrackingDirection.None, x, y, open, open, eyes);
         List<GazeAction> actions = new();
         for (float time = 0f; time < seconds - 1e-4f; time += Frame)
         {

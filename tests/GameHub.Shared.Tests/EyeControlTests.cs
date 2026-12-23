@@ -29,6 +29,17 @@ public sealed class EyeControlTests
     }
 
     [Fact]
+    public void ADoubleBlinkPicksInAMenuAndDoesNothingInARoom()
+    {
+        Run(1f, false, EyeControl.Listen);
+        DoubleBlink(EyeControl.Listen);
+        Assert.Equal(GazeAction.Open, EyeControl.Take());
+
+        Run(1f, false, () => Assert.False(MenuKeys.PauseGesture()));
+        DoubleBlink(() => Assert.False(MenuKeys.PauseGesture()));
+    }
+
+    [Fact]
     public void ClosedEyesPauseARoomAndNeverPickInTheMenuItOpens()
     {
         int pauses = 0;
@@ -61,10 +72,19 @@ public sealed class EyeControlTests
         Assert.Equal(expected, EyeControl.Take());
     }
 
+    private void DoubleBlink(Action tick)
+    {
+        Run(0.15f, true, tick);
+        Run(0.15f, false, tick);
+        Run(0.15f, true, tick);
+        Run(Frame, false, tick);
+    }
+
     private void Run(float seconds, bool closed, Action tick)
     {
+        float open = closed ? 0f : 1f;
         EyeState eyes = closed ? EyeState.Tracked | EyeState.LeftClosed | EyeState.RightClosed : EyeState.Tracked;
-        services.UFeel.EyeTracking = new EyeTrackingResult(EyeTrackingStatus.Valid, 0f, 0f, 0f, 0f, 1f, EyeTrackingDirection.None, 0f, 0f, eyeState: eyes);
+        services.UFeel.EyeTracking = new EyeTrackingResult(EyeTrackingStatus.Valid, 0f, 0f, 0f, 0f, 1f, EyeTrackingDirection.None, 0f, 0f, open, open, eyes);
         for (float time = 0f; time < seconds - 1e-4f; time += Frame)
         {
             services.Clock.Frame++;
