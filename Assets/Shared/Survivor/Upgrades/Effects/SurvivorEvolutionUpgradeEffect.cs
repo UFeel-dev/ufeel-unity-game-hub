@@ -1,5 +1,3 @@
-using UFeel;
-
 namespace GameHub.Survivor
 {
     public class SurvivorEvolutionUpgradeEffect : SurvivorUpgradeEffect
@@ -15,16 +13,16 @@ namespace GameHub.Survivor
             SurvivorSpellDefinition evolved = evolution.Evolved!;
             SurvivorSpellDefinition first = evolution.FirstSpell!;
             SurvivorSpellDefinition second = evolution.SecondSpell!;
-            static string Describe(string first, string second) =>
-                $"Evolution of {first} and {second}. Say both names to cast it. Both spells stay castable.";
+            string Name(SurvivorSpellDefinition spell, bool french) =>
+                french && !string.IsNullOrWhiteSpace(spell.FrenchDisplayName) ? spell.FrenchDisplayName : spell.DisplayName;
 
             return new SurvivorUpgradeDefinition
             {
                 Id = $"evolve_{evolved.Id}",
                 DisplayName = evolved.DisplayName,
-                FrenchDisplayName = evolved.FrenchDisplayName,
-                Description = Describe(first.DisplayName, second.DisplayName),
-                FrenchDescription = Describe(first.DisplayNameFor(SpeechLanguage.French), second.DisplayNameFor(SpeechLanguage.French)),
+                FrenchDisplayName = Name(evolved, true),
+                Description = $"Evolution of {first.DisplayName} and {second.DisplayName}. Say both names to cast it. Both spells stay castable.",
+                FrenchDescription = $"Évolution de {Name(first, true)} et {Name(second, true)}. Dites les deux noms pour le lancer. Les deux sorts restent utilisables.",
                 Rarity = SurvivorUpgradeRarity.Legendary,
                 ChoiceWeight = EvolutionWeight,
                 MaximumStacks = 1,

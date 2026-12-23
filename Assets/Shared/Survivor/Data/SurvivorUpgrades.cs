@@ -8,7 +8,9 @@ namespace GameHub.Survivor
         {
             Id = "arcane_force",
             DisplayName = "Arcane force",
+            FrenchDisplayName = "Puissance magique",
             Description = "+15% damage",
+            FrenchDescription = "+15 % de dégâts",
             Effect = new SurvivorStatUpgradeEffect { Stat = SurvivorStat.Damage, Amount = 0.15f },
             MaximumStacks = 8,
             ChoiceWeight = 1f,
@@ -19,7 +21,9 @@ namespace GameHub.Survivor
         {
             Id = "bounty",
             DisplayName = "Bounty",
+            FrenchDisplayName = "Prime",
             Description = "+100 score",
+            FrenchDescription = "+100 points",
             Effect = new SurvivorScoreUpgradeEffect { Points = 100 },
             MaximumStacks = 100,
             ChoiceWeight = 1f,
@@ -30,7 +34,9 @@ namespace GameHub.Survivor
         {
             Id = "fleet_foot",
             DisplayName = "Fleet foot",
+            FrenchDisplayName = "Pied léger",
             Description = "+10% move speed",
+            FrenchDescription = "+10 % de vitesse",
             Effect = new SurvivorStatUpgradeEffect { Stat = SurvivorStat.MoveSpeed, Amount = 0.1f },
             MaximumStacks = 5,
             ChoiceWeight = 1f,
@@ -41,7 +47,9 @@ namespace GameHub.Survivor
         {
             Id = "lucky_strike",
             DisplayName = "Lucky strike",
+            FrenchDisplayName = "Coup de chance",
             Description = "+5% chance of double damage",
+            FrenchDescription = "+5 % de chances de dégâts doublés",
             Effect = new SurvivorStatUpgradeEffect { Stat = SurvivorStat.CriticalChance, Amount = 0.05f },
             MaximumStacks = 6,
             ChoiceWeight = 1f,
@@ -52,7 +60,9 @@ namespace GameHub.Survivor
         {
             Id = "magnetism",
             DisplayName = "Magnetism",
+            FrenchDisplayName = "Magnétisme",
             Description = "+25% pickup range",
+            FrenchDescription = "+25 % de ramassage",
             Effect = new SurvivorStatUpgradeEffect { Stat = SurvivorStat.PickupRange, Amount = 0.25f },
             MaximumStacks = 5,
             ChoiceWeight = 1f,
@@ -63,7 +73,9 @@ namespace GameHub.Survivor
         {
             Id = "orb_pull",
             DisplayName = "Quick Collection",
+            FrenchDisplayName = "Collecte rapide",
             Description = "+20% orb pull",
+            FrenchDescription = "+20 % d'attraction",
             Effect = new SurvivorStatUpgradeEffect { Stat = SurvivorStat.OrbPull, Amount = 0.2f },
             MaximumStacks = 5,
             ChoiceWeight = 1f,
@@ -74,7 +86,9 @@ namespace GameHub.Survivor
         {
             Id = "piercing",
             DisplayName = "Piercing Shot",
+            FrenchDisplayName = "Tir perforant",
             Description = "+1 piercing",
+            FrenchDescription = "+1 pénétration",
             Effect = new SurvivorStatUpgradeEffect { Stat = SurvivorStat.Piercing, Amount = 1f },
             MaximumStacks = 5,
             ChoiceWeight = 1f,
@@ -85,7 +99,9 @@ namespace GameHub.Survivor
         {
             Id = "quick_thinking",
             DisplayName = "Quick thinking",
+            FrenchDisplayName = "Réflexes rapides",
             Description = "-10% cooldown",
+            FrenchDescription = "-10 % de recharge",
             Effect = new SurvivorStatUpgradeEffect { Stat = SurvivorStat.CooldownReduction, Amount = 0.1f },
             MaximumStacks = 5,
             ChoiceWeight = 1f,
@@ -96,7 +112,9 @@ namespace GameHub.Survivor
         {
             Id = "second_wind",
             DisplayName = "Second wind",
+            FrenchDisplayName = "Second souffle",
             Description = "Heal 2 hearts",
+            FrenchDescription = "Soigne 2 cœurs",
             Effect = new SurvivorHealUpgradeEffect { Healing = 2 },
             MaximumStacks = 100,
             ChoiceWeight = 1f,
@@ -107,7 +125,9 @@ namespace GameHub.Survivor
         {
             Id = "spell_area",
             DisplayName = "Expanded Arcana",
+            FrenchDisplayName = "Magie amplifiée",
             Description = "+15% area",
+            FrenchDescription = "+15 % de zone",
             Effect = new SurvivorStatUpgradeEffect { Stat = SurvivorStat.Area, Amount = 0.15f },
             MaximumStacks = 6,
             ChoiceWeight = 1f,
@@ -118,7 +138,9 @@ namespace GameHub.Survivor
         {
             Id = "swift_projectiles",
             DisplayName = "Swift Projectiles",
+            FrenchDisplayName = "Projectiles rapides",
             Description = "+15% projectile speed",
+            FrenchDescription = "+15 % de vitesse des tirs",
             Effect = new SurvivorStatUpgradeEffect { Stat = SurvivorStat.ProjectileSpeed, Amount = 0.15f },
             MaximumStacks = 6,
             ChoiceWeight = 1f,
@@ -415,7 +437,9 @@ namespace GameHub.Survivor
         {
             Id = "vitality",
             DisplayName = "Vitality",
+            FrenchDisplayName = "Vitalité",
             Description = "+1 max heart",
+            FrenchDescription = "+1 cœur max",
             Effect = new SurvivorVitalityUpgradeEffect { HealthIncrease = 1 },
             MaximumStacks = 5,
             ChoiceWeight = 1f,

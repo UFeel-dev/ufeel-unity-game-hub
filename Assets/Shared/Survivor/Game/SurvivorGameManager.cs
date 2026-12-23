@@ -721,7 +721,7 @@ namespace GameHub.Survivor
             string? spellId = definition.Effect?.SpellId;
             if (spellId == null)
             {
-                string name = SpeechNormalizer.Normalize(definition.DisplayName);
+                string name = SpeechNormalizer.Normalize(definition.DisplayNameFor(HubServices.UFeel.SpeechLanguage));
                 return new SurvivorUpgradeCard(definition, SurvivorSpellController.UpgradeVoiceId(definition.Id), new[] { name }, 0);
             }
 

@@ -14,7 +14,7 @@
 - Move with the eyes, the keys, or toward the mouse.
 - The eyes steer in 8 directions. Only looking right at the player stands still.
 - Each stage ends with a boss. Beating it unlocks the next stage. The Rift is endless, with a boss every 5 minutes.
-- Level-up: say a card's name, then the choose word. With French speech only the spell cards have a spoken name, so point at the others.
+- Level-up: say a card's name, then the choose word.
 - Two paired spells at level 5 unlock their evolution, cast by saying both names.
 - Elites have a colored ring and drop a chest of spell levels.
 - Waves last 45 s. From wave 2, each break brings an event in turn: magnet, treasure orb, double XP.

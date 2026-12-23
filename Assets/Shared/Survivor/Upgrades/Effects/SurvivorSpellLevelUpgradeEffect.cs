@@ -10,39 +10,45 @@ namespace GameHub.Survivor
 
         public static SurvivorUpgradeDefinition CreateDefinition(SurvivorSpellDefinition spell)
         {
+            string englishName = spell.DisplayName;
+            string frenchName = string.IsNullOrWhiteSpace(spell.FrenchDisplayName) ? spell.DisplayName : spell.FrenchDisplayName;
             (float damage, float area, float effect) = SurvivorSpellLevels.PerLevel(spell.Role);
-            List<string> parts = new();
+            List<string> english = new();
+            List<string> french = new();
             if (spell.Effect?.DealsDamage != false)
-                AddPart(parts, damage, "damage");
-            AddPart(parts, area, "area");
-            string effectLabel = spell.Role switch
+                AddPart(english, french, damage, "damage", "de dégâts");
+            AddPart(english, french, area, "area", "de zone");
+            (string englishEffect, string frenchEffect) = spell.Role switch
             {
-                SurvivorSpellRole.Control => "status duration",
-                SurvivorSpellRole.Mobility => "distance",
-                _ => "strength and duration",
+                SurvivorSpellRole.Control => ("status duration", "de durée des effets"),
+                SurvivorSpellRole.Mobility => ("distance", "de distance"),
+                _ => ("strength and duration", "de puissance et de durée"),
             };
-            AddPart(parts, effect, effectLabel);
+            AddPart(english, french, effect, englishEffect, frenchEffect);
             int cooldown = SurvivorMath.RoundToInt((1f - SurvivorSpellLevels.CooldownPerLevel) * 100f);
-            parts.Add($"-{cooldown}% cooldown");
+            english.Add($"-{cooldown}% cooldown");
+            french.Add($"-{cooldown} % de recharge");
             return new SurvivorUpgradeDefinition
             {
                 Id = $"level_{spell.Id}",
-                DisplayName = spell.DisplayName,
-                FrenchDisplayName = spell.FrenchDisplayName,
-                Description = string.Join("\n", parts),
+                DisplayName = englishName,
+                FrenchDisplayName = frenchName,
+                Description = string.Join("\n", english),
+                FrenchDescription = string.Join("\n", french),
                 Rarity = SurvivorUpgradeRarity.Uncommon,
                 MaximumStacks = SurvivorSpellController.MaximumSpellLevel - 1,
                 Effect = new SurvivorSpellLevelUpgradeEffect { Spell = spell.Id },
             };
         }
 
-        private static void AddPart(List<string> parts, float perLevel, string label)
+        private static void AddPart(List<string> english, List<string> french, float perLevel, string englishLabel, string frenchLabel)
         {
             if (perLevel <= 0f)
                 return;
 
             int percent = SurvivorMath.RoundToInt(perLevel * 100f);
-            parts.Add($"+{percent}% {label}");
+            english.Add($"+{percent}% {englishLabel}");
+            french.Add($"+{percent} % {frenchLabel}");
         }
 
         public override bool CanApply(SurvivorUpgradeContext context)

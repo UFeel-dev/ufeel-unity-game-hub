@@ -62,19 +62,17 @@ public class SurvivorSpellbookTests
     }
 
     [Fact]
-    public void OnlySpellsAreInFrench()
+    public void EveryLevelUpCardIsInFrench()
     {
-        SurvivorUpgradeDefinition level = SurvivorSpellLevelUpgradeEffect.CreateDefinition(SurvivorSpells.Fireball);
-        Assert.Equal(SurvivorSpells.Fireball.FrenchDisplayName, level.DisplayNameFor(SpeechLanguage.French));
-        Assert.Equal(level.Description, level.DescriptionFor(SpeechLanguage.French));
-
-        SurvivorUpgradeDefinition evolution = SurvivorEvolutionUpgradeEffect.CreateDefinition(SurvivorEvolutions.All[0]);
-        Assert.Contains(SurvivorEvolutions.All[0].FirstSpell!.DisplayNameFor(SpeechLanguage.French), evolution.DescriptionFor(SpeechLanguage.French));
-
-        SurvivorUpgradeDefinition unlock = SurvivorUpgrades.UnlockBlackHole;
-        Assert.Equal(SurvivorSpells.BlackHole.FrenchDisplayName, unlock.DisplayNameFor(SpeechLanguage.French));
-        Assert.Equal(SurvivorUpgrades.ArcaneForce.DisplayName, SurvivorUpgrades.ArcaneForce.DisplayNameFor(SpeechLanguage.French));
-        Assert.Equal(SurvivorUpgrades.ArcaneForce.Description, SurvivorUpgrades.ArcaneForce.DescriptionFor(SpeechLanguage.French));
+        IEnumerable<SurvivorUpgradeDefinition> cards = SurvivorUpgrades.All
+            .Concat(SurvivorSpells.All.Select(SurvivorSpellLevelUpgradeEffect.CreateDefinition))
+            .Concat(SurvivorEvolutions.All.Select(SurvivorEvolutionUpgradeEffect.CreateDefinition));
+        Assert.All(cards, card =>
+        {
+            Assert.NotEmpty(card.FrenchDisplayName);
+            Assert.NotEmpty(card.FrenchDescription);
+        });
+        Assert.Equal("Magnétisme", SurvivorUpgrades.All.First(card => card.Id == "magnetism").DisplayNameFor(SpeechLanguage.French));
     }
 
     [Fact]
