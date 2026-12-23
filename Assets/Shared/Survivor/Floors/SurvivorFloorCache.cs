@@ -9,12 +9,11 @@ namespace GameHub.Survivor
         public const float ChunkSize = 512f;
 
         private const int Capacity = 96;
-        private static readonly int ChunksPerSide = (int)MathF.Ceiling(SurvivorArena.WorldExtent * 2f / ChunkSize);
 
         private readonly SurvivorFloorPainter painter = new();
-        private readonly Dictionary<int, UiMeshBatch?[]> chunks = new();
-        private readonly Dictionary<int, int> used = new();
-        private readonly List<int> visible = new();
+        private readonly Dictionary<(int X, int Y), UiMeshBatch?[]> chunks = new();
+        private readonly Dictionary<(int X, int Y), int> used = new();
+        private readonly List<(int X, int Y)> visible = new();
         private UiMeshBatch? sanctuary;
         private bool sanctuaryBaked;
         private int frame;
@@ -28,12 +27,7 @@ namespace GameHub.Survivor
 
         public int Baked => chunks.Count;
 
-        public static SurvivorRect ChunkRect(int x, int y)
-        {
-            float left = -SurvivorArena.WorldExtent + (x * ChunkSize);
-            float top = -SurvivorArena.WorldExtent + (y * ChunkSize);
-            return new SurvivorRect(left, top, MathF.Min(ChunkSize, SurvivorArena.WorldExtent - left), MathF.Min(ChunkSize, SurvivorArena.WorldExtent - top));
-        }
+        public static SurvivorRect ChunkRect(int x, int y) => new(x * ChunkSize, y * ChunkSize, ChunkSize, ChunkSize);
 
         public UiMeshBatch?[] Bake(int x, int y)
         {
@@ -65,7 +59,7 @@ namespace GameHub.Survivor
             UiRect area = view;
             for (int layer = 0; layer < SurvivorFloor.LayerCount; layer++)
             {
-                foreach (int key in visible)
+                foreach ((int X, int Y) key in visible)
                 {
                     UiMeshBatch? batch = chunks[key][layer];
                     if (batch != null && batch.Intersects(area))
@@ -99,23 +93,23 @@ namespace GameHub.Survivor
             Evict();
         }
 
-        private static void Visit(SurvivorRect area, Action<int> action)
+        private static void Visit(SurvivorRect area, Action<(int X, int Y)> action)
         {
-            int left = Math.Max(0, (int)MathF.Floor((area.Position.X + SurvivorArena.WorldExtent) / ChunkSize));
-            int right = Math.Min(ChunksPerSide - 1, (int)MathF.Floor((area.End.X + SurvivorArena.WorldExtent) / ChunkSize));
-            int top = Math.Max(0, (int)MathF.Floor((area.Position.Y + SurvivorArena.WorldExtent) / ChunkSize));
-            int bottom = Math.Min(ChunksPerSide - 1, (int)MathF.Floor((area.End.Y + SurvivorArena.WorldExtent) / ChunkSize));
+            int left = SurvivorMath.FloorToInt(area.Position.X / ChunkSize);
+            int right = SurvivorMath.FloorToInt(area.End.X / ChunkSize);
+            int top = SurvivorMath.FloorToInt(area.Position.Y / ChunkSize);
+            int bottom = SurvivorMath.FloorToInt(area.End.Y / ChunkSize);
             for (int y = top; y <= bottom; y++)
             {
                 for (int x = left; x <= right; x++)
-                    action((y * ChunksPerSide) + x);
+                    action((x, y));
             }
         }
 
-        private void Get(int key)
+        private void Get((int X, int Y) key)
         {
             if (!chunks.ContainsKey(key))
-                chunks[key] = Bake(key % ChunksPerSide, key / ChunksPerSide);
+                chunks[key] = Bake(key.X, key.Y);
 
             used[key] = frame;
         }
@@ -124,9 +118,9 @@ namespace GameHub.Survivor
         {
             while (chunks.Count > Capacity)
             {
-                int oldest = -1;
+                (int X, int Y) oldest = default;
                 int oldestFrame = int.MaxValue;
-                foreach (KeyValuePair<int, int> entry in used)
+                foreach (KeyValuePair<(int X, int Y), int> entry in used)
                 {
                     if (entry.Value < oldestFrame)
                     {

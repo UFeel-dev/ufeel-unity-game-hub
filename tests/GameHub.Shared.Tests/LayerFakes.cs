@@ -1,20 +1,32 @@
 using System.Numerics;
 using GameHub.Common;
+using GameHub.Survivor;
 
 namespace GameHub.Shared.Tests;
 
-public sealed class FakeUiLayers : IUiLayers
+public class FakeUiLayers : IUiLayers
 {
     public Dictionary<string, FakeUiLayer> Layers { get; } = new();
 
-    public IUiLayer Layer(string name, UiLayerOrder order, bool hideUnderMenus = true) => Layers[name] = new FakeUiLayer();
+    public FakeUiPointer Pointer { get; } = new();
+
+    public IUiLayer Layer(string name, UiLayerOrder order, bool hideUnderMenus = true) => Layers[name] = new FakeUiLayer { Pointer = Pointer };
+}
+
+public sealed class FakeSurvivorUiBackend : FakeUiLayers, ISurvivorUiBackend
+{
+    public IEnumerable<string> EngineLines() => Array.Empty<string>();
+
+    public void ShowCursor(bool visible)
+    {
+    }
 }
 
 public sealed class FakeUiLayer : IUiLayer
 {
     public Vector2 Size => new(1920f, 1080f);
 
-    public FakeUiPointer Pointer { get; } = new();
+    public FakeUiPointer Pointer { get; init; } = new();
 
     public IUiPointer Mouse => Pointer;
 

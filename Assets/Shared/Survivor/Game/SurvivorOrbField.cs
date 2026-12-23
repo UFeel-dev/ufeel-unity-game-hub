@@ -9,6 +9,7 @@ namespace GameHub.Survivor
     {
         private const int Capacity = 300;
         private const float MergeDistance = 48f;
+        private const float StrayDistance = 1200f;
         private const float PickupRadius = 96f;
         private const float AttractionSpeed = 520f;
         private const float CollectionDistance = 20f;
@@ -85,7 +86,14 @@ namespace GameHub.Survivor
                 }
             }
 
-            if (nearest >= 0 && (nearestDistance <= MergeDistance * MergeDistance || orbs.Count >= Capacity))
+            if (orbs.Count >= Capacity && nearestDistance > MergeDistance * MergeDistance && FarthestStray() is int stray)
+            {
+                Orb moved = orbs[stray];
+                moved.Position = position;
+                moved.Amount += amount;
+                orbs[stray] = moved;
+            }
+            else if (nearest >= 0 && (nearestDistance <= MergeDistance * MergeDistance || orbs.Count >= Capacity))
             {
                 Orb merged = orbs[nearest];
                 merged.Amount += amount;
@@ -95,6 +103,23 @@ namespace GameHub.Survivor
             {
                 orbs.Add(new Orb { Position = position, Amount = amount, Rotation = World.Random.Angle() });
             }
+        }
+
+        private int? FarthestStray()
+        {
+            int? farthest = null;
+            float best = StrayDistance * StrayDistance;
+            for (int i = 0; i < orbs.Count; i++)
+            {
+                float distance = orbs[i].Position.DistanceSquaredTo(World.Player.Position);
+                if (orbs[i].Attracted || distance <= best)
+                    continue;
+
+                best = distance;
+                farthest = i;
+            }
+
+            return farthest;
         }
 
         public void AttractAll()

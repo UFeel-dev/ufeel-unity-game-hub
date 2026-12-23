@@ -80,7 +80,7 @@ Translucent shapes look lighter than in the Godot hub, since Unity blends in lin
 | Tab | Content |
 | --- | --- |
 | Run | God mode, speed, time skips, boss warning, arena theme, end of the run |
-| Player | Level, health, combo, stats, gaze grid |
+| Player | Level, level gains, health, combo, stats, gaze grid |
 | Spells | Spell levels, evolutions, cooldowns |
 | Enemies | Spawns, elites, patterns, bosses, stage scaling |
 | Events | Wave events, pickups |

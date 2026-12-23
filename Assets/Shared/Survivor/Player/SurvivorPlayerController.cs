@@ -12,7 +12,6 @@ namespace GameHub.Survivor
         public const float BodyRadius = 16f;
 
         private const float MouseStopDistance = 16f;
-        private const float ArenaMargin = 64f;
         private const float HasteAfterimageInterval = 0.07f;
         private const float ShakeDecay = 2.5f;
         private const float MaximumShakeOffset = 18f;
@@ -189,7 +188,7 @@ namespace GameHub.Survivor
 
         public void Teleport(Vector2 destination)
         {
-            Position = SurvivorArena.ClampInside(destination, ArenaMargin);
+            Position = destination;
             Velocity = Vector2.Zero;
         }
 
@@ -214,7 +213,7 @@ namespace GameHub.Survivor
         private void Move(Vector2 velocity, float deltaTime)
         {
             Velocity = velocity;
-            Position = SurvivorArena.ClampInside(Position + (velocity * deltaTime), BodyRadius);
+            Position += velocity * deltaTime;
         }
 
         private void UpdateGaze(float deltaTime)

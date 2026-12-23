@@ -9,7 +9,10 @@ namespace GameHub.Survivor
     public sealed class SurvivorSpawnDirector : SurvivorEntity
     {
         private const float BreakDelay = 0.2f;
-        private const float ArenaMargin = 80f;
+        private const float StrayDistance = 1900f;
+        private const float StrayInterval = 0.5f;
+        private const float ReturnDistance = 1150f;
+        private const float ReturnArc = 1.2f;
         private const float LineSpacing = 48f;
         private const float ClusterRadius = 90f;
         private const float SurroundArc = 1.75f;
@@ -22,6 +25,7 @@ namespace GameHub.Survivor
         private readonly List<SurvivorScriptedSpawn> scripted = new();
         private int nextScripted;
         private float enemyTimer;
+        private float strayTimer;
         private bool wasPlaying;
 
         public SurvivorSpawnDirector(SurvivorGameManager manager, SurvivorPlayerController player, IReadOnlyList<SurvivorEnemyDefinition> enemyTypes, IReadOnlyList<SurvivorEnemyDefinition> summonedTypes)
@@ -86,6 +90,7 @@ namespace GameHub.Survivor
             if (!Manager.IsPlaying)
                 return;
 
+            ReturnStrays(delta);
             float time = Manager.SurvivalTime;
             SpawnScripted(time);
             if (!SpawningEnabled || SurvivorWaves.IsBreak(time))
@@ -207,6 +212,24 @@ namespace GameHub.Survivor
             nextScripted = 0;
         }
 
+        private void ReturnStrays(float delta)
+        {
+            strayTimer -= delta;
+            if (strayTimer > 0f)
+                return;
+
+            strayTimer = StrayInterval;
+            bool moving = Player.Velocity.LengthSquared() > 1f;
+            foreach (SurvivorEnemyBase enemy in World.Enemies.Enemies)
+            {
+                if (enemy.Position.DistanceSquaredTo(Player.Position) < StrayDistance * StrayDistance)
+                    continue;
+
+                float angle = moving ? Player.Velocity.Angle() + Random.Range(-ReturnArc, ReturnArc) : Random.Angle();
+                enemy.Position = Player.Position + (SurvivorMath.FromAngle(angle) * ReturnDistance);
+            }
+        }
+
         private void SpawnScripted(float time)
         {
             while (nextScripted < scripted.Count && scripted[nextScripted].TimeSeconds <= time)
@@ -254,7 +277,7 @@ namespace GameHub.Survivor
             Vector2 target = position ??
                 Player.Position + (SurvivorMath.FromAngle(Random.Angle()) * Random.Range(enemy.MinimumSpawnDistance, enemy.MaximumSpawnDistance));
             instance.IsRunEntity = true;
-            instance.Position = SurvivorArena.ClampInside(target, ArenaMargin);
+            instance.Position = target;
             World.Add(instance);
             instance.Configure(enemy, scaling ?? Manager.Stage.ScalingAt(Manager.SurvivalTime), elite);
             Manager.AnnounceEnemy(enemy);

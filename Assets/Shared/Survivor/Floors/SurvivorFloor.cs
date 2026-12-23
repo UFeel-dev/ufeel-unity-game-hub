@@ -28,8 +28,6 @@ namespace GameHub.Survivor
     {
         public const int LayerCount = 5;
 
-        protected const float Extent = SurvivorArena.WorldExtent;
-
         protected SurvivorFloor(int seed)
         {
             Seed = seed;
@@ -51,8 +49,6 @@ namespace GameHub.Survivor
 
         public abstract void PaintSanctuary(SurvivorFloorPainter painter);
 
-        protected static bool InArena(Vector2 point, float margin) => MathF.Abs(point.X) < Extent - margin && MathF.Abs(point.Y) < Extent - margin;
-
         protected static bool NearSanctuary(Vector2 point, float margin) => point.Length() < SurvivorArenaSanctuary.Radius + margin;
 
         protected SurvivorFloorNoise Noise(int salt, float scale) => new((Seed * 977) + salt, scale);
@@ -71,8 +67,7 @@ namespace GameHub.Survivor
                 {
                     SurvivorFloorRandom random = new(x, y, (Seed * 131) + salt);
                     Vector2 point = new((x * step) + random.Range(-jitter, jitter), (y * step) + random.Range(-jitter, jitter));
-                    if (InArena(point, 0f))
-                        action(point, ref random);
+                    action(point, ref random);
                 }
             }
         }
@@ -84,24 +79,6 @@ namespace GameHub.Survivor
                 if (chunk.HasPoint(anchor(item)))
                     draw(item);
             }
-        }
-
-        protected static List<Vector2> Meander(Vector2 origin, Vector2 direction, float length, float step, ref SurvivorFloorRandom random, float wide, float medium, float tight)
-        {
-            List<Vector2> points = new();
-            Vector2 normal = new(-direction.Y, direction.X);
-            float p0 = random.Angle();
-            float p1 = random.Angle();
-            float p2 = random.Angle();
-            for (float t = -length; t <= length; t += step)
-            {
-                float offset = (wide * MathF.Sin((t / 600f) + p0)) + (medium * MathF.Sin((t / 210f) + p1)) + (tight * MathF.Sin((t / 83f) + p2));
-                Vector2 point = origin + (direction * t) + (normal * offset);
-                if (InArena(point, -200f))
-                    points.Add(point);
-            }
-
-            return points;
         }
 
         protected static void PaintPolyline(SurvivorFloorPainter painter, IReadOnlyList<Vector2> points, Rgba color, float width)

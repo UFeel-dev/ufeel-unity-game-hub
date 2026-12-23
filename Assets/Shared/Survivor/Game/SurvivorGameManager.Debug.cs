@@ -31,6 +31,7 @@ namespace GameHub.Survivor
 
         private bool debugGodMode;
         private bool debugGazeGrid;
+        private bool debugLevelsFrozen;
         private float debugSpeed = 1f;
         private int spawnCount = 10;
         private int stressCount = 300;
@@ -242,7 +243,13 @@ namespace GameHub.Survivor
         {
             List<SurvivorDebugRow> rows = new()
             {
-                SurvivorDebugRow.Resume("Level up", () => CollectExperience(progression.ExperienceToNextLevel - progression.Experience)),
+                SurvivorDebugRow.Stepper("Level", () => Count(progression.Level), step =>
+                {
+                    progression.SetLevel(progression.Level + step);
+                    return $"Level {progression.Level}";
+                }),
+                SurvivorDebugRow.Toggle("Gain levels", () => !debugLevelsFrozen, value => debugLevelsFrozen = !value),
+                SurvivorDebugRow.Resume("Level up", () => GainExperience(progression.ExperienceToNextLevel - progression.Experience)),
                 SurvivorDebugRow.Toggle("Gaze grid", () => debugGazeGrid, value => debugGazeGrid = value),
                 SurvivorDebugRow.Stepper("Health", () => $"{playerHealth.CurrentHealth} / {playerHealth.MaxHealth}", step =>
                 {

@@ -77,6 +77,49 @@ public class SurvivorFlowTests
     }
 
     [Fact]
+    public void EnemiesLeftFarBehindComeBackAroundThePlayer()
+    {
+        StartRun();
+        game.SpawnDirector.SpawnNow(SurvivorEnemies.All[0], 3);
+        game.Player.Teleport(new Vector2(250000f, -90000f));
+        Tick(1f);
+        Assert.Equal(new Vector2(250000f, -90000f), game.Player.Position);
+        Assert.NotEmpty(world.Enemies.Enemies);
+        Assert.All(world.Enemies.Enemies, enemy => Assert.True(Vector2.Distance(enemy.Position, game.Player.Position) < 1900f));
+        Assert.NotNull(world.Enemies.FindNearestEnemy(game.Player.Position, 1900f));
+    }
+
+    [Fact]
+    public void ExperienceLeftBehindJoinsTheNewOrbs()
+    {
+        StartRun();
+        for (int i = 0; i < 300; i++)
+            world.Orbs.Spawn(new Vector2(3000f + (i * 100f), 0f), 1);
+
+        Vector2 near = game.Player.Position + new Vector2(300f, 0f);
+        world.Orbs.Spawn(near, 5);
+        Assert.Equal(300, world.Orbs.Count);
+        Assert.Equal(6, world.Orbs.TakeNear(near, 10f));
+    }
+
+    [Fact]
+    public void LevelsCanBeSetAndFrozenFromTheDebugMenu()
+    {
+        StartRun();
+        OpenDebug();
+        IReadOnlyList<SurvivorDebugRow> rows = ui.DebugCategories.First(category => category.Name == "Player").Rows;
+        rows.First(row => row.Label == "Level").Adjust!(9);
+        rows.First(row => row.Label == "Gain levels").Set!(false);
+        Choose(0);
+        int level = game.Level;
+        Assert.Equal(10, level);
+        game.CollectExperience(1000);
+        Tick(0.5f);
+        Assert.Equal(level, game.Level);
+        Assert.True(game.IsPlaying);
+    }
+
+    [Fact]
     public void EveryMainMenuScreenOpensAndReturns()
     {
         foreach (int entry in new[] { 1, 2, 3, 4, 5 })

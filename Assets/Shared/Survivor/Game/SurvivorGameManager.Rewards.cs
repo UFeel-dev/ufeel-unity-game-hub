@@ -138,7 +138,7 @@ namespace GameHub.Survivor
                     break;
                 case SurvivorWaveEvent.Treasure:
                     Vector2 offset = SurvivorMath.FromAngle(World.Random.Value() * SurvivorMath.Tau) * TreasureDistance;
-                    World.Orbs.Spawn(SurvivorArena.ClampInside(player.Position + offset, 80f), progression.ExperienceToNextLevel);
+                    World.Orbs.Spawn(player.Position + offset, progression.ExperienceToNextLevel);
                     break;
             }
 

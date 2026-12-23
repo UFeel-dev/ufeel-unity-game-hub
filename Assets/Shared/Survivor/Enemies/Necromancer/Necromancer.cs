@@ -59,7 +59,7 @@ namespace GameHub.Survivor
             World.Sounds.PlayAt(SurvivorSound.Summon, Position);
             foreach (Vector2 spot in spots)
             {
-                Vector2 point = SurvivorArena.ClampInside(spot, SummonRadius);
+                Vector2 point = spot;
                 World.Telegraphs.Circle(point, SummonRadius, Warning, SummonColor, () =>
                 {
                     if (IsActive && IsAlive)

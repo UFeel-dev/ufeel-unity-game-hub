@@ -12,7 +12,7 @@ namespace GameHub.Survivor
         private const int MaxSeparationNeighbors = 6;
         private const float SeparationSpeed = 140f;
 
-        private const int Columns = (int)(SurvivorArena.WorldExtent * 2f / CellSize) + 1;
+        private const int Columns = 79;
         private const int CellCount = Columns * Columns;
 
         private readonly List<SurvivorEnemyBase> enemies = new();
@@ -23,6 +23,7 @@ namespace GameHub.Survivor
         private float[] gridRadii = new float[256];
         private int[] gridNext = new int[256];
         private int gridCount;
+        private Vector2 gridOrigin;
 
         public SurvivorEnemyRegistry()
         {
@@ -162,16 +163,16 @@ namespace GameHub.Survivor
             return enemy.RegistryIndex >= 0 && enemy.IsAlive;
         }
 
-        private static int CellIndex(Vector2 position)
+        private int CellIndex(Vector2 position)
         {
             (int x, int y) = CellOf(position);
             return (y * Columns) + x;
         }
 
-        private static (int X, int Y) CellOf(Vector2 position)
+        private (int X, int Y) CellOf(Vector2 position)
         {
-            int x = (int)((position.X + SurvivorArena.WorldExtent) / CellSize);
-            int y = (int)((position.Y + SurvivorArena.WorldExtent) / CellSize);
+            int x = (int)((position.X - gridOrigin.X) / CellSize);
+            int y = (int)((position.Y - gridOrigin.Y) / CellSize);
             return (Math.Clamp(x, 0, Columns - 1), Math.Clamp(y, 0, Columns - 1));
         }
 
@@ -179,6 +180,7 @@ namespace GameHub.Survivor
         {
             long start = Stopwatch.GetTimestamp();
             Array.Fill(cellHeads, -1);
+            gridOrigin = (World.Player?.Position ?? Vector2.Zero) - new Vector2(Columns * CellSize / 2f);
             gridCount = enemies.Count;
             if (gridEnemies.Length < gridCount)
             {

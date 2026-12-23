@@ -24,6 +24,25 @@ public class SurvivorFloorTests
 
     [Theory]
     [MemberData(nameof(Terrains))]
+    public void AChunkDoesNotDependOnTheWayThere(SurvivorTerrain terrain)
+    {
+        SurvivorFloorCache direct = new(SurvivorFloor.Create(terrain, 77));
+        SurvivorFloorCache wandered = new(SurvivorFloor.Create(terrain, 77));
+        for (int step = 0; step < 90; step++)
+            wandered.Bake(60 - step, (step * 7 % 23) - 40);
+
+        foreach ((int x, int y) in new[] { (-3, 2), (4, -5), (-30, -38), (1900, -2400) })
+        {
+            UiMeshBatch?[] expected = direct.Bake(x, y);
+            UiMeshBatch?[] actual = wandered.Bake(x, y);
+            Assert.Contains(expected, batch => batch != null);
+            for (int layer = 0; layer < SurvivorFloor.LayerCount; layer++)
+                Assert.Equal(expected[layer]?.Vertices.ToArray(), actual[layer]?.Vertices.ToArray());
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Terrains))]
     public void ChunksStayWithinOneMesh(SurvivorTerrain terrain)
     {
         SurvivorFloorCache cache = new(SurvivorFloor.Create(terrain, 5));

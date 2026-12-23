@@ -13,6 +13,7 @@
 - **Hands-free hub**: a room picked with the eyes or a hand is entered without the keyboard, up the stairs and through the door. In a room, a held fist or eyes closed for 3 s pause the game.
 - **Players**: **Settings > Sensors > Players** recognizes the players who ask to be remembered and gives each one a name and their own calibrations. Off by default. See [Privacy](PRIVACY.md).
 - **Survivor**: Mend, a spell that restores 1 health.
+- **Survivor**: the debug menu sets the level and turns level gains off.
 - **Escape Room**: a trail of the six objects shows progress, and the end screen shows the time spent on each.
 - **Settings**: key bindings are grouped in tabs by game.
 
@@ -22,7 +23,8 @@
 - **Hub**: the room menu shows each door as a plate with its color and number.
 - **Eye control** (**N**): works in every list menu and stays on at the next launch. Eyes closed for 1 s select when they open again, and closed for 3 s go back.
 - **Rooms**: you walk through the door both ways, without reloading the hub, for rooms that supports it.
-- **Survivor**: each stage has its own floor, generated again for every run.
+- **Survivor**: each stage has its own floor, generated again for every run and without edges. Enemies left far behind come back around the player.
+- **Survivor**: the main menu entry that leaves the game is named Lobby.
 - **Survivor**: with French speech, only the spells, the level-up cards and the words to say are in French.
 - **Maze**: the level menu is a map with the best time of each level.
 - **Car**: the path on the ground shows driving, braking and reversing by color, and replaces the gear pad. The car tilts less.

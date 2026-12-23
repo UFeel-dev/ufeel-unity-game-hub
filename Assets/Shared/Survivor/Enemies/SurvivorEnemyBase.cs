@@ -165,7 +165,7 @@ namespace GameHub.Survivor
 
             Target = ResolveTarget(deltaTime);
             movedVelocity = (Steer(deltaTime) * Statuses.MoveSpeedMultiplier * speedScale * (IsFrenzied ? FrenzySpeed : 1f)) + repulsionVelocity + pullVelocity + (SeparationVelocity * (1f - KnockbackResistance));
-            Position = SurvivorArena.ClampInside(Position + (movedVelocity * deltaTime), BodyRadius);
+            Position += movedVelocity * deltaTime;
             repulsionVelocity = repulsionVelocity.MoveToward(Vector2.Zero, RepulsionDeceleration * deltaTime);
             pullVelocity = Vector2.Zero;
             ResolveContactDamage(deltaTime);

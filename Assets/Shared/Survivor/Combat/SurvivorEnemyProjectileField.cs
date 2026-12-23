@@ -58,7 +58,7 @@ namespace GameHub.Survivor
                     continue;
                 }
 
-                if (projectile.Remaining <= 0f || SurvivorArena.ClampInside(projectile.Position, 0f) != projectile.Position)
+                if (projectile.Remaining <= 0f)
                 {
                     projectile.Active = false;
                     continue;

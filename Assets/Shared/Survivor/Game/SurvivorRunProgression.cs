@@ -16,6 +16,12 @@ namespace GameHub.Survivor
             Experience = 0;
         }
 
+        public void SetLevel(int level)
+        {
+            Level = Math.Max(1, level);
+            Experience = Math.Min(Experience, ExperienceToNextLevel - 1);
+        }
+
         public int AddExperience(int amount)
         {
             SurvivorGuard.Positive(amount, nameof(amount));

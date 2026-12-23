@@ -300,9 +300,14 @@ namespace GameHub.Survivor
 
         public void CollectExperience(int amount)
         {
-            if (!IsRunInProgress)
+            if (!IsRunInProgress || debugLevelsFrozen)
                 return;
 
+            GainExperience(amount);
+        }
+
+        private void GainExperience(int amount)
+        {
             int multiplier = waveEvent == SurvivorWaveEvent.DoubleExperience ? 2 : 1;
             pendingUpgrades += progression.AddExperience(Math.Max(1, SurvivorMath.RoundToInt(amount * multiplier * experienceMultiplier)));
             if (IsPlaying)

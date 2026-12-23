@@ -34,7 +34,7 @@ namespace GameHub.Survivor
                 new("Bestiary", BestiaryProgress()),
                 new("Spellbook", SpellbookProgress()),
                 new("Settings"),
-                new("Hub"),
+                new("Lobby"),
                 new("Exit"),
             };
             ISurvivorMenuScreen menu = HubServices.Preferences.GetInt(DialMenuKey, 0) == 1

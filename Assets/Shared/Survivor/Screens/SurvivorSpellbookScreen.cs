@@ -46,7 +46,7 @@ namespace GameHub.Survivor
         private SurvivorFigures? figures;
         private SurvivorFigures? record;
         private SurvivorSpellPreview? preview;
-        private bool pointerReady;
+        private bool hoverPending = true;
 
         public SurvivorSpellbookScreen(ISurvivorUiBackend backend, IReadOnlyList<SurvivorSpellbookPage> pages, int page = 0)
         {
@@ -115,8 +115,6 @@ namespace GameHub.Survivor
         {
             IUiPointer mouse = layer.Mouse;
             mouse.Tick();
-            bool ready = pointerReady;
-            pointerReady = true;
             if (preview != null)
             {
                 preview.Tick(deltaTime);
@@ -129,8 +127,9 @@ namespace GameHub.Survivor
             if (keyBar.Clicked(mouse) == BackAction || MenuKeys.Back())
                 return 0;
 
-            if (mouse.Moved && ready)
+            if (mouse.CursorVisible && (mouse.Moved || hoverPending))
             {
+                hoverPending = false;
                 for (int i = 0; i < hits.Length; i++)
                 {
                     if (i != Page && mouse.IsOver(hits[i]))

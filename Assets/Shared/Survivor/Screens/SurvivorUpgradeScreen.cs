@@ -60,7 +60,7 @@ namespace GameHub.Survivor
         private bool statsFocused;
         private bool statsHovered;
         private bool keySelection;
-        private bool pointerReady;
+        private bool hoverPending = true;
 
         public SurvivorUpgradeScreen(
             ISurvivorUiBackend backend,
@@ -217,6 +217,7 @@ namespace GameHub.Survivor
             {
                 keySelection = !keySelection;
                 statsFocused = false;
+                hoverPending = true;
             }
 
             if (keySelection)
@@ -240,6 +241,7 @@ namespace GameHub.Survivor
             statsScrim.Visible = visible;
             statsButton.Visible = !visible;
             statsLabel.Visible = !visible;
+            hoverPending = true;
             keyBar.SetHints(visible ? statsHints : hints);
             HubServices.Sounds.Play(visible ? SoundCue.MenuConfirm : SoundCue.MenuBack);
         }
@@ -301,10 +303,10 @@ namespace GameHub.Survivor
 
         private void UpdatePointerSelection(IUiPointer mouse)
         {
-            bool ready = pointerReady;
-            pointerReady = true;
-            if (!mouse.Moved || !ready)
+            if (!mouse.CursorVisible || (!mouse.Moved && !hoverPending))
                 return;
+
+            hoverPending = false;
 
             for (int i = 0; i < hits.Length; i++)
             {

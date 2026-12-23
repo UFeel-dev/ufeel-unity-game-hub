@@ -11,7 +11,8 @@ namespace GameHub.Survivor
 
         private const float Radius = 44f;
         private const float NodeSpacing = 2000f;
-        private const int NodeRing = 3;
+        private const float RegionReach = 1200f;
+        private const float FlowRange = 260f;
         private const float VentSpacing = 700f;
         private const float RowStep = Radius * 1.5f;
 
@@ -25,8 +26,7 @@ namespace GameHub.Survivor
 
         private readonly SurvivorFloorNoise ash;
         private readonly SurvivorFloorNoise wander;
-        private readonly SurvivorFloorPaths flows = new();
-        private readonly List<Vector2> vents = new();
+        private readonly SurvivorFloorRegions<Region> regions;
         private readonly float wind;
 
         public SurvivorEmberFloor(int seed)
@@ -34,29 +34,8 @@ namespace GameHub.Survivor
         {
             ash = Noise(3, 300f);
             wander = Noise(5, 260f);
-            SurvivorFloorRandom random = Random(1);
-            wind = random.Angle();
-            const int side = (NodeRing * 2) + 1;
-            Vector2[,] nodes = new Vector2[side, side];
-            for (int y = -NodeRing; y <= NodeRing; y++)
-            {
-                for (int x = -NodeRing; x <= NodeRing; x++)
-                {
-                    nodes[x + NodeRing, y + NodeRing] = (new Vector2(x, y) * NodeSpacing) + random.Spread(220f);
-                }
-            }
-
-            for (int y = 0; y < side; y++)
-            {
-                for (int x = 0; x < side; x++)
-                {
-                    if (x + 1 < side && random.Chance(0.6f))
-                        AddFlow(Link(nodes[x, y], nodes[x + 1, y], ref random), ref random);
-
-                    if (y + 1 < side && random.Chance(0.6f))
-                        AddFlow(Link(nodes[x, y], nodes[x, y + 1], ref random), ref random);
-                }
-            }
+            wind = Random(1).Angle();
+            regions = new SurvivorFloorRegions<Region>(new Vector2(NodeSpacing), RegionReach, CreateRegion);
         }
 
         public override void PaintSanctuary(SurvivorFloorPainter painter)
@@ -128,7 +107,7 @@ namespace GameHub.Survivor
                 float envelope = MathF.Sin(SurvivorMath.Pi * t / length);
                 float offset = envelope * ((260f * MathF.Sin((t / 700f) + p0)) + (70f * MathF.Sin((t / 210f) + p1)) + (30f * MathF.Sin((t / 83f) + p2)));
                 Vector2 point = from + (along * (t / length)) + (normal * offset);
-                if (InArena(point, -200f) && point.Length() >= 820f)
+                if (point.Length() >= 820f)
                     points.Add(point);
             }
 
@@ -137,6 +116,7 @@ namespace GameHub.Survivor
 
         public override void Paint(SurvivorFloorPainter painter, SurvivorRect chunk, SurvivorFloorLayer layer)
         {
+            regions.Focus(chunk.Grow(FlowRange + 60f));
             switch (layer)
             {
                 case SurvivorFloorLayer.Base:
@@ -159,7 +139,9 @@ namespace GameHub.Survivor
                     Columns(chunk, (_, corners, _) => PaintJoints(painter, corners));
                     break;
                 case SurvivorFloorLayer.Detail:
-                    Owned(chunk, vents, vent => vent, vent => PaintVent(painter, vent));
+                    foreach (Region region in regions.Near)
+                        Owned(chunk, region.Vents, vent => vent, vent => PaintVent(painter, vent));
+
                     Scatter(chunk, 110f, 40f, 7, (Vector2 point, ref SurvivorFloorRandom random) => Bomb(painter, point, ref random));
                     Scatter(chunk, 30f, 14f, 8, (Vector2 point, ref SurvivorFloorRandom random) =>
                     {
@@ -170,7 +152,26 @@ namespace GameHub.Survivor
             }
         }
 
-        private void AddFlow(List<Vector2> points, ref SurvivorFloorRandom random)
+        private Region CreateRegion(int x, int y)
+        {
+            Region region = new();
+            SurvivorFloorRandom random = new(x, y, Seed + 51);
+            if (random.Chance(0.6f))
+                AddFlow(region, Link(Node(x, y), Node(x + 1, y), ref random), ref random);
+
+            if (random.Chance(0.6f))
+                AddFlow(region, Link(Node(x, y), Node(x, y + 1), ref random), ref random);
+
+            return region;
+        }
+
+        private Vector2 Node(int x, int y)
+        {
+            SurvivorFloorRandom random = new(x, y, Seed + 53);
+            return (new Vector2(x, y) * NodeSpacing) + random.Spread(220f);
+        }
+
+        private static void AddFlow(Region region, List<Vector2> points, ref SurvivorFloorRandom random)
         {
             int start = 0;
             for (int i = 1; i <= points.Count; i++)
@@ -181,14 +182,14 @@ namespace GameHub.Survivor
                 List<Vector2> run = points.GetRange(start, i - start);
                 if (run.Count > 1)
                 {
-                    flows.Add(run);
+                    region.Paths.Add(run);
                     float side = 1f;
                     for (int k = 25; k < run.Count - 1; k += (int)(VentSpacing / 12f))
                     {
                         Vector2 tangent = Vector2.Normalize(run[k + 1] - run[k]);
                         Vector2 vent = run[k] + (new Vector2(-tangent.Y, tangent.X) * 95f * side) + (tangent * random.Range(-60f, 60f));
-                        if (InArena(vent, 100f) && !NearSanctuary(vent, 200f))
-                            vents.Add(vent);
+                        if (!NearSanctuary(vent, 200f))
+                            region.Vents.Add(vent);
 
                         side = -side;
                     }
@@ -198,7 +199,14 @@ namespace GameHub.Survivor
             }
         }
 
-        private float Near(Vector2 point) => flows.Distance(point, 260f) + ((wander.At(point) - 0.5f) * 40f);
+        private float Near(Vector2 point)
+        {
+            float distance = FlowRange;
+            foreach (Region region in regions.Near)
+                distance = region.Paths.Distance(point, distance);
+
+            return distance + ((wander.At(point) - 0.5f) * 40f);
+        }
 
         private delegate void ColumnAction(Vector2 center, Vector2[] corners, SurvivorFloorRandom random);
 
@@ -297,6 +305,13 @@ namespace GameHub.Survivor
             Span<Vector2> shape = painter.Blob(point, size, seed, 9, 0.22f);
             painter.Polygon(shape, new Rgba(0.12f, 0.1f, 0.095f));
             painter.Line(shape.Slice(5, 3), new Rgba(0.24f, 0.21f, 0.19f, 0.8f), 1.5f);
+        }
+
+        private sealed class Region
+        {
+            public SurvivorFloorPaths Paths { get; } = new();
+
+            public List<Vector2> Vents { get; } = new();
         }
     }
 }

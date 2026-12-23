@@ -1,12 +1,10 @@
-using System.Numerics;
 using GameHub.Common;
 
 namespace GameHub.Survivor
 {
     public sealed class SurvivorArena : SurvivorEntity
     {
-        public const float WorldExtent = 5000f;
-
+        private const float ViewMargin = 64f;
         private const int DefaultSeed = 20261204;
 
         private SurvivorArenaTheme theme = SurvivorThemes.Grove;
@@ -36,12 +34,6 @@ namespace GameHub.Survivor
 
         public SurvivorFloor Floor => floor.Floor;
 
-        public static Vector2 ClampInside(Vector2 point, float margin)
-        {
-            Vector2 bounds = Vector2.One * (WorldExtent - margin);
-            return point.Clamp(-bounds, bounds);
-        }
-
         public void Reseed(int value)
         {
             seed = value;
@@ -50,10 +42,9 @@ namespace GameHub.Survivor
 
         public override void Draw(IUiCanvas canvas)
         {
-            SurvivorRect bounds = new(-WorldExtent, -WorldExtent, WorldExtent * 2f, WorldExtent * 2f);
-            canvas.Rect(bounds, theme.Floor);
-            floor.Draw(canvas, canvas.View);
-            canvas.Rect(bounds, theme.Border, false, 4f);
+            SurvivorRect view = canvas.View;
+            canvas.Rect(view.Grow(ViewMargin), theme.Floor);
+            floor.Draw(canvas, view);
         }
 
         private void Rebuild()
