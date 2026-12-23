@@ -6,7 +6,7 @@ namespace GameHub.Common
 {
     public sealed class GazeMenuInput
     {
-        public const float GlanceOffset = 0.35f;
+        public const float GlanceOffset = 0.5f;
         public const float ReturnOffset = 0.15f;
         public const float GlanceSeconds = 1.2f;
         public const float CooldownSeconds = 0.5f;

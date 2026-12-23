@@ -27,6 +27,13 @@ public sealed class GazeMenuTests
     }
 
     [Fact]
+    public void ASmallLookAsideDoesNotStep()
+    {
+        Assert.Empty(Look(Rest + 0.45f, 0.4f));
+        Assert.Empty(Look(Rest, 1f));
+    }
+
+    [Fact]
     public void SlowDriftNeverSteps()
     {
         List<GazeAction> actions = new();
