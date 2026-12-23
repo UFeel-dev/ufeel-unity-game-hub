@@ -6,6 +6,7 @@ namespace GameHub.Common
     public class FirstPersonController : MonoBehaviour
     {
         private const float MaxPitch = 89f;
+        private const float TurnRate = 4f;
         private const float PadLookDegreesPerSecond = 70f;
 
         [Header("Movement")]
@@ -52,10 +53,13 @@ namespace GameHub.Common
             if (isMouseLookEnabled && Application.isFocused && Cursor.lockState != CursorLockMode.Locked)
                 SetCursorLocked(true);
 
-            if (isMouseLookEnabled)
+            if (isMouseLookEnabled || Heading != null)
             {
                 Move();
-                Look();
+                if (Heading is { } heading)
+                    Face(heading);
+                else
+                    Look();
             }
 
             if (KeyBinds.Down(KeyAction.FreeMouse))
@@ -64,6 +68,11 @@ namespace GameHub.Common
                 SetCursorLocked(isMouseLookEnabled);
             }
         }
+
+        /// <summary>The way to walk by itself, up to a length of 1. Null gives control back to the player.</summary>
+        public Vector3? Heading { get; set; }
+
+        public float FootHeight => controller.bounds.min.y;
 
         public Light? Flashlight => flashlight;
 
@@ -95,7 +104,7 @@ namespace GameHub.Common
 
         private void Move()
         {
-            Vector3 move = (transform.right * LayoutInput.GetHorizontalAxis()) + (transform.forward * LayoutInput.GetVerticalAxis());
+            Vector3 move = Heading ?? ((transform.right * LayoutInput.GetHorizontalAxis()) + (transform.forward * LayoutInput.GetVerticalAxis()));
             verticalVelocity += gravity * Time.deltaTime;
             if (jumpHeight > 0f && controller.isGrounded && KeyBinds.Down(KeyAction.Jump))
                 verticalVelocity = Mathf.Sqrt(2f * -gravity * jumpHeight / moveSpeed);
@@ -105,6 +114,15 @@ namespace GameHub.Common
             if (controller.isGrounded && verticalVelocity < 0f)
                 verticalVelocity = gravity * Time.deltaTime;
             footsteps.Tick(transform.position, controller.isGrounded);
+        }
+
+        private void Face(Vector3 heading)
+        {
+            float blend = 1f - Mathf.Exp(-TurnRate * Time.deltaTime);
+            pitch = Mathf.Lerp(pitch, 0f, blend);
+            cameraRoot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+            if (heading != Vector3.zero)
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(heading), blend);
         }
 
         private void Look()

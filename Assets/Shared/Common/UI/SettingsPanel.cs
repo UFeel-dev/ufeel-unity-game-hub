@@ -27,7 +27,7 @@ namespace GameHub.Common
         {
             new[] { Row.MasterVolume, Row.MusicVolume, Row.EffectsVolume, Row.Microphone, Row.SpeechLanguage },
             new[] { Row.Fullscreen, Row.VSync, Row.FieldOfView, Row.FlashlightIntensity },
-            new[] { Row.LookSensitivity, Row.InvertLook, Row.HandControl, Row.KeyBindings },
+            new[] { Row.LookSensitivity, Row.InvertLook, Row.EyeControl, Row.HandControl, Row.KeyBindings },
             new[] { Row.Camera, Row.EyeTrackingCalibration, Row.EmotionCalibration, Row.ResetEmotionCalibration, Row.Players, Row.StartupCheck, Row.Privacy, Row.WatchCode },
         };
 
@@ -70,6 +70,7 @@ namespace GameHub.Common
             FlashlightIntensity,
             LookSensitivity,
             InvertLook,
+            EyeControl,
             HandControl,
             KeyBindings,
             EyeTrackingCalibration,
@@ -280,6 +281,9 @@ namespace GameHub.Common
                 case Row.InvertLook:
                     GameSettings.ToggleInvertLook();
                     break;
+                case Row.EyeControl:
+                    GameSettings.ToggleEyeControl();
+                    break;
                 case Row.HandControl:
                     GameSettings.ToggleHandControl();
                     break;
@@ -348,6 +352,7 @@ namespace GameHub.Common
                 Row.FlashlightIntensity => new MenuEntry("Flashlight intensity", Percent(GameSettings.FlashlightIntensity)),
                 Row.LookSensitivity => new MenuEntry("Mouse sensitivity", Percent(GameSettings.LookSensitivity)),
                 Row.InvertLook => new MenuEntry("Invert mouse Y", OnOff(GameSettings.InvertLook)),
+                Row.EyeControl => new MenuEntry("Eye control", OnOff(GameSettings.EyeControl)),
                 Row.HandControl => new MenuEntry("Hand control", OnOff(GameSettings.HandControl)),
                 Row.KeyBindings => new MenuEntry("Key bindings", icon: ui.ChevronIcon),
                 Row.EyeTrackingCalibration => new MenuEntry("Eye-tracking calibration", caption: eyeTrackingCalibrated ? "Calibrated" : "Not calibrated", icon: ui.PlayIcon),

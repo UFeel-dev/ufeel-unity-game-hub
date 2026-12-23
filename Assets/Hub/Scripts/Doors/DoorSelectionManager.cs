@@ -25,7 +25,6 @@ namespace GameHub.Hub
         private readonly List<DoorCategory<DoorIdentifier>> categories = new();
         private readonly List<MenuEntry> entries = new();
         private readonly PointerInput mouse = new();
-        private readonly GazeMenuInput gaze = new();
 
         private DoorPicker picker;
         private HubStairs? stairs;
@@ -91,28 +90,30 @@ namespace GameHub.Hub
                 HandControl.Listen();
 
             mouse.Tick();
+            bool walking = SceneLoader.Instance != null && SceneLoader.Instance.IsWalkingIn;
             bool usingMenu = Cursor.lockState != CursorLockMode.Locked;
             picker.List.UseVerticalKeys = usingMenu;
-            picker.Tick(deltaTime, usingMenu || gaze.IsOn || HandControl.IsAwake);
-            picker.SetHints(usingMenu, openCategory != null, gaze.IsOn, GameSettings.HandControl, CurrentEnterLabel());
-            picker.SetGaze(gaze.IsOn ? gaze : null, UiFocus.IsFree, deltaTime);
+            picker.Tick(deltaTime, usingMenu || EyeControl.IsOn || HandControl.IsAwake);
+            picker.SetHints(usingMenu, openCategory != null, EyeControl.IsOn, GameSettings.HandControl, CurrentEnterLabel());
+            picker.SetGaze(EyeControl.IsOn, walking);
 
             if (!UiFocus.IsFree)
                 return;
 
             if (KeyBinds.Down(KeyAction.EyeControl))
-                gaze.Toggle();
+                GameSettings.ToggleEyeControl();
             if (KeyBinds.Down(KeyAction.HandControl))
                 GameSettings.ToggleHandControl();
 
             picker.List.AllowBack = openCategory != null || typed.Length > 0;
             HandleDigits();
-            HandleGaze(deltaTime);
+            if (!walking)
+                HandleMenu(picker.List.HandleGazeInput(), true);
 
             if (usingMenu)
-                HandleMenu(picker.List.HandleInput(deltaTime, mouse));
+                HandleMenu(picker.List.HandleInput(deltaTime, mouse), HandControl.Pressed);
             else if (HandControl.IsAwake)
-                HandleMenu(picker.List.HandlePointerInput(deltaTime, mouse));
+                HandleMenu(picker.List.HandlePointerInput(deltaTime, mouse), HandControl.Pressed);
             else if (typed.Length > 0 && MenuKeys.Confirm())
                 GoToTyped();
             else if (typed.Length > 0 && MenuKeys.Back())
@@ -142,33 +143,7 @@ namespace GameHub.Hub
             return enterLabel;
         }
 
-        private void HandleGaze(float deltaTime)
-        {
-            switch (gaze.Tick(deltaTime))
-            {
-                case GazeAction.Previous:
-                    StepAround(-1);
-                    break;
-                case GazeAction.Next:
-                    StepAround(1);
-                    break;
-                case GazeAction.Open:
-                    GameSounds.Play(SoundCue.MenuConfirm);
-                    ConfirmSelection();
-                    break;
-            }
-        }
-
-        private void StepAround(int step)
-        {
-            if (entries.Count < 2)
-                return;
-
-            GameSounds.Play(SoundCue.MenuMove);
-            picker.List.Select((picker.List.Selected + step + entries.Count) % entries.Count);
-        }
-
-        private void HandleMenu(MenuAction action)
+        private void HandleMenu(MenuAction action, bool handsFree)
         {
             switch (action)
             {
@@ -177,7 +152,7 @@ namespace GameHub.Hub
                     break;
                 case MenuAction.Confirmed:
                 case MenuAction.Increase when openCategory == null:
-                    ConfirmSelection();
+                    ConfirmSelection(handsFree);
                     break;
                 case MenuAction.Back when typed.Length > 0:
                     SetTyped(string.Empty);
@@ -189,7 +164,7 @@ namespace GameHub.Hub
             }
         }
 
-        private void ConfirmSelection()
+        private void ConfirmSelection(bool handsFree)
         {
             if (entries.Count == 0)
                 return;
@@ -198,7 +173,7 @@ namespace GameHub.Hub
             if (openCategory == null)
                 ShowCategory(categories[index], 0);
             else if (index < openCategory.Doors.Count)
-                GoTo(openCategory.Doors[index]);
+                GoTo(openCategory.Doors[index], handsFree);
             else
                 CloseCategory();
         }
@@ -308,7 +283,7 @@ namespace GameHub.Hub
             typed = string.Empty;
             DoorIdentifier? door = FindDoor(number);
             if (door != null)
-                GoTo(door);
+                GoTo(door, false);
             else
                 notice = $"<color=#{Theme.Hex(Theme.Danger)}>No door {number}</color>";
 
@@ -331,12 +306,22 @@ namespace GameHub.Hub
             return null;
         }
 
-        private void GoTo(DoorIdentifier door)
+        private void GoTo(DoorIdentifier door, bool walkIn)
         {
             if (lowering != null)
                 StopCoroutine(lowering);
 
-            lowering = StartCoroutine(Select(door, door.GetComponentInChildren<DoorChainController>()));
+            DoorChainController? chain = door.GetComponentInChildren<DoorChainController>();
+            lowering = StartCoroutine(Select(door, chain));
+            if (SceneLoader.Instance == null)
+                return;
+
+            SceneLoader.Instance.StopWalking();
+            if (walkIn && !IsInProgress(door) && door.TryGetComponent(out DoorReferences references) && references.Trigger != null &&
+                Rider() is { } body && body.TryGetComponent(out FirstPersonController player))
+            {
+                SceneLoader.Instance.WalkIn(player, references.Trigger, () => loweredChain == chain && (stairs == null || stairs.IsRaised));
+            }
         }
 
         private IEnumerator Select(DoorIdentifier door, DoorChainController? chain)

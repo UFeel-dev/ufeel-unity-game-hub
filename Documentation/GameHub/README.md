@@ -31,8 +31,8 @@ Defaults below. Every key except Esc, Enter, arrows, digits and Backspace can be
 | **WASD / ZQSD / Arrow keys** | Move around |
 | **Mouse** | Look around |
 | **E** | Enter the door in front of you |
-| **N** | Toggle eye control of the room menu. The selected room shows on a large card. Glance at the left or right side of the screen and back to change room, keep your eyes closed for 1 s to open it. A ring shows the glance and fills while your eyes are closed |
-| **X** | Toggle hand control of every menu. Hold an open hand up to start, point with the palm, pinch to select, pinch and move to scroll or change a value, close the fist to go back. The bottom right corner shows the hand and where to move it |
+| **N** | Toggle eye control of the list menus. Glance at a side of the screen and back to change selection, close your eyes for 1 s to select, 3 s to go back or to pause in a room |
+| **X** | Toggle hand control of every menu. Hold an open hand up to start, point with the palm, pinch to select, pinch and move to scroll or change a value, close the fist to go back or to pause in a room. The bottom right corner shows the hand and where to move it |
 | **F** | Toggle faster carousel rotation |
 | **T** | Toggle the flashlight (intensity is in the settings) |
 | **Tab** | Toggle between looking around and using the menus |
@@ -43,6 +43,19 @@ Defaults below. Every key except Esc, Enter, arrows, digits and Backspace can be
 | **F3** | Eye-tracking calibration |
 | **F4** | Microphone selector |
 | **F5** | Startup check (opens by itself at the first launch) |
+
+## Without the keyboard
+
+Eye control and hand control stay on at the next launch. Picking a room with either one walks up the stairs, opens the door and goes in, up to the driver's seat in the Car. Any movement key takes over.
+
+| Room | Keyboard still needed |
+| --- | --- |
+| Car, Animals, Fireflies, Semaphore, Escape Room | No |
+| Survivor | For the menus, with eye control alone |
+| Maze, Hush | To walk |
+| Rhythm Game | To play |
+
+Closed eyes do not pause Hush, and a fist does not pause a round of Fireflies or Semaphore, since these games use them.
 
 ## Gamepad
 

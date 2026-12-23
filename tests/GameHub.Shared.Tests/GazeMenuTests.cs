@@ -14,7 +14,6 @@ public sealed class GazeMenuTests
 
     public GazeMenuTests()
     {
-        gaze.Toggle();
         Look(Rest, 1f);
     }
 
@@ -54,16 +53,31 @@ public sealed class GazeMenuTests
     }
 
     [Fact]
-    public void ClosedEyesOpenOnceAndBlinksDoNothing()
+    public void ClosedEyesOpenOnceTheyReopenAndBlinksDoNothing()
     {
         Assert.Empty(Look(Rest, 0.3f, closed: true));
         Assert.Empty(Look(Rest, 0.5f));
-        Assert.Empty(Look(Rest, GazeMenuInput.CloseSeconds - (2 * Frame), closed: true));
-        Assert.Equal(new[] { GazeAction.Open }, Look(Rest, 3f, closed: true));
+        Assert.Empty(Look(Rest, 1.5f, closed: true));
         Assert.Equal(1f, gaze.CloseProgress);
-
-        Look(Rest, Frame);
+        Assert.Equal(new[] { GazeAction.Open }, Look(Rest, 1f));
         Assert.Equal(0f, gaze.CloseProgress);
+    }
+
+    [Fact]
+    public void EyesClosedLongerGoBackOnceWithoutOpening()
+    {
+        Assert.Equal(new[] { GazeAction.Back }, Look(Rest, 5f, closed: true));
+        Assert.Empty(Look(Rest, 1f));
+    }
+
+    [Fact]
+    public void EyesClosedBeforeAMenuOpensDoNothing()
+    {
+        gaze.Rest();
+        Assert.Empty(Look(Rest, 5f, closed: true));
+        Assert.Empty(Look(Rest, 1f));
+        Look(Rest, 1.5f, closed: true);
+        Assert.Equal(new[] { GazeAction.Open }, Look(Rest, 1f));
     }
 
     [Fact]
@@ -87,11 +101,6 @@ public sealed class GazeMenuTests
 
         Look(Rest, Frame, tracked: false);
         Assert.Null(gaze.Point);
-
-        gaze.Toggle();
-        Assert.Null(gaze.Point);
-        Assert.Empty(Look(0.9f, 0.4f));
-        Assert.Empty(Look(Rest, 3f, closed: true));
     }
 
     private List<GazeAction> Look(float x, float seconds, float y = 0f, bool closed = false, bool tracked = true)

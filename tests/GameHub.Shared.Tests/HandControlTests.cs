@@ -235,6 +235,42 @@ public sealed class HandControlTests
         Assert.Equal(-1, scroll.Tick(0.4f, true, false));
     }
 
+    [Fact]
+    public void AFistPausesARoomWithoutMovingAPointer()
+    {
+        int pauses = Watch(1f, HandGesture.OpenPalm);
+        Assert.Null(HandControl.Point);
+        Assert.False(HandControl.IsAwake);
+        pauses += Watch(3f, HandGesture.Fist);
+
+        Assert.Equal(1, pauses);
+    }
+
+    [Fact]
+    public void AGameUsingTheHandsTurnsThePauseGestureOff()
+    {
+        HandControl.Reserve(this);
+        Assert.Equal(0, Watch(1f, HandGesture.OpenPalm) + Watch(3f, HandGesture.Fist));
+
+        HandControl.Unreserve(this);
+        Assert.Equal(1, Watch(1f, HandGesture.OpenPalm) + Watch(3f, HandGesture.Fist));
+    }
+
+    private int Watch(float seconds, HandGesture gesture)
+    {
+        services.UFeel.HandTracking = TestHands.Of(TestHands.Hand(gesture: gesture));
+        int pauses = 0;
+        for (float time = 0f; time < seconds; time += Frame)
+        {
+            services.Clock.Frame++;
+            services.Clock.UnscaledTime += Frame;
+            if (MenuKeys.PauseGesture())
+                pauses++;
+        }
+
+        return pauses;
+    }
+
     private int CountBacks(float seconds)
     {
         int backs = 0;

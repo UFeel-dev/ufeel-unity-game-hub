@@ -13,8 +13,10 @@ namespace GameHub.Common
 
         private static HandMenuInput input = new();
         private static object? game;
+        private static object? reservedBy;
         private static long frame = -1;
         private static long listenFrame = -2;
+        private static long watchFrame = -2;
         private static float time;
         private static float mouseUntil;
         private static (float X, float Y) anchor;
@@ -45,9 +47,27 @@ namespace GameHub.Common
 
         public static bool Back => IsAwake && input.Back;
 
+        public static bool CanPause => IsWatching && !IsListening;
+
+        public static bool PauseHeld => CanPause && Current.IsAwake && input.Back;
+
+        private static bool IsWatching => GameSettings.HandControl && reservedBy == null && HubServices.Clock.Frame - watchFrame <= 1;
+
         public static int DragSteps => Point != null ? input.DragSteps : 0;
 
         public static void Listen() => listenFrame = HubServices.Clock.Frame;
+
+        /// <summary>Reads only the pause gesture, for a room that shows no menu.</summary>
+        public static void Watch() => watchFrame = HubServices.Clock.Frame;
+
+        /// <summary>Turns the pause gesture off while a game uses the hands itself.</summary>
+        public static void Reserve(object owner) => reservedBy = owner;
+
+        public static void Unreserve(object owner)
+        {
+            if (reservedBy == owner)
+                reservedBy = null;
+        }
 
         public static void YieldToMouse() => mouseUntil = HubServices.Clock.UnscaledTime + MouseSeconds;
 
@@ -63,8 +83,10 @@ namespace GameHub.Common
         {
             input = new HandMenuInput();
             game = null;
+            reservedBy = null;
             frame = -1;
             listenFrame = -2;
+            watchFrame = -2;
             time = 0f;
             mouseUntil = 0f;
             moved = false;
@@ -85,7 +107,7 @@ namespace GameHub.Common
                 return;
             }
 
-            if (!IsListening)
+            if (!IsListening && !IsWatching)
                 return;
 
             input.Tick(deltaTime, HubServices.UFeel.HandTracking);

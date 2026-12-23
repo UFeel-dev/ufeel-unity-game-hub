@@ -12,5 +12,7 @@ namespace GameHub.Common
         IEmotionCalibrationView EmotionCalibration();
 
         IUiLayer HandLayer();
+
+        IUiLayer EyeLayer();
     }
 }

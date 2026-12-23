@@ -43,7 +43,7 @@ public sealed class FakeUiLayer : IUiLayer
 
     public IUiMenuList MenuList(UiRect rect, int visibleRows, float rowHeight, float labelSize) => Menu;
 
-    public IUiGazeMarker GazeMarker() => throw new NotSupportedException();
+    public IUiGazeMarker GazeMarker() => new FakeGazeMarker();
 
     public IKeyBar KeyBar() => new FakeKeyBar();
 
@@ -180,6 +180,13 @@ public sealed class FakeUiMenuList : IUiMenuList
     public void SelectItem(int index) => Selected = index;
 
     public void Tick(float deltaTime)
+    {
+    }
+}
+
+public sealed class FakeGazeMarker : IUiGazeMarker
+{
+    public void Show((float X, float Y)? point, float progress, float deltaTime)
     {
     }
 }

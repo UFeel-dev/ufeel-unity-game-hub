@@ -10,6 +10,7 @@
 - **Fireflies**: a hand-tracking game. Pinch fireflies, carry them to the lantern of their color and wave moths away.
 - **Semaphore**: a body-tracking game. Hold both arms like the flags to spell each word and guide ships away from the rocks.
 - **Hand control** (**X**): move in every menu with a hand. Point with the palm, pinch to select, close the fist to go back. A corner view shows the hand and where to move it.
+- **Hands-free hub**: a room picked with the eyes or a hand is entered without the keyboard, up the stairs and through the door. In a room, a held fist or eyes closed for 3 s pause the game.
 - **Players**: **Settings > Sensors > Players** recognizes the players who ask to be remembered and gives each one a name and their own calibrations. Off by default. See [Privacy](PRIVACY.md).
 - **Survivor**: Mend, a spell that restores 1 health.
 - **Escape Room**: a trail of the six objects shows progress, and the end screen shows the time spent on each.
@@ -19,6 +20,7 @@
 
 - **Interface**: Survivor, Maze, Car, Rhythm Game, Escape Room and Animals each have a redesigned interface with less text. Screens now look the same as in the Godot hub.
 - **Hub**: the room menu shows each door as a plate with its color and number.
+- **Eye control** (**N**): works in every list menu and stays on at the next launch. Eyes closed for 1 s select when they open again, and closed for 3 s go back.
 - **Rooms**: you walk through the door both ways, without reloading the hub, for rooms that supports it.
 - **Survivor**: each stage has its own floor, generated again for every run.
 - **Maze**: the level menu is a map with the best time of each level.

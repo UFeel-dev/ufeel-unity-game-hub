@@ -17,6 +17,7 @@ namespace GameHub.Common
         private readonly EmotionCalibrationScreen emotionCalibration;
         private readonly CalibrationToast toast;
         private readonly HandControlView hands;
+        private readonly EyeControlView eyes;
         private bool returnToStartupCheck;
 
         public UFeelOverlay(IHubUi ui, IUFeelViews views)
@@ -31,6 +32,7 @@ namespace GameHub.Common
             emotionCalibration = new EmotionCalibrationScreen(ui, views.EmotionCalibration(), toast);
             consent = new ConsentScreen(ui);
             hands = new HandControlView(views.HandLayer());
+            eyes = new EyeControlView(views.EyeLayer());
         }
 
         private static bool IsCalibrating => HubServices.UFeel.IsEyeTrackingCalibrating || HubServices.UFeel.IsEmotionCalibrating;
@@ -39,6 +41,8 @@ namespace GameHub.Common
             current != null &&
             (current.consent.IsVisible || current.startupCheck.IsVisible || current.returnToStartupCheck ||
              current.cameraSource.IsVisible || current.microphone.IsVisible || IsCalibrating);
+
+        public static void ShowMessage(string message) => current?.toast.ShowMessage(message);
 
         public static void ShowMicrophone() => current?.microphone.Show();
 
@@ -96,6 +100,7 @@ namespace GameHub.Common
         {
             startupCheckShown = false;
             HandControl.Reset();
+            EyeControl.Reset();
         }
 
         public void Start()
@@ -123,6 +128,7 @@ namespace GameHub.Common
             returnToStartupCheck = false;
             HubServices.UFeel.IsCapturingCamera = false;
             hands.Close();
+            eyes.Close();
             current = null;
         }
 
@@ -178,6 +184,7 @@ namespace GameHub.Common
             emotionCalibration.Tick();
             toast.Tick(deltaTime, eyeTrackingCalibration.Hint);
             hands.Tick();
+            eyes.Tick(deltaTime);
         }
 
         private void OnPlayerChanged(uint player)

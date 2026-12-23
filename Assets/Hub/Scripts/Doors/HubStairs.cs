@@ -39,6 +39,8 @@ namespace GameHub.Hub
 
         public bool IsHidden => progress <= 0f;
 
+        public bool IsRaised => progress >= 1f && target >= 1f;
+
         private float TotalSeconds => StepSeconds + (StepStagger * Mathf.Max(0, steps.Count - 1));
 
         public void Tick(float deltaTime, CharacterController? rider)

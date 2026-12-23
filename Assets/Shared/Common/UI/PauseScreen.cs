@@ -25,6 +25,7 @@ namespace GameHub.Common
 
         private bool paused;
         private object? cursor;
+        private string? hintedScene;
 
         public PauseScreen(IHubUi ui)
         {
@@ -53,8 +54,10 @@ namespace GameHub.Common
 
             if (!paused)
             {
-                if (UiFocus.IsFree && MenuKeys.Pause())
+                if (UiFocus.IsFree && (MenuKeys.Pause() || MenuKeys.PauseGesture()))
                     Pause();
+                else
+                    ShowGestureHint();
                 return;
             }
 
@@ -91,6 +94,33 @@ namespace GameHub.Common
             HubServices.Clock.TimeScale = 1f;
             UiFocus.Release(this);
             paused = false;
+        }
+
+        private static string? GestureHint()
+        {
+            return (HandControl.CanPause, EyeControl.CanPause) switch
+            {
+                (true, true) => "Hold a fist or close your eyes for 3 s to pause",
+                (true, false) => "Open your hand, then hold a fist to pause",
+                (false, true) => "Close your eyes for 3 s to pause",
+                _ => null,
+            };
+        }
+
+        private void ShowGestureHint()
+        {
+            string scene = PlayerScene.Name;
+            if (scene == SceneNames.Hub)
+            {
+                hintedScene = null;
+                return;
+            }
+
+            if (scene == hintedScene || !UiFocus.IsFree || GestureHint() is not { } hint)
+                return;
+
+            hintedScene = scene;
+            UFeelOverlay.ShowMessage(hint);
         }
 
         private void Resume()

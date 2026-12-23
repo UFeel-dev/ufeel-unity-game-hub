@@ -66,6 +66,7 @@ namespace GameHub.Semaphore
         {
             closed = true;
             HandControl.Release(this);
+            HandControl.Unreserve(this);
             UiSkin.Current = UiSkin.Default;
             menu?.Close();
             layer.Close();
@@ -90,6 +91,7 @@ namespace GameHub.Semaphore
                     menu = null;
                     harbour = new Harbour(seed++);
                     HandControl.Release(this);
+                    HandControl.Reserve(this);
                     showCursor(false);
                     HubServices.Sounds.Play(SoundCue.Start);
                     break;
@@ -140,6 +142,7 @@ namespace GameHub.Semaphore
             menu = shown;
             flags.Reset();
             advice = string.Empty;
+            HandControl.Unreserve(this);
             HandControl.Require(this);
             showCursor(true);
         }

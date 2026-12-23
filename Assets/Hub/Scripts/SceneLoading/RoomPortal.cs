@@ -40,6 +40,8 @@ namespace GameHub.Hub
 
         public bool InRoom { get; private set; }
 
+        public Vector3 RoomOffset => InRoom ? offset : Vector3.zero;
+
         public GameObject HubRoot => hubRoot.gameObject;
 
         private FirstPersonController Player => viewer.GetComponentInParent<FirstPersonController>();

@@ -15,6 +15,7 @@ namespace GameHub.Hub
         private static readonly Vector3 PendingRoomOffset = new(0f, 0f, -2000f);
 
         private readonly List<GameObject> deferredCameras = new();
+        private readonly RoomWalk walk = new();
         private RenderSettingsSnapshot? hubSettings;
         private RoomPortal? portal;
         private string? roomScene;
@@ -32,6 +33,18 @@ namespace GameHub.Hub
         public bool IsLoading { get; private set; }
 
         public bool HasPendingRoom => roomScene != null;
+
+        public bool IsWalkingIn => walk.IsWalking;
+
+        private RoomState Room
+        {
+            get
+            {
+                if (IsLoading)
+                    return RoomState.Loading;
+                return HasPendingRoom ? RoomState.Open : RoomState.Closed;
+            }
+        }
 
         private void Awake()
         {
@@ -66,6 +79,15 @@ namespace GameHub.Hub
                 StartCoroutine(LoadAdditiveScene(sceneName, position, onLoaded, onUnloaded));
         }
 
+        public void WalkIn(FirstPersonController player, DoorTrigger door, Func<bool> stairsReady) => walk.Start(player, door, stairsReady);
+
+        public void StopWalking() => walk.Stop();
+
+        private void Update()
+        {
+            walk.Tick(Time.deltaTime, Room, roomEntered, portal != null ? portal.RoomOffset : Vector3.zero);
+        }
+
         public bool Open()
         {
             if (!roomEntered || portal == null)
@@ -92,6 +114,7 @@ namespace GameHub.Hub
             if (IsLoading)
                 loadCancelled = true;
 
+            walk.Stop();
             Watch(null);
             deferredCameras.Clear();
             roomScene = null;

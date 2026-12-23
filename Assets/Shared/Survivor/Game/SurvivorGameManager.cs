@@ -194,7 +194,7 @@ namespace GameHub.Survivor
             if (TryOpenDebugMenu())
                 return;
 
-            if (UiFocus.IsFree && MenuKeys.Pause())
+            if (UiFocus.IsFree && (MenuKeys.Pause() || MenuKeys.PauseGesture()))
             {
                 PauseGame();
                 return;

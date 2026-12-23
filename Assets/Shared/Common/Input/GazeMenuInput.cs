@@ -13,43 +13,38 @@ namespace GameHub.Common
         public const float SettleSeconds = 0.2f;
         public const float BaselineSeconds = 1.5f;
         public const float CloseSeconds = 1f;
+        public const float BackSeconds = 3f;
 
         private float? baseline;
         private float settleTime;
         private float glanceTime;
         private float cooldown;
         private float closedTime;
-        private bool opened;
-
-        public bool IsOn { get; private set; }
+        private bool wentBack;
 
         /// <summary>The gaze relative to where the eyes rest, normalized to the screen with the origin top-left.</summary>
         public (float X, float Y)? Point { get; private set; }
 
         public int Direction { get; private set; }
 
-        public float CloseProgress => Math.Min(closedTime / CloseSeconds, 1f);
+        public float CloseProgress => wentBack ? 0f : Math.Min(closedTime / CloseSeconds, 1f);
 
-        public void Toggle()
+        /// <summary>Starts over. Eyes already closed do nothing until they open again.</summary>
+        public void Rest()
         {
-            IsOn = !IsOn;
             Point = null;
             closedTime = 0f;
-            opened = false;
+            wentBack = true;
             Restart();
         }
 
         public GazeAction Tick(float deltaTime)
         {
-            if (!IsOn)
-                return GazeAction.None;
-
             EyeTrackingResult eyes = HubServices.UFeel.EyeTracking;
             if (!eyes.IsTracked)
             {
                 Point = null;
                 closedTime = 0f;
-                opened = false;
                 Restart();
                 return GazeAction.None;
             }
@@ -60,8 +55,12 @@ namespace GameHub.Common
                 return TickClosed(deltaTime);
             }
 
+            bool opens = !wentBack && closedTime >= CloseSeconds;
             closedTime = 0f;
-            opened = false;
+            wentBack = false;
+            if (opens)
+                return GazeAction.Open;
+
             if (settleTime < SettleSeconds)
             {
                 settleTime += deltaTime;
@@ -116,11 +115,11 @@ namespace GameHub.Common
         private GazeAction TickClosed(float deltaTime)
         {
             closedTime += deltaTime;
-            if (opened || closedTime < CloseSeconds)
+            if (wentBack || closedTime < BackSeconds)
                 return GazeAction.None;
 
-            opened = true;
-            return GazeAction.Open;
+            wentBack = true;
+            return GazeAction.Back;
         }
 
         private void Restart()
