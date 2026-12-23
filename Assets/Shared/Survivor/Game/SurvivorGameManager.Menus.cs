@@ -4,7 +4,6 @@ using System.Globalization;
 using System.Numerics;
 using GameHub.Common;
 using GameHub.Platform;
-using UFeel;
 
 namespace GameHub.Survivor
 {
@@ -21,7 +20,7 @@ namespace GameHub.Survivor
 
         private void OpenMainMenu()
         {
-            OpenRunMenu(() => ("Survivor", SurvivorLocalization.Text("Start", "Démarrer"), SurvivorLocalization.BestLine()));
+            OpenRunMenu(() => ("Survivor", "Start", SurvivorLocalization.BestLine()));
         }
 
         private void OpenRunMenu(Func<(string Heading, string Primary, string Details)> texts, int selected = 0)
@@ -30,13 +29,13 @@ namespace GameHub.Survivor
             MenuEntry[] entries =
             {
                 new(primary),
-                new(SurvivorLocalization.Text("Stage", "Niveau"), StageName(stage)),
-                new(SurvivorLocalization.Text("Upgrades", "Améliorations"), SurvivorMetaProgress.Essence.ToString(CultureInfo.InvariantCulture)),
-                new(SurvivorLocalization.Text("Bestiary", "Bestiaire"), BestiaryProgress()),
-                new(SurvivorLocalization.Text("Spellbook", "Grimoire"), SpellbookProgress()),
-                new(SettingsText()),
-                new(SurvivorLocalization.Text("Hub", "Accueil")),
-                new(ExitText()),
+                new("Stage", stage.DisplayName),
+                new("Upgrades", SurvivorMetaProgress.Essence.ToString(CultureInfo.InvariantCulture)),
+                new("Bestiary", BestiaryProgress()),
+                new("Spellbook", SpellbookProgress()),
+                new("Settings"),
+                new("Hub"),
+                new("Exit"),
             };
             ISurvivorMenuScreen menu = HubServices.Preferences.GetInt(DialMenuKey, 0) == 1
                 ? ui.Dial(heading, details, entries, 6, selected, 2)
@@ -90,11 +89,6 @@ namespace GameHub.Survivor
             return true;
         }
 
-        private static string StageName(SurvivorStageDefinition definition)
-        {
-            return definition.DisplayNameFor(HubServices.UFeel.SpeechLanguage);
-        }
-
         private static string EssenceText()
         {
             return $"{SurvivorMetaProgress.Essence.ToString(CultureInfo.InvariantCulture)} essence";
@@ -104,10 +98,10 @@ namespace GameHub.Survivor
         {
             TableColumn[] columns =
             {
-                new(SurvivorLocalization.Text("Stage", "Niveau"), Weight: 1.3f),
+                new("Stage", Weight: 1.3f),
                 new("Boss", Weight: 1f),
-                new(SurvivorLocalization.Text("Length", "Durée"), 140f),
-                new(SurvivorLocalization.Text("Enemy health", "Vie ennemie"), 180f, Align: TextAlign.Center),
+                new("Length", 140f),
+                new("Enemy health", 180f, Align: TextAlign.Center),
                 new(string.Empty, Weight: 1f),
             };
             List<TableRow> rows = new();
@@ -116,11 +110,11 @@ namespace GameHub.Survivor
 
             int selected = Math.Max(0, IndexOf(SurvivorStages.All, stage));
             ISurvivorTableScreen screen = ui.Table(
-                SurvivorLocalization.Text("Stage", "Niveau"),
+                "Stage",
                 columns,
                 rows,
                 selected,
-                SurvivorLocalization.Text("Choose", "Choisir"),
+                "Choose",
                 StageMenuSize);
             OpenScreen(screen, selection =>
             {
@@ -160,11 +154,10 @@ namespace GameHub.Survivor
         {
             bool unlocked = SurvivorMetaProgress.IsUnlocked(candidate);
             bool cleared = SurvivorMetaProgress.IsCleared(candidate.Id);
-            SpeechLanguage language = HubServices.UFeel.SpeechLanguage;
             string bossName = candidate.Endless
-                ? SurvivorLocalization.Text($"Every {candidate.BossInterval / 60f:0} min", $"Toutes les {candidate.BossInterval / 60f:0} min")
-                : candidate.Boss?.DisplayNameFor(language) ?? "-";
-            string length = candidate.Endless ? SurvivorLocalization.Text("Endless", "Sans fin") : SurvivorLocalization.Time((int)candidate.DurationSeconds);
+                ? $"Every {candidate.BossInterval / 60f:0} min"
+                : candidate.Boss?.DisplayName ?? "-";
+            string length = candidate.Endless ? "Endless" : SurvivorLocalization.Time((int)candidate.DurationSeconds);
             string difficulty = FormattableString.Invariant($"x{candidate.HealthMultiplier:0.#}");
             (UiIcon icon, Rgba tint) = unlocked switch
             {
@@ -175,16 +168,16 @@ namespace GameHub.Survivor
 
             TableCell status;
             if (!unlocked)
-                status = TableCell.Plain(SurvivorLocalization.Text($"Beat {RequiredStageName(candidate)}", $"Battez {RequiredStageName(candidate)}"), UiPalette.TextFaint);
+                status = TableCell.Plain($"Beat {RequiredStageName(candidate)}", UiPalette.TextFaint);
             else if (cleared)
                 status = TableCell.Empty;
             else
-                status = TableCell.Plain(SurvivorLocalization.Text("New", "Nouveau"), UiPalette.Warning);
+                status = TableCell.Plain("New", UiPalette.Warning);
 
             return new TableRow(
                 new[]
                 {
-                    TableCell.Iconed(icon, StageName(candidate), tint, true),
+                    TableCell.Iconed(icon, candidate.DisplayName, tint, true),
                     TableCell.Plain(unlocked ? bossName : "?"),
                     TableCell.Plain(length),
                     TableCell.Plain(difficulty),
@@ -198,7 +191,7 @@ namespace GameHub.Survivor
             foreach (SurvivorStageDefinition other in SurvivorStages.All)
             {
                 if (other.Id == candidate.RequiredStage)
-                    return StageName(other);
+                    return other.DisplayName;
             }
 
             return candidate.RequiredStage;
@@ -208,17 +201,17 @@ namespace GameHub.Survivor
         {
             TableColumn[] columns =
             {
-                new(SurvivorLocalization.Text("Upgrade", "Amélioration"), Weight: 1f),
-                new(SurvivorLocalization.Text("Effect", "Effet"), Weight: 1.6f),
-                new(SurvivorLocalization.Text("Rank", "Rang"), 150f),
-                new(SurvivorLocalization.Text("Cost", "Prix"), 130f, Align: TextAlign.Right),
+                new("Upgrade", Weight: 1f),
+                new("Effect", Weight: 1.6f),
+                new("Rank", 150f),
+                new("Cost", 130f, Align: TextAlign.Right),
             };
             ISurvivorTableScreen screen = ui.Table(
-                SurvivorLocalization.Text("Upgrades", "Améliorations"),
+                "Upgrades",
                 columns,
                 ShopRows(),
                 selected,
-                SurvivorLocalization.Text("Buy", "Acheter"),
+                "Buy",
                 ShopSize);
             screen.SetInfo(EssenceText());
             OpenScreen(screen, selection =>

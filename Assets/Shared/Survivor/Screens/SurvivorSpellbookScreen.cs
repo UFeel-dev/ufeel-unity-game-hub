@@ -61,7 +61,7 @@ namespace GameHub.Survivor
 
             float x = frame.X;
             float y = frame.Y;
-            IUiText title = Text(new UiRect(x + 60f, y + 40f, 400f, 60f), 48f, true, TextAlign.Left, skin.Ink, SurvivorLocalization.Text("Spellbook", "Grimoire"));
+            IUiText title = Text(new UiRect(x + 60f, y + 40f, 400f, 60f), 48f, true, TextAlign.Left, skin.Ink, "Spellbook");
             float titleWidth = title.Measure(title.Text).X;
             int known = cells.Count(cell => cell.Known);
             Text(new UiRect(x + 60f + titleWidth + 18f, y + 50f, 200f, 50f), 26f, false, TextAlign.Left, skin.InkDim, $"{Number(known)}/{Number(cells.Count)}");
@@ -95,15 +95,15 @@ namespace GameHub.Survivor
 
             descriptionLabel = Text(new UiRect(detail, y + 540f, DetailWidth, 80f), 22f, false, TextAlign.TopLeft, skin.InkDim, string.Empty);
             descriptionLabel.Wrap = true;
-            linkCaption = Text(new UiRect(detail, y + LinkRow - 66f, DetailWidth, 26f), UiType.Tiny, false, TextAlign.Left, skin.InkDim, SurvivorLocalization.Text("Evolution", "Évolution"));
+            linkCaption = Text(new UiRect(detail, y + LinkRow - 66f, DetailWidth, 26f), UiType.Tiny, false, TextAlign.Left, skin.InkDim, "Evolution");
             for (int i = 0; i < slotLabels.Length; i++)
                 slotLabels[i] = Text(new UiRect(SlotX(i) - 95f, y + LinkRow + SlotRadius + 6f, 190f, 30f), 20f, true, TextAlign.Center, skin.Ink, string.Empty);
 
             keyBar = layer.KeyBar();
             keyBar.SetHints(new[]
             {
-                new KeyHint(SurvivorLocalization.Text("Select", "Sélectionner"), 0, KeyHint.Up, KeyHint.Down, KeyHint.Left, KeyHint.Right),
-                new KeyHint(SurvivorLocalization.Text("Back", "Retour"), BackAction, HintKey.Back),
+                new KeyHint("Select", 0, KeyHint.Up, KeyHint.Down, KeyHint.Left, KeyHint.Right),
+                new KeyHint("Back", BackAction, HintKey.Back),
             });
             Show(Math.Clamp(page, 0, Math.Max(0, cells.Count - 1)));
             backend.ShowCursor(true);
@@ -202,7 +202,7 @@ namespace GameHub.Survivor
             nameLabel.Text = known ? entry.Name : "???";
             roleLabel.Text = known ? entry.Role : string.Empty;
             bool saysName = string.Equals(entry.Phrase, entry.Name, StringComparison.OrdinalIgnoreCase);
-            phraseLabel.Text = known && !saysName && entry.Phrase.Length > 0 ? SurvivorLocalization.Text("Say", "Dites") + $" \"{entry.Phrase}\"" : string.Empty;
+            phraseLabel.Text = known && !saysName && entry.Phrase.Length > 0 ? $"Say \"{entry.Phrase}\"" : string.Empty;
             phraseLabel.Rect = new UiRect(roleLabel.Rect.X + roleLabel.Measure(roleLabel.Text).X + 32f, phraseLabel.Rect.Y, 320f, phraseLabel.Rect.Height);
             descriptionLabel.Text = known ? entry.Description : string.Empty;
             previewLock.Visible = !known;

@@ -71,7 +71,7 @@ namespace GameHub.Survivor
             player.Buffs.GrantInvulnerability(SecondChanceInvulnerability);
             PushEnemiesAway(SecondChanceColor);
             World.Sounds.Play(SurvivorSound.LevelUp);
-            hud!.ShowBanner(SurvivorLocalization.Text("SECOND CHANCE", "SECONDE CHANCE"), SecondChanceColor);
+            hud!.ShowBanner("SECOND CHANCE", SecondChanceColor);
             return true;
         }
 
@@ -94,7 +94,7 @@ namespace GameHub.Survivor
 
             string word = SurvivorSpellController.ShuffleCommand(HubServices.UFeel.SpeechLanguage);
             word = char.ToUpperInvariant(word[0]) + word[1..];
-            return SurvivorLocalization.Text($"{word} - {shuffles} left", $"{word} - {shuffles} restant{(shuffles > 1 ? "s" : string.Empty)}");
+            return $"{word} - {shuffles} left";
         }
 
         private bool TryShuffle()

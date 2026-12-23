@@ -23,6 +23,7 @@
 - **Eye control** (**N**): works in every list menu and stays on at the next launch. Eyes closed for 1 s select when they open again, and closed for 3 s go back.
 - **Rooms**: you walk through the door both ways, without reloading the hub, for rooms that supports it.
 - **Survivor**: each stage has its own floor, generated again for every run.
+- **Survivor**: with French speech, only the spells are in French. The other upgrade cards can no longer be named, point at them instead.
 - **Maze**: the level menu is a map with the best time of each level.
 - **Car**: the path on the ground shows driving, braking and reversing by color, and replaces the gear pad. The car tilts less.
 - **Rhythm Game**: a heart monitor look, with the Standard skin in the options. Song select draws the difficulty against the heart rate, and results draw the run.

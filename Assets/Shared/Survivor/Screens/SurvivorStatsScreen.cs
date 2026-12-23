@@ -28,7 +28,7 @@ namespace GameHub.Survivor
             const float top = Padding + TitleHeight + 12f;
             view = new SurvivorStatsView(layer, new UiRect(Padding, top, frame.Width - (2f * Padding), frame.Height - top - Padding), snapshot, panel);
             keyBar = layer.KeyBar();
-            keyBar.SetHints(new[] { new KeyHint(SurvivorLocalization.Text("Back", "Retour"), BackAction, HintKey.Back) });
+            keyBar.SetHints(new[] { new KeyHint("Back", BackAction, HintKey.Back) });
         }
 
         public int? Tick(float deltaTime)

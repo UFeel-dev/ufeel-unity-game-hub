@@ -41,7 +41,7 @@ namespace GameHub.Survivor
                 case SurvivorPickupKind.Heart:
                     World.Sounds.Play(SurvivorSound.HeartPickup);
                     playerHealth.Heal(1);
-                    Shout(SurvivorLocalization.Text("+1 HP", "+1 PV"), HeartColor);
+                    Shout("+1 HP", HeartColor);
                     break;
                 case SurvivorPickupKind.Magnet:
                     World.Sounds.Play(SurvivorSound.MagnetPickup);
@@ -50,7 +50,7 @@ namespace GameHub.Survivor
                     break;
                 case SurvivorPickupKind.Chest:
                     World.Sounds.Play(SurvivorSound.ChestOpen);
-                    Shout(SurvivorLocalization.Text("CHEST!", "COFFRE !"), ChestColor);
+                    Shout("CHEST!", ChestColor);
                     pendingChests++;
                     OpenNextUpgrade();
                     break;
@@ -159,7 +159,7 @@ namespace GameHub.Survivor
         private void LevelUpBurst()
         {
             PushEnemiesAway(LevelUpColor);
-            Shout(SurvivorLocalization.Text("LEVEL UP!", "NIVEAU SUPÉRIEUR !"), LevelUpColor);
+            Shout("LEVEL UP!", LevelUpColor);
             player.Shake(0.3f);
             World.Sounds.Play(SurvivorSound.LevelUp);
         }

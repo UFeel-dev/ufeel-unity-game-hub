@@ -60,23 +60,23 @@ namespace GameHub.Survivor
 
             (string heading, Rgba tint) = result.Outcome switch
             {
-                SurvivorRunOutcome.Victory => (SurvivorLocalization.Text("Victory", "Victoire"), skin.Accent),
-                SurvivorRunOutcome.Defeat => (SurvivorLocalization.Text("Defeat", "Défaite"), UiPalette.Danger),
-                _ => (SurvivorLocalization.Text("Run over", "Fin de partie"), UiPalette.Warning),
+                SurvivorRunOutcome.Victory => ("Victory", skin.Accent),
+                SurvivorRunOutcome.Defeat => ("Defeat", UiPalette.Danger),
+                _ => ("Run over", UiPalette.Warning),
             };
             Text(new UiRect(x, y + 50f, SummaryWidth, 56f), 44f, true, TextAlign.Center, tint, heading);
             Text(new UiRect(x, y + 106f, SummaryWidth, 30f), 22f, false, TextAlign.Center, skin.InkDim, result.Stage);
             Text(new UiRect(x, y + 176f, SummaryWidth, 130f), 112f, true, TextAlign.Center, skin.Ink, Number(result.Score));
             if (result.IsNewBest)
-                best = Text(new UiRect(x, y + 306f, SummaryWidth, 32f), 24f, true, TextAlign.Center, SurvivorSigil.Gold, SurvivorLocalization.Text("New best", "Nouveau record"));
+                best = Text(new UiRect(x, y + 306f, SummaryWidth, 32f), 24f, true, TextAlign.Center, SurvivorSigil.Gold, "New best");
 
             figures = new SurvivorFigures(
                 layer,
                 new[]
                 {
                     (SurvivorLocalization.Time(result.Seconds), string.Empty),
-                    (Number(result.Kills), SurvivorLocalization.Text("kills", "éliminations")),
-                    (Number(result.Level), SurvivorLocalization.Text("levels", "niveaux")),
+                    (Number(result.Kills), "kills"),
+                    (Number(result.Level), "levels"),
                 },
                 30f,
                 skin.Ink,
@@ -84,7 +84,7 @@ namespace GameHub.Survivor
             figures.Place(x + ((SummaryWidth - figures.Width) / 2f), y + 368f);
             essence = Text(new UiRect(x, y + 456f, SummaryWidth, 40f), 30f, true, TextAlign.Center, SurvivorSigil.Gold, $"+{Number(result.Essence)} essence");
 
-            string[] names = { SurvivorLocalization.Text("Retry", "Recommencer"), "Menu" };
+            string[] names = { "Retry", "Menu" };
             labels = new IUiText[names.Length];
             buttons = new IUiNode[names.Length];
             buttonRects = new UiRect[names.Length];
@@ -99,7 +99,7 @@ namespace GameHub.Survivor
             float rowsHeight = height - RowsTop - Inset;
             rowHeight = MathF.Min(MaxRowHeight, rowsHeight / Math.Max(1, rowCount));
             rowFont = Math.Clamp(rowHeight * 0.8f, 16f, RowFont);
-            Text(new UiRect(frame.X + SpellsLeft, y + 50f, SpellsWidth, 36f), 26f, true, TextAlign.Left, skin.Ink, SurvivorLocalization.Text("Spells", "Sorts"));
+            Text(new UiRect(frame.X + SpellsLeft, y + 50f, SpellsWidth, 36f), 26f, true, TextAlign.Left, skin.Ink, "Spells");
             const float listTop = RowsTop - SurvivorSpellList.CaptionHeight;
             _ = new SurvivorSpellList(layer, new UiRect(frame.X + SpellsLeft, y + listTop, SpellsWidth, height - listTop - Inset), result.Spells, rowCount);
             AddEnemies(frame.X + EnemiesLeft, y, (int)(rowsHeight / rowHeight));
@@ -107,8 +107,8 @@ namespace GameHub.Survivor
             keyBar = layer.KeyBar();
             keyBar.SetHints(new[]
             {
-                new KeyHint(SurvivorLocalization.Text("Select", "Sélectionner"), 0, KeyHint.Left, KeyHint.Right),
-                new KeyHint(SurvivorLocalization.Text("Confirm", "Valider"), ConfirmAction, HintKey.Confirm),
+                new KeyHint("Select", 0, KeyHint.Left, KeyHint.Right),
+                new KeyHint("Confirm", ConfirmAction, HintKey.Confirm),
             });
             Select(SurvivorResultsChoice.Retry, false);
         }
@@ -164,8 +164,8 @@ namespace GameHub.Survivor
 
         private void AddEnemies(float x, float y, int rows)
         {
-            Text(new UiRect(x, y + 50f, EnemiesWidth, 36f), 26f, true, TextAlign.Left, skin.Ink, SurvivorLocalization.Text("Enemies", "Ennemis"));
-            Text(new UiRect(x, y + 80f, EnemiesWidth, 26f), UiType.Tiny, false, TextAlign.Right, UiPalette.TextFaint, SurvivorLocalization.Text("kills", "élim."));
+            Text(new UiRect(x, y + 50f, EnemiesWidth, 36f), 26f, true, TextAlign.Left, skin.Ink, "Enemies");
+            Text(new UiRect(x, y + 80f, EnemiesWidth, 26f), UiType.Tiny, false, TextAlign.Right, UiPalette.TextFaint, "kills");
             IReadOnlyList<SurvivorEnemyTally> enemies = result.Enemies;
             for (int i = 0; i < Math.Min(rows, enemies.Count); i++)
             {

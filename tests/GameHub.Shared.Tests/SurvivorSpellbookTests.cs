@@ -1,6 +1,7 @@
 using System.Numerics;
 using GameHub.Common;
 using GameHub.Survivor;
+using UFeel;
 
 namespace GameHub.Shared.Tests;
 
@@ -58,6 +59,22 @@ public class SurvivorSpellbookTests
         Assert.Single(armageddon.Effects);
         Assert.All(SurvivorSpells.All, spell => Assert.NotEmpty(spell.Description));
         Assert.All(SurvivorSpells.All, spell => Assert.NotEmpty(spell.FrenchDescription));
+    }
+
+    [Fact]
+    public void OnlySpellsAreInFrench()
+    {
+        SurvivorUpgradeDefinition level = SurvivorSpellLevelUpgradeEffect.CreateDefinition(SurvivorSpells.Fireball);
+        Assert.Equal(SurvivorSpells.Fireball.FrenchDisplayName, level.DisplayNameFor(SpeechLanguage.French));
+        Assert.Equal(level.Description, level.DescriptionFor(SpeechLanguage.French));
+
+        SurvivorUpgradeDefinition evolution = SurvivorEvolutionUpgradeEffect.CreateDefinition(SurvivorEvolutions.All[0]);
+        Assert.Contains(SurvivorEvolutions.All[0].FirstSpell!.DisplayNameFor(SpeechLanguage.French), evolution.DescriptionFor(SpeechLanguage.French));
+
+        SurvivorUpgradeDefinition unlock = SurvivorUpgrades.UnlockBlackHole;
+        Assert.Equal(SurvivorSpells.BlackHole.FrenchDisplayName, unlock.DisplayNameFor(SpeechLanguage.French));
+        Assert.Equal(SurvivorUpgrades.ArcaneForce.DisplayName, SurvivorUpgrades.ArcaneForce.DisplayNameFor(SpeechLanguage.French));
+        Assert.Equal(SurvivorUpgrades.ArcaneForce.Description, SurvivorUpgrades.ArcaneForce.DescriptionFor(SpeechLanguage.French));
     }
 
     [Fact]

@@ -85,9 +85,9 @@ namespace GameHub.Survivor
 
             float middle = viewport.X / 2f;
             IUiText title = layer.Text(new UiRect(middle - 400f, 96f, 800f, 72f), 60f, true, TextAlign.Center, skin.Ink);
-            title.Text = SurvivorLocalization.Text($"Level {level}", $"Niveau {level}");
+            title.Text = $"Level {level}";
             IUiText instruction = layer.Text(new UiRect(middle - 400f, 168f, 800f, 32f), 24f, false, TextAlign.Center, skin.InkDim);
-            instruction.Text = SurvivorLocalization.Text($"Say a name, then {choosePrompt}", $"Dites un nom, puis {choosePrompt}");
+            instruction.Text = $"Say a name, then {choosePrompt}";
 
             int count = choices.Count;
             float spacing = MathF.Min(Spacing, (viewport.X - 240f) / count);
@@ -174,9 +174,9 @@ namespace GameHub.Survivor
             if (shufflePrompt != null)
                 hints.Add(new KeyHint(shufflePrompt, 0, "R"));
 
-            hints.Add(new KeyHint(SurvivorLocalization.Text("Keys", "Touches"), 0, "Tab"));
+            hints.Add(new KeyHint("Keys", 0, "Tab"));
             keyBar.SetHints(hints);
-            statsHints = new[] { new KeyHint(SurvivorLocalization.Text("Back", "Retour"), BackAction, HintKey.Back) };
+            statsHints = new[] { new KeyHint("Back", BackAction, HintKey.Back) };
             Refresh();
         }
 

@@ -56,12 +56,12 @@ namespace GameHub.Survivor
         private Vector2 laidOut;
         private (string Name, int Permille)? shownBoss;
         private int shownCombo;
-        private (bool Mouse, string Language)? shownControlMode;
+        private bool? shownControlMode;
         private (int Column, int Row)? shownGazeCell;
-        private (bool Enabled, string Language)? shownVoiceInput;
+        private bool? shownVoiceInput;
         private (int Seconds, int Score, int Health, int MaxHealth)? shownStats;
-        private (int Level, int Experience, int Needed, string Language)? shownProgression;
-        private (int Wave, bool IsBreak, SurvivorWaveEvent Event, string Language)? shownWave;
+        private (int Level, int Experience, int Needed)? shownProgression;
+        private (int Wave, bool IsBreak, SurvivorWaveEvent Event)? shownWave;
         private float experienceProgress;
         private float comboPop;
         private float bannerTime = BannerDuration;
@@ -262,16 +262,12 @@ namespace GameHub.Survivor
 
         public void SetControlMode(bool mouseControl)
         {
-            (bool, string) key = (mouseControl, LanguageKey);
-            if (shownControlMode == key)
+            if (shownControlMode == mouseControl)
                 return;
 
-            shownControlMode = key;
-            string mode = mouseControl
-                ? SurvivorLocalization.Text("mouse", "souris")
-                : SurvivorLocalization.Text("eyes or keys", "yeux ou clavier");
-            string movement = SurvivorLocalization.Text("Move", "Déplacement");
-            controlMode.Text = $"{movement}: {mode}";
+            shownControlMode = mouseControl;
+            string mode = mouseControl ? "mouse" : "eyes or keys";
+            controlMode.Text = $"Move: {mode}";
             controlKey.Text = HubServices.Keys.Label(KeyAction.FreeMouse);
             controlMode.Color = UiPalette.TextDim;
             DrawKeys();
@@ -279,15 +275,12 @@ namespace GameHub.Survivor
 
         public void SetVoiceInput(bool enabled)
         {
-            (bool, string) shown = (enabled, LanguageKey);
-            if (shownVoiceInput == shown)
+            if (shownVoiceInput == enabled)
                 return;
 
-            shownVoiceInput = shown;
+            shownVoiceInput = enabled;
             string key = HubServices.Keys.Label(KeyAction.ToggleVoiceInput);
-            voiceInput.Text = enabled
-                ? SurvivorLocalization.Text("Voice on", "Voix activée")
-                : SurvivorLocalization.Text("Voice off", "Voix coupée");
+            voiceInput.Text = enabled ? "Voice on" : "Voice off";
             voiceKey.Text = key;
             voiceInput.Color = enabled ? UiPalette.TextDim : UiPalette.Warning;
             DrawKeys();
@@ -323,12 +316,12 @@ namespace GameHub.Survivor
 
         public void SetProgression(int level, int experience, int experienceToNextLevel)
         {
-            (int, int, int, string) key = (level, experience, experienceToNextLevel, LanguageKey);
+            (int, int, int) key = (level, experience, experienceToNextLevel);
             if (shownProgression == key)
                 return;
 
             shownProgression = key;
-            progression.Text = SurvivorLocalization.Text($"Level {level}", $"Niveau {level}");
+            progression.Text = $"Level {level}";
             experienceProgress = Math.Clamp((float)experience / experienceToNextLevel, 0f, 1f);
             PlaceExperienceFill();
         }
@@ -336,7 +329,7 @@ namespace GameHub.Survivor
         public void SetWave(float survivalTime, SurvivorWaveEvent waveEvent)
         {
             bool isBreak = SurvivorWaves.IsBreak(survivalTime);
-            (int, bool, SurvivorWaveEvent, string) key = (SurvivorWaves.Number(survivalTime), isBreak, waveEvent, LanguageKey);
+            (int, bool, SurvivorWaveEvent) key = (SurvivorWaves.Number(survivalTime), isBreak, waveEvent);
             if (shownWave == key)
                 return;
 
@@ -377,8 +370,6 @@ namespace GameHub.Survivor
             Vector2 min = position - (size * pivot);
             return new UiRect((anchor.X * parent.X) + min.X, ((1f - anchor.Y) * parent.Y) - min.Y - size.Y, size.X, size.Y);
         }
-
-        private static string LanguageKey => SurvivorLocalization.Text("en", "fr");
 
         private static float SpanWidth(int cells) => (cells * SpellCellWidth) + ((cells - 1) * SpellPanelGap);
 

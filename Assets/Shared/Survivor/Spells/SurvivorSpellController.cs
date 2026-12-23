@@ -530,8 +530,8 @@ namespace GameHub.Survivor
 
             foreach (SurvivorUpgradeDefinition upgrade in upgradeChoices)
             {
-                string name = upgrade.DisplayNameFor(language);
-                if (PhraseKey(name).Length > 0)
+                string name = upgrade.DisplayName;
+                if (language == SpeechLanguage.English && PhraseKey(name).Length > 0)
                     phrases.Add(new VoicePhrase(UpgradeVoiceId(upgrade.Id), name));
             }
 

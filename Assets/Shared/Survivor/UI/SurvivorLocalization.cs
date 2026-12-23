@@ -2,20 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using GameHub.Common;
-using GameHub.Platform;
-using UFeel;
 
 namespace GameHub.Survivor
 {
     public static class SurvivorLocalization
     {
-        public static bool IsFrench => HubServices.UFeel.SpeechLanguage == SpeechLanguage.French;
-
-        public static string Text(string english, string french)
-        {
-            return IsFrench ? french : english;
-        }
-
         public static string Time(int seconds)
         {
             return $"{(seconds / 60).ToString("00", CultureInfo.InvariantCulture)}:{(seconds % 60).ToString("00", CultureInfo.InvariantCulture)}";
@@ -25,14 +16,14 @@ namespace GameHub.Survivor
         {
             return upgrade switch
             {
-                SurvivorMetaUpgrade.Vitality => Text("Vitality", "Vitalité"),
-                SurvivorMetaUpgrade.Might => Text("Might", "Puissance"),
-                SurvivorMetaUpgrade.Focus => Text("Focus", "Concentration"),
-                SurvivorMetaUpgrade.Reach => Text("Reach", "Portée"),
-                SurvivorMetaUpgrade.Wisdom => Text("Wisdom", "Sagesse"),
-                SurvivorMetaUpgrade.Greed => Text("Greed", "Avidité"),
-                SurvivorMetaUpgrade.SecondChance => Text("Second chance", "Seconde chance"),
-                SurvivorMetaUpgrade.Reroll => Text("Shuffle", "Mélange"),
+                SurvivorMetaUpgrade.Vitality => "Vitality",
+                SurvivorMetaUpgrade.Might => "Might",
+                SurvivorMetaUpgrade.Focus => "Focus",
+                SurvivorMetaUpgrade.Reach => "Reach",
+                SurvivorMetaUpgrade.Wisdom => "Wisdom",
+                SurvivorMetaUpgrade.Greed => "Greed",
+                SurvivorMetaUpgrade.SecondChance => "Second chance",
+                SurvivorMetaUpgrade.Reroll => "Shuffle",
                 _ => "Arsenal",
             };
         }
@@ -43,15 +34,15 @@ namespace GameHub.Survivor
             int percent = SurvivorMath.RoundToInt(SurvivorMetaProgress.Amount(upgrade) * ranks * 100f);
             return upgrade switch
             {
-                SurvivorMetaUpgrade.Vitality => Text($"+{count} health", $"+{count} PV"),
-                SurvivorMetaUpgrade.Might => Text($"+{percent}% damage", $"+{percent} % de dégâts"),
-                SurvivorMetaUpgrade.Focus => Text($"-{percent}% cooldown", $"-{percent} % de recharge"),
-                SurvivorMetaUpgrade.Reach => Text($"+{percent}% pickup range", $"+{percent} % de ramassage"),
-                SurvivorMetaUpgrade.Wisdom => Text($"+{percent}% XP", $"+{percent} % d'XP"),
-                SurvivorMetaUpgrade.Greed => Text($"+{percent}% essence", $"+{percent} % d'essence"),
-                SurvivorMetaUpgrade.SecondChance => Text(Plural(count, "revive", "revives"), Plural(count, "résurrection", "résurrections")),
-                SurvivorMetaUpgrade.Reroll => Text(Plural(count, "shuffle per run", "shuffles per run"), Plural(count, "mélange par partie", "mélanges par partie")),
-                _ => Text(Plural(count, "starting spell", "starting spells"), Plural(count, "sort de départ", "sorts de départ")),
+                SurvivorMetaUpgrade.Vitality => $"+{count} health",
+                SurvivorMetaUpgrade.Might => $"+{percent}% damage",
+                SurvivorMetaUpgrade.Focus => $"-{percent}% cooldown",
+                SurvivorMetaUpgrade.Reach => $"+{percent}% pickup range",
+                SurvivorMetaUpgrade.Wisdom => $"+{percent}% XP",
+                SurvivorMetaUpgrade.Greed => $"+{percent}% essence",
+                SurvivorMetaUpgrade.SecondChance => Plural(count, "revive", "revives"),
+                SurvivorMetaUpgrade.Reroll => Plural(count, "shuffle per run", "shuffles per run"),
+                _ => Plural(count, "starting spell", "starting spells"),
             };
         }
 
@@ -64,15 +55,15 @@ namespace GameHub.Survivor
         {
             return stat switch
             {
-                SurvivorStat.MoveSpeed => Text("Move speed", "Vitesse"),
-                SurvivorStat.Damage => Text("Damage", "Dégâts"),
-                SurvivorStat.CooldownReduction => Text("Cooldown", "Recharge"),
-                SurvivorStat.PickupRange => Text("Pickup range", "Ramassage"),
-                SurvivorStat.OrbPull => Text("Orb pull", "Attraction"),
-                SurvivorStat.Area => Text("Area", "Zone"),
-                SurvivorStat.ProjectileSpeed => Text("Projectile speed", "Vitesse des tirs"),
-                SurvivorStat.Piercing => Text("Piercing", "Pénétration"),
-                SurvivorStat.CriticalChance => Text("Critical chance", "Coup critique"),
+                SurvivorStat.MoveSpeed => "Move speed",
+                SurvivorStat.Damage => "Damage",
+                SurvivorStat.CooldownReduction => "Cooldown",
+                SurvivorStat.PickupRange => "Pickup range",
+                SurvivorStat.OrbPull => "Orb pull",
+                SurvivorStat.Area => "Area",
+                SurvivorStat.ProjectileSpeed => "Projectile speed",
+                SurvivorStat.Piercing => "Piercing",
+                SurvivorStat.CriticalChance => "Critical chance",
                 _ => throw new ArgumentOutOfRangeException(nameof(stat), stat, null),
             };
         }
@@ -83,14 +74,14 @@ namespace GameHub.Survivor
                 return string.Empty;
 
             string time = Time(SurvivorRecords.BestSeconds);
-            return Text($"Best {SurvivorRecords.BestScore} - {time}", $"Record {SurvivorRecords.BestScore} - {time}");
+            return $"Best {SurvivorRecords.BestScore} - {time}";
         }
 
         public static string WaveLabel(int wave, bool isBreak, SurvivorWaveEvent waveEvent)
         {
-            string label = $"{Text("Wave", "Vague")} {wave}";
+            string label = $"Wave {wave}";
             if (isBreak)
-                label += Text(" - break", " - accalmie");
+                label += " - break";
 
             bool showEvent = waveEvent == SurvivorWaveEvent.DoubleExperience || (isBreak && waveEvent != SurvivorWaveEvent.None);
             return showEvent ? $"{label} - {WaveEventName(waveEvent)}" : label;
@@ -100,9 +91,9 @@ namespace GameHub.Survivor
         {
             return waveEvent switch
             {
-                SurvivorWaveEvent.Magnet => Text("magnet", "aimant"),
-                SurvivorWaveEvent.Treasure => Text("treasure", "tr\u00e9sor"),
-                SurvivorWaveEvent.DoubleExperience => Text("double XP", "XP double"),
+                SurvivorWaveEvent.Magnet => "magnet",
+                SurvivorWaveEvent.Treasure => "treasure",
+                SurvivorWaveEvent.DoubleExperience => "double XP",
                 _ => string.Empty,
             };
         }
@@ -110,18 +101,18 @@ namespace GameHub.Survivor
         public static string WaveEventShout(SurvivorWaveEvent waveEvent)
         {
             string name = WaveEventName(waveEvent).ToUpperInvariant();
-            return Text($"{name}!", $"{name} !");
+            return $"{name}!";
         }
 
         public static string ComboMilestone(int count)
         {
             string title = count switch
             {
-                < 25 => Text("NICE!", "PAS MAL !"),
-                < 50 => Text("SPICY!", "\u00c7A CHAUFFE !"),
-                < 100 => Text("RAMPAGE!", "CARNAGE !"),
-                < 200 => Text("UNSTOPPABLE!", "INARR\u00caTABLE !"),
-                _ => Text("ARCHMAGE!", "ARCHIMAGE !"),
+                < 25 => "NICE!",
+                < 50 => "SPICY!",
+                < 100 => "RAMPAGE!",
+                < 200 => "UNSTOPPABLE!",
+                _ => "ARCHMAGE!",
             };
             return $"{title} x{count}";
         }
@@ -130,11 +121,11 @@ namespace GameHub.Survivor
         {
             return rarity switch
             {
-                SurvivorUpgradeRarity.Common => Text("Common", "Commun"),
-                SurvivorUpgradeRarity.Uncommon => Text("Uncommon", "Peu commun"),
+                SurvivorUpgradeRarity.Common => "Common",
+                SurvivorUpgradeRarity.Uncommon => "Uncommon",
                 SurvivorUpgradeRarity.Rare => "Rare",
-                SurvivorUpgradeRarity.Epic => Text("Epic", "Épique"),
-                _ => Text("Legendary", "Légendaire"),
+                SurvivorUpgradeRarity.Epic => "Epic",
+                _ => "Legendary",
             };
         }
 
