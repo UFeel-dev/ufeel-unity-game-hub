@@ -31,7 +31,7 @@ Defaults below. Every key except Esc, Enter, arrows, digits and Backspace can be
 | **WASD / ZQSD / Arrow keys** | Move around |
 | **Mouse** | Look around |
 | **E** | Enter the door in front of you |
-| **N** | Toggle eye control of the list menus. Glance at a side of the screen and back to change selection, blink twice or close your eyes for 1 s to select, close them for 3 s to go back. In a room, close them for 1.5 s to pause |
+| **N** | Toggle eye control of the list menus. Glance at a side of the screen and back to change selection, blink twice to select, close your eyes for 1.5 s to go back. In a room, that pauses the game |
 | **X** | Toggle hand control of every menu. Hold an open hand up to start, point with the palm, pinch to select, pinch and move to scroll or change a value, close the fist to go back or to pause in a room. The bottom right corner shows the hand and where to move it |
 | **F** | Toggle faster carousel rotation |
 | **T** | Toggle the flashlight (intensity is in the settings) |

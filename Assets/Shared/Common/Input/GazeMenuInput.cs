@@ -12,9 +12,7 @@ namespace GameHub.Common
         public const float CooldownSeconds = 0.5f;
         public const float SettleSeconds = 0.2f;
         public const float BaselineSeconds = 1.5f;
-        public const float CloseSeconds = 1f;
-        public const float BackSeconds = 3f;
-        public const float PauseSeconds = 1.5f;
+        public const float BackSeconds = 1.5f;
 
         private readonly DoubleBlink doubleBlink = new();
         private float? baseline;
@@ -29,7 +27,7 @@ namespace GameHub.Common
 
         public int Direction { get; private set; }
 
-        public float CloseProgress => wentBack ? 0f : Math.Min(closedTime / CloseSeconds, 1f);
+        public float CloseProgress => wentBack ? 0f : Math.Min(closedTime / BackSeconds, 1f);
 
         /// <summary>Starts over. Eyes already closed do nothing until they open again.</summary>
         public void Rest()
@@ -41,7 +39,7 @@ namespace GameHub.Common
             Restart();
         }
 
-        public GazeAction Tick(float deltaTime, float backSeconds = BackSeconds)
+        public GazeAction Tick(float deltaTime)
         {
             EyeTrackingResult eyes = HubServices.UFeel.EyeTracking;
             if (!eyes.IsTracked)
@@ -64,15 +62,11 @@ namespace GameHub.Common
             if (eyes.AreEyesClosed)
             {
                 Restart();
-                return TickClosed(deltaTime, backSeconds);
+                return TickClosed(deltaTime);
             }
 
-            bool opens = !wentBack && closedTime >= CloseSeconds;
             closedTime = 0f;
             wentBack = false;
-            if (opens)
-                return GazeAction.Open;
-
             if (settleTime < SettleSeconds)
             {
                 settleTime += deltaTime;
@@ -124,10 +118,10 @@ namespace GameHub.Common
             return GazeAction.None;
         }
 
-        private GazeAction TickClosed(float deltaTime, float backSeconds)
+        private GazeAction TickClosed(float deltaTime)
         {
             closedTime += deltaTime;
-            if (wentBack || closedTime < backSeconds)
+            if (wentBack || closedTime < BackSeconds)
                 return GazeAction.None;
 
             wentBack = true;

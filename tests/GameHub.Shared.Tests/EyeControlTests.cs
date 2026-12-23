@@ -20,21 +20,15 @@ public sealed class EyeControlTests
     public void AMenuTakesEachActionOnce()
     {
         Run(1f, false, EyeControl.Listen);
-        Run(1.5f, true, EyeControl.Listen);
-        Run(Frame, false, EyeControl.Listen);
+        DoubleBlink(EyeControl.Listen);
 
         Assert.Equal(GazeAction.Open, EyeControl.Take());
         Assert.Equal(GazeAction.None, EyeControl.Take());
-        Assert.Contains(SoundCue.MenuMove, services.Sounds.Played);
     }
 
     [Fact]
-    public void ADoubleBlinkPicksInAMenuAndDoesNothingInARoom()
+    public void ADoubleBlinkDoesNothingInARoom()
     {
-        Run(1f, false, EyeControl.Listen);
-        DoubleBlink(EyeControl.Listen);
-        Assert.Equal(GazeAction.Open, EyeControl.Take());
-
         Run(1f, false, () => Assert.False(MenuKeys.PauseGesture()));
         DoubleBlink(() => Assert.False(MenuKeys.PauseGesture()));
     }
@@ -54,10 +48,23 @@ public sealed class EyeControlTests
     }
 
     [Fact]
-    public void AMenuWaitsLongerThanARoomToGoBack()
+    public void ClosedEyesGoBackInAMenuOnce()
     {
-        Run(1f, false, EyeControl.Listen);
-        Run(2.8f, true, () => Listen(GazeAction.None));
+        int backs = 0;
+        void Count()
+        {
+            EyeControl.Listen();
+            GazeAction action = EyeControl.Take();
+            Assert.NotEqual(GazeAction.Open, action);
+            backs += action == GazeAction.Back ? 1 : 0;
+        }
+
+        Run(1f, false, Count);
+        Run(1.4f, true, Count);
+        Assert.Equal(0, backs);
+        Run(2f, true, Count);
+        Run(1f, false, Count);
+        Assert.Equal(1, backs);
     }
 
     [Fact]
