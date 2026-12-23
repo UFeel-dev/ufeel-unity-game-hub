@@ -31,6 +31,7 @@
 - **Rhythm Game**: a heart monitor look, with the Standard skin in the options. Song select draws the difficulty against the heart rate, and results draw the run.
 - **Camera**: the picture is mirrored.
 - **F1 panel**: a two-column table, with the tracked hands and body drawn on the camera picture.
+- **Eye tracking**: calibrations succeed more often, and the calibrated gaze is steadier and more accurate. Players calibrate once more, older calibrations no longer load.
 
 ### Fixed
 
