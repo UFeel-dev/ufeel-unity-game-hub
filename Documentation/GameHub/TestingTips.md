@@ -29,6 +29,7 @@
 
 - From the hub, enter the **Car** door and walk into the vehicle.
 - Look higher on the screen to drive, left or right to steer, lower to reverse. The ring follows the gaze.
+- Blink twice to stop the car, and twice again to drive.
 - Press **G** to switch to the direction mode, and **F3** to calibrate eye tracking if the gaze range feels too narrow.
 
 ### Troubleshooting Eye Tracking

@@ -28,6 +28,7 @@
 - **Survivor**: with French speech, only the spells, the level-up cards and the words to say are in French.
 - **Maze**: the level menu is a map with the best time of each level.
 - **Car**: the path on the ground shows driving, braking and reversing by color, and replaces the gear pad. The car tilts less.
+- **Car**: blinking twice stops the car or starts it again. Closing the eyes no longer stops it.
 - **Rhythm Game**: a heart monitor look, with the Standard skin in the options. Song select draws the difficulty against the heart rate, and results draw the run.
 - **Camera**: the picture is mirrored.
 - **F1 panel**: a two-column table, with the tracked hands and body drawn on the camera picture.

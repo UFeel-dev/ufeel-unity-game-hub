@@ -12,7 +12,8 @@ namespace GameHub.Car
 
         private const float InstructionSeconds = 10f;
         private const string DirectionInstructions = "Look up to drive, down to stop and reverse, left or right to steer";
-        private const string ScreenInstructions = "Look far left or right to turn, close your eyes to stop";
+        private const string ScreenInstructions = "Look far left or right to turn, blink twice to stop";
+        private const string StoppedInstructions = "Blink twice to drive";
         private const string BrakeLabel = "Look here to brake, keep looking to reverse";
         private const string BrakeShortLabel = "Brake";
         private const float LineThickness = 2f;
@@ -81,7 +82,7 @@ namespace GameHub.Car
             SetVisible(shown);
         }
 
-        public void Tick(float steering, (float X, float Y)? gaze, bool overturned, string uprightKey, float deltaTime)
+        public void Tick(float steering, (float X, float Y)? gaze, bool stopped, bool overturned, string uprightKey, float deltaTime)
         {
             if (layer.Size != laidOut)
                 Layout();
@@ -89,6 +90,8 @@ namespace GameHub.Car
             instructionTime = MathF.Max(0f, instructionTime - deltaTime);
             if (overturned)
                 caption.Text = $"Press {uprightKey} to put the car back on its wheels";
+            else if (stopped)
+                caption.Text = StoppedInstructions;
             else if (instructionTime > 0f)
                 caption.Text = directions ? DirectionInstructions : ScreenInstructions;
             else
