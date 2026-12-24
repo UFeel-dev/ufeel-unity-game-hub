@@ -130,17 +130,9 @@ namespace GameHub.RhythmGame
                 tickAge[i] = TickLife;
 
             recentCount = 0;
+            recentCursor = 0;
             markerX = 0f;
             trace.Reset();
-        }
-
-        public void ShowDemo(int comboValue, Judgement shown)
-        {
-            combo.Text = comboValue.ToString(CultureInfo.InvariantCulture);
-            judgement.Text = RhythmColors.JudgementLabel(shown);
-            judgement.Color = RhythmColors.Judgement(shown);
-            judgement.Alpha = 1f;
-            judgementAge = 0f;
         }
 
         public void ShowJudgement(in JudgementEvent judgementEvent)

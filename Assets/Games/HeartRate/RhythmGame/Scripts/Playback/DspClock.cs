@@ -7,29 +7,27 @@ namespace GameHub.RhythmGame
     {
         private const double MaxExtrapolation = 0.05;
 
-        private double lastDsp = -1d;
+        private double lastDsp;
         private double lastRealtime;
         private double smoothed;
 
-        public double Now => smoothed;
-
-        public void Reset()
+        public double Now
         {
-            lastDsp = AudioSettings.dspTime;
-            lastRealtime = Time.realtimeSinceStartupAsDouble;
-            smoothed = lastDsp;
-        }
-
-        public void Tick()
-        {
-            double dsp = AudioSettings.dspTime;
-            double now = Time.realtimeSinceStartupAsDouble;
-            if (dsp != lastDsp)
+            get
             {
-                lastDsp = dsp;
-                lastRealtime = now;
+                double dsp = AudioSettings.dspTime;
+                double realtime = Time.realtimeSinceStartupAsDouble;
+                if (dsp < lastDsp)
+                    smoothed = dsp;
+                if (dsp != lastDsp)
+                {
+                    lastDsp = dsp;
+                    lastRealtime = realtime;
+                }
+
+                smoothed = Math.Max(smoothed, lastDsp + Math.Min(realtime - lastRealtime, MaxExtrapolation));
+                return smoothed;
             }
-            smoothed = Math.Max(smoothed, lastDsp + Math.Min(now - lastRealtime, MaxExtrapolation));
         }
     }
 }

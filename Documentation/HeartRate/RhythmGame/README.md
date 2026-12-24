@@ -111,17 +111,18 @@ Songs are listed in `Songs/SongLibrary.asset`, in song select order.
 
 ```mermaid
 flowchart TD
-    Manager["RhythmGameManager<br/>state machine"] --> Context[SessionContext]
-    Context --> Stage["StageView<br/>canvas and screens"]
+    Manager["RhythmGameManager<br/>audio, keys, backdrop"] -->|IRhythmHost| Flow["RhythmFlow<br/>state machine"]
+    Flow --> Context[SessionContext]
+    Context --> Stage["RhythmStage<br/>canvas and screens"]
     Context --> Conductor["SongConductor<br/>song clock"]
     Context --> Monitor[HeartRateMonitor]
     Context --> Resting[RestingRate]
-    Manager --> SongSelect[SongSelectController]
-    Manager --> Menus["OptionsController<br/>KeyBindingController<br/>CalibrationController<br/>HudLayoutController"]
-    Manager --> Session[GameSession]
-    Manager --> Flatline[FlatlineSequence]
-    SongSelect --> Analyzer[OnsetAnalyzer]
-    Analyzer --> Sets[("ChartSet per song")]
+    Flow --> SongSelect[SongSelectFlow]
+    Flow --> Menus["OptionsFlow<br/>KeyBindingFlow<br/>OffsetCalibrationFlow<br/>RhythmHudLayoutEditor"]
+    Flow --> Session[GameSession]
+    Flow --> Flatline[FlatlineSequence]
+    SongSelect --> Loader[SongChartLoader]
+    Loader --> Sets[("ChartSet per song")]
     Sets --> Session
 ```
 
@@ -190,16 +191,25 @@ flowchart LR
 
 ### Folders
 
+`Assets/Shared/RhythmGame` holds the game, shared by both hubs.
+
 | Folder | Content |
 | --- | --- |
-| `Scripts/Analysis` | Audio analysis and song detection |
-| `Scripts/Charting` | Chart generation and live layer selection |
-| `Scripts/Difficulty` | Difficulty table and settings |
-| `Scripts/Gameplay` | Input, judging, scoring |
-| `Scripts/HeartRate` | Heart rate smoothing, resting rate, run statistics |
-| `Scripts/Playback` | Song clock, preview, generated sounds |
-| `Scripts/Presentation` | Rhythm game screens and widgets, built at runtime from the shared UI kit (`Common/Scripts/UI/Kit`) |
-| `Scripts/Flow` | Screen controllers and the game session |
-| `Scripts/Settings` | Saved settings and records |
+| `Analysis` | Audio analysis and song detection |
+| `Charting` | Chart generation and live layer selection |
+| `Difficulty` | Difficulty table and settings |
+| `Flow` | State machine, menus and the game session |
+| `Gameplay` | Lane keys, judging, scoring |
+| `HeartRate` | Heart rate smoothing, resting rate, run statistics |
+| `Host` | What the engine provides |
+| `Playback` | Song clock, preview, generated sounds |
+| `Presentation` | Screens and widgets |
+| `Settings` | Saved settings and records |
+
+The game folder holds the engine side.
+
+| Folder | Content |
+| --- | --- |
+| `Scripts` | `RhythmGameManager`, audio players, metronome, lane keys, audio samples, backdrop |
 | `Scripts/Songs` | `RhythmSong` and `RhythmSongLibrary` |
 | `Editor` | Add Song tool |

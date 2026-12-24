@@ -130,6 +130,8 @@ namespace GameHub.RhythmGame
 
         public IUiPointer Mouse => layer.Mouse;
 
+        public IHubUi Ui => layer.Hub;
+
         public void ShowTab(int tab, IReadOnlyList<MenuEntry> entries, int selected)
         {
             Tab = tab;
