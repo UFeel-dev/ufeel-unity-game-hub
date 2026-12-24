@@ -75,7 +75,7 @@ namespace GameHub.Horror
                 return false;
 
             layer.Mouse.Tick();
-            return MenuKeys.Confirm() || keys.Clicked(layer.Mouse) == ReturnAction;
+            return UiFocus.IsFree && (MenuKeys.Confirm() || keys.Clicked(layer.Mouse) == ReturnAction);
         }
 
         public void Close() => layer.Close();

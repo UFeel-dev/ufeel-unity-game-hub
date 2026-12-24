@@ -199,7 +199,10 @@ public sealed class EscapeGameTests
     private void Run(float seconds)
     {
         for (int i = 0; i < (int)MathF.Round(seconds / Frame); i++)
+        {
+            services.Clock.Frame++;
             game.Tick(Frame);
+        }
     }
 
     private sealed class OpenDoor : IWayBack
@@ -234,5 +237,22 @@ public sealed class EscapeGameTests
             RadioPlays++;
             return 10f;
         }
+    }
+
+    [Fact]
+    public void NothingIsHeardWhileAPanelIsOpen()
+    {
+        Run(0.2f);
+        object panel = new();
+        UiFocus.Capture(panel);
+        Say(Commands[0]);
+        Run(0.5f);
+        UiFocus.Release(panel);
+        Run(0.5f);
+        Assert.Empty(stage.Played);
+
+        Say(Commands[0]);
+        Run(0.2f);
+        Assert.Equal(new[] { EscapeStep.Light }, stage.Played);
     }
 }

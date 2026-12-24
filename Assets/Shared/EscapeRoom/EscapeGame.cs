@@ -107,7 +107,7 @@ namespace GameHub.EscapeRoom
 
         private void TickStep(float deltaTime)
         {
-            if (stepSeconds >= HintSeconds || HubServices.Keys.Down(KeyAction.Hint))
+            if (stepSeconds >= HintSeconds || (UiFocus.IsFree && HubServices.Keys.Down(KeyAction.Hint)))
                 promptShown = true;
 
             if (step is EscapeStep.Light or EscapeStep.Radio)
@@ -134,6 +134,13 @@ namespace GameHub.EscapeRoom
             heardSeconds -= deltaTime;
             if (heardSeconds <= 0f)
                 heard = Array.Empty<bool>();
+
+            if (!UiFocus.IsFree)
+            {
+                listener.Reset();
+                HubServices.UFeel.ClearSpeechUtterances();
+                return;
+            }
 
             while (HubServices.UFeel.TryDequeueSpeechUtterance(out SpeechUtterance? utterance))
             {

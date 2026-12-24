@@ -423,4 +423,49 @@ public sealed class HushPlayTests : IDisposable
         Options.Menu.Press(Options.Row(row), action);
         Update();
     }
+
+    [Fact]
+    public void ConfirmInThePauseMenuKeepsTheHushEndScreen()
+    {
+        EyeControl.Reset();
+        PlayerScene.Reset();
+        PlayerScene.Active = "Horror";
+        bool left = false;
+        services.Flow.HubLoading = () => left = true;
+        FakeUiLayers layers = new();
+        FakeHushStage stage = new();
+        HushPlay play = new(stage, layers, new SimulatedAffectSource(), Array.Empty<string>(), false);
+        FakeHubUi ui = new();
+        PauseScreen pause = new(ui);
+        FakePointer mouse = new();
+        void Tick()
+        {
+            services.Clock.Frame++;
+            services.Clock.UnscaledTime += 0.1f;
+            play.Update(0.1f * services.Clock.TimeScale);
+            pause.Tick(0.1f, mouse);
+        }
+
+        Tick();
+        for (int i = 0; i < 5; i++)
+            play.Game.Skip();
+        stage.StandBefore(play.Game.Props.Single(prop => prop.Name == "ExitSwitch"));
+        services.Keys.Actions.Add(KeyAction.Interact);
+        Tick();
+        services.Keys.Actions.Clear();
+        Assert.True(play.IsOver);
+        services.Keys.Down.Add(MenuKey.Pause);
+        Tick();
+        services.Keys.Down.Clear();
+        Tick();
+        Assert.True(ui.Screens["Pause"].IsVisible);
+        services.Keys.Down.Add(MenuKey.Confirm);
+        ui.Screens["Pause"].Menu.Confirm(ui.Screens["Pause"].Row("Settings"));
+        Tick();
+        services.Keys.Down.Clear();
+        play.Close();
+        pause.Close();
+        PlayerScene.Reset();
+        Assert.False(left);
+    }
 }
