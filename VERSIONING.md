@@ -14,4 +14,4 @@ The hub follows [Semantic Versioning](https://semver.org/). [`VERSION`](VERSION)
 2. In the [changelog](CHANGELOG.md), rename `Unreleased` to the version with the date, add an empty `Unreleased` above it and update the links at the bottom.
 3. Push that commit to the `release` branch.
 
-The [release workflow](.github/workflows/release.yml) builds the game for Linux and Windows, creates the tag and publishes both archives on GitHub. A version with a suffix such as `-rc.1` becomes a pre-release. The workflow stops when the version is not valid or its tag exists. A published tag is never moved or reused.
+The [release workflow](.github/workflows/release.yml) builds the game for Linux and Windows, creates the tag and publishes `GameHub-v<VERSION>-linux-x86_64.zip` and `GameHub-v<VERSION>-windows-x86_64.zip` on GitHub. A version with a suffix such as `-rc.1` becomes a pre-release. The workflow stops when the version is not valid or its tag exists. A published tag is never moved or reused.

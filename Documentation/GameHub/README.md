@@ -25,7 +25,7 @@ These are the default keys. **Settings > Controls > Key bindings** changes them,
 | **F2** | Emotion calibration |
 | **F3** | Eye-tracking calibration |
 | **F4** | Microphone |
-| **F5** | Startup check |
+| **F5** | Startup check, opens by itself at the first launch |
 
 Esc, Enter, Backspace, the arrows, the digits and the debug key **F9** cannot be changed. Each game page lists its own keys.
 

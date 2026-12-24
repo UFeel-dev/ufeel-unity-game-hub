@@ -8,7 +8,7 @@ Bug fixes, tests, translations of the commands and documentation are welcome. Fo
 
 - The rules, menus and screens of the games are in `Assets/Shared`. They have no engine reference, and the [Godot hub](https://github.com/UFeel-dev/ufeel-godot-game-hub) runs a copy, so update it with its `tools/update-shared.sh` when you change them.
 - UFeel itself is in [ufeel](https://github.com/UFeel-dev/ufeel), and its Unity package in [ufeel-unity](https://github.com/UFeel-dev/ufeel-unity). `Packages/com.ufcorp.ufeel` is a submodule of it, moved to its latest commit with `git submodule update --remote Packages/com.ufcorp.ufeel`.
-- [Architecture](ARCHITECTURE.md) describes the rest.
+- For the rest, see [Architecture](ARCHITECTURE.md).
 
 ## Test your change
 
@@ -33,6 +33,12 @@ Add a test for every bug you fix and every rule you add. Name it after the behav
 5. Update `Unreleased` in the [changelog](CHANGELOG.md) when players will notice the change.
 6. Open a pull request that says what changed and why.
 
-A pull request runs the checks above and builds the game for Linux and Windows. Building and running the scenes need the `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD` secrets.
+A pull request to `main` runs three workflows:
+
+- **Lint**: C# formatting, analyzers on the shared code, workflows, the same ufeel version in the hub, package and adapter, and the `.meta` files.
+- **Test**: the shared tests with their coverage, and the play mode tests.
+- **Build**: the game for Linux and Windows.
+
+The play mode tests and the builds need the `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD` secrets.
 
 Only add pictures, models, music and fonts whose license allows us to share them, and keep that license next to them. Your contribution is licensed under [Apache 2.0](LICENSE), like the rest of the project.

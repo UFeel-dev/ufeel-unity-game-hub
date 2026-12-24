@@ -2,6 +2,13 @@
 
 [![Discord](https://img.shields.io/discord/1461581735631523900.svg)](https://discord.gg/TxYTDXMJkM)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+![Unity](https://img.shields.io/badge/Unity-%23000000.svg?logo=unity&logoColor=white)
+![Linux](https://img.shields.io/badge/Linux-FCC624?logo=linux&logoColor=black)
+![Windows](https://img.shields.io/badge/Windows-0078D6?logo=windows&logoColor=white)
+
+![C++](https://img.shields.io/badge/c++-%2300599C.svg?style=for-the-badge&logo=c%2B%2B&logoColor=white)
+![C#](https://img.shields.io/badge/c%23-%23239120.svg?style=for-the-badge&logo=csharp&logoColor=white)
+![Espressif](https://img.shields.io/badge/espressif-E7352C.svg?style=for-the-badge&logo=espressif&logoColor=white)
 
 Nine games you play with your face, eyes, hands, arms, voice and heartbeat, made with Unity and [UFeel](https://github.com/UFeel-dev/ufeel). The [Godot hub](https://github.com/UFeel-dev/ufeel-godot-game-hub) has the same games, and [ufeel.guitt.re](https://ufeel.guitt.re) presents the project.
 
@@ -19,7 +26,6 @@ Nine games you play with your face, eyes, hands, arms, voice and heartbeat, made
 | [Survivor](Documentation/Mixed/Survivor/README.md) | Move with your eyes and cast spells by voice |
 | [Hush](Documentation/Mixed/Horror/README.md) | Stay calm, the monster hears your heartbeat |
 
-
 ## Run it
 
 You need Linux or Windows (x86_64), a webcam, Unity 6000.0.58f2 and Git LFS. The speech games need a microphone. A Bluetooth heart-rate strap or watch, or the [UFeel watch app](https://github.com/UFeel-dev/ufeel-watch), gives the heart rate.
@@ -30,16 +36,25 @@ You need Linux or Windows (x86_64), a webcam, Unity 6000.0.58f2 and Git LFS. The
 
 The [controls](Documentation/GameHub/README.md) page lists the keys, the gamepad buttons and how to play without a keyboard. If something does not work, see [troubleshooting](Documentation/GameHub/Troubleshooting.md).
 
-## Work on it
+## Documentation
 
-- [Contributing](CONTRIBUTING.md) explains the checks to run.
-- [Architecture](ARCHITECTURE.md) explains how the hub is built.
-- [UFeel API](Packages/com.ufcorp.ufeel/Runtime/API.md) documents the package the games use.
-- [Versioning](VERSIONING.md) explains how a release is published.
-- [Changelog](CHANGELOG.md) lists what changed.
+| Document | Description |
+| --- | --- |
+| [Controls](Documentation/GameHub/README.md) | Keyboard, gamepad, eye and hand control |
+| [Troubleshooting](Documentation/GameHub/Troubleshooting.md) | Fixes for common problems |
+| [Architecture](ARCHITECTURE.md) | System architecture and component overview |
+| [API reference](Packages/com.ufcorp.ufeel/Runtime/API.md) | UFeel Unity API |
+| [Contributing](CONTRIBUTING.md) | Contribution guidelines and checks |
+| [Versioning](VERSIONING.md) | Version numbers and publishing a release |
+| [Changelog](CHANGELOG.md) | Release history |
+| [Security](SECURITY.md) | Vulnerability reporting |
+| [Privacy](PRIVACY.md) | Camera, microphone and heart-rate data |
+| [Disclaimer](DISCLAIMER.md) | Limitations and prohibited use |
 
-## Before you use it
+## Privacy and limits
 
-Nothing leaves the computer, and [Privacy](PRIVACY.md) lists what is stored on it. The readings are estimates, not medical data, as the [disclaimer](DISCLAIMER.md) explains.
+Nothing leaves the computer, see [Privacy](PRIVACY.md) for what is stored on it. The readings are estimates, not medical data (see the [disclaimer](DISCLAIMER.md)).
+
+## License
 
 The code is under the [Apache 2.0 license](LICENSE). The emotion model of UFeel is for non-commercial use only.
