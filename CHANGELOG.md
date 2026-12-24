@@ -44,13 +44,23 @@
 - **Escape Room**: objects no longer go dark under the flashlight.
 - **Maze**: the camera no longer sees through the walls.
 - **Animals**: the player starts centered in front of the stage.
+- **Survivor**: the third chill of a Blizzard freezes the enemy.
+- **Survivor**: leaving a run while the voice recognition loads no longer ends the next run.
+- **Survivor**: a voice recognition failure during a pause or an upgrade choice is reported.
+- **Survivor**: shuffling a chest keeps its spell levels.
+- **Maze**: in a hint room, a door asking for the same emotion no longer delays the hint.
+- **Animals**: no animal appears after the time is up.
+- **Rhythm Game**: after a retry, the average timing no longer counts the previous attempt.
 
 ### Internal
 
 - Shared screens draw meshes through `IUiLayer.Drawing`. `UiMeshBatch` keeps a drawing as a GPU mesh.
 - `IUFeel.HeartRateStress` exposes `UFeelAPI.HeartRate.Stress`.
 - The renderer uses Forward+.
-- CI runs the C# analyzers on `Assets/Shared`.
+- CI runs the C# analyzers on `Assets/Shared` and reports the coverage of the shared tests, as a warning only.
+- Shared members that neither hub used are removed.
+- The rules of every game, the hub door menu, the menu lists and the painted icons moved from engine scripts to the shared code, with tests.
+- A play mode test loads every scene and fails on any error.
 - `RoomExitTrigger` and the `RoomReturn` anchor are removed.
 
 ## [2.3.0] - 2026-12-08

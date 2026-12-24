@@ -43,7 +43,8 @@ Git submodule of the [ufeel-unity](https://github.com/UFeel-dev/ufeel-unity) rep
 | `Hub/` | `GameHub` scene, the first-person lobby with the door carousel, room menu (mouse, keys, door number or eyes) and additive loading of the games. `Hub/Editor/` holds the carousel builder (**Tools > Game Hub > Carousel Builder**) and its `CarouselLayout.json`. |
 | `Common/` | Code shared by the hub and the games: UI kit, pause menu, settings, UFeel screens, keyboard-layout-aware input, gaze direction, first-person controller, return to the hub, heart rate tempo, tags and scene names. `Common/Resources/Fonts` holds the Barlow Semi Condensed font assets, `Common/Resources/Audio/GameMixer` the audio mixer. |
 | `Games/<Category>/<Game>/` | One folder per game (`Scenes`, `Scripts`, and the game's own `Prefabs`, `Materials`, `Audio`, `Sprites`, `Textures` or `Models`). |
-| `Shared/` | Engine-free code shared with the Godot game hub (see [Shared code](#shared-code)): the pause menu, settings, key bindings and UFeel screens logic, `GameSettings`, scene flow, door categories, menu keys, gaze menus, UI layer widgets, sound synths, rhythm analysis, charts, judging, grading and records, speech matching, session recordings, the whole Survivor, Fireflies and Semaphore games and the Hush horror demo except its engine side (`Shared/Horror`). The Godot hub copies it with `tools/update-shared.sh`. Tested by `tests/GameHub.Shared.Tests` (`dotnet test tests/GameHub.Shared.Tests`). |
+| `Shared/` | Engine-free code shared with the Godot game hub (see [Shared code](#shared-code)): the pause menu, settings, key bindings and UFeel screens logic, `GameSettings`, scene flow, the hub door menu, carousel and stairs, menu keys, menu lists, gaze menus, UI layer widgets, painted icons, sound synths, speech matching, session recordings and the rules of every game. The engine side of each game only draws, plays sounds and reads the scene. The Godot hub copies it with `tools/update-shared.sh`. Tested by `tests/GameHub.Shared.Tests` (`dotnet test tests/GameHub.Shared.Tests`), with the coverage by area and file from `python3 tests/coverage.py`. |
+| `Tests/` | Play mode test that loads every scene of the build and fails on any logged error. Run it from **Window > General > Test Runner**. |
 | `ThirdParty/` | Imported packs and models, kept as distributed. |
 | `Settings/` | URP assets and the Input System actions. |
 
@@ -57,6 +58,7 @@ Each feature compiles into its own assembly, named after its root namespace. Gam
 | `GameHub.Hub` | `Hub/Scripts` | `GameHub.Common`, `UFeel`, `UFeel.Core`, TextMesh Pro, UI |
 | `GameHub.Hub.Editor` | `Hub/Editor` | `GameHub.Hub` |
 | `GameHub.Shared` | `Shared` | None, no engine references |
+| `GameHub.Tests` | `Tests` | `UFeel`, Test Framework |
 | `GameHub.RhythmGame.Editor`, `GameHub.Survivor.Editor` | `Games/<Category>/<Game>/Editor` | Their game assembly |
 | `GameHub.Maze`, `GameHub.Animals`, `GameHub.Car`, `GameHub.Survivor`, `GameHub.Horror`, `GameHub.RhythmGame`, `GameHub.EscapeRoom`, `GameHub.Fireflies`, `GameHub.Semaphore` | `Games/<Category>/<Game>/Scripts` | `GameHub.Common`, `UFeel`, `UFeel.Core`, `GameHub.Shared`, and UI, Input System or TextMesh Pro when used |
 
@@ -70,9 +72,13 @@ Each feature compiles into its own assembly, named after its root namespace. Gam
 | `IHubUi` | `UnityHubUi`, one per canvas | Scrims, list screens, key bars, tabs, icons, bold text, cursor |
 | `IUFeelViews` | `UnityUFeelViews` | Camera panel, toast and the drawing of both calibrations |
 | `IUiLayer` | `UnityUiLayer` | Boxes, texts, icons, menu lists and gaze markers placed in a 1080 px high space. `UiTable`, `UiButton` and `UiChipGrid` are built on them in `Shared/Common/UI/Layer` |
+| `IDoorMenuView`, `IDoorStage` | `DoorSelectionManager` | Room menu drawing, carousel, doors and stairs |
+| `IMenuListView` | `MenuList` | Rows under the pointer |
+| `IMazeStage`, `IAnimalsStage`, `IEscapeStage` | `MazeManager`, `AnimalsManager`, `SpeechManager` | Player and objects of the scene, HUD |
+| `IRhythmHost` | `RhythmGameManager` | Song playback, previews, metronome, lane keys, audio samples, backdrop |
 | `ISurvivorCanvas`, `ISurvivorAudio`, `ISurvivorInput`, `ISurvivorUiBackend` | `Games/Mixed/Survivor/Scripts/Host` | Survivor drawing, sounds and music stems, mouse and screen conversions, screen layers |
 
-The engine keeps the components that host the shared screens (`UFeelScreens` runs `UFeelOverlay`, `PauseMenu` runs `PauseScreen`, `SurvivorHost` runs `SurvivorWorld`), the UI kit, the drawing and the games. New engine-free logic goes in `Shared/`, with its tests.
+The engine keeps the components that host the shared screens (`UFeelScreens` runs `UFeelOverlay`, `PauseMenu` runs `PauseScreen`, `SurvivorHost` runs `SurvivorWorld`), the UI kit, the drawing, the audio sources and the scenes. New engine-free logic goes in `Shared/`, with its tests.
 
 ## Scene flow
 
@@ -117,7 +123,7 @@ Gameplay keys go through `KeyBinds` (`KeyAction`, saved in `PlayerPrefs`), never
 | Room menu (categories, then rooms) and hub key hints | `DoorSelectionManager`, `DoorPicker` (`Hub`) |
 | Pause menu (Esc) and its settings, with controls, both calibrations and the emotion calibration reset | `PauseMenu` running `PauseScreen`, `SettingsPanel`, `ControlsPanel` |
 | Privacy screen (first launch), startup check (after it, F5), camera feedback and readings (F1), emotion calibration (F2), eye-tracking calibration (F3), microphone (F4) | `UFeelScreens`, created at startup, running `UFeelOverlay`. Calibration screens pause the game time while shown. |
-| Game HUDs | `AnimalsHud`, `MazeHud`, `CarHud`, `SpeechManager`, `StageView` (rhythm game) |
+| Game HUDs | `AnimalsHud`, `MazeHud`, `CarHud`, `SpeechManager`, `RhythmStage` (`Shared/RhythmGame/Presentation`) |
 | Maze level select | `MazeLevelMenu` |
 | Hand pointer and camera view of the hands | `HandControlView` |
 | Fireflies menus and HUD | `FirefliesMenu`, `FirefliesGame` (`Shared/Fireflies`) |
