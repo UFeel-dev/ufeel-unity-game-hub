@@ -1,9 +1,11 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using GameHub.Common;
 using GameHub.Hub;
+using GameHub.Platform;
 using NUnit.Framework;
 using UFeel;
 using UnityEngine;
@@ -53,8 +55,32 @@ namespace GameHub.Tests
             Assert.That(SceneManager.GetSceneByName("Car").isLoaded, Is.False);
         }
 
+        [UnityTest]
+        public IEnumerator ClosingAnOpenRoomStopsTheMicrophone()
+        {
+            yield return OpenHub();
+            WalkTo("EscapeRoom");
+            yield return Until(() => SceneLoader.Instance!.HasPendingRoom, "the door opens");
+            SceneLoader.Instance!.StopWalking();
+
+            IUFeel ufeel = HubServices.UFeel;
+            IUFeel watched = DispatchProxy.Create<IUFeel, CallRecorder>();
+            CallRecorder calls = (CallRecorder)watched;
+            calls.Target = ufeel;
+            Install(watched);
+            WalkTo("Car");
+            yield return Until(() => PlayerScene.Name == "Car", "the player enters the other room");
+            Install(ufeel);
+            Assert.That(calls.Names, Does.Contain(nameof(IUFeel.StopSpeech)));
+        }
+
         [TearDown]
         public void Reset() => Time.timeScale = 1f;
+
+        private static void Install(IUFeel ufeel)
+        {
+            HubServices.Install(HubServices.Preferences, HubServices.Clock, HubServices.Log, ufeel, HubServices.Sounds, HubServices.Keys, HubServices.Display, HubServices.Flow);
+        }
 
         private static IEnumerator OpenHub()
         {
@@ -82,6 +108,19 @@ namespace GameHub.Tests
             {
                 Assert.That(Time.realtimeSinceStartup, Is.LessThan(end), $"Timed out before {step}");
                 yield return null;
+            }
+        }
+
+        public class CallRecorder : DispatchProxy
+        {
+            public List<string> Names { get; } = new();
+
+            public IUFeel Target { get; set; } = new StoppedUFeel();
+
+            protected override object Invoke(MethodInfo method, object[] arguments)
+            {
+                Names.Add(method.Name);
+                return method.Invoke(Target, arguments);
             }
         }
     }

@@ -227,14 +227,12 @@ namespace GameHub.Hub
                 deferredCameras.Clear();
             }
             else if (!inRoom && roomEntered)
-            {
-                HubServices.UFeel.StopSpeech();
                 UnloadRoom();
-            }
         }
 
         private void UnloadRoom()
         {
+            HubServices.UFeel.StopSpeech();
             string? scene = roomScene;
             Action? unloaded = onRoomUnloaded;
             if (portal != null)
