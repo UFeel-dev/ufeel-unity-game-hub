@@ -53,7 +53,7 @@ namespace GameHub.Common
 
         public IUiIcon Icon(UiRect rect, UiIcon icon, Rgba color, IUiNode? parent = null)
         {
-            Image image = UiKit.NewImage("Icon", Parent(Canvas, parent), kit.Sprites.Icon(icon) ?? kit.Sprites.Solid, color.ToColor());
+            Image image = UiKit.NewImage("Icon", Parent(Canvas, parent), kit.Sprites[icon], color.ToColor());
             image.preserveAspect = true;
             return new UnityUiTinted(image, rect, kit, icon) { GammaBlend = true, Color = color };
         }

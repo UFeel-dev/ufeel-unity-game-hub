@@ -97,7 +97,7 @@ namespace GameHub.Common
             set
             {
                 icon = value;
-                ((Image)graphic).sprite = kit.Sprites.Icon(value);
+                ((Image)graphic).sprite = kit.Sprites[value];
             }
         }
 

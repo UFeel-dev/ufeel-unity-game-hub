@@ -5,10 +5,8 @@ using UnityEngine.UI;
 
 namespace GameHub.Common
 {
-    public sealed class MenuList : IMenuList
+    public sealed class MenuList : IMenuList, IMenuListView
     {
-        private const float RepeatDelay = 0.35f;
-        private const float RepeatInterval = 0.07f;
         private const float AnimationSpeed = 18f;
         private const float CursorSize = 22f;
         private const float TextInset = 22f;
@@ -21,31 +19,25 @@ namespace GameHub.Common
 
         private readonly RectTransform area;
         private readonly List<Row> rows = new();
-        private readonly List<MenuEntry> items = new();
-
-        private readonly HandListScroll handScroll = new();
-        private readonly PointerPick pick = new(60f);
-
-        private int windowStart;
-        private int repeatDirection;
-        private float repeatTimer;
+        private readonly MenuListState state;
 
         public MenuList(UiKit kit, RectTransform area, int visibleRows, float rowHeight, float labelSize)
         {
             this.area = area;
             for (int i = 0; i < visibleRows; i++)
                 rows.Add(new Row(kit, area, i, rowHeight, labelSize));
+            state = new MenuListState(this, visibleRows);
         }
 
-        public int Selected { get; private set; }
+        public int Selected => state.Selected;
 
-        public bool UseVerticalKeys { get; set; } = true;
+        public bool UseVerticalKeys { get => state.UseVerticalKeys; set => state.UseVerticalKeys = value; }
 
-        public bool UseGaze { get; set; } = true;
+        public bool UseGaze { get => state.UseGaze; set => state.UseGaze = value; }
 
-        public bool AllowBack { get; set; } = true;
+        public bool AllowBack { get => state.AllowBack; set => state.AllowBack = value; }
 
-        public bool PlaysSounds { get; set; } = true;
+        public bool PlaysSounds { get => state.PlaysSounds; set => state.PlaysSounds = value; }
 
         public bool GammaBlend { get; set; }
 
@@ -53,229 +45,49 @@ namespace GameHub.Common
 
         private UiSkin ActiveSkin => Skin ?? UiSkin.Current;
 
-        public void SetItems(IReadOnlyList<MenuEntry> source, int selection)
-        {
-            items.Clear();
-            for (int i = 0; i < source.Count; i++)
-                items.Add(source[i]);
-            Selected = items.Count == 0 ? 0 : Mathf.Clamp(selection, 0, items.Count - 1);
-            windowStart = 0;
-            Refresh(true);
-        }
+        public void SetItems(IReadOnlyList<MenuEntry> source, int selection) => state.SetItems(source, selection);
 
-        public void SetItem(int index, MenuEntry item)
-        {
-            items[index] = item;
-            Refresh(false);
-        }
+        public void SetItem(int index, MenuEntry item) => state.SetItem(index, item);
 
-        MenuAction IMenuList.HandleInput(float deltaTime, IPointer mouse) => HandleInput(deltaTime, (PointerInput)mouse);
+        public MenuAction HandleInput(float deltaTime, IPointer mouse) => state.HandleInput(deltaTime, mouse);
 
-        public MenuAction HandleInput(float deltaTime, PointerInput mouse)
-        {
-            MenuAction action = ReadInput(deltaTime, mouse);
-            Feedback(action);
-            return action;
-        }
+        public MenuAction HandlePointerInput(float deltaTime, IPointer mouse) => state.HandlePointerInput(deltaTime, mouse);
 
-        public MenuAction HandlePointerInput(float deltaTime, PointerInput mouse)
-        {
-            MenuAction action = AllowBack && MenuKeys.GestureBack() ? MenuAction.Back : HandlePointer(deltaTime, mouse);
-            Feedback(action);
-            return action;
-        }
+        public MenuAction HandleGazeInput() => state.HandleGazeInput();
 
-        public MenuAction HandleGazeInput()
-        {
-            EyeControl.Listen();
-            MenuAction action = AllowBack && MenuKeys.GestureBack() ? MenuAction.Back : ReadGaze();
-            Feedback(action);
-            return action;
-        }
+        public void Select(int index) => state.Select(index);
 
-        public void Select(int index)
-        {
-            if (items.Count == 0)
-                return;
-
-            Selected = Mathf.Clamp(index, 0, items.Count - 1);
-            Refresh(false);
-        }
-
-        public MenuAction Step(int step)
-        {
-            MenuAction action = Move(step);
-            Feedback(action);
-            return action;
-        }
+        public MenuAction Step(int step) => state.Step(step);
 
         public void Tick(float deltaTime)
         {
             float blend = 1f - Mathf.Exp(-AnimationSpeed * deltaTime);
             for (int i = 0; i < rows.Count; i++)
-                rows[i].Animate(windowStart + i == Selected, blend, ActiveSkin, GammaBlend);
+                rows[i].Animate(state.First + i == Selected, blend, ActiveSkin, GammaBlend);
         }
 
-        private MenuAction ReadInput(float deltaTime, PointerInput mouse)
-        {
-            if (UseGaze)
-                EyeControl.Listen();
-            if (AllowBack && MenuKeys.Back())
-                return MenuAction.Back;
-            if (MenuKeys.Confirm() || LayoutInput.GetKeyDown(KeyCode.Space))
-                return items.Count > 0 ? MenuAction.Confirmed : MenuAction.None;
+        bool IMenuListView.IsUnder(IPointer mouse) => ((PointerInput)mouse).IsOver(area);
 
-            MenuAction gazeAction = ReadGaze();
-            if (gazeAction != MenuAction.None)
-                return gazeAction;
+        float IMenuListView.DistanceTo(int row, IPointer mouse) => ((PointerInput)mouse).DistanceTo(rows[row].Rect);
 
-            MenuAction pointerAction = HandlePointer(deltaTime, mouse);
-            if (pointerAction != MenuAction.None)
-                return pointerAction;
-
-            int direction = Direction();
-            if (direction == 0)
-            {
-                repeatDirection = 0;
-                return MenuAction.None;
-            }
-
-            if (direction != repeatDirection)
-            {
-                repeatDirection = direction;
-                repeatTimer = RepeatDelay;
-                return Apply(direction);
-            }
-
-            repeatTimer -= deltaTime;
-            if (repeatTimer > 0f)
-                return MenuAction.None;
-
-            repeatTimer = RepeatInterval;
-            return Apply(direction);
-        }
-
-        private MenuAction ReadGaze()
-        {
-            return EyeControl.Take() switch
-            {
-                GazeAction.Previous => Move(-1),
-                GazeAction.Next => Move(1),
-                GazeAction.Open when items.Count > 0 => MenuAction.Confirmed,
-                _ => MenuAction.None,
-            };
-        }
-
-        private MenuAction Move(int step)
-        {
-            if (items.Count < 2)
-                return MenuAction.None;
-
-            Selected = (Selected + step + items.Count) % items.Count;
-            Refresh(false);
-            return MenuAction.Moved;
-        }
-
-        private void Feedback(MenuAction action)
-        {
-            if (!PlaysSounds)
-                return;
-
-            switch (action)
-            {
-                case MenuAction.Moved:
-                case MenuAction.Decrease:
-                case MenuAction.Increase:
-                    GameSounds.Play(SoundCue.MenuMove);
-                    break;
-                case MenuAction.Confirmed:
-                    GameSounds.Play(SoundCue.MenuConfirm);
-                    break;
-                case MenuAction.Back:
-                    GameSounds.Play(SoundCue.MenuBack);
-                    break;
-            }
-        }
-
-        private int Direction()
-        {
-            if (UseVerticalKeys && MenuKeys.Up(true))
-                return 1;
-            if (UseVerticalKeys && MenuKeys.Down(true))
-                return 2;
-            if (MenuKeys.Left(true))
-                return 3;
-            return MenuKeys.Right(true) ? 4 : 0;
-        }
-
-        private MenuAction Apply(int direction)
-        {
-            return direction switch
-            {
-                1 => Move(-1),
-                2 => Move(1),
-                3 => MenuAction.Decrease,
-                _ => MenuAction.Increase,
-            };
-        }
-
-        private MenuAction HandlePointer(float deltaTime, PointerInput mouse)
-        {
-            (bool above, bool below) = PointsBeyond(mouse);
-            int scroll = handScroll.Tick(deltaTime, above && windowStart > 0, below && windowStart + rows.Count < items.Count);
-            if (scroll != 0)
-            {
-                Selected = scroll < 0 ? windowStart - 1 : windowStart + rows.Count;
-                Refresh(false);
-                return MenuAction.Moved;
-            }
-
-            if (mouse.Scroll != 0f && mouse.IsOver(area))
-                return Move(mouse.Scroll > 0f ? -1 : 1);
-
-            pick.Clear();
-            for (int i = 0; i < rows.Count && windowStart + i < items.Count; i++)
-                pick.Offer(windowStart + i, mouse.DistanceTo(rows[i].Rect));
-            if (pick.Index < 0)
-                return MenuAction.None;
-
-            if (mouse.Pressed)
-            {
-                Selected = pick.Index;
-                return MenuAction.Confirmed;
-            }
-
-            if (!mouse.Moved || Selected == pick.Index)
-                return MenuAction.None;
-
-            Selected = pick.Index;
-            return MenuAction.Moved;
-        }
-
-        private (bool Above, bool Below) PointsBeyond(PointerInput mouse)
+        (bool Above, bool Below) IMenuListView.PointsBeyond(IPointer mouse)
         {
             Rect bounds = area.rect;
             float rowHeight = bounds.height / rows.Count;
-            Vector2 local = mouse.LocalIn(area);
+            Vector2 local = ((PointerInput)mouse).LocalIn(area);
             if (!area.gameObject.activeInHierarchy || local.x < bounds.xMin || local.x > bounds.xMax)
                 return default;
 
             return (local.y > bounds.yMax && local.y < bounds.yMax + rowHeight, local.y < bounds.yMin && local.y > bounds.yMin - rowHeight);
         }
 
-        private void Refresh(bool snap)
+        void IMenuListView.Refresh(bool snap)
         {
-            if (Selected < windowStart)
-                windowStart = Selected;
-            else if (Selected >= windowStart + rows.Count)
-                windowStart = Selected - rows.Count + 1;
-
             for (int i = 0; i < rows.Count; i++)
             {
-                int index = windowStart + i;
-                rows[i].Bind(index < items.Count ? items[index] : null);
+                rows[i].Bind(state.EntryAt(i));
                 if (snap)
-                    rows[i].Animate(index == Selected, 1f, ActiveSkin, GammaBlend);
+                    rows[i].Animate(state.First + i == Selected, 1f, ActiveSkin, GammaBlend);
             }
         }
 
@@ -306,7 +118,7 @@ namespace GameHub.Common
                 highlight = kit.NewSolid("Highlight", Rect, Color.clear);
                 UiLayout.Stretch(highlight.rectTransform);
                 marker = UiSkin.Current.MarkerIcon;
-                bar = UiKit.NewImage("Cursor", Rect, kit.Sprites.Icon(marker) ?? kit.Sprites.Play, Theme.Accent);
+                bar = UiKit.NewImage("Cursor", Rect, kit.Sprites[marker == UiIcon.None ? UiIcon.Play : marker], Theme.Accent);
                 UiLayout.Place(bar.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(CursorSize, CursorSize));
                 bar.preserveAspect = true;
 
@@ -376,7 +188,7 @@ namespace GameHub.Common
                 if (skin.MarkerIcon != marker)
                 {
                     marker = skin.MarkerIcon;
-                    bar.sprite = sprites.Icon(marker) ?? sprites.Play;
+                    bar.sprite = sprites[marker == UiIcon.None ? UiIcon.Play : marker];
                 }
 
                 Color accent = isEnabled ? skin.Accent.ToColor() : Theme.TextFaint;

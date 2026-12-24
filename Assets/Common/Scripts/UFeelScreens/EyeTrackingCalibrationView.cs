@@ -40,11 +40,11 @@ namespace GameHub.Common
 
             target = UiKit.NewRect("Target", rect);
             target.sizeDelta = Vector2.one * RingSize;
-            ring = UiKit.NewImage("Ring", target, kit.Sprites.Ring, Theme.Accent);
+            ring = UiKit.NewImage("Ring", target, kit.Sprites[UiIcon.Ring], Theme.Accent);
             UiLayout.Stretch(ring.rectTransform);
-            Image disc = UiKit.NewImage("Disc", target, kit.Sprites.Circle, Theme.Fade(Theme.Accent, 0.3f));
+            Image disc = UiKit.NewImage("Disc", target, kit.Sprites[UiIcon.Circle], Theme.Fade(Theme.Accent, 0.3f));
             UiLayout.Place(disc.rectTransform, center, Vector2.zero, Vector2.one * DiscSize);
-            Image core = UiKit.NewImage("Core", target, kit.Sprites.Circle, Theme.Text);
+            Image core = UiKit.NewImage("Core", target, kit.Sprites[UiIcon.Circle], Theme.Text);
             UiLayout.Place(core.rectTransform, center, Vector2.zero, Vector2.one * CoreSize);
 
             KeyBar keys = new(kit, rect);
