@@ -19,12 +19,10 @@ namespace GameHub.Common
             this.canBind = canBind;
         }
 
-        /// <summary>Gets a number that changes with the bindings.</summary>
         public int Version { get; private set; }
 
         public int Get(KeyAction action) => Load()[(int)action];
 
-        /// <returns>The action that had the key, now bound to the previous key of this one.</returns>
         public KeyAction? Set(KeyAction action, int key)
         {
             int previous = Get(action);

@@ -54,7 +54,6 @@ namespace GameHub.Hub
             return HubServices.Preferences.GetInt(SeenKey, 0) == 0 ? new HubWelcome(layers) : null;
         }
 
-        /// <returns>True once the player continues.</returns>
         public bool Tick(float deltaTime)
         {
             layer.Mouse.Tick();
