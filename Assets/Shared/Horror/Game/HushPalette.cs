@@ -15,6 +15,7 @@ namespace GameHub.Horror
             return material switch
             {
                 HushFigureMaterial.Cloak => new Rgba(0.008f, 0.007f, 0.009f),
+                HushFigureMaterial.Lining => new Rgba(0.004f, 0.0035f, 0.0045f),
                 HushFigureMaterial.Void => new Rgba(0f, 0f, 0f),
                 HushFigureMaterial.Skin => new Rgba(0.5f, 0.49f, 0.46f),
                 HushFigureMaterial.Claw => new Rgba(0.08f, 0.07f, 0.06f),
