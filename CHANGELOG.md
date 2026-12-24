@@ -51,6 +51,7 @@
 - **Maze**: in a hint room, a door asking for the same emotion no longer delays the hint.
 - **Animals**: no animal appears after the time is up.
 - **Rhythm Game**: after a retry, the average timing no longer counts the previous attempt.
+- **Microphone**: speech works when a microphone is plugged in after the start, or again after it was lost.
 
 ### Internal
 
