@@ -1,12 +1,12 @@
 # Hush
 
-> [<- Scene Reference](../../GameHub/Scenes.md)
+> [<- Back to README](../../../README.md)
 
-## Role
+Escape a dark house while a monster listens for your real heartbeat. The lights, the music and the scares follow your heart rate, stress and face.
 
-First-person horror demo driven by the player's heart rate, stress and face. The monster hears the player's real heartbeat.
+This game is meant to scare, see the [disclaimer](../../../DISCLAIMER.md).
 
-## Demo flow
+## How it goes
 
 1. Prologue by a candle. A 60 s breathing guide captures the resting heart rate and the resting face. The atmosphere stays steady during calibration.
 2. Find 3 fuses. The first one wakes the monster. Lights, music, heartbeat and vignette follow the player.
@@ -14,11 +14,11 @@ First-person horror demo driven by the player's heart rate, stress and face. The
 4. Hide in a wardrobe and meditate for real, eyes closed counts double. A rising heart or a startle gives the player away, a calm heart sends the monster away.
 5. Restore the power at the fuse box and leave through the front door. The end screen shows the heart timeline with each event and how many times the player was startled.
 
+**E** takes fuses, enters and leaves a wardrobe, and uses the fuse box and the door. Being caught sends the player back to the start.
+
 ## Monster
 
-`HushFigure` describes a jointed, hooded figure from primitives: a black void under the hood with two faint eyes, a ragged cape to the floor and long curled fingers. `HushFigureAnimator` poses it each frame. It glides with no foot contact, keeps its arms still while roaming, pauses at random, slowly turns its head to watch the player and snaps it now and then, and lunges with both arms in a chase. A breathing loop grows louder as it closes in, and a dread drone ducks the music when it is near.
-
-The hub's interact key takes fuses, hides, leaves a wardrobe and uses the fuse box and door. Being caught sends the player back to the start.
+`HushFigure` builds the hooded figure from simple shapes, and `HushFigureAnimator` poses it each frame. It glides, stops at random, turns its head to watch the player and lunges in a chase. Its breathing gets louder as it comes closer, and a low drone covers the music when it is near.
 
 ## Signals
 
@@ -55,7 +55,7 @@ Debug builds only, or with `--horror-debug` in a release build:
 - **F9** shows the player signals, affect, startles, director, monster and scare meters, the arousal/valence plane and the measured effect of each scare.
 - **F8** pauses the game and opens the debug options: debug keys, Unseen (the monster never notices or catches the player), freeze the monster, live or simulated signals, simulated mood, eyes, heart and face, next step, forced scares and the key bindings.
 
-The debug keys are off by default, so a player cannot trigger them by accident. Every key goes through the hub's key bindings, in the Hush tab:
+The debug keys are off by default, so a player cannot trigger them by accident. All but **F9** can be changed in the Hush tab of the key bindings:
 
 | Default key | Action |
 | --- | --- |
@@ -66,4 +66,4 @@ The debug keys are off by default, so a player cannot trigger them by accident. 
 | K | Freeze the monster |
 | U / I / O / P | Force a noise, lights out, apparition or chase scare |
 
-`--horror-sim` starts on simulated signals.
+`--horror-sim` starts on simulated signals. `--horror-preview=<screen>` opens one screen, among `end`, `hiding` and `fuse-box`.

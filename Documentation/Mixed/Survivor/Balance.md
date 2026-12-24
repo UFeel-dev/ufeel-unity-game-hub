@@ -1,4 +1,4 @@
-# Survivor Balance Model
+# Survivor balance
 
 > [<- Survivor](README.md)
 
@@ -55,7 +55,7 @@ Each level above 1 multiplies the cooldown by 0.92, so level 5 has 72% of the ba
 
 `stat = tier base * stage multiplier * curve(m)`
 
-- Health curve `h(m) = 1 + 0.15 * m + 0.02 * m^2`, so x2.25 at 5 min and x4.5 at 10 min.
+- Health curve `h(m) = 1 + 0.15 * m + 0.02 * m^2`, so x2.25 at 5 min and x4.5 at 10 min. The Rift grows slower, with 0.01 instead of 0.02.
 - Contact damage `round(tier damage * (1 + 0.1 * m))`, so 1 becomes 2 at 5 min.
 - Speed +1.5% per minute, up to +15%.
 
@@ -72,7 +72,7 @@ Each level above 1 multiplies the cooldown by 0.92, so level 5 has 72% of the ba
 | Verdant Grove | x1 | x1 |
 | Ember Wastes | x1.7 | x1.25 |
 | Hollow Crypt | x2.6 | x1.5 |
-| Rift | x2.6, +12% per minute after 10 min | x1.5 |
+| Rift | x2.6, +8% per minute after 10 min | x1.5 |
 
 ## Time to kill
 

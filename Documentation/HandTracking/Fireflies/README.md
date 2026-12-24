@@ -1,24 +1,15 @@
 # Fireflies
 
-> [<- Scene Reference](../../GameHub/Scenes.md)
+> [<- Back to README](../../../README.md)
 
 ![Fireflies](../../Assets/fireflies.png)
 
-## Role
+Bring as many fireflies as possible to their lantern in 90 seconds, with one or two hands.
 
-Arcade game played with one or two hands.
+- Pinch a firefly to catch it, carry it over the lantern with its color and sign, then open the hand.
+- Moths dim the lanterns. Wave a hand across a moth, or hold it there, to chase it away.
+- Fireflies get faster and more numerous.
 
-## Gameplay
+Without a hand in view, the mouse plays. Hold the button to catch, release it to let go, and move fast to chase moths.
 
-- Pinch on a firefly to catch it, move it over the lantern with its color and sign, then open the hand to let it go.
-- Moths fly to the lanterns and dim them. Wave a hand across a moth, or hold it there, to chase it away.
-- Fireflies get faster and more numerous over the 90 seconds.
-- Without a hand in the camera view, the mouse plays: hold the button to catch, release to let go, move quickly to chase moths.
-
-## Objective
-
-Bring as many fireflies as possible to their lantern.
-
-## Main Script
-
-`FirefliesGame` (`Assets/Shared/Fireflies`)
+`FirefliesHost` runs the scene, and the rules are in `Assets/Shared/Fireflies`.

@@ -1,26 +1,16 @@
 # Semaphore
 
-> [<- Scene Reference](../../GameHub/Scenes.md)
+> [<- Back to README](../../../README.md)
 
 ![Semaphore](../../Assets/semaphore.png)
 
-## Role
+Guide ships away from the rocks by spelling words with flag semaphore. Stand about two meters from the camera, with both arms in view.
 
-Arcade game played with both arms, standing about two metres from the camera.
-
-## Gameplay
-
-- Each ship needs a word. Hold both arms like the white flags to send its next letter.
-- The letters are those of the real flag semaphore. Either arm can hold either flag.
-- The bar under the word shows the time left before the rocks. Three lost ships end the round.
-- Words get longer and time gets shorter. After two ships, the white flags show later and later.
+- Each ship needs a word. Hold both arms like the white flags to send its next letter. Either arm can hold either flag.
+- The bar under the word shows the time left. Three lost ships end the round.
+- Words get longer and time gets shorter. After two ships, the white flags show later and later, so learn the letters.
 - The clock stops while no one is in view.
-- Without a player in the camera view, the mouse plays: each arm follows the pointer on its side.
 
-## Objective
+Without a player in view, the mouse moves the arm on its side of the screen.
 
-Save as many ships as possible.
-
-## Main Script
-
-`SemaphoreGame` (`Assets/Shared/Semaphore`)
+`SemaphoreHost` runs the scene, and the rules are in `Assets/Shared/Semaphore`.

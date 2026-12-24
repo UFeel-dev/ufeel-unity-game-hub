@@ -1,32 +1,18 @@
 # Escape Room
 
-> [<- Scene Reference](../../GameHub/Scenes.md)
+> [<- Back to README](../../../README.md)
 
-![Escape room](../../Assets/escape_room.png)
+![Escape Room](../../Assets/escape_room.png)
 
-## Role
+You are locked in, and the room obeys your voice. Say what to do with the objects around you, in the right order, to open the door.
 
-Voice-controlled escape room experience.
+Say a full command in one breath, with an action and an object, such as "allume la lumière" or "turn on the light". **Settings > Audio > Speech language** switches between French and English.
 
-## Gameplay
-
-- The player interacts with the environment using spoken commands, in French by default or in English (**Settings > Audio > Speech language**).
-- Different actions must be performed in the correct order.
-- Progress depends on successful speech recognition.
-
-## Objective
-
-Solve the room's challenges and escape using voice commands.
-
-## Main Script
-
-`SpeechManager`
-
-## Keyboard shortcuts
+Six objects lead to the exit, and the trail on screen shows how far you are. The end screen shows the time spent on each.
 
 | Key | Action |
 | --- | --- |
-| **H** | Display a hint |
-| **V** | Restart speech detection |
+| **H** | Hint |
+| **V** | Listen again |
 
-Keys can be rebound in **Pause > Settings > Controls > Key bindings**.
+`SpeechManager` runs the scene. The rules and the accepted phrases are in `Assets/Shared/EscapeRoom`.
