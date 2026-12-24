@@ -49,3 +49,53 @@ jobs:
 
       - name: Report the coverage
         run: python3 tests/coverage.py
+
+  scene-tests:
+    name: Scene tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v2
+        with:
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: false
+          swap-storage: true
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          lfs: false
+          submodules: true
+
+      - name: Fetch Git LFS files
+        uses: ./.github/actions/lfs
+
+      - name: Restore Unity Library cache
+        uses: actions/cache@v6
+        with:
+          path: Library
+          key: library-tests-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: library-tests-
+
+      - name: Run every scene
+        uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        with:
+          testMode: playmode
+          artifactsPath: test-results
+
+      - name: Upload the results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: scene-tests
+          path: test-results
+          retention-days: 14
