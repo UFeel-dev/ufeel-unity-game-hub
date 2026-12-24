@@ -6,6 +6,8 @@ public sealed class FakeHubUi : IHubUi
 {
     public Dictionary<string, FakeListScreen> Screens { get; } = new();
 
+    public FakeTabStrip Tabs { get; } = new();
+
     public object ChevronIcon { get; } = new();
 
     public object PlayIcon { get; } = new();
@@ -27,7 +29,7 @@ public sealed class FakeHubUi : IHubUi
 
     public IKeyBar KeyBar() => new FakeKeyBar();
 
-    public ITabStrip TabStrip(IListScreen screen, float height, IReadOnlyList<string> names) => new FakeTabStrip();
+    public ITabStrip TabStrip(IListScreen screen, float height, IReadOnlyList<string> names) => Tabs;
 
     public string Bold(string text) => text;
 
@@ -144,17 +146,27 @@ public sealed class FakeKeyBar : IKeyBar
 
 public sealed class FakeTabStrip : ITabStrip
 {
-    public int Selected => 0;
+    private int? pressed;
+
+    public int Selected { get; private set; }
+
+    public void Press(int index) => pressed = index;
 
     public void Layout()
     {
     }
 
-    public void SelectTab(int index)
-    {
-    }
+    public void SelectTab(int index) => Selected = index;
 
-    public bool HandleInput(IPointer mouse) => false;
+    public bool HandleInput(IPointer mouse)
+    {
+        if (pressed is not { } index)
+            return false;
+
+        pressed = null;
+        Selected = index;
+        return true;
+    }
 
     public void Tick(float deltaTime)
     {

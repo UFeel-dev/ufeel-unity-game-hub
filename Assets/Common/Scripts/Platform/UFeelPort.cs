@@ -94,6 +94,12 @@ namespace GameHub.Common
             set => UFeelAPI.CameraFeed.IsCapturing = value;
         }
 
+        public PerformanceMode Performance
+        {
+            get => UFeelAPI.Performance;
+            set => UFeelAPI.Performance = value;
+        }
+
         public bool HasConsent => UFeelAPI.Consent.IsGiven;
 
         public event Action<uint>? PlayerChanged

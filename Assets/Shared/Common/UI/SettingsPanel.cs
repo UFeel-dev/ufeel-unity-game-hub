@@ -26,7 +26,7 @@ namespace GameHub.Common
         private static readonly Row[][] Categories =
         {
             new[] { Row.MasterVolume, Row.MusicVolume, Row.EffectsVolume, Row.Microphone, Row.SpeechLanguage },
-            new[] { Row.Fullscreen, Row.VSync, Row.FieldOfView, Row.FlashlightIntensity },
+            new[] { Row.Fullscreen, Row.VSync, Row.PerformanceMode, Row.FieldOfView, Row.FlashlightIntensity },
             new[] { Row.LookSensitivity, Row.InvertLook, Row.EyeControl, Row.HandControl, Row.KeyBindings },
             new[] { Row.Camera, Row.EyeTrackingCalibration, Row.EmotionCalibration, Row.ResetEmotionCalibration, Row.Players, Row.StartupCheck, Row.Privacy, Row.WatchCode },
         };
@@ -66,6 +66,7 @@ namespace GameHub.Common
             SpeechLanguage,
             Fullscreen,
             VSync,
+            PerformanceMode,
             FieldOfView,
             FlashlightIntensity,
             LookSensitivity,
@@ -269,6 +270,9 @@ namespace GameHub.Common
                 case Row.VSync:
                     GameSettings.ToggleVSync();
                     break;
+                case Row.PerformanceMode:
+                    GameSettings.TogglePerformance();
+                    break;
                 case Row.FieldOfView:
                     GameSettings.AdjustFieldOfView(direction, fine);
                     break;
@@ -348,6 +352,7 @@ namespace GameHub.Common
                 Row.SpeechLanguage => new MenuEntry("Speech language", SpeechLanguageName()),
                 Row.Fullscreen => new MenuEntry("Fullscreen", OnOff(GameSettings.Fullscreen)),
                 Row.VSync => new MenuEntry("VSync", OnOff(GameSettings.VSync)),
+                Row.PerformanceMode => PerformanceEntry(),
                 Row.FieldOfView => new MenuEntry("Field of view", FormattableString.Invariant($"{GameSettings.FieldOfView}°")),
                 Row.FlashlightIntensity => new MenuEntry("Flashlight intensity", Percent(GameSettings.FlashlightIntensity)),
                 Row.LookSensitivity => new MenuEntry("Mouse sensitivity", Percent(GameSettings.LookSensitivity)),
@@ -364,6 +369,13 @@ namespace GameHub.Common
                 Row.Privacy => new MenuEntry("Privacy", icon: ui.ChevronIcon),
                 _ => new MenuEntry("Reset emotion calibration", caption: resetArmed ? "Press again to confirm" : "Back to the general model", icon: ui.ResetIcon, isEnabled: emotionCalibrated),
             };
+        }
+
+        private static MenuEntry PerformanceEntry()
+        {
+            return GameSettings.Performance == PerformanceMode.Light
+                ? new MenuEntry("Performance mode", "Light", "Slower tracking, smoother game")
+                : new MenuEntry("Performance mode", "Full", "Tracking at full speed");
         }
 
         private string SpeechLanguageName()

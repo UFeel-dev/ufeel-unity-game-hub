@@ -1,5 +1,6 @@
 using System;
 using GameHub.Platform;
+using UFeel;
 
 namespace GameHub.Common
 {
@@ -26,6 +27,7 @@ namespace GameHub.Common
         private const string SensitivityKey = "GameHub.Settings.LookSensitivity";
         private const string FullscreenKey = "GameHub.Settings.Fullscreen";
         private const string VSyncKey = "GameHub.Settings.VSync";
+        private const string LightPerformanceKey = "GameHub.Settings.LightPerformance";
         private const string FlashlightKey = "GameHub.Settings.FlashlightIntensity";
         private const string FieldOfViewKey = "GameHub.Settings.FieldOfView";
         private const string InvertLookKey = "GameHub.Settings.InvertLook";
@@ -58,6 +60,8 @@ namespace GameHub.Common
         public static bool Fullscreen => HubServices.Preferences.GetInt(FullscreenKey, HubServices.Display.IsFullscreen ? 1 : 0) != 0;
 
         public static bool VSync => HubServices.Preferences.GetInt(VSyncKey, 1) != 0;
+
+        public static PerformanceMode Performance => HubServices.Preferences.GetInt(LightPerformanceKey, 0) != 0 ? PerformanceMode.Light : PerformanceMode.Full;
 
         public static bool IsStartupCheckSeen => HubServices.Preferences.Has(HideStartupCheckKey);
 
@@ -123,6 +127,12 @@ namespace GameHub.Common
             ApplyDisplay();
         }
 
+        public static void TogglePerformance()
+        {
+            HubServices.Preferences.SetInt(LightPerformanceKey, Performance == PerformanceMode.Light ? 0 : 1);
+            ApplyPerformance();
+        }
+
         public static void SetHideStartupCheck(bool hide)
         {
             HubServices.Preferences.SetInt(HideStartupCheckKey, hide ? 1 : 0);
@@ -138,6 +148,7 @@ namespace GameHub.Common
         {
             ApplyAudio();
             ApplyDisplay();
+            ApplyPerformance();
         }
 
         private static void ApplyAudio()
@@ -148,6 +159,11 @@ namespace GameHub.Common
         private static void ApplyDisplay()
         {
             HubServices.Display.Apply(Fullscreen, VSync);
+        }
+
+        private static void ApplyPerformance()
+        {
+            HubServices.UFeel.Performance = Performance;
         }
 
         private static int Read(string key, int fallback, int min, int max)

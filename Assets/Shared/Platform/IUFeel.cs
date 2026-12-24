@@ -91,6 +91,8 @@ namespace GameHub.Platform
         /// <summary>Gets or sets whether the camera frames are copied for display.</summary>
         bool IsCapturingCamera { get; set; }
 
+        PerformanceMode Performance { get; set; }
+
         bool HasConsent { get; }
 
         /// <summary>Raised when another player is recognized, with 0 for somebody who is not remembered.</summary>

@@ -81,6 +81,8 @@ namespace GameHub.Platform
 
         public bool IsCapturingCamera { get; set; }
 
+        public PerformanceMode Performance { get; set; }
+
         public bool HasConsent => false;
 
         public event Action<uint>? PlayerChanged

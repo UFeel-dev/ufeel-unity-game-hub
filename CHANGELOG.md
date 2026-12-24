@@ -16,6 +16,7 @@
 - **Survivor**: the debug menu sets the level and turns level gains off.
 - **Escape Room**: a trail of the six objects shows progress, and the end screen shows the time spent on each.
 - **Settings**: key bindings are grouped in tabs by game.
+- **Settings**: **Performance mode** in **Display** makes the game smoother on a slow computer when set to Light. Tracking then updates less often.
 
 ### Changed
 

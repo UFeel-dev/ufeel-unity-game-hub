@@ -83,6 +83,32 @@ public class SharedScreenTests
     }
 
     [Fact]
+    public void ThePerformanceModeIsChosenInTheDisplaySettingsAndAppliedAtTheNextLaunch()
+    {
+        FakeHubUi ui = new();
+        SettingsPanel panel = new(ui);
+        FakeListScreen screen = ui.Screens["Settings"];
+        panel.Show();
+        ui.Tabs.Press(1);
+        services.Clock.Frame++;
+        panel.Tick(0.1f, new FakePointer());
+        Assert.Equal("Full", screen.Entry("Performance mode").Detail);
+
+        screen.Menu.Confirm(screen.Row("Performance mode"));
+        panel.Tick(0.1f, new FakePointer());
+        Assert.Equal("Light", screen.Entry("Performance mode").Detail);
+        Assert.Equal(PerformanceMode.Light, services.UFeel.Performance);
+        panel.Hide();
+
+        services.UFeel.Performance = PerformanceMode.Full;
+        GameSettings.Apply();
+        Assert.Equal(PerformanceMode.Light, services.UFeel.Performance);
+
+        GameSettings.TogglePerformance();
+        Assert.Equal(PerformanceMode.Full, services.UFeel.Performance);
+    }
+
+    [Fact]
     public void BackIsReadOncePerFrame()
     {
         services.Keys.Down.Add(MenuKey.Back);

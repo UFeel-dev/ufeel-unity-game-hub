@@ -195,6 +195,8 @@ public sealed class FakeUFeel : IUFeel
 
     public bool IsCapturingCamera { get; set; }
 
+    public PerformanceMode Performance { get; set; }
+
     public bool HasConsent => true;
 
     public Dictionary<DetectionType, FeatureTiming> Timings { get; } = new();

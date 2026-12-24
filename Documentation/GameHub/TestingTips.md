@@ -58,6 +58,8 @@
 - **No heart rate?**
   - A Bluetooth strap or watch must be paired in the system Bluetooth settings. A watch needs its built-in heart-rate broadcast turned on, or a heart-rate broadcast app from its store ([details](https://github.com/UFeel-dev/ufeel/blob/main/docs/heart-rate.md#bluetooth-strap-or-watch)).
   - The UFeel watch app needs the code from **Settings > Sensors > Watch code**.
+- **The game is not smooth?**
+  - Set **Settings > Display > Performance mode** to Light. Hand, body and eye tracking then update about half as often, so quick blinks can be missed.
 - **A door shows "In progress"?**
   - Its game is flagged as in progress, or its scene is missing from the build settings.
 
