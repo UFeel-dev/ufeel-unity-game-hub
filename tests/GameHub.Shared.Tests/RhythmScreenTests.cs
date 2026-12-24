@@ -752,6 +752,20 @@ public class RhythmScreenTests
         return new RunResult("id", "Test song", keeper, heart, new RunSettings(3f, 2f, 70f), failed, progress);
     }
 
+    [Fact]
+    public void TheGridFillsANewWindowSize()
+    {
+        FakeUiLayers layers = new();
+        RhythmStage stage = new(layers);
+        FakeUiLayer grid = layers.Layers["RhythmGrid"];
+        grid.Size = new Vector2(2560f, 1080f);
+        stage.Tick(Frame);
+
+        FakeUiDrawing drawing = grid.Nodes.OfType<FakeUiDrawing>().Single();
+        Assert.Equal(grid.Size, drawing.Rect.Size);
+        Assert.Contains(drawing.Recorder.Points, point => point.X > 2400f);
+    }
+
     private static RhythmStage Stage()
     {
         RhythmStage stage = new(new FakeUiLayers());

@@ -350,6 +350,37 @@ public sealed class FirefliesTests
         Assert.Contains(SoundCue.Start, services.Sounds.Played);
     }
 
+    [Fact]
+    public void ANewWindowSizeKeepsTheRound()
+    {
+        FakeUiLayers layers = new();
+        FirefliesGame game = Play(layers);
+        FakeUiLayer layer = layers.Layers["Fireflies"];
+        layer.Size = new Vector2(2560f, 1080f);
+        game.Tick(Frame, Frame);
+
+        FakeUiDrawing drawing = layer.Nodes.OfType<FakeUiDrawing>().Single();
+        Assert.Equal(layer.Size, drawing.Rect.Size);
+        Assert.True(game.IsPlaying);
+        Assert.Contains("0", layer.Texts);
+        game.Close();
+    }
+
+    [Fact]
+    public void ThePondSpreadsOverANewSize()
+    {
+        Vector2 firefly = pond.Fireflies[0].Position;
+        pond.Resize(Size * new Vector2(1.5f, 1f));
+
+        Assert.Equal(Size.X * 1.5f, pond.Size.X);
+        Assert.Equal(firefly.X * 1.5f, pond.Fireflies[0].Position.X, 2);
+        Assert.Equal(Size.X * 1.5f * 0.5f, Lantern(FireflyKind.Teal).Position.X, 2);
+        Hold(20f, At(1, Vector2.Zero));
+        Vector2? moth = pond.Moths.Count > 0 ? pond.Moths[0].Position : null;
+        pond.Resize(Size);
+        Assert.Equal(moth?.X / 1.5f ?? 0f, pond.Moths.Count > 0 ? pond.Moths[0].Position.X : 0f, 1);
+    }
+
     private static FirefliesGame Play(FakeUiLayers layers)
     {
         FirefliesGame game = new(layers, _ => { }, 1);

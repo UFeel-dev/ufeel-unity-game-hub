@@ -18,10 +18,10 @@ namespace GameHub.Semaphore
         private readonly Action<bool> showCursor;
         private readonly IUiLayer layer;
         private readonly IUiDrawing drawing;
-        private readonly HarbourScene scene;
         private readonly SignallerMouse mouse = new();
         private readonly Flags flags = new();
-        private readonly Vector2 size;
+        private Vector2 size;
+        private HarbourScene scene;
         private Harbour? harbour;
         private StepsMenu? menu;
         private string advice = string.Empty;
@@ -48,6 +48,9 @@ namespace GameHub.Semaphore
         public void Tick(float deltaTime, float unscaledDeltaTime)
         {
             layer.Mouse.Tick();
+            if (layer.Size != size)
+                Resize();
+
             if (menu != null)
                 TickMenu(unscaledDeltaTime);
             else if (deltaTime > 0f)
@@ -78,6 +81,13 @@ namespace GameHub.Semaphore
                 HarbourEvent.ShipDocked => SoundCue.Success,
                 _ => SoundCue.Hurt,
             });
+        }
+
+        private void Resize()
+        {
+            size = layer.Size;
+            drawing.Rect = new UiRect(Vector2.Zero, size);
+            scene = new HarbourScene(size);
         }
 
         private void TickMenu(float deltaTime)

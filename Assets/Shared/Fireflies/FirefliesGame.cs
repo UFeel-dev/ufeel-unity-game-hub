@@ -23,11 +23,11 @@ namespace GameHub.Fireflies
         private readonly Action<bool> showCursor;
         private readonly IUiLayer layer;
         private readonly IUiDrawing drawing;
-        private readonly PondScene scene;
         private readonly FirefliesMouse mouse = new();
         private readonly PlayerHands tracked = new();
         private readonly List<PlayerHand> hands = new();
-        private readonly Vector2 size;
+        private Vector2 size;
+        private PondScene scene;
         private Pond? pond;
         private StepsMenu? menu;
         private int seed;
@@ -54,6 +54,9 @@ namespace GameHub.Fireflies
         public void Tick(float deltaTime, float unscaledDeltaTime)
         {
             layer.Mouse.Tick();
+            if (layer.Size != size)
+                Resize();
+
             if (menu != null)
                 TickMenu(unscaledDeltaTime);
             else if (deltaTime > 0f)
@@ -89,6 +92,14 @@ namespace GameHub.Fireflies
             };
             if (cue is { } sound)
                 HubServices.Sounds.Play(sound);
+        }
+
+        private void Resize()
+        {
+            size = layer.Size;
+            drawing.Rect = new UiRect(Vector2.Zero, size);
+            scene = new PondScene(size);
+            pond?.Resize(size);
         }
 
         private void TickMenu(float deltaTime)

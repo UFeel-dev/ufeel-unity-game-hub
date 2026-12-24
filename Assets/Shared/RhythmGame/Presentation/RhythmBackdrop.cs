@@ -7,23 +7,26 @@ namespace GameHub.RhythmGame
     {
         private const float Cell = 60f;
 
+        private readonly IUiLayer layer;
         private readonly IUiDrawing drawing;
-        private readonly Vector2 size;
+        private Vector2 size;
         private RhythmSkin? drawn;
 
         public RhythmBackdrop(IUiLayers layers)
         {
-            IUiLayer layer = layers.Layer("RhythmGrid", UiLayerOrder.Target, false);
+            layer = layers.Layer("RhythmGrid", UiLayerOrder.Target, false);
             size = layer.Size;
             drawing = layer.Drawing(new UiRect(Vector2.Zero, size));
         }
 
         public void SetSkin(RhythmSkin skin)
         {
-            if (drawn == skin)
+            if (drawn == skin && layer.Size == size)
                 return;
 
             drawn = skin;
+            size = layer.Size;
+            drawing.Rect = new UiRect(Vector2.Zero, size);
             UiMeshCanvas canvas = drawing.Canvas;
             canvas.Begin();
             if (skin == RhythmSkin.Monitor)

@@ -58,7 +58,7 @@ namespace GameHub.Fireflies
                 AddFirefly((FireflyKind)(i % Lanterns.Count));
         }
 
-        public Vector2 Size { get; }
+        public Vector2 Size { get; private set; }
 
         public IReadOnlyList<Lantern> Lanterns { get; }
 
@@ -101,6 +101,18 @@ namespace GameHub.Fireflies
             int wanted = FirstFireflies + (int)((LastFireflies - FirstFireflies) * Progress);
             while (fireflies.Count < wanted)
                 AddFirefly((FireflyKind)random.Next(Lanterns.Count));
+        }
+
+        public void Resize(Vector2 size)
+        {
+            Vector2 scale = size / Size;
+            Size = size;
+            foreach (Lantern lantern in Lanterns)
+                lantern.Position *= scale;
+            foreach (Firefly firefly in fireflies)
+                firefly.Position *= scale;
+            foreach (Moth moth in moths)
+                moth.Position *= scale;
         }
 
         public Firefly? Carried(int handId) => fireflies.Find(firefly => firefly.HandId == handId);

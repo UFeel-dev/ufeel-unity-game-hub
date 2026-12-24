@@ -207,6 +207,22 @@ public sealed class SemaphoreTests
     }
 
     [Fact]
+    public void ANewWindowSizeKeepsTheRound()
+    {
+        FakeUiLayers layers = new();
+        SemaphoreGame game = new(layers, _ => { }, 1);
+        layers.Layers["StepsMenu"].Menu.Confirm(0);
+        game.Tick(Frame, Frame);
+        FakeUiLayer layer = layers.Layers["Semaphore"];
+        layer.Size = new Vector2(2560f, 1080f);
+        game.Tick(Frame, Frame);
+
+        Assert.Equal(layer.Size, layer.Nodes.OfType<FakeUiDrawing>().Single().Rect.Size);
+        Assert.True(game.IsPlaying);
+        game.Close();
+    }
+
+    [Fact]
     public void ARoundRunsFromTheTitleToTheResults()
     {
         FakeUiLayers layers = new();

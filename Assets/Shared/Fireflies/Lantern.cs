@@ -12,7 +12,7 @@ namespace GameHub.Fireflies
 
         public FireflyKind Kind { get; }
 
-        public Vector2 Position { get; }
+        public Vector2 Position { get; set; }
 
         public int Fireflies { get; set; }
 

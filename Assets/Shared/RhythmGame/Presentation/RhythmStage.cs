@@ -45,6 +45,10 @@ namespace GameHub.RhythmGame
                 Playfield.Clear();
         }
 
-        public void Tick(float deltaTime) => Overlay.Tick(deltaTime);
+        public void Tick(float deltaTime)
+        {
+            backdrop.SetSkin(Skin);
+            Overlay.Tick(deltaTime);
+        }
     }
 }
