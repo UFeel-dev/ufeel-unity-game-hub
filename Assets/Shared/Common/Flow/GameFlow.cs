@@ -4,7 +4,7 @@ namespace GameHub.Common
 {
     public static class GameFlow
     {
-        public static bool IsInHub => PlayerScene.ActiveName == SceneNames.Hub;
+        public static bool IsInHub => PlayerScene.Name == SceneNames.Hub;
 
         public static IWayBack? WayBack { get; set; }
 

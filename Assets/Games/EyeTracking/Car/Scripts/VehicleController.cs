@@ -72,8 +72,11 @@ namespace GameHub.Car
             if (!UiFocus.IsFree)
             {
                 driving.Pause();
+                engine.Pause();
                 return;
             }
+
+            engine.UnPause();
 
             bool overturned = Vector3.Dot(transform.up, Vector3.up) < OverturnedUp;
             if (overturned && KeyBinds.Down(KeyAction.UprightCar))

@@ -19,6 +19,7 @@ namespace GameHub.Common
         private readonly HandControlView hands;
         private readonly EyeControlView eyes;
         private bool returnToStartupCheck;
+        private float? pausedTimeScale;
 
         public UFeelOverlay(IHubUi ui, IUFeelViews views)
         {
@@ -99,6 +100,7 @@ namespace GameHub.Common
         public static void ResetSession()
         {
             startupCheckShown = false;
+            CameraCapture.Reset();
             HandControl.Reset();
             EyeControl.Reset();
         }
@@ -129,7 +131,8 @@ namespace GameHub.Common
             eyeTrackingCalibration.Stop();
             emotionCalibration.Stop();
             returnToStartupCheck = false;
-            HubServices.UFeel.IsCapturingCamera = false;
+            CameraCapture.Set(this, false);
+            PauseGame(false);
             hands.Close();
             eyes.Close();
             current = null;
@@ -176,7 +179,7 @@ namespace GameHub.Common
                 startupCheck.Show();
             }
 
-            HubServices.UFeel.IsCapturingCamera = cameraPanel.IsVisible || emotionCalibration.IsShown || startupCheck.IsVisible;
+            CameraCapture.Set(this, cameraPanel.IsVisible || emotionCalibration.IsShown || startupCheck.IsVisible);
             HubServices.UFeel.CanChangePlayer = GameFlow.IsInHub || players.IsVisible;
             cameraPanel.Tick();
             microphone.Tick(deltaTime, mouse);
@@ -188,6 +191,18 @@ namespace GameHub.Common
             toast.Tick(deltaTime, eyeTrackingCalibration.Hint);
             hands.Tick();
             eyes.Tick(deltaTime);
+            PauseGame(consent.IsVisible || startupCheck.IsVisible || returnToStartupCheck || microphone.IsVisible || cameraSource.IsVisible || players.IsVisible);
+        }
+
+        private void PauseGame(bool paused)
+        {
+            if (paused == pausedTimeScale.HasValue || (paused && GameFlow.IsInHub))
+                return;
+
+            IGameClock clock = HubServices.Clock;
+            float? resumed = pausedTimeScale;
+            pausedTimeScale = paused ? clock.TimeScale : null;
+            clock.TimeScale = resumed ?? 0f;
         }
 
         private void OnPlayerChanged(uint player)

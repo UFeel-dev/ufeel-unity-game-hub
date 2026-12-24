@@ -54,7 +54,12 @@ namespace GameHub.Car
             hud.SetVisible(false);
         }
 
-        public void Pause() => gaze.ForgetBlinks();
+        public void Pause()
+        {
+            throttle = 0f;
+            steering = 0f;
+            gaze.ForgetBlinks();
+        }
 
         public void Tick(float keySteering, float keyThrottle, float speed, bool overturned, float deltaTime)
         {

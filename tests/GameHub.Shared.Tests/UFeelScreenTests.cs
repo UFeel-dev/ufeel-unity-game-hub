@@ -473,6 +473,76 @@ public sealed class UFeelScreenTests : IDisposable
         }
     }
 
+    [Theory]
+    [InlineData(KeyAction.Microphone)]
+    [InlineData(KeyAction.StartupCheck)]
+    public void AnOpenPanelStopsTheGame(KeyAction panel)
+    {
+        PlayerScene.Active = "Car";
+        services.Clock.TimeScale = 0.5f;
+        Start();
+        Press(panel);
+        Assert.Equal(0f, services.Clock.TimeScale);
+
+        Press(panel);
+        Assert.Equal(0.5f, services.Clock.TimeScale);
+    }
+
+    [Fact]
+    public void TheGameStaysStoppedFromTheStartupCheckToTheCalibrationAndBack()
+    {
+        PlayerScene.Active = "Car";
+        Start();
+        Press(KeyAction.StartupCheck);
+        UFeelOverlay.BeginEyeTrackingCalibration();
+        Tick();
+        Tick();
+        Assert.Equal(0f, services.Clock.TimeScale);
+
+        services.UFeel.CancelEyeTrackingCalibration();
+        Tick();
+        Tick(5f);
+        Assert.True(Check.IsVisible);
+        Assert.Equal(0f, services.Clock.TimeScale);
+
+        Press(KeyAction.StartupCheck);
+        Assert.Equal(1f, services.Clock.TimeScale);
+    }
+
+    [Fact]
+    public void APanelDoesNotStopTheHub()
+    {
+        PlayerScene.Active = SceneNames.Hub;
+        Start();
+        Press(KeyAction.Microphone);
+        Assert.True(Microphone.IsVisible);
+        Assert.Equal(1f, services.Clock.TimeScale);
+    }
+
+    [Fact]
+    public void ClosingTheOverlayRestartsTheGame()
+    {
+        PlayerScene.Active = "Car";
+        Start();
+        Press(KeyAction.Microphone);
+        overlay.Stop();
+        Assert.Equal(1f, services.Clock.TimeScale);
+    }
+
+    [Fact]
+    public void AGameKeepsTheCameraPictureWhileNoPanelShowsIt()
+    {
+        object game = new();
+        CameraCapture.Set(game, true);
+        Start();
+        Press(KeyAction.CameraPanel);
+        Press(KeyAction.CameraPanel);
+        Assert.True(services.UFeel.IsCapturingCamera);
+
+        CameraCapture.Set(game, false);
+        Assert.False(services.UFeel.IsCapturingCamera);
+    }
+
     private void Start()
     {
         overlay.Start();

@@ -111,6 +111,15 @@ public sealed class CarDrivingTests
     }
 
     [Fact]
+    public void APausedCarIsNotDriven()
+    {
+        Drive(0.1f, steering: 1f, throttle: 1f);
+        car.Pause();
+        Assert.True(car.IsBraking);
+        Assert.Equal(0f, car.TurnRate);
+    }
+
+    [Fact]
     public void TheEngineFollowsTheSpeed()
     {
         (float idle, float idlePitch) = car.EngineSound(0f);

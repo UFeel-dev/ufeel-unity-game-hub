@@ -36,7 +36,6 @@ namespace GameHub.Horror
         private NavMeshDataInstance navigation;
         private bool lanternWasOn;
         private bool cursorShown;
-        private bool wasCapturing;
 
         public NumericsVector3 PlayerFeet => (player.transform.position - (Vector3.up * FeetOffset)).ToShared();
 
@@ -109,8 +108,7 @@ namespace GameHub.Horror
 
         private void Awake()
         {
-            wasCapturing = HubServices.UFeel.IsCapturingCamera;
-            HubServices.UFeel.IsCapturingCamera = true;
+            CameraCapture.Set(this, true);
 
             HushLevel level = HushLevel.House;
             house = new HushHouse(transform, level, surface, glow);
@@ -140,7 +138,7 @@ namespace GameHub.Horror
 
         private void OnDestroy()
         {
-            HubServices.UFeel.IsCapturingCamera = wasCapturing;
+            CameraCapture.Set(this, false);
             play.Close();
             navigation.Remove();
         }

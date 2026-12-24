@@ -57,7 +57,7 @@ namespace GameHub.EscapeRoom
         private void Update()
         {
             game.Tick(Time.deltaTime);
-            if (KeyBinds.Up(KeyAction.RestartListening))
+            if (UiFocus.IsFree && KeyBinds.Up(KeyAction.RestartListening))
                 UFeelAPI.SpeechToText.StartDetection();
         }
 
