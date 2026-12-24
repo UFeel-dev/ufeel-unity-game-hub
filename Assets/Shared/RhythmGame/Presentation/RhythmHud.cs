@@ -13,6 +13,7 @@ namespace GameHub.RhythmGame
         public const float TimingHeight = 22f;
 
         private const float Margin = 72f;
+        private const float FigureWidth = 520f;
         private const float TraceTop = 56f;
         private const float HeartTop = 150f;
         private const float HeartSize = 40f;
@@ -31,6 +32,7 @@ namespace GameHub.RhythmGame
         private const int TickCount = 24;
         private const int AverageWindow = 12;
 
+        private readonly IUiLayer layer;
         private readonly IUiDrawing drawing;
         private readonly IUiText bpm;
         private readonly IUiText score;
@@ -45,8 +47,9 @@ namespace GameHub.RhythmGame
         private readonly Rgba[] tickColor = new Rgba[TickCount];
         private readonly double[] recent = new double[AverageWindow];
         private readonly float[] elementY = new float[HudLayout.ElementCount];
-        private readonly float center;
-        private readonly float height;
+        private Vector2 laidOut;
+        private float center;
+        private float height;
         private int nextTick;
         private int recentCount;
         private int recentCursor;
@@ -65,20 +68,18 @@ namespace GameHub.RhythmGame
 
         public RhythmHud(IUiLayer layer)
         {
-            Vector2 size = layer.Size;
-            center = size.X / 2f;
-            height = size.Y;
-            drawing = layer.Drawing(new UiRect(Vector2.Zero, size));
+            this.layer = layer;
+            drawing = layer.Drawing(new UiRect(Vector2.Zero, layer.Size));
             bpm = layer.Text(new UiRect(Margin + HeartSize + 12f, HeartTop - 30f, 200f, 60f), 52f, true, TextAlign.Left, UiPalette.Text);
-            float right = size.X - Margin;
-            score = layer.Text(new UiRect(right - 520f, 40f, 520f, 60f), UiType.Title, true, TextAlign.Right, UiPalette.Text);
-            accuracy = layer.Text(new UiRect(right - 520f, 96f, 520f, 34f), UiType.Body, false, TextAlign.Right, UiPalette.TextDim);
-            level = layer.Text(new UiRect(right - 520f, 138f, 520f, 34f), UiType.Body, true, TextAlign.Right, UiPalette.Text);
-            speed = layer.Text(new UiRect(right - 520f, 172f, 520f, 30f), UiType.Small, false, TextAlign.Right, UiPalette.TextDim);
-            combo = layer.Text(new UiRect(center - (ComboWidth / 2f), 0f, ComboWidth, ComboHeight), 72f, true, TextAlign.Center, new Rgba(UiPalette.Text, 0.85f));
-            judgement = layer.Text(new UiRect(center - (ComboWidth / 2f), 0f, ComboWidth, JudgementHeight), 40f, true, TextAlign.Center, UiPalette.Text);
+            score = layer.Text(default, UiType.Title, true, TextAlign.Right, UiPalette.Text);
+            accuracy = layer.Text(default, UiType.Body, false, TextAlign.Right, UiPalette.TextDim);
+            level = layer.Text(default, UiType.Body, true, TextAlign.Right, UiPalette.Text);
+            speed = layer.Text(default, UiType.Small, false, TextAlign.Right, UiPalette.TextDim);
+            combo = layer.Text(default, 72f, true, TextAlign.Center, new Rgba(UiPalette.Text, 0.85f));
+            judgement = layer.Text(default, 40f, true, TextAlign.Center, UiPalette.Text);
             judgement.Alpha = 0f;
             ApplyLayout();
+            Arrange();
             ResetRun();
         }
 
@@ -205,6 +206,12 @@ namespace GameHub.RhythmGame
             Draw();
         }
 
+        public void Fit()
+        {
+            if (layer.Size != laidOut)
+                Arrange();
+        }
+
         public void Draw()
         {
             UiMeshCanvas canvas = drawing.Canvas;
@@ -215,6 +222,21 @@ namespace GameHub.RhythmGame
             RhythmShapes.HeartIcon(canvas, new Vector2(Margin + (HeartSize / 2f), HeartTop), HeartSize * heartScale, heartColor);
             DrawTiming(canvas, height - elementY[(int)HudElement.TimingBar]);
             canvas.End();
+        }
+
+        private void Arrange()
+        {
+            laidOut = layer.Size;
+            center = laidOut.X / 2f;
+            height = laidOut.Y;
+            drawing.Rect = new UiRect(Vector2.Zero, laidOut);
+            float left = laidOut.X - Margin - FigureWidth;
+            score.Rect = new UiRect(left, 40f, FigureWidth, 60f);
+            accuracy.Rect = new UiRect(left, 96f, FigureWidth, 34f);
+            level.Rect = new UiRect(left, 138f, FigureWidth, 34f);
+            speed.Rect = new UiRect(left, 172f, FigureWidth, 30f);
+            for (int i = 0; i < HudLayout.ElementCount; i++)
+                SetElementY((HudElement)i, elementY[i]);
         }
 
         private void DrawTiming(UiMeshCanvas canvas, float y)

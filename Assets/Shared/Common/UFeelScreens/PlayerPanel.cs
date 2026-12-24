@@ -82,7 +82,13 @@ namespace GameHub.Common
         {
             scrim.Tick(deltaTime);
             screen.Tick(deltaTime);
-            if (!IsVisible || !UiFocus.Has(this))
+            if (!IsVisible)
+                return;
+
+            bool onTop = UiFocus.IsTop(this);
+            screen.SetVisible(onTop);
+            keys.SetVisible(onTop);
+            if (!UiFocus.Has(this))
                 return;
 
             int clicked = keys.Clicked(mouse);

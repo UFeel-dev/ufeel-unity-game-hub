@@ -17,6 +17,7 @@ namespace GameHub.Common
         public const float StepHeight = 170f;
 
         private const float Width = 760f;
+        private const float ListWidth = 360f;
         private const float RowHeight = 60f;
         private const float StepLabel = 40f;
         private const float StepSeconds = 2.4f;
@@ -25,6 +26,10 @@ namespace GameHub.Common
         private readonly IUiMenuList list;
         private readonly (string Label, Action<UiMeshCanvas, Vector2, float> Draw)[] steps;
         private readonly IUiDrawing? drawing;
+        private readonly IUiText title;
+        private readonly IUiText caption;
+        private readonly IUiText[] labels;
+        private Vector2 laidOut;
         private float time;
 
         public StepsMenu(IUiLayers layers, string heading, string detail, string play, params (string Label, Action<UiMeshCanvas, Vector2, float> Draw)[] steps)
@@ -32,36 +37,32 @@ namespace GameHub.Common
             this.steps = steps;
             layer = layers.Layer(nameof(StepsMenu), UiLayerOrder.Screen);
             layer.Scrim(0.55f).Show(true);
-            Vector2 size = layer.Size;
-            float stepsHeight = steps.Length > 0 ? StepHeight + StepLabel + 48f : 0f;
-            float height = 150f + stepsHeight + (2f * RowHeight);
-            float left = (size.X - Width) / 2f;
-            float top = (size.Y - height) / 2f;
-
-            IUiText title = layer.Text(new UiRect(left, top, Width, 84f), UiType.Display, true, TextAlign.Center, UiSkin.Current.Ink);
+            title = layer.Text(default, UiType.Display, true, TextAlign.Center, UiSkin.Current.Ink);
             title.Text = heading;
-            IUiText caption = layer.Text(new UiRect(left, top + 88f, Width, 40f), UiType.Body, false, TextAlign.Center, UiSkin.Current.InkDim);
+            caption = layer.Text(default, UiType.Body, false, TextAlign.Center, UiSkin.Current.InkDim);
             caption.Text = detail;
 
             if (steps.Length > 0)
+                drawing = layer.Drawing(new UiRect(0f, 0f, StepWidth * steps.Length, StepHeight));
+            labels = new IUiText[steps.Length];
+            for (int i = 0; i < steps.Length; i++)
             {
-                float stepsLeft = (size.X - (StepWidth * steps.Length)) / 2f;
-                drawing = layer.Drawing(new UiRect(stepsLeft, top + 150f, StepWidth * steps.Length, StepHeight));
-                for (int i = 0; i < steps.Length; i++)
-                {
-                    IUiText label = layer.Text(new UiRect(stepsLeft + (i * StepWidth), top + 150f + StepHeight, StepWidth, StepLabel), UiType.Small, false, TextAlign.Center, UiSkin.Current.Ink);
-                    label.Text = steps[i].Label;
-                }
+                labels[i] = layer.Text(default, UiType.Small, false, TextAlign.Center, UiSkin.Current.Ink);
+                labels[i].Text = steps[i].Label;
             }
 
-            list = layer.MenuList(new UiRect((size.X - 360f) / 2f, top + 150f + stepsHeight, 360f, 2f * RowHeight), 2, RowHeight, UiType.Heading);
+            list = layer.MenuList(new UiRect(0f, 0f, ListWidth, 2f * RowHeight), 2, RowHeight, UiType.Heading);
             list.AllowBack = false;
             list.SetItems(new List<MenuEntry> { new(play), new("Lobby") }, 0);
+            Arrange();
         }
 
         public StepsMenuChoice Tick(float deltaTime)
         {
             time += deltaTime;
+            if (layer.Size != laidOut)
+                Arrange();
+
             layer.Mouse.Tick();
             list.Tick(deltaTime);
             if (drawing != null)
@@ -74,6 +75,22 @@ namespace GameHub.Common
         }
 
         public void Close() => layer.Close();
+
+        private void Arrange()
+        {
+            laidOut = layer.Size;
+            float stepsHeight = steps.Length > 0 ? StepHeight + StepLabel + 48f : 0f;
+            float left = (laidOut.X - Width) / 2f;
+            float top = (laidOut.Y - (150f + stepsHeight + (2f * RowHeight))) / 2f;
+            title.Rect = new UiRect(left, top, Width, 84f);
+            caption.Rect = new UiRect(left, top + 88f, Width, 40f);
+            float stepsLeft = (laidOut.X - (StepWidth * steps.Length)) / 2f;
+            if (drawing != null)
+                drawing.Rect = new UiRect(stepsLeft, top + 150f, StepWidth * steps.Length, StepHeight);
+            for (int i = 0; i < labels.Length; i++)
+                labels[i].Rect = new UiRect(stepsLeft + (i * StepWidth), top + 150f + StepHeight, StepWidth, StepLabel);
+            list.Place(new UiRect((laidOut.X - ListWidth) / 2f, top + 150f + stepsHeight, ListWidth, 2f * RowHeight));
+        }
 
         private void DrawSteps(UiMeshCanvas canvas)
         {

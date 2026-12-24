@@ -48,6 +48,8 @@ namespace GameHub.RhythmGame
         public void Tick(float deltaTime)
         {
             backdrop.SetSkin(Skin);
+            Playfield.Fit();
+            Hud.Fit();
             Overlay.Tick(deltaTime);
         }
     }

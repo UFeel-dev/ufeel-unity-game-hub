@@ -29,6 +29,7 @@ namespace GameHub.RhythmGame
 
         private static readonly Rgba HealthMid = new(0.98f, 0.86f, 0.35f);
 
+        private readonly IUiLayer layer;
         private readonly IUiDrawing drawing;
         private readonly IUiText[] keyLabels = new IUiText[LaneMask.LaneCount];
         private readonly List<NoteSprite> notes = new();
@@ -36,7 +37,8 @@ namespace GameHub.RhythmGame
         private readonly float[] press = new float[LaneMask.LaneCount];
         private readonly float[] burstTime = new float[LaneMask.LaneCount];
         private readonly Rgba[] burstColor = new Rgba[LaneMask.LaneCount];
-        private readonly float height;
+        private Vector2 laidOut;
+        private float height;
         private int barCount;
         private float health = 1f;
         private float progress;
@@ -45,27 +47,32 @@ namespace GameHub.RhythmGame
 
         public RhythmPlayfield(IUiLayer layer)
         {
-            Vector2 size = layer.Size;
-            height = size.Y;
-            Left = (size.X - Width) / 2f;
-            JudgeY = size.Y - JudgeInset;
-            drawing = layer.Drawing(new UiRect(Vector2.Zero, size));
+            this.layer = layer;
+            drawing = layer.Drawing(new UiRect(Vector2.Zero, layer.Size));
             for (int lane = 0; lane < LaneMask.LaneCount; lane++)
             {
-                keyLabels[lane] = layer.Text(new UiRect(LaneCenter(lane) - (LaneWidth / 2f), JudgeY + (NoteSize / 2f) + 8f, LaneWidth, 40f), UiType.Heading, true, TextAlign.Center, UiPalette.Text);
+                keyLabels[lane] = layer.Text(default, UiType.Heading, true, TextAlign.Center, UiPalette.Text);
                 keyLabels[lane].Alpha = 0f;
             }
+
+            Arrange();
         }
 
         public NoteStyle Style { get; set; } = NoteStyle.Hearts;
 
         public RhythmSkin Skin { get; set; } = RhythmSkin.Monitor;
 
-        public float JudgeY { get; }
+        public float JudgeY { get; private set; }
 
-        public float Left { get; }
+        public float Left { get; private set; }
 
         public float LaneCenter(int lane) => Left + ((lane + 0.5f) * LaneWidth);
+
+        public void Fit()
+        {
+            if (layer.Size != laidOut)
+                Arrange();
+        }
 
         public void SetVisible(bool visible)
         {
@@ -154,6 +161,17 @@ namespace GameHub.RhythmGame
                 label.Alpha = 0.8f * keyLabelAlpha;
 
             Draw(pulse, levelColor);
+        }
+
+        private void Arrange()
+        {
+            laidOut = layer.Size;
+            height = laidOut.Y;
+            Left = (laidOut.X - Width) / 2f;
+            JudgeY = laidOut.Y - JudgeInset;
+            drawing.Rect = new UiRect(Vector2.Zero, laidOut);
+            for (int lane = 0; lane < LaneMask.LaneCount; lane++)
+                keyLabels[lane].Rect = new UiRect(LaneCenter(lane) - (LaneWidth / 2f), JudgeY + (NoteSize / 2f) + 8f, LaneWidth, 40f);
         }
 
         private void Draw(float pulse, Rgba levelColor)

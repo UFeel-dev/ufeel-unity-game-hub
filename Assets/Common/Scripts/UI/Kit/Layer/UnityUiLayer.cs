@@ -64,7 +64,7 @@ namespace GameHub.Common
         {
             RectTransform area = UiKit.NewRect("List", Canvas);
             UnityUiNode.Place(area, rect);
-            return new UnityUiMenuList(new MenuList(kit, area, visibleRows, rowHeight, labelSize) { GammaBlend = true });
+            return new UnityUiMenuList(area, new MenuList(kit, area, visibleRows, rowHeight, labelSize) { GammaBlend = true });
         }
 
         public IUiGazeMarker GazeMarker() => new UnityUiGazeMarker(new GazeMarker(kit, Canvas));

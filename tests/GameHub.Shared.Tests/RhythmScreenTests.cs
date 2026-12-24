@@ -800,4 +800,18 @@ public class RhythmScreenTests
 
         public bool WasReleased(int lane) => false;
     }
+
+    [Fact]
+    public void TheRhythmHudFollowsAResizedWindow()
+    {
+        FakeUiLayers layers = new();
+        RhythmStage stage = new(layers);
+        stage.ShowGameplay(true);
+        FakeUiLayer play = layers.Layers["RhythmPlay"];
+        foreach (FakeUiLayer layer in layers.Layers.Values)
+            layer.Size = new Vector2(1440f, 1080f);
+        stage.Tick(0.016f);
+        Assert.All(play.Nodes.Where(node => node.Text.Length > 0 || node.FontSize > 0f), node => Assert.True(node.Rect.End.X <= 1440f, $"{node.Text} {node.Rect.End.X}"));
+        Assert.Equal(1440f / 2f, stage.Playfield.Left + (RhythmPlayfield.Width / 2f));
+    }
 }

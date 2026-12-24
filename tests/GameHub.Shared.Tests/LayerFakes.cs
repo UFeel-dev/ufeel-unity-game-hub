@@ -231,6 +231,10 @@ public sealed class FakeUiMenuList : IUiMenuList
 
     public List<MenuEntry> Items { get; } = new();
 
+    public UiRect Rect { get; private set; }
+
+    public void Place(UiRect rect) => Rect = rect;
+
     public int Row(string label) => Items.FindIndex(item => item.Label == label);
 
     public void Confirm(int row) => Press(row, MenuAction.Confirmed);

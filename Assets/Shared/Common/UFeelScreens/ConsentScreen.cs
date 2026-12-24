@@ -5,8 +5,8 @@ namespace GameHub.Common
     public sealed class ConsentScreen
     {
         public const string Notice =
-            "The games react to your emotions, gaze, hands, voice and heart rate through your camera, microphone and heart-rate sensor.\n\n" +
-            "Everything stays on this computer. Nothing is sent, and no image or sound is saved.\n\n" +
+            "The games react to your emotions, gaze, hands, body, voice and heart rate through your camera, microphone and heart-rate sensor.\n\n" +
+            "Everything stays on this computer. Your calibrations are saved, but no image or sound.\n\n" +
             "Settings > Sensors > Privacy shows this again.";
 
         private const int Rows = 2;

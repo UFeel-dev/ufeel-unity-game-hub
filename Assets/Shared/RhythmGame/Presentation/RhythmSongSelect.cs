@@ -54,8 +54,9 @@ namespace GameHub.RhythmGame
         private readonly List<Vector2> curve = new(3);
         private readonly float[] sliderShare = new float[2];
         private readonly Rgba[] sliderColor = new Rgba[2];
-        private readonly UiRect listArea;
-        private readonly float panelX;
+        private UiRect listArea;
+        private Vector2 laidOut;
+        private float panelX;
         private IReadOnlyList<RhythmSongRow> rows = Array.Empty<RhythmSongRow>();
         private int first;
         private int dragging = -1;
@@ -73,43 +74,38 @@ namespace GameHub.RhythmGame
         public RhythmSongSelect(IUiLayers layers)
         {
             layer = layers.Layer("RhythmSongs", UiLayerOrder.Screen);
-            Vector2 size = layer.Size;
-            root = layer.Group(new UiRect(Vector2.Zero, size));
-            drawing = layer.Drawing(new UiRect(Vector2.Zero, size), root);
-            listArea = new UiRect(UiType.Margin, ((size.Y - (VisibleRows * RowHeight)) / 2f) - 20f, ListWidth, VisibleRows * RowHeight);
+            root = layer.Group(new UiRect(Vector2.Zero, layer.Size));
+            drawing = layer.Drawing(new UiRect(Vector2.Zero, layer.Size), root);
             for (int i = 0; i < VisibleRows; i++)
             {
-                float y = listArea.Y + (i * RowHeight);
-                titles[i] = Text(new UiRect(listArea.X + 20f, y + 8f, ListWidth - 150f, 40f), UiType.Heading, true, TextAlign.Left, UiPalette.Text);
-                artists[i] = Text(new UiRect(listArea.X + 20f, y + 46f, ListWidth - 150f, 28f), UiType.Small, false, TextAlign.Left, UiPalette.TextDim);
-                lengths[i] = Text(new UiRect(listArea.X + ListWidth - 120f, y + 12f, 100f, 34f), UiType.Small, false, TextAlign.Right, UiPalette.TextDim);
-                grades[i] = Text(new UiRect(listArea.X + ListWidth - 120f, y + 44f, 100f, 30f), UiType.Body, true, TextAlign.Right, UiPalette.Text);
+                titles[i] = Text(default, UiType.Heading, true, TextAlign.Left, UiPalette.Text);
+                artists[i] = Text(default, UiType.Small, false, TextAlign.Left, UiPalette.TextDim);
+                lengths[i] = Text(default, UiType.Small, false, TextAlign.Right, UiPalette.TextDim);
+                grades[i] = Text(default, UiType.Body, true, TextAlign.Right, UiPalette.Text);
             }
 
-            panelX = size.X - UiType.Margin - PanelWidth;
-            songTitle = Text(new UiRect(panelX, 170f, PanelWidth, 60f), UiType.Title, true, TextAlign.Left, UiPalette.Text);
-            artist = Text(new UiRect(panelX, 232f, PanelWidth, 34f), UiType.Body, false, TextAlign.Left, UiPalette.TextDim);
-            meta = Text(new UiRect(panelX, 270f, PanelWidth, 30f), UiType.Small, false, TextAlign.Left, UiPalette.TextDim);
+            songTitle = Text(default, UiType.Title, true, TextAlign.Left, UiPalette.Text);
+            artist = Text(default, UiType.Body, false, TextAlign.Left, UiPalette.TextDim);
+            meta = Text(default, UiType.Small, false, TextAlign.Left, UiPalette.TextDim);
             string[] names = { "Base", "Scaling" };
             for (int i = 0; i < 2; i++)
             {
-                float y = SliderTop + (i * SliderGap) - 18f;
-                sliderLabels[i] = Text(new UiRect(panelX, y, SliderLabel, 36f), UiType.Body, false, TextAlign.Left, UiPalette.TextDim);
+                sliderLabels[i] = Text(default, UiType.Body, false, TextAlign.Left, UiPalette.TextDim);
                 sliderLabels[i].Text = names[i];
-                sliderValues[i] = Text(new UiRect(panelX + PanelWidth - SliderValue, y, SliderValue, 36f), UiType.Body, true, TextAlign.Right, UiPalette.Text);
+                sliderValues[i] = Text(default, UiType.Body, true, TextAlign.Right, UiPalette.Text);
             }
 
             markerLabel = Text(default, UiType.Small, true, TextAlign.Center, UiPalette.Text);
-            restingLabel = Text(new UiRect(panelX, GraphTop + GraphHeight + 6f, 200f, 24f), UiType.Tiny, false, TextAlign.Left, UiPalette.TextDim);
-            peakLabel = Text(new UiRect(panelX + PanelWidth - 200f, GraphTop + GraphHeight + 6f, 200f, 24f), UiType.Tiny, false, TextAlign.Right, UiPalette.TextDim);
-            analyzing = Text(new UiRect(panelX, DensityTop + 8f, PanelWidth, 28f), UiType.Small, false, TextAlign.Left, UiPalette.TextDim);
+            restingLabel = Text(default, UiType.Tiny, false, TextAlign.Left, UiPalette.TextDim);
+            peakLabel = Text(default, UiType.Tiny, false, TextAlign.Right, UiPalette.TextDim);
+            analyzing = Text(default, UiType.Small, false, TextAlign.Left, UiPalette.TextDim);
             analyzing.Text = "Analyzing";
             for (int i = 0; i < best.Length; i++)
-                best[i] = Text(new UiRect(panelX, BestTop, 300f, 36f), UiType.Body, false, TextAlign.Left, UiPalette.TextDim);
+                best[i] = Text(default, UiType.Body, false, TextAlign.Left, UiPalette.TextDim);
 
-            float heartY = size.Y - 170f;
-            bpm = Text(new UiRect(UiType.Margin + HeartSize + 14f, heartY - 30f, 140f, 56f), 48f, true, TextAlign.Left, UiPalette.Text);
-            resting = Text(new UiRect(UiType.Margin + HeartSize + 14f, heartY + 22f, 240f, 28f), UiType.Small, false, TextAlign.Left, UiPalette.TextDim);
+            bpm = Text(default, 48f, true, TextAlign.Left, UiPalette.Text);
+            resting = Text(default, UiType.Small, false, TextAlign.Left, UiPalette.TextDim);
+            Arrange();
             SetVisible(false);
         }
 
@@ -260,6 +256,8 @@ namespace GameHub.RhythmGame
         public void Tick()
         {
             layer.Mouse.Tick();
+            if (layer.Size != laidOut)
+                Arrange();
             if (!root.Visible)
                 return;
 
@@ -283,6 +281,49 @@ namespace GameHub.RhythmGame
         {
             float left = panelX + SliderLabel;
             return new UiRect(left, SliderTop + (slider * SliderGap) - 2f, PanelWidth - SliderLabel - SliderValue - 24f, 4f);
+        }
+
+        private void Arrange()
+        {
+            laidOut = layer.Size;
+            float before = panelX;
+            panelX = laidOut.X - UiType.Margin - PanelWidth;
+            root.Rect = new UiRect(Vector2.Zero, laidOut);
+            drawing.Rect = root.Rect;
+            listArea = new UiRect(UiType.Margin, ((laidOut.Y - (VisibleRows * RowHeight)) / 2f) - 20f, ListWidth, VisibleRows * RowHeight);
+            for (int i = 0; i < VisibleRows; i++)
+            {
+                float y = listArea.Y + (i * RowHeight);
+                titles[i].Rect = new UiRect(listArea.X + 20f, y + 8f, ListWidth - 150f, 40f);
+                artists[i].Rect = new UiRect(listArea.X + 20f, y + 46f, ListWidth - 150f, 28f);
+                lengths[i].Rect = new UiRect(listArea.X + ListWidth - 120f, y + 12f, 100f, 34f);
+                grades[i].Rect = new UiRect(listArea.X + ListWidth - 120f, y + 44f, 100f, 30f);
+            }
+
+            songTitle.Rect = new UiRect(panelX, 170f, PanelWidth, 60f);
+            artist.Rect = new UiRect(panelX, 232f, PanelWidth, 34f);
+            meta.Rect = new UiRect(panelX, 270f, PanelWidth, 30f);
+            for (int i = 0; i < 2; i++)
+            {
+                float y = SliderTop + (i * SliderGap) - 18f;
+                sliderLabels[i].Rect = new UiRect(panelX, y, SliderLabel, 36f);
+                sliderValues[i].Rect = new UiRect(panelX + PanelWidth - SliderValue, y, SliderValue, 36f);
+            }
+
+            restingLabel.Rect = new UiRect(panelX, GraphTop + GraphHeight + 6f, 200f, 24f);
+            peakLabel.Rect = new UiRect(panelX + PanelWidth - 200f, GraphTop + GraphHeight + 6f, 200f, 24f);
+            analyzing.Rect = new UiRect(panelX, DensityTop + 8f, PanelWidth, 28f);
+            float heartY = laidOut.Y - 170f;
+            bpm.Rect = new UiRect(UiType.Margin + HeartSize + 14f, heartY - 30f, 140f, 56f);
+            resting.Rect = new UiRect(UiType.Margin + HeartSize + 14f, heartY + 22f, 240f, 28f);
+
+            Vector2 shift = new(panelX - before, 0f);
+            marker += shift;
+            markerLabel.Rect = markerLabel.Rect.Offset(shift);
+            for (int i = 0; i < curve.Count; i++)
+                curve[i] += shift;
+            foreach (IUiText text in best)
+                text.Rect = text.Rect.Offset(shift);
         }
 
         private void RefreshRows()

@@ -4,6 +4,8 @@ namespace GameHub.Common
 {
     public interface IUiMenuList : IMenuList
     {
+        void Place(UiRect rect);
+
         void SetItems(IReadOnlyList<MenuEntry> items, int selected);
 
         void SelectItem(int index);
