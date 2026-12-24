@@ -50,12 +50,17 @@ namespace GameHub.RhythmGame
             return string.IsNullOrEmpty(name) ? ((Key)key).ToString() : name.ToUpperInvariant();
         }
 
-        public bool Down(int key) => Keyboard.current != null && Keyboard.current[(Key)key].wasPressedThisFrame;
+        public bool Down(int key) => Control(key)?.wasPressedThisFrame == true;
 
-        public bool Held(int key) => Keyboard.current != null && Keyboard.current[(Key)key].isPressed;
+        public bool Held(int key) => Control(key)?.isPressed == true;
 
         public bool Down(PadButton button) => PadInput.Down(button);
 
         public bool Held(PadButton button) => PadInput.Held(button);
+
+        private static KeyControl? Control(int key)
+        {
+            return Keyboard.current != null && key > 0 && key <= Keyboard.KeyCount ? Keyboard.current[(Key)key] : null;
+        }
     }
 }

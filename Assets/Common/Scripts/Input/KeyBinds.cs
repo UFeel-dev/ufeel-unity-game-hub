@@ -7,49 +7,18 @@ namespace GameHub.Common
 {
     public static class KeyBinds
     {
-        private const string Prefix = "GameHub.Keys.";
-
-        private static readonly KeyAction[] AllActions = (KeyAction[])Enum.GetValues(typeof(KeyAction));
-
-        private static Key[]? keys;
-        private static int version;
+        private static readonly KeyBindings Bindings = new(action => (int)Default(action), key => !IsReserved((Key)key) && Enum.IsDefined(typeof(Key), key));
 
         /// <summary>Gets a number that changes with the bindings, the keyboard layout and the device used last.</summary>
-        public static int Version => version + KeyLayout.Version + PadInput.ActiveVersion;
+        public static int Version => Bindings.Version + KeyLayout.Version + PadInput.ActiveVersion;
 
         public static bool IsCapturing { get; set; }
 
-        public static Key Get(KeyAction action)
-        {
-            return Load()[(int)action];
-        }
+        public static Key Get(KeyAction action) => (Key)Bindings.Get(action);
 
-        public static KeyAction? Set(KeyAction action, Key key)
-        {
-            Key previous = Get(action);
-            KeyAction? swapped = null;
-            foreach (KeyAction other in AllActions)
-            {
-                if (other != action && Get(other) == key)
-                {
-                    Store(other, previous);
-                    swapped = other;
-                }
-            }
+        public static KeyAction? Set(KeyAction action, Key key) => Bindings.Set(action, (int)key);
 
-            Store(action, key);
-            PlayerPrefs.Save();
-            return swapped;
-        }
-
-        public static void Reset()
-        {
-            foreach (KeyAction action in AllActions)
-                PlayerPrefs.DeleteKey(Prefix + action);
-            PlayerPrefs.Save();
-            keys = null;
-            version++;
-        }
+        public static void Reset() => Bindings.Reset();
 
         public static bool IsReserved(Key key)
         {
@@ -177,32 +146,10 @@ namespace GameHub.Common
             };
         }
 
-        private static Key[] Load()
-        {
-            if (keys != null)
-                return keys;
-
-            keys = new Key[AllActions.Length];
-            foreach (KeyAction action in AllActions)
-            {
-                Key key = (Key)PlayerPrefs.GetInt(Prefix + action, (int)Default(action));
-                keys[(int)action] = IsReserved(key) ? Default(action) : key;
-            }
-
-            return keys;
-        }
-
-        private static void Store(KeyAction action, Key key)
-        {
-            Load()[(int)action] = key;
-            PlayerPrefs.SetInt(Prefix + action, (int)key);
-            version++;
-        }
-
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetCache()
         {
-            keys = null;
+            Bindings.Reload();
             IsCapturing = false;
         }
     }

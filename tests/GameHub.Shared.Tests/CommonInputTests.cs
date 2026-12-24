@@ -22,6 +22,17 @@ public sealed class CommonInputTests : IDisposable
     }
 
     [Fact]
+    public void ThePlayerIsInTheHubWhileADoorIsOpen()
+    {
+        PlayerScene.Active = "Maze";
+        PlayerScene.Pinned = SceneNames.Hub;
+        Assert.True(GameFlow.IsInHub);
+
+        PlayerScene.Pinned = null;
+        Assert.False(GameFlow.IsInHub);
+    }
+
+    [Fact]
     public void ADwellFiresThenRepeatsMoreSlowly()
     {
         GazeDwell dwell = new();
