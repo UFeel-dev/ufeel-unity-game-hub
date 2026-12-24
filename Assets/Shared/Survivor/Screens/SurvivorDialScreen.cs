@@ -93,7 +93,7 @@ namespace GameHub.Survivor
 
             int clicked = keyBar.Clicked(layer.Mouse);
             if (clicked == ConfirmAction)
-                return Selected;
+                return Confirm(Selected);
 
             if (clicked == BackAction)
                 return backSelection;

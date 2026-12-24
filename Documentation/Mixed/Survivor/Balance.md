@@ -105,7 +105,7 @@ Expected damage multiplier: x1 at 1 min, x1.8 at 5 min (main spell level 3, one 
 | Burn | 1 damage per s for 3 s, blocks regeneration | refreshes | full | full |
 | Poison | 1 damage per s per stack for 4 s | up to 3 stacks | full | full |
 | Bleed | 1 damage per s, 2 while moving, 4 s | refreshes | full | full |
-| Chill | -55% speed for 1.2 s, the third chill within it freezes for 1 s | 3 then freeze | half | no freeze |
+| Chill | -55% speed for 1.3 s, the third chill within it freezes for 1 s | 3 then freeze | half | no freeze |
 | Stun | no movement or attack for 1.2 s | refreshes | half | quarter |
 | Mark | +50% damage taken for 5 s | refreshes | full | full |
 | Corrosion | -2 armor for 6 s | refreshes | full | full |

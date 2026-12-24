@@ -47,9 +47,11 @@ namespace GameHub.Survivor
         private Action<int>? screenSelected;
         private IReadOnlyList<SurvivorUpgradeDefinition> currentUpgradeChoices = Array.Empty<SurvivorUpgradeDefinition>();
         private int pendingUpgrades;
+        private bool choosingFromChest;
         private int pendingChests;
         private float playerDamageCooldown;
         private SurvivorGameState state = SurvivorGameState.Menu;
+        private int runNumber;
         private bool gameEntered;
         private SurvivorEnemyBase? hudTarget;
         private float hudTargetTimer;
@@ -531,10 +533,11 @@ namespace GameHub.Survivor
         private async void StartGame()
         {
             BeginRunState();
+            int run = runNumber;
             System.Threading.Tasks.Task<bool> starting = spellController.BeginRunAsync();
             ApplyMeta();
             bool spellInputReady = await starting;
-            if (!IsActive || !IsPlaying || spellInputReady)
+            if (!IsActive || run != runNumber || !IsRunInProgress || spellInputReady)
                 return;
 
             spellController.EndRun();
@@ -547,6 +550,7 @@ namespace GameHub.Survivor
 
         private void BeginRunState()
         {
+            runNumber++;
             ResetMetaRun();
             runEnemies.Clear();
             runElites.Clear();
@@ -677,6 +681,7 @@ namespace GameHub.Survivor
                     else
                         pendingUpgrades--;
 
+                    choosingFromChest = chest;
                     hud!.SetTarget(null);
                     state = SurvivorGameState.UpgradeSelection;
                     List<SurvivorUpgradeCard> cards = currentUpgradeChoices.Select(CreateUpgradeCard).ToList();

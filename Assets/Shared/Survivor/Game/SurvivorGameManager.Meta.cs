@@ -103,7 +103,11 @@ namespace GameHub.Survivor
                 return false;
 
             shuffles--;
-            pendingUpgrades++;
+            if (choosingFromChest)
+                pendingChests++;
+            else
+                pendingUpgrades++;
+
             currentUpgradeChoices = Array.Empty<SurvivorUpgradeDefinition>();
             HubServices.Sounds.Play(SoundCue.MenuMove);
             OpenNextUpgrade();
