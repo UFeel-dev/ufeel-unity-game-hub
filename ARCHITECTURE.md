@@ -2,7 +2,7 @@
 
 > [<- Back to README](README.md)
 
-The hub is a lobby that loads nine games. The rules, menus and most screens are plain C# in `Assets/Shared`, used by both the Unity and Godot hubs. The Unity side draws, plays sounds and reads the scenes. The UFeel package reads the camera, the microphone and the heart rate.
+The hub is a lobby that loads nine games. The rules, menus and most screens are plain C# in `Assets/Shared`, used by both the Unity and Godot hubs. The drawing, the sounds and the scenes are on the Unity side. The camera, the microphone and the heart rate come from the UFeel package.
 
 ```mermaid
 graph TD
@@ -67,6 +67,14 @@ New rules go in `Assets/Shared`, with tests in `tests/GameHub.Shared.Tests`. The
 `DoorWalk` finds the way into a room for a player who uses no keyboard, and `RoomWalk` moves the player along it. A room with a place to reach, such as the seat of the car, sets `RoomArrival.Target`.
 
 A door shows "In progress" when it is marked so, or when its scene is not in the build settings.
+
+## Add a game
+
+1. Create `Assets/Games/<Category>/<Game>` with the scene, and an assembly that references `GameHub.Shared` and `GameHub.Common`.
+2. Put the rules and the screens in `Assets/Shared/<Game>`, with their tests in `tests/GameHub.Shared.Tests`.
+3. Add the scene to the build settings.
+4. Set it as the **Target Scene** of a door in **Tools > Game Hub > Carousel Builder**.
+5. Describe the game in `Documentation/<Category>/<Game>/README.md` and in the main [README](README.md).
 
 ## Time and menus
 

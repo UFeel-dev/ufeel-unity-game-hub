@@ -19,6 +19,8 @@
 - **Survivor**: Mend, a spell that restores health.
 - **Survivor**: the debug menu sets the level and turns level gains off.
 - **Escape Room**: a trail of the six objects shows progress, and the end screen shows the time spent on each.
+- **Heart rate**: the startup check shows when the watch app sends the wrong code.
+- **Credits**: the assets and software used are listed in [Credits](CREDITS.md).
 - **Settings**: key bindings are grouped in tabs by game.
 - **Settings**: **Performance mode** in **Display** makes the game smoother on a slow computer when set to Light. Tracking then updates less often.
 
@@ -33,11 +35,12 @@
 - **Survivor**: with French speech, only the spells, the level-up cards and the words to say are in French.
 - **Maze**: the level menu is a map with the best time of each level.
 - **Car**: the path on the ground shows driving, braking and reversing by color, and replaces the gear pad. The car tilts less.
+- **Car**: a new car model.
 - **Car**: blinking twice stops the car or starts it again. Closing the eyes no longer stops it.
 - **Rhythm Game**: a heart monitor look, with the Standard skin in the options. Song select draws the difficulty against the heart rate, and results draw the run.
 - **Camera**: the picture is mirrored.
 - **F1 panel**: a two-column table, with the tracked hands and body drawn on the camera picture.
-- **Eye tracking**: calibrations succeed more often, and the calibrated gaze is steadier and more accurate.
+- **Eye tracking**: calibrations succeed more often, and the calibrated gaze is steadier and more accurate, also near the edges of the screen.
 - **Emotions**: a new emotion model, for non-commercial use only.
 
 ### Fixed
@@ -59,11 +62,12 @@
 - **Heart rate**: it comes back after Bluetooth restarts.
 - **Pause**: the game stops while the startup check, privacy, microphone, camera or players screen is open.
 - **Car**: it no longer drives on under an open screen, its engine is silent during a pause, and the finish line counts once.
-- **Escape Room**: the key to listen again does nothing while a menu is open.
+- **Escape Room**: the voice and the keys to listen again or get a hint do nothing while a menu is open.
 - **Hub**: the pause menu no longer offers the lobby while a door is open, and the welcome screen hides under another screen.
 
 ### Internal
 
+- `SolidMeshBuilder` builds the 3D models shared by both hubs, such as the car and the monster of Hush.
 - Shared screens draw meshes through `IUiLayer.Drawing`. `UiMeshBatch` keeps a drawing as a GPU mesh.
 - `IUFeel.HeartRateStress` exposes `UFeelAPI.HeartRate.Stress`.
 - The renderer uses Forward+.

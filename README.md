@@ -26,15 +26,19 @@ Nine games you play with your face, eyes, hands, arms, voice and heartbeat, made
 | [Survivor](Documentation/Mixed/Survivor/README.md) | Move with your eyes and cast spells by voice |
 | [Hush](Documentation/Mixed/Horror/README.md) | Stay calm, the monster hears your heartbeat |
 
-## Run it
+## Play
 
-You need Linux or Windows (x86_64), a webcam, Unity 6000.0.58f2 and Git LFS. The speech games need a microphone. A Bluetooth heart-rate strap or watch, or the [UFeel watch app](https://github.com/UFeel-dev/ufeel-watch), gives the heart rate.
+Download the latest [release](https://github.com/UFeel-dev/ufeel-unity-game-hub/releases) for Linux or Windows, extract it, then run `GameHub.x86_64` or `GameHub.exe`. You need an x86_64 computer and a webcam, and a microphone for the speech games. A Bluetooth heart-rate strap or watch, or the [UFeel watch app](https://github.com/UFeel-dev/ufeel-watch), gives the heart rate.
+
+The [controls](Documentation/GameHub/README.md) page lists the keys, the gamepad buttons and how to play without a keyboard. If something does not work, see [troubleshooting](Documentation/GameHub/Troubleshooting.md).
+
+## Run it from the sources
+
+You need Linux or Windows (x86_64), a webcam, Unity 6000.0.58f2 and Git LFS.
 
 1. Run `git clone --recurse-submodules https://github.com/UFeel-dev/ufeel-unity-game-hub.git`. In a clone without the submodule, run `git submodule update --init`.
 2. Open the folder with Unity Hub.
 3. Open `Assets/Hub/Scenes/GameHub.unity` and press Play.
-
-The [controls](Documentation/GameHub/README.md) page lists the keys, the gamepad buttons and how to play without a keyboard. If something does not work, see [troubleshooting](Documentation/GameHub/Troubleshooting.md).
 
 ## Documentation
 
@@ -50,6 +54,7 @@ The [controls](Documentation/GameHub/README.md) page lists the keys, the gamepad
 | [Security](SECURITY.md) | Vulnerability reporting |
 | [Privacy](PRIVACY.md) | Camera, microphone and heart-rate data |
 | [Disclaimer](DISCLAIMER.md) | Limitations and prohibited use |
+| [Credits](CREDITS.md) | Music, models, fonts and their licenses |
 
 ## Privacy and limits
 
@@ -57,4 +62,4 @@ Nothing leaves the computer, see [Privacy](PRIVACY.md) for what is stored on it.
 
 ## License
 
-The code is under the [Apache 2.0 license](LICENSE). The emotion model of UFeel is for non-commercial use only.
+The code is under the [Apache 2.0 license](LICENSE). The music, models and fonts keep their own licenses, see [Credits](CREDITS.md). The emotion model of UFeel is for non-commercial use only.

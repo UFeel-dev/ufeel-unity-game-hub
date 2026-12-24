@@ -10,12 +10,12 @@ The games read the camera, the microphone and a heart-rate source to follow your
 
 ## What is stored
 
-In the UFeel folder, `~/.local/share/UFeel/` on Linux and `%LOCALAPPDATA%\UFeel` on Windows:
+In the UFeel folder, `~/.local/share/UFeel/` on Linux and `%LOCALAPPDATA%\UFeel` on Windows, shared by every game that uses UFeel:
 
 - the emotion and eye-tracking calibrations
 - the players who asked to be remembered
 
-In the game settings, kept by Unity for this game:
+In the game settings, `~/.config/unity3d/UFCorp/UFeelGameHub` on Linux and the registry key `HKEY_CURRENT_USER\Software\UFCorp\UFeelGameHub` on Windows:
 
 - your consent, and the camera, microphone and speech language you chose
 - the pairing code of the watch
@@ -23,6 +23,20 @@ In the game settings, kept by Unity for this game:
 - the progress and best scores
 - the resting heart rate of Rhythm Game, as one number
 
+## Remove your data
+
+- **Settings > Sensors** resets the emotion calibration and forgets the remembered players.
+- Declining the privacy screen removes your consent and every remembered player. The calibrations and the other settings stay.
+- Delete the two places above to remove everything, for every game that uses UFeel.
+
 ## Face recognition
 
 It is off until you turn it on in **Settings > Sensors > Players**. When you press **Remember me**, your face is stored as a list of numbers, without a picture. **Forget** removes it with your name and calibrations, and declining the privacy screen removes everyone.
+
+## Children
+
+Let a parent or guardian read the privacy screen and answer it for a child.
+
+## Contact
+
+Questions about privacy go to [ufeel.dev@gmail.com](mailto:ufeel.dev@gmail.com).

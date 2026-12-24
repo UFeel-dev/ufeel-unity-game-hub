@@ -11,14 +11,14 @@ This game is meant to scare, see the [disclaimer](../../../DISCLAIMER.md).
 1. Prologue by a candle. A 60 s breathing guide captures the resting heart rate and the resting face. The atmosphere stays steady during calibration.
 2. Find 3 fuses. The first one wakes the monster. Lights, music, heartbeat and vignette follow the player.
 3. The monster roams, then investigates what it hears. Its hearing range grows with the heart rate, and a startle within 10 m draws it. Seen, it chases.
-4. Hide in a wardrobe and meditate for real, eyes closed counts double. A rising heart or a startle gives the player away, a calm heart sends the monster away.
+4. Hide in a wardrobe and meditate for real. Closing the eyes counts 1.5 times as much. A rising heart or a startle gives the player away, a calm heart sends the monster away.
 5. Restore the power at the fuse box and leave through the front door. The end screen shows the heart timeline with each event and how many times the player was startled.
 
 **E** takes fuses, enters and leaves a wardrobe, and uses the fuse box and the door. Being caught sends the player back to the start.
 
 ## Monster
 
-`HushFigure` builds the hooded figure from simple shapes, and `HushFigureAnimator` poses it each frame. It glides, stops at random, turns its head to watch the player and lunges in a chase. Its breathing gets louder as it comes closer, and a low drone covers the music when it is near.
+`HushFigureShape` builds the meshes of the hooded figure, and `HushFigureAnimator` poses it each frame. It glides, stops at random, turns its head to watch the player, and lunges with its jaw open in a chase. Its breathing gets louder as it comes closer, and a low drone covers the music when it is near.
 
 ## Signals
 

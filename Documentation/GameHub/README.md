@@ -2,7 +2,7 @@
 
 > [<- Back to README](../../README.md)
 
-Pick a room in the menu, climb the stairs to its door and press **E**. The keyboard, a gamepad, your eyes or a hand can do all of it.
+Pick a room in the menu, climb the stairs to its door and press **E**. You can use the keyboard, a gamepad, your eyes or a hand.
 
 ## Keyboard
 
@@ -58,7 +58,7 @@ Eye and hand control stay on at the next launch. When you pick a room with eithe
 | Maze, Hush | To walk |
 | Rhythm Game | To play |
 
-Closed eyes do not pause Hush, and a fist does not pause a round of Fireflies or Semaphore, since these games use them.
+Closed eyes do not pause Hush, and a fist does not pause Semaphore, since these games use them. Fireflies pauses on a fist of either hand held for 1 second.
 
 ## Gamepad
 
