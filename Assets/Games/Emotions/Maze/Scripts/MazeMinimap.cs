@@ -19,35 +19,28 @@ namespace GameHub.Maze
         private const float BackgroundOpacity = 0.6f;
         private const float BackgroundRadius = 8f;
         private const float CellRadius = 6f;
-        private const float RouteOpacity = 0.45f;
         private const float LegendGap = 10f;
         private const float LegendRow = 32f;
         private const float LegendIcon = 20f;
         private const float LegendTextOffset = 40f;
 
-        private static readonly RoomKind[] LegendKinds = { RoomKind.Exit, RoomKind.Hint, RoomKind.Bonus, RoomKind.Trap, RoomKind.Start };
-        private static readonly Color VisitedColor = Theme.Fade(Theme.TextDim, 0.7f);
-        private static readonly Color MappedColor = Theme.Fade(Theme.TextFaint, 0.6f);
-        private static readonly Color GlimpsedColor = Theme.Fade(Theme.TextFaint, 0.3f);
-
+        private readonly MazeMap map;
         private readonly MazeGrid grid;
         private readonly RectTransform root;
-        private readonly Knowledge[,] knowledge;
         private readonly Image[,] cells;
         private readonly Image?[,] icons;
         private readonly Dictionary<Passage, Image> links = new();
-        private readonly HashSet<Vector2Int> route = new();
         private readonly Dictionary<RoomKind, RectTransform> legendRows = new();
         private readonly RectTransform legend;
         private readonly RectTransform marker;
         private readonly RectTransform cone;
         private readonly float pitch;
 
-        public MazeMinimap(UiKit kit, Transform parent, MazeGrid grid, MazeIcons iconSet)
+        public MazeMinimap(UiKit kit, Transform parent, MazeMap map, MazeIcons iconSet)
         {
-            this.grid = grid;
+            this.map = map;
+            grid = map.Grid;
             pitch = MapSize / grid.Size;
-            knowledge = new Knowledge[grid.Size, grid.Size];
             cells = new Image[grid.Size, grid.Size];
             icons = new Image?[grid.Size, grid.Size];
 
@@ -60,11 +53,11 @@ namespace GameHub.Maze
             float linkWidth = pitch * LinkRatio;
             foreach (Passage passage in grid.Passages)
             {
-                Vector2 forward = RoomGeometry.Forward(passage.Side);
+                Vector2 forward = RoomGeometry.Forward(passage.Side).ToUnity();
                 Vector2 start = CenterOf(passage.From) + (forward * ExtentOf(passage.From, passage.Side, cellSize));
                 Vector2 end = CenterOf(passage.To) - (forward * ExtentOf(passage.To, MazeGrid.Opposite(passage.Side), cellSize));
                 float length = Vector2.Distance(start, end);
-                Image link = kit.NewSolid("Link", root, passage.Emotion.Color);
+                Image link = kit.NewSolid("Link", root, passage.Emotion.Color.ToColor());
                 bool horizontal = passage.Side is Direction.East or Direction.West;
                 Place(link.rectTransform, (start + end) / 2f, horizontal ? new Vector2(length, linkWidth) : new Vector2(linkWidth, length));
                 link.gameObject.SetActive(false);
@@ -75,7 +68,7 @@ namespace GameHub.Maze
             {
                 for (int y = 0; y < grid.Size; y++)
                 {
-                    Vector2Int room = new(x, y);
+                    MazeRoom room = new(x, y);
                     RoomLayout layout = grid.LayoutOf(room);
                     Image cell = NewCell(kit, iconSet, room, cellSize);
                     cell.gameObject.SetActive(false);
@@ -87,9 +80,9 @@ namespace GameHub.Maze
                         continue;
 
                     bool triangle = layout.Shape == RoomShape.Triangle;
-                    Vector2 offset = triangle ? RoomGeometry.Forward(layout.Orientation) * (-cellSize / 6f) : Vector2.zero;
+                    Vector2 offset = triangle ? RoomGeometry.Forward(layout.Orientation).ToUnity() * (-cellSize / 6f) : Vector2.zero;
                     float iconSize = cellSize * (triangle ? TriangleIconRatio : IconRatio);
-                    Image icon = UiKit.NewImage("Icon", root, sprite, RoomKindStyle.ColorOf(kind) ?? Theme.Text);
+                    Image icon = UiKit.NewImage("Icon", root, sprite, RoomKindStyle.ColorOf(kind)?.ToColor() ?? Theme.Text);
                     Place(icon.rectTransform, CenterOf(room) + offset, new Vector2(iconSize, iconSize));
                     icon.gameObject.SetActive(false);
                     icons[x, y] = icon;
@@ -104,10 +97,10 @@ namespace GameHub.Maze
 
             legend = UiKit.NewRect("Legend", root);
             UiLayout.Stretch(kit.NewRounded("Background", legend, Theme.Fade(Theme.Backdrop, BackgroundOpacity), BackgroundRadius).rectTransform);
-            foreach (RoomKind kind in LegendKinds)
+            foreach (RoomKind kind in MazeMap.LegendKinds)
             {
                 RectTransform row = UiKit.NewRect(kind.ToString(), legend);
-                Color color = RoomKindStyle.ColorOf(kind) ?? Theme.Text;
+                Color color = RoomKindStyle.ColorOf(kind)?.ToColor() ?? Theme.Text;
                 Image icon = UiKit.NewImage("Icon", row, iconSet.Of(kind)!, color);
                 UiLayout.Place(icon.rectTransform, new Vector2(0f, 0.5f), new Vector2(Padding, 0f), new Vector2(LegendIcon, LegendIcon));
                 TextMeshProUGUI label = kit.NewText("Label", row, Theme.Small, false, TextAlignmentOptions.Left, Theme.TextDim);
@@ -119,32 +112,6 @@ namespace GameHub.Maze
             }
         }
 
-        private enum Knowledge
-        {
-            Hidden,
-            Glimpsed,
-            Mapped,
-            Visited,
-        }
-
-        public void SetVisible(bool visible)
-        {
-            root.gameObject.SetActive(visible);
-        }
-
-        public void Visit(Vector2Int room)
-        {
-            Raise(room, Knowledge.Visited);
-            foreach (Direction direction in MazeGrid.Directions)
-            {
-                Passage? passage = grid.PassageAt(room, direction);
-                if (passage != null)
-                    Raise(passage.Other(room), Knowledge.Glimpsed);
-            }
-
-            Refresh();
-        }
-
         public void Track(Vector2 position, float yaw)
         {
             marker.anchoredPosition = new Vector2(Padding + ((position.x + 0.5f) * pitch), Padding + ((position.y + 0.5f) * pitch));
@@ -153,30 +120,22 @@ namespace GameHub.Maze
             cone.localRotation = marker.localRotation;
         }
 
-        public void ShowRoute(IEnumerable<Vector2Int> rooms)
+        public void Refresh()
         {
-            foreach (Vector2Int room in rooms)
+            foreach (MazeRoom room in grid.Rooms())
             {
-                Raise(room, Knowledge.Mapped);
-                route.Add(room);
+                bool shown = map.SightOf(room) != RoomSight.Hidden;
+                Image cell = cells[room.X, room.Y];
+                cell.gameObject.SetActive(shown);
+                cell.color = map.ColorOf(room).ToColor();
+                if (icons[room.X, room.Y] is { } icon)
+                    icon.gameObject.SetActive(map.IsKindKnown(room));
             }
 
-            Refresh();
-        }
+            foreach ((Passage passage, Image link) in links)
+                link.gameObject.SetActive(map.IsKnown(passage));
 
-        public void Reveal(Vector2Int center, int radius)
-        {
-            for (int x = center.x - radius; x <= center.x + radius; x++)
-            {
-                for (int y = center.y - radius; y <= center.y + radius; y++)
-                {
-                    Vector2Int room = new(x, y);
-                    if (grid.IsInside(room))
-                        Raise(room, Knowledge.Mapped);
-                }
-            }
-
-            Refresh();
+            RefreshLegend();
         }
 
         private static void Place(RectTransform rect, Vector2 center, Vector2 size)
@@ -195,7 +154,7 @@ namespace GameHub.Maze
             };
         }
 
-        private Image NewCell(UiKit kit, MazeIcons iconSet, Vector2Int room, float cellSize)
+        private Image NewCell(UiKit kit, MazeIcons iconSet, MazeRoom room, float cellSize)
         {
             RoomLayout layout = grid.LayoutOf(room);
             Vector2 size = new(cellSize, cellSize);
@@ -203,18 +162,18 @@ namespace GameHub.Maze
             switch (layout.Shape)
             {
                 case RoomShape.Circle:
-                    cell = UiKit.NewImage("Cell", root, kit.Sprites.Circle, GlimpsedColor);
+                    cell = UiKit.NewImage("Cell", root, kit.Sprites[UiIcon.Circle], Color.white);
                     break;
                 case RoomShape.Triangle:
-                    cell = UiKit.NewImage("Cell", root, iconSet.TriangleRoom, GlimpsedColor);
+                    cell = UiKit.NewImage("Cell", root, iconSet.TriangleRoom, Color.white);
                     break;
                 case RoomShape.Rectangle:
-                    cell = kit.NewRounded("Cell", root, GlimpsedColor, CellRadius);
+                    cell = kit.NewRounded("Cell", root, Color.white, CellRadius);
                     float narrow = cellSize * RoomGeometry.NarrowHalf / RoomGeometry.WallHalf;
                     size = layout.Orientation is Direction.North or Direction.South ? new Vector2(narrow, cellSize) : new Vector2(cellSize, narrow);
                     break;
                 default:
-                    cell = kit.NewRounded("Cell", root, GlimpsedColor, CellRadius);
+                    cell = kit.NewRounded("Cell", root, Color.white, CellRadius);
                     break;
             }
 
@@ -224,92 +183,28 @@ namespace GameHub.Maze
             return cell;
         }
 
-        private float ExtentOf(Vector2Int room, Direction direction, float cellSize)
+        private float ExtentOf(MazeRoom room, Direction direction, float cellSize)
         {
-            List<Vector2> outline = RoomGeometry.Outline(grid.LayoutOf(room));
-            float distance = RoomGeometry.DistanceToOutline(outline, Vector2.zero, RoomGeometry.Forward(direction));
+            List<System.Numerics.Vector2> outline = RoomGeometry.Outline(grid.LayoutOf(room));
+            float distance = RoomGeometry.DistanceToOutline(outline, System.Numerics.Vector2.Zero, RoomGeometry.Forward(direction));
             return cellSize / 2f * distance / RoomGeometry.WallHalf;
         }
 
-        private Vector2 CenterOf(Vector2Int room)
+        private Vector2 CenterOf(MazeRoom room)
         {
-            return new Vector2(Padding + ((room.x + 0.5f) * pitch), Padding + ((room.y + 0.5f) * pitch));
+            return new Vector2(Padding + ((room.X + 0.5f) * pitch), Padding + ((room.Y + 0.5f) * pitch));
         }
 
-        private Knowledge KnowledgeOf(Vector2Int room)
+        private void RefreshLegend()
         {
-            return knowledge[room.x, room.y];
-        }
+            List<RoomKind> known = map.KnownKinds();
+            foreach ((RoomKind kind, RectTransform row) in legendRows)
+                row.gameObject.SetActive(known.Contains(kind));
+            for (int i = 0; i < known.Count; i++)
+                UiLayout.Row(legendRows[known[i]], (Padding / 2f) + (i * LegendRow), LegendRow);
 
-        private void Raise(Vector2Int room, Knowledge level)
-        {
-            if (knowledge[room.x, room.y] < level)
-                knowledge[room.x, room.y] = level;
-        }
-
-        private bool IsKindKnown(Vector2Int room)
-        {
-            Knowledge level = KnowledgeOf(room);
-            return level >= Knowledge.Mapped || (level == Knowledge.Glimpsed && grid.KindOf(room) == RoomKind.Exit);
-        }
-
-        private void Refresh()
-        {
-            HashSet<RoomKind> shownKinds = new();
-            for (int x = 0; x < grid.Size; x++)
-            {
-                for (int y = 0; y < grid.Size; y++)
-                {
-                    Vector2Int room = new(x, y);
-                    Knowledge level = knowledge[x, y];
-                    Image cell = cells[x, y];
-                    cell.gameObject.SetActive(level != Knowledge.Hidden);
-                    cell.color = ColorOf(room, level);
-
-                    Image? icon = icons[x, y];
-                    bool kindShown = icon != null && IsKindKnown(room);
-                    icon?.gameObject.SetActive(kindShown);
-                    if (kindShown)
-                        shownKinds.Add(grid.KindOf(room));
-                }
-            }
-
-            foreach ((Passage passage, Image link) in links)
-                link.gameObject.SetActive(KnowledgeOf(passage.From) >= Knowledge.Mapped || KnowledgeOf(passage.To) >= Knowledge.Mapped);
-
-            RefreshLegend(shownKinds);
-        }
-
-        private void RefreshLegend(HashSet<RoomKind> shownKinds)
-        {
-            int rows = 0;
-            foreach (RoomKind kind in LegendKinds)
-            {
-                RectTransform row = legendRows[kind];
-                bool shown = shownKinds.Contains(kind);
-                row.gameObject.SetActive(shown);
-                if (!shown)
-                    continue;
-
-                UiLayout.Row(row, (Padding / 2f) + (rows * LegendRow), LegendRow);
-                rows++;
-            }
-
-            legend.gameObject.SetActive(rows > 0);
-            UiLayout.Place(legend, Vector2.zero, Vector2.up, new Vector2(0f, -LegendGap), new Vector2(root.sizeDelta.x, (rows * LegendRow) + Padding));
-        }
-
-        private Color ColorOf(Vector2Int room, Knowledge level)
-        {
-            if (level != Knowledge.Visited && route.Contains(room))
-                return Theme.Fade(RoomKindStyle.ColorOf(RoomKind.Hint)!.Value, RouteOpacity);
-
-            return level switch
-            {
-                Knowledge.Visited => VisitedColor,
-                Knowledge.Mapped => MappedColor,
-                _ => GlimpsedColor,
-            };
+            legend.gameObject.SetActive(known.Count > 0);
+            UiLayout.Place(legend, Vector2.zero, Vector2.up, new Vector2(0f, -LegendGap), new Vector2(root.sizeDelta.x, (known.Count * LegendRow) + Padding));
         }
     }
 }

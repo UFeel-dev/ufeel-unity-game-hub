@@ -83,11 +83,11 @@ namespace GameHub.Maze
             }
         }
 
-        public void Setup(EmotionInfo emotion, PassageKind kind, bool usableFromHere)
+        public void Setup(MazeEmotion emotion, PassageKind kind, bool usableFromHere)
         {
             usable = usableFromHere;
-            color = usable ? emotion.Color : LockedColor;
-            caption = usable ? emotion.Emotion.ToString() : NoEntryCaption;
+            color = usable ? emotion.Color.ToColor() : LockedColor;
+            caption = usable ? emotion.Name : NoEntryCaption;
             note = kind switch
             {
                 PassageKind.OneWay when usable => "One way",

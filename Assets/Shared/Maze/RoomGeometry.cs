@@ -1,34 +1,16 @@
+using System;
 using System.Collections.Generic;
-using UnityEngine;
+using System.Numerics;
 
 namespace GameHub.Maze
 {
-    public enum RoomShape
-    {
-        Square,
-        Rectangle,
-        Circle,
-        Triangle,
-    }
-
-    public readonly struct RoomLayout
-    {
-        public RoomLayout(RoomShape shape, Direction orientation)
-        {
-            Shape = shape;
-            Orientation = orientation;
-        }
-
-        public RoomShape Shape { get; }
-
-        public Direction Orientation { get; }
-    }
-
     public static class RoomGeometry
     {
         public const float CellHalf = 10f;
         public const float WallHalf = 9.5f;
         public const float NarrowHalf = 6f;
+        public const float DoorDistance = 9f;
+        public const float Spacing = CellHalf * 2f;
 
         private const int CircleSegments = 32;
 
@@ -37,27 +19,24 @@ namespace GameHub.Maze
             switch (layout.Shape)
             {
                 case RoomShape.Rectangle:
-                    bool alongZ = layout.Orientation is Direction.North or Direction.South;
-                    return Box(alongZ ? NarrowHalf : WallHalf, alongZ ? WallHalf : NarrowHalf);
+                    bool alongY = layout.Orientation is Direction.North or Direction.South;
+                    return Box(alongY ? NarrowHalf : WallHalf, alongY ? WallHalf : NarrowHalf);
                 case RoomShape.Circle:
                     List<Vector2> circle = new(CircleSegments);
                     for (int i = 0; i < CircleSegments; i++)
                     {
-                        float angle = i * 2f * Mathf.PI / CircleSegments;
-                        circle.Add(new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * WallHalf);
+                        float angle = i * 2f * MathF.PI / CircleSegments;
+                        circle.Add(new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * WallHalf);
                     }
 
                     return circle;
                 case RoomShape.Triangle:
-                    List<Vector2> triangle = new()
+                    return new List<Vector2>
                     {
-                        new Vector2(-WallHalf, -WallHalf),
-                        new Vector2(WallHalf, -WallHalf),
-                        new Vector2(0f, WallHalf),
+                        Rotate(new Vector2(-WallHalf, -WallHalf), layout.Orientation),
+                        Rotate(new Vector2(WallHalf, -WallHalf), layout.Orientation),
+                        Rotate(new Vector2(0f, WallHalf), layout.Orientation),
                     };
-                    for (int i = 0; i < triangle.Count; i++)
-                        triangle[i] = Rotate(triangle[i], layout.Orientation);
-                    return triangle;
                 default:
                     return Box(WallHalf, WallHalf);
             }
@@ -65,17 +44,17 @@ namespace GameHub.Maze
 
         public static Vector2 Forward(Direction direction)
         {
-            Vector2Int offset = MazeGrid.OffsetOf(direction);
-            return new Vector2(offset.x, offset.y);
+            MazeRoom offset = default(MazeRoom).Next(direction);
+            return new Vector2(offset.X, offset.Y);
         }
 
         public static Vector2 Lateral(Direction direction)
         {
             Vector2 forward = Forward(direction);
-            return new Vector2(-forward.y, forward.x);
+            return new Vector2(-forward.Y, forward.X);
         }
 
-        public static float DistanceToOutline(List<Vector2> outline, Vector2 origin, Vector2 forward)
+        public static float DistanceToOutline(IReadOnlyList<Vector2> outline, Vector2 origin, Vector2 forward)
         {
             float best = CellHalf;
             for (int i = 0; i < outline.Count; i++)
@@ -83,14 +62,14 @@ namespace GameHub.Maze
                 Vector2 a = outline[i];
                 Vector2 edge = outline[(i + 1) % outline.Count] - a;
                 float denominator = Cross(forward, edge);
-                if (Mathf.Abs(denominator) < 1e-5f)
+                if (MathF.Abs(denominator) < 1e-5f)
                     continue;
 
                 Vector2 toA = a - origin;
                 float t = Cross(toA, edge) / denominator;
                 float u = Cross(toA, forward) / denominator;
                 if (t > 0f && u >= 0f && u <= 1f)
-                    best = Mathf.Min(best, t);
+                    best = MathF.Min(best, t);
             }
 
             return best;
@@ -105,19 +84,17 @@ namespace GameHub.Maze
                 (Vector2 a, Vector2 b) = segments[i];
                 float la = Vector2.Dot(a, lateral);
                 float lb = Vector2.Dot(b, lateral);
-                if (Mathf.Approximately(la, lb))
+                if (MathF.Abs(la - lb) < 1e-5f)
                 {
-                    if (Mathf.Abs(la) < halfWidth && Vector2.Dot((a + b) / 2f, forward) > 0f)
+                    if (MathF.Abs(la) < halfWidth && Vector2.Dot((a + b) / 2f, forward) > 0f)
                         segments.RemoveAt(i);
                     continue;
                 }
 
-                float t1 = (-halfWidth - la) / (lb - la);
-                float t2 = (halfWidth - la) / (lb - la);
+                float t1 = Math.Clamp((-halfWidth - la) / (lb - la), 0f, 1f);
+                float t2 = Math.Clamp((halfWidth - la) / (lb - la), 0f, 1f);
                 if (t1 > t2)
                     (t1, t2) = (t2, t1);
-                t1 = Mathf.Clamp01(t1);
-                t2 = Mathf.Clamp01(t2);
                 if (t2 - t1 <= 0f || Vector2.Dot(Vector2.Lerp(a, b, (t1 + t2) / 2f), forward) <= 0f)
                     continue;
 
@@ -129,28 +106,25 @@ namespace GameHub.Maze
             }
         }
 
-        private static List<Vector2> Box(float halfX, float halfZ)
+        private static List<Vector2> Box(float halfX, float halfY)
         {
             return new List<Vector2>
             {
-                new(-halfX, -halfZ),
-                new(halfX, -halfZ),
-                new(halfX, halfZ),
-                new(-halfX, halfZ),
+                new(-halfX, -halfY),
+                new(halfX, -halfY),
+                new(halfX, halfY),
+                new(-halfX, halfY),
             };
         }
 
-        private static Vector2 Rotate(Vector2 point, Direction direction)
+        private static Vector2 Rotate(Vector2 point, Direction direction) => direction switch
         {
-            return direction switch
-            {
-                Direction.East => new Vector2(point.y, -point.x),
-                Direction.South => -point,
-                Direction.West => new Vector2(-point.y, point.x),
-                _ => point,
-            };
-        }
+            Direction.East => new Vector2(point.Y, -point.X),
+            Direction.South => -point,
+            Direction.West => new Vector2(-point.Y, point.X),
+            _ => point,
+        };
 
-        private static float Cross(Vector2 a, Vector2 b) => (a.x * b.y) - (a.y * b.x);
+        private static float Cross(Vector2 a, Vector2 b) => (a.X * b.Y) - (a.Y * b.X);
     }
 }
