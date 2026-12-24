@@ -2,6 +2,9 @@
     "name": "GameHub.Tests",
     "rootNamespace": "GameHub.Tests",
     "references": [
+        "GameHub.Common",
+        "GameHub.Hub",
+        "GameHub.Shared",
         "UFeel",
         "UnityEngine.TestRunner"
     ],
