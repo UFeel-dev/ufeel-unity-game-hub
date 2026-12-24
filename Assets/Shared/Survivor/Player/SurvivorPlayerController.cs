@@ -107,7 +107,7 @@ namespace GameHub.Survivor
                 return;
             }
 
-            if (HubServices.Keys.Down(KeyAction.FreeMouse))
+            if (UiFocus.IsFree && HubServices.Keys.Down(KeyAction.FreeMouse))
                 SetMouseControl(!IsMouseControl);
 
             UpdateGaze(deltaTime);

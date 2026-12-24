@@ -684,11 +684,8 @@ namespace GameHub.Survivor
                     choosingFromChest = chest;
                     hud!.SetTarget(null);
                     state = SurvivorGameState.UpgradeSelection;
-                    List<SurvivorUpgradeCard> cards = currentUpgradeChoices.Select(CreateUpgradeCard).ToList();
                     spellController.ResetVoice();
-                    OpenScreen(
-                        ui.Upgrade(cards, progression.Level, spellController.ChoosePrompt, CreateStatsSnapshot(), ShufflePrompt()),
-                        CompleteUpgrade);
+                    OpenUpgradeScreen();
                     return;
                 }
             }
@@ -702,6 +699,15 @@ namespace GameHub.Survivor
                 state = SurvivorGameState.Playing;
                 LevelUpBurst();
             }
+        }
+
+        private void OpenUpgradeScreen()
+        {
+            List<SurvivorUpgradeCard> cards = currentUpgradeChoices.Select(CreateUpgradeCard).ToList();
+            OpenScreen(
+                ui.Upgrade(cards, progression.Level, spellController.ChoosePrompt, CreateStatsSnapshot(), ShufflePrompt()),
+                CompleteUpgrade);
+            reopenScreen = OpenUpgradeScreen;
         }
 
         private void OnSpellChanged(SurvivorSpellDefinition definition)

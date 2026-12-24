@@ -687,4 +687,43 @@ public class SurvivorPlayTests
 
     private static SpeechUtterance Say(string text) =>
         new(1, true, text, text.Split(' ').Select((word, i) => new SpeechWord(word, 0.95f, i, i + 1)).ToArray(), 0.2f, 0.1f, 0);
+
+    [Fact]
+    public void SpellsWaitWhileAPanelIsOpen()
+    {
+        SurvivorPlay play = new(debug: false);
+        play.StartRun();
+        object panel = new();
+        UiFocus.Capture(panel);
+        play.Services.UFeel.Utterances.Enqueue(Say("fireball"));
+        play.Tick(0.1f);
+        UiFocus.Release(panel);
+        play.Tick(0.1f);
+        Assert.Equal(0f, play.Game.Spells.CooldownRemaining(SurvivorSpells.Fireball.Id));
+
+        play.Services.UFeel.Utterances.Enqueue(Say("fireball"));
+        play.Tick(0.1f);
+        Assert.True(play.Game.Spells.CooldownRemaining(SurvivorSpells.Fireball.Id) > 0f);
+    }
+
+    [Fact]
+    public void TheUpgradesFollowTheLanguage()
+    {
+        SurvivorPlay play = new(debug: false);
+        play.Services.UFeel.SetSpeechLanguageAsync(SpeechLanguage.French).Wait();
+        LevelUp(play);
+        string[] french = Texts();
+
+        play.Services.UFeel.SetSpeechLanguageAsync(SpeechLanguage.English).Wait();
+        play.Tick(0.1f);
+        string[] english = Texts();
+
+        Assert.Equal(french.Length, english.Length);
+        Assert.NotEqual(french, english);
+        play.Services.UFeel.SetSpeechLanguageAsync(SpeechLanguage.French).Wait();
+        play.Tick(0.1f);
+        Assert.Equal(french, Texts());
+
+        string[] Texts() => play.Shown("SurvivorUpgradeMenu").VisibleTexts.ToArray();
+    }
 }
