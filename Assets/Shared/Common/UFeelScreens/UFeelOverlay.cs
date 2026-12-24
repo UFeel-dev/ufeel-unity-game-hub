@@ -125,6 +125,9 @@ namespace GameHub.Common
             cameraSource.Hide();
             players.Hide();
             startupCheck.Hide();
+            consent.Hide();
+            eyeTrackingCalibration.Stop();
+            emotionCalibration.Stop();
             returnToStartupCheck = false;
             HubServices.UFeel.IsCapturingCamera = false;
             hands.Close();

@@ -85,8 +85,11 @@ namespace GameHub.Common
             return true;
         }
 
-        private void Hide()
+        public void Hide()
         {
+            if (!IsVisible)
+                return;
+
             IsVisible = false;
             UiFocus.Release(this);
             if (cursor != null)

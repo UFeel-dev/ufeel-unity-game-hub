@@ -80,6 +80,13 @@ namespace GameHub.Common
             }
         }
 
+        public void Stop()
+        {
+            HubServices.UFeel.CancelEyeTrackingCalibration();
+            visible = false;
+            overlay.SetShown(false);
+        }
+
         public void Tick(float deltaTime)
         {
             overlay.SetShown(visible);
