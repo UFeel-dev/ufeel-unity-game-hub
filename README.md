@@ -47,4 +47,4 @@ Pull requests to `main` run three workflows:
 
 ## License
 
-Apache 2.0 License - see [LICENSE](LICENSE).
+Apache 2.0 License - see [LICENSE](LICENSE). The UFeel emotion model is for non-commercial use only.

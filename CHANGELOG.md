@@ -33,6 +33,7 @@
 - **Camera**: the picture is mirrored.
 - **F1 panel**: a two-column table, with the tracked hands and body drawn on the camera picture.
 - **Eye tracking**: calibrations succeed more often, and the calibrated gaze is steadier and more accurate. Players calibrate once more, older calibrations no longer load.
+- **Emotions**: a new emotion model, for non-commercial use only. Players calibrate their emotions once more, older calibrations no longer load.
 
 ### Fixed
 
