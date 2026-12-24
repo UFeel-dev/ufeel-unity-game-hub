@@ -45,6 +45,17 @@ public class SharedScreenTests
     }
 
     [Fact]
+    public void AWatchWithTheWrongCodeIsReported()
+    {
+        services.UFeel.Latest = new UFeelSnapshot(1, false, null, default, default, default, new HeartRateResult(HeartRateStatus.WrongPairingCode, 0));
+
+        MenuEntry entry = StartupCheckScreen.HeartRate(services.UFeel);
+
+        Assert.Equal("Wrong code", entry.Detail);
+        Assert.Contains("4821", entry.Caption, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void TheReadoutListsTheProcessingTimesAndTheVariability()
     {
         Assert.Null(ValueOf("Emotion processing"));
