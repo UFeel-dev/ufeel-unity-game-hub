@@ -26,8 +26,6 @@ namespace GameHub.Survivor
 
         public List<T> Near { get; } = new();
 
-        public int Count => regions.Count;
-
         public T Get(int x, int y)
         {
             if (!regions.TryGetValue((x, y), out T? region))

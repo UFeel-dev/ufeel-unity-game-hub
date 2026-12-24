@@ -12,10 +12,6 @@ namespace GameHub.Survivor
         {
         }
 
-        public void StopAll()
-        {
-        }
-
         public void PlayMusic(string song)
         {
         }

@@ -12,8 +12,6 @@ namespace GameHub.Survivor
 
         public int Budget { get; set; } = 6000;
 
-        public void Clear() => Count = 0;
-
         public void Emit(SurvivorEmitter settings, Matrix3x2 transform, SurvivorRandom random)
         {
             if (Count >= Budget)

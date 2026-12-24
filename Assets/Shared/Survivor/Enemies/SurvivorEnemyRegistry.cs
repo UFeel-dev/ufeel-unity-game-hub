@@ -36,8 +36,6 @@ namespace GameHub.Survivor
 
         public int Count => enemies.Count;
 
-        public int GridCount => gridCount;
-
         public float MaxBodyRadius { get; private set; }
 
         public override void Tick(float deltaTime)

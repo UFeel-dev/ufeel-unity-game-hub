@@ -14,8 +14,6 @@ namespace GameHub.Survivor
 
         public bool Additive { get; }
 
-        public override SurvivorShape Clone() => this;
-
         public override void Draw(IUiCanvas canvas, SurvivorEntity owner) => canvas.Glow(Vector2.Zero, TextureRadius, Rgba.White, Additive);
     }
 }

@@ -25,8 +25,6 @@ namespace GameHub.Survivor
 
         public SurvivorFloor Floor { get; }
 
-        public int Baked => chunks.Count;
-
         public static SurvivorRect ChunkRect(int x, int y) => new(x * ChunkSize, y * ChunkSize, ChunkSize, ChunkSize);
 
         public UiMeshBatch?[] Bake(int x, int y)

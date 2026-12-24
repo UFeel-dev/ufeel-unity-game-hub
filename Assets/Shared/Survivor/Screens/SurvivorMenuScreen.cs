@@ -12,7 +12,6 @@ namespace GameHub.Survivor
         private const float Padding = 36f;
         private const float TextInset = 22f;
         private const float TitleHeight = 56f;
-        private const float DetailsGap = 10f;
         private const float ListGap = 18f;
         private const float RowHeight = 56f;
         private const float MinimumRowHeight = 30f;
@@ -22,7 +21,7 @@ namespace GameHub.Survivor
         private readonly IKeyBar keyBar;
         private readonly int backSelection;
 
-        public SurvivorMenuScreen(ISurvivorUiBackend layers, string heading, IReadOnlyList<MenuEntry> entries, int backSelection, string details = "", int selected = 0)
+        public SurvivorMenuScreen(ISurvivorUiBackend layers, string heading, IReadOnlyList<MenuEntry> entries, int backSelection, int selected = 0)
         {
             if (entries.Count == 0 || (uint)backSelection >= (uint)entries.Count)
                 throw new ArgumentOutOfRangeException(nameof(backSelection));
@@ -37,17 +36,7 @@ namespace GameHub.Survivor
             IUiText title = layer.Text(default, UiType.Title, true, TextAlign.Left, UiSkin.Current.Ink);
             title.Text = heading;
 
-            IUiText? detailsText = null;
-            float detailsHeight = 0f;
-            if (details.Length > 0)
-            {
-                detailsText = layer.Text(default, UiType.Small, false, TextAlign.TopLeft, UiPalette.TextDim);
-                detailsText.Wrap = true;
-                detailsText.Text = details;
-                detailsHeight = detailsText.Measure(details, innerWidth - TextInset).Y + DetailsGap;
-            }
-
-            float fixedHeight = (2f * Padding) + TitleHeight + detailsHeight + ListGap;
+            const float fixedHeight = (2f * Padding) + TitleHeight + ListGap;
             float rowHeight = Math.Clamp(((viewport.Y * 0.9f) - fixedHeight) / entries.Count, MinimumRowHeight, RowHeight);
             UiRect frame = UiRect.Centered(viewport, new Vector2(width, fixedHeight + (entries.Count * rowHeight)));
             UiMeshCanvas canvas = chrome.Canvas;
@@ -59,14 +48,7 @@ namespace GameHub.Survivor
             float x = frame.X + Padding;
             float y = frame.Y + Padding;
             title.Rect = new UiRect(x + TextInset, y, innerWidth - TextInset, TitleHeight);
-            y += TitleHeight;
-            if (detailsText != null)
-            {
-                detailsText.Rect = new UiRect(x + TextInset, y, innerWidth - TextInset, detailsHeight);
-                y += detailsHeight;
-            }
-
-            y += ListGap;
+            y += TitleHeight + ListGap;
             list = layer.MenuList(new UiRect(x, y, innerWidth, entries.Count * rowHeight), entries.Count, rowHeight, UiType.Heading);
             list.AllowBack = false;
             list.SetItems(entries, Math.Clamp(selected, 0, entries.Count - 1));

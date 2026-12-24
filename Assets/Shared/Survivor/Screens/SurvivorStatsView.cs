@@ -40,12 +40,6 @@ namespace GameHub.Survivor
             _ = new SurvivorSpellList(layer, new UiRect(statsWidth + ColumnGap, top + 8f, width - statsWidth - ColumnGap - 12f, height - 8f), snapshot.Spells, parent: root);
         }
 
-        public bool Visible
-        {
-            get => root.Visible;
-            set => root.Visible = value;
-        }
-
         public void Tick(float deltaTime, IUiPointer mouse)
         {
             statsTable.HandleInput(deltaTime, mouse);

@@ -32,8 +32,6 @@ namespace GameHub.Survivor
             }
         }
 
-        public SurvivorFloor Floor => floor.Floor;
-
         public void Reseed(int value)
         {
             seed = value;

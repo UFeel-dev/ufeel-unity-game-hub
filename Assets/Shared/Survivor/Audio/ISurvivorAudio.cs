@@ -8,8 +8,6 @@ namespace GameHub.Survivor
 
         void Play(int voice, string clip, float volumeDb, float pitch, SurvivorCueBus bus, Vector2? position);
 
-        void StopAll();
-
         void PlayMusic(string song);
 
         void StopMusic();

@@ -31,12 +31,6 @@ namespace GameHub.Survivor
 
         public SurvivorPart? Visual { get; set; }
 
-        public float RotationDegrees
-        {
-            get => Rotation * 180f / SurvivorMath.Pi;
-            set => Rotation = value * SurvivorMath.Pi / 180f;
-        }
-
         internal int Order { get; set; }
 
         public void Remove()

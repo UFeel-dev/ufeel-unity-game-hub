@@ -37,8 +37,6 @@ namespace GameHub.Horror
             value = layer.Text(new UiRect(trackX + trackWidth + ValueGap, y, 260f, Height), UiType.Small, false, TextAlign.Left, UiPalette.Text, parent);
         }
 
-        public static float Width(float trackWidth) => LabelWidth + trackWidth + ValueGap + 260f;
-
         public void Set(float? amount, string text, Rgba color, float? markerAt = null)
         {
             value.Text = text;

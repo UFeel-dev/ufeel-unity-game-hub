@@ -206,28 +206,6 @@ namespace GameHub.Survivor
                 Save();
         }
 
-        public static bool HasSave => HubServices.Preferences.Has(EssenceKey);
-
-        public static void Import(int savedEssence, string stage, IEnumerable<string> cleared, IReadOnlyDictionary<string, int> ranks, IReadOnlyDictionary<string, int> kills)
-        {
-            loaded = true;
-            essence = Math.Max(0, savedEssence);
-            lastStage = stage;
-            Cleared.Clear();
-            Cleared.UnionWith(cleared);
-            Ranks.Clear();
-            foreach (SurvivorMetaUpgrade upgrade in Upgrades)
-                Ranks[upgrade] = ranks.TryGetValue(upgrade.ToString(), out int rank) ? Math.Clamp(rank, 0, MaxRank(upgrade)) : 0;
-
-            Kills.Clear();
-            foreach ((string id, int count) in kills)
-                Kills[id] = Math.Max(0, count);
-
-            Save();
-        }
-
-        public static void Reload() => loaded = false;
-
         public static bool IsUnlocked(SurvivorStageDefinition stage)
         {
             return string.IsNullOrEmpty(stage.RequiredStage) || IsCleared(stage.RequiredStage);

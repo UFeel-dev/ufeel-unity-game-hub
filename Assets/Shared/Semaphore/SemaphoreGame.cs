@@ -45,8 +45,6 @@ namespace GameHub.Semaphore
 
         public bool IsPlaying => harbour is { IsOver: false };
 
-        public int Docked => harbour?.Docked ?? 0;
-
         public void Tick(float deltaTime, float unscaledDeltaTime)
         {
             layer.Mouse.Tick();

@@ -17,8 +17,6 @@ namespace GameHub.Horror
 
         public bool IsCaptured { get; private set; }
 
-        public int SampleCount => samples.Count;
-
         public void BeginCapture()
         {
             samples.Clear();

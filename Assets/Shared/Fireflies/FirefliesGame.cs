@@ -51,8 +51,6 @@ namespace GameHub.Fireflies
 
         public bool IsPlaying => pond is { IsOver: false };
 
-        public int Score => pond?.Score ?? 0;
-
         public void Tick(float deltaTime, float unscaledDeltaTime)
         {
             layer.Mouse.Tick();

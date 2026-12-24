@@ -20,7 +20,6 @@ namespace GameHub.Survivor
         private float benchmarkDuration;
         private float benchmarkElapsed;
         private float benchmarkReportTimer;
-        private readonly System.Diagnostics.Stopwatch benchmarkClock = new();
         private double benchmarkLastMilliseconds;
         private int benchmarkBossPhase = -1;
         private ISurvivorOverlay? perfOverlay;
@@ -32,8 +31,7 @@ namespace GameHub.Survivor
         {
             benchmarkDuration = seconds;
             benchmarkReportTimer = BenchmarkReportInterval;
-            benchmarkClock.Restart();
-            benchmarkLastMilliseconds = 0.0;
+            benchmarkLastMilliseconds = launch.Milliseconds();
             perfOverlay!.Visible = true;
             BeginRunState();
             debugGodMode = true;
@@ -48,7 +46,7 @@ namespace GameHub.Survivor
 
         private void TickBenchmark()
         {
-            double now = benchmarkClock.Elapsed.TotalMilliseconds;
+            double now = launch.Milliseconds();
             double frameMilliseconds = now - benchmarkLastMilliseconds;
             benchmarkLastMilliseconds = now;
             if (state == SurvivorGameState.UpgradeSelection && currentUpgradeChoices.Count > 0)

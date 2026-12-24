@@ -17,8 +17,6 @@ namespace GameHub.Survivor
             Layer = 8;
         }
 
-        public int Count => activeCount;
-
         public void Clear()
         {
             for (int i = 0; i < Capacity; i++)

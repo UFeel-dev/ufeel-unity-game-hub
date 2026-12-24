@@ -21,8 +21,6 @@ namespace GameHub.Survivor
 
         public IUiCanvas Canvas { get; set; } = null!;
 
-        public static Rgba Shade(float r, float g, float b, float a = 1f) => new(r, g, b, a);
-
         public static float Lerp(float from, float to, float weight) => from + ((to - from) * weight);
 
         public static Rgba Mix(Rgba from, Rgba to, float weight) => from.Lerp(to, Math.Clamp(weight, 0f, 1f));

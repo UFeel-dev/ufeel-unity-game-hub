@@ -49,8 +49,6 @@ namespace GameHub.Survivor
             Layer = 20;
         }
 
-        public int Count => activeCount;
-
         public void Damage(object source, Vector2 position, int amount, bool critical)
         {
             AddDamage(source, position, amount, critical);

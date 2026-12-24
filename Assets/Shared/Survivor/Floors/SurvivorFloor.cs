@@ -80,14 +80,5 @@ namespace GameHub.Survivor
                     draw(item);
             }
         }
-
-        protected static void PaintPolyline(SurvivorFloorPainter painter, IReadOnlyList<Vector2> points, Rgba color, float width)
-        {
-            Span<Vector2> buffer = points.Count <= 64 ? stackalloc Vector2[points.Count] : new Vector2[points.Count];
-            for (int i = 0; i < points.Count; i++)
-                buffer[i] = points[i];
-
-            painter.Line(buffer, color, width);
-        }
     }
 }

@@ -32,11 +32,5 @@ namespace GameHub.Horror
                 Breaths++;
             }
         }
-
-        public void Restart()
-        {
-            cycleTime = 0f;
-            Breaths = 0;
-        }
     }
 }

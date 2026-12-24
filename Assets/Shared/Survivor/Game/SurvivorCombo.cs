@@ -15,8 +15,6 @@ namespace GameHub.Survivor
 
         public int Count { get; private set; }
 
-        public float TimeLeftRatio => timeLeft / WindowSeconds;
-
         public float ScoreMultiplier => 1f + (Math.Min(Count, MaximumBonusCount) / CountPerExtraMultiplier);
 
         public bool RegisterKill()
