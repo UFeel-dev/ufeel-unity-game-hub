@@ -5,3 +5,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+
+  - package-ecosystem: "nuget"
+    directory: "/tests/GameHub.Shared.Tests"
+    schedule:
+      interval: "weekly"

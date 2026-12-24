@@ -43,7 +43,7 @@ jobs:
 
     steps:
       - name: Free disk space
-        uses: jlumbroso/free-disk-space@v2
+        uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6 # v2.0.0
         with:
           android: true
           dotnet: true
@@ -71,7 +71,7 @@ jobs:
           restore-keys: library-${{ matrix.platform }}-
 
       - name: Build with Unity
-        uses: game-ci/unity-builder@v6
+        uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -96,6 +96,8 @@ jobs:
         run: |
           mkdir -p "dist/$FOLDER"
           cp -a "$BUILD/." "dist/$FOLDER/"
+          cp LICENSE CREDITS.md DISCLAIMER.md PRIVACY.md "dist/$FOLDER/"
+          cp Assets/ThirdParty/BarlowSemiCondensed/OFL.txt "dist/$FOLDER/BarlowSemiCondensed-OFL.txt"
           find "dist/$FOLDER" -name '*_BurstDebugInformation_DoNotShip' -prune -exec rm -rf {} +
           (cd dist && zip -qr -y "$FOLDER.zip" "$FOLDER")
           unzip -l "dist/$FOLDER.zip" | tail -1
