@@ -101,7 +101,7 @@ public sealed class HorrorAffectTests
     {
         FaceReading surprised = new(0f, 1f, 0f, 0f, 0f, 0f);
         AffectModel model = new(new HeartBaseline());
-        Run(model, Heart(HeartBaseline.DefaultRestingBpm), 5f);
+        Run(model, Heart(HeartBaseline.DefaultRestingBpm, NeutralFace), 5f);
 
         AffectState state = Run(model, Heart(HeartBaseline.DefaultRestingBpm, surprised), 1.5f);
 
@@ -139,6 +139,82 @@ public sealed class HorrorAffectTests
         AffectState state = Run(new AffectModel(new HeartBaseline()), Heart(bpm, laughing), 10f);
 
         Assert.Equal(AffectMood.Amused, state.Mood);
+    }
+
+    [Fact]
+    public void TheFaceIsReadFromItsRestingLevel()
+    {
+        FaceBaseline rest = new();
+        for (int i = 0; i < 2 * FaceBaseline.MinSamples; i++)
+            rest.Observe(Face(-0.15f, 0.25f), FaceBaseline.SampleInterval);
+
+        AffectState resting = Run(new AffectModel(new HeartBaseline(), rest), FaceOnly(Face(-0.15f, 0.25f)), 10f);
+        AffectState tense = Run(new AffectModel(new HeartBaseline(), rest), FaceOnly(Face(-0.15f, 0.7f)), 10f);
+
+        Assert.Equal(0f, resting.Arousal, 3);
+        Assert.Equal(0f, resting.Valence, 3);
+        Assert.True(tense.Arousal > 0.6f);
+    }
+
+    [Fact]
+    public void AnExtremeRestingFaceIsLimited()
+    {
+        FaceBaseline rest = new();
+        for (int i = 0; i < FaceBaseline.MinSamples; i++)
+            rest.Observe(Face(0.9f, 0.9f), FaceBaseline.SampleInterval);
+
+        Assert.Equal(FaceBaseline.MaxRest, rest.RestingValence);
+        Assert.Equal(FaceBaseline.MaxRest, rest.RestingArousal);
+    }
+
+    [Fact]
+    public void AStartleIsReportedOnceBeforeTheHeartReacts()
+    {
+        AffectModel model = new(new HeartBaseline());
+        AffectSample calm = Heart(HeartBaseline.DefaultRestingBpm, Face(0f, 0f));
+        AffectSample scared = Heart(HeartBaseline.DefaultRestingBpm, Face(-0.1f, 0.7f));
+        Run(model, calm, 5f);
+
+        int startles = 0;
+        for (float t = 0f; t < 1f; t += Step)
+            startles += model.Update(scared, Step).Startled ? 1 : 0;
+
+        Assert.Equal(1, startles);
+        Assert.True(model.State.Arousal > 0.6f);
+        Assert.True(model.State.Fear > 0.6f);
+    }
+
+    [Fact]
+    public void ALaughIsAmusedAndNeitherFearNorAStartle()
+    {
+        AffectModel model = new(new HeartBaseline());
+        Run(model, FaceOnly(Face(0f, 0f)), 5f);
+
+        bool startled = false;
+        for (float t = 0f; t < 4f; t += Step)
+            startled |= model.Update(FaceOnly(Face(0.7f, 0.6f)), Step).Startled;
+
+        Assert.False(startled);
+        Assert.Equal(AffectMood.Amused, model.State.Mood);
+        Assert.True(model.State.Fear < 0.1f);
+    }
+
+    [Fact]
+    public void ASmileDoesNotHideARacingHeart()
+    {
+        AffectSample racing = Heart(HeartBaseline.DefaultRestingBpm + AffectModel.HeartRange, Face(0.7f, 0.3f));
+
+        Assert.Equal(AffectMood.Panicked, Run(new AffectModel(new HeartBaseline()), racing, 10f).Mood);
+    }
+
+    [Fact]
+    public void AFaceComingBackIsNotAStartle()
+    {
+        AffectModel model = new(new HeartBaseline());
+        Run(model, FaceOnly(Face(0f, 0f)), 5f);
+        Run(model, AffectSample.Empty, AffectModel.FaceGapTime + 1f);
+
+        Assert.False(model.Update(FaceOnly(Face(0f, 0.7f)), Step).Startled);
     }
 
     [Fact]

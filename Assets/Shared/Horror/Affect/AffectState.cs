@@ -2,7 +2,7 @@ namespace GameHub.Horror
 {
     public readonly struct AffectState
     {
-        public AffectState(float arousal, float valence, float trend, float confidence, AffectMood mood, float? heartArousal, float? faceArousal, float faceWeight)
+        public AffectState(float arousal, float valence, float trend, float confidence, AffectMood mood, float? heartArousal, float? faceArousal, float faceWeight, float startle = 0f, bool startled = false)
         {
             Arousal = arousal;
             Valence = valence;
@@ -12,6 +12,8 @@ namespace GameHub.Horror
             HeartArousal = heartArousal;
             FaceArousal = faceArousal;
             FaceWeight = faceWeight;
+            Startle = startle;
+            Startled = startled;
         }
 
         public float Arousal { get; }
@@ -29,5 +31,11 @@ namespace GameHub.Horror
         public float? FaceArousal { get; }
 
         public float FaceWeight { get; }
+
+        public float Startle { get; }
+
+        public bool Startled { get; }
+
+        public float Fear => Arousal * (1f - AffectModel.Pleasure(Valence));
     }
 }

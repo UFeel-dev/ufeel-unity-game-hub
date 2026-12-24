@@ -32,7 +32,7 @@ namespace GameHub.Horror
             {
                 case "end":
                     if (!end.IsShown)
-                        end.Show(Timeline(), Resting, Duration, 0.34f, 1, "Lights out");
+                        end.Show(Timeline(), Resting, Duration, 0.34f, 4, 1, "Lights out");
                     return;
                 case "hiding":
                     hiding.Update(new AffectState(0.45f, 0f, 0f, 1f, AffectMood.Uneasy, 0.45f, null, 0f), false, deltaTime);

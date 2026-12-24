@@ -353,6 +353,30 @@ public class HushGameTests
             Assert.True(HushFigure.Point(pose, knee, new Vector3(0f, -0.49f, 0f)).Y > -0.05f);
     }
 
+    [Theory]
+    [InlineData(HushGame.GaspRange - 2f, MonsterState.Investigate)]
+    [InlineData(HushGame.GaspRange + 2f, MonsterState.Roam)]
+    public void AGaspDrawsAMonsterThatIsClose(float distance, MonsterState expected)
+    {
+        (HushGame game, FakeHushStage stage) = Start();
+        SimulatedAffectSource source = (SimulatedAffectSource)game.Session.Source;
+        stage.StandBefore(Prop(game, "FuseKitchen"));
+        game.Tick(Step, true);
+        stage.MonsterFeet = stage.PlayerFeet + new Vector3(distance, 0f, 0f);
+        for (float t = 0f; t < HushGame.WakeGrace + 1f; t += Step)
+        {
+            game.Tick(Step, false);
+            game.TickMonster(Step);
+        }
+
+        Assert.Equal(MonsterState.Roam, game.Brain.State);
+        source.Startle();
+        game.Tick(Step, false);
+
+        Assert.Equal(1, game.Session.TimesStartled);
+        Assert.Equal(expected, game.Brain.State);
+    }
+
     private static bool Inside(Vector3 point) => point.X > -7.9f && point.X < 7.9f && point.Z > -7.9f && point.Z < 3.9f;
 
     private static HushProp Prop(HushGame game, string name) => game.Props.Single(prop => prop.Name == name);

@@ -46,10 +46,10 @@ namespace GameHub.Horror
         {
             HorrorReport report = HorrorReport.From(session);
             string scariest = report.StrongestScare is ScareKind kind ? HorrorSession.ScareLabel(kind) : string.Empty;
-            Show(session.Timeline, session.Baseline.RestingBpm, session.Time, report.FearShare, report.TimesCaught, scariest);
+            Show(session.Timeline, session.Baseline.RestingBpm, session.Time, report.FearShare, report.TimesStartled, report.TimesCaught, scariest);
         }
 
-        public void Show(AffectTimeline timeline, float restingBpm, float duration, float fearShare, int timesCaught, string scariest)
+        public void Show(AffectTimeline timeline, float restingBpm, float duration, float fearShare, int timesStartled, int timesCaught, string scariest)
         {
             Vector2 size = layer.Size;
             backdrop.Rect = new UiRect(Vector2.Zero, size);
@@ -58,6 +58,7 @@ namespace GameHub.Horror
             List<(string Value, string Unit, Rgba Tint)> parts = new()
             {
                 (string.Format(CultureInfo.InvariantCulture, "{0:0}%", fearShare * 100f), "afraid", skin.Ink),
+                (timesStartled.ToString(CultureInfo.InvariantCulture), timesStartled == 1 ? "time startled" : "times startled", skin.Ink),
                 (timesCaught.ToString(CultureInfo.InvariantCulture), timesCaught == 1 ? "time caught" : "times caught", timesCaught > 0 ? UiPalette.Danger : skin.Ink),
             };
             if (scariest.Length > 0)

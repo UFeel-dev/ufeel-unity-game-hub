@@ -37,6 +37,21 @@ public sealed class HorrorLiveSourceTests
     }
 
     [Fact]
+    public void ReadsValenceAndArousal()
+    {
+        Dictionary<string, float> probabilities = new() { ["neutral"] = 1f };
+        FakeUFeel ufeel = new()
+        {
+            Emotions = new EmotionResult(EmotionStatus.Valid, probabilities, probabilities, affect: new Affect(-0.3f, 0.5f, AffectSource.Model)),
+        };
+
+        FaceReading? face = new LiveAffectSource(ufeel).Read(0.1f).Face;
+
+        Assert.Equal(-0.3f, face?.Valence);
+        Assert.Equal(0.5f, face?.Arousal);
+    }
+
+    [Fact]
     public void IgnoresTheFaceWhileCalibrating()
     {
         Dictionary<string, float> probabilities = new() { ["fearful"] = 0.9f };

@@ -98,25 +98,25 @@ namespace GameHub.Horror
             return best;
         }
 
-        public ScareResult? Fired(ScareKind kind, float arousal)
+        public ScareResult? Fired(ScareKind kind, float fear)
         {
             ScareResult? previous = Pending.HasValue ? Resolve() : null;
             Pending = kind;
-            pendingStart = arousal;
-            pendingPeak = arousal;
+            pendingStart = fear;
+            pendingPeak = fear;
             pendingTime = 0f;
             uses[(int)kind]++;
             last = kind;
             return previous;
         }
 
-        public ScareResult? Observe(float arousal, float deltaTime)
+        public ScareResult? Observe(float fear, float deltaTime)
         {
             if (!Pending.HasValue)
                 return null;
 
             pendingTime += deltaTime;
-            pendingPeak = MathF.Max(pendingPeak, arousal);
+            pendingPeak = MathF.Max(pendingPeak, fear);
             return pendingTime >= Window ? Resolve() : null;
         }
 

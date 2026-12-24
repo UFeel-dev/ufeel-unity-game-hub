@@ -29,9 +29,11 @@ namespace GameHub.Horror
         private readonly HushDebugMeter fear;
         private readonly HushDebugMeter surprise;
         private readonly HushDebugMeter happy;
+        private readonly HushDebugMeter face;
         private readonly HushDebugMeter eyes;
         private readonly HushDebugMeter arousal;
         private readonly HushDebugMeter valence;
+        private readonly HushDebugMeter startle;
         private readonly HushDebugMeter phase;
         private readonly HushDebugMeter aggression;
         private readonly HushDebugMeter nextScare;
@@ -58,10 +60,12 @@ namespace GameHub.Horror
             fear = Meter("Fear");
             surprise = Meter("Surprise");
             happy = Meter("Happy");
+            face = Meter("Face arousal");
             eyes = Meter("Eyes");
             Heading("Affect", Padding);
             arousal = Meter("Arousal");
             valence = Meter("Valence", true);
+            startle = Meter("Startle");
             Heading("Director", Padding);
             phase = Meter("Phase");
             aggression = Meter("Aggression");
@@ -174,10 +178,11 @@ namespace GameHub.Horror
                 heart.Set(null, Format("no signal  {0}", restText), UiPalette.Danger);
 
             stress.Set(session.Affect.Stress, session.Affect.Stress is float level ? Format("{0:0.00}", level) : "no HRV", UiPalette.Warning);
-            FaceReading? face = sample.Face;
-            fear.Set(face?.Fearful, face is FaceReading f1 ? Format("{0:0.00}", f1.Fearful) : "no face", HushColors.Afraid);
-            surprise.Set(face?.Surprised, face is FaceReading f2 ? Format("{0:0.00}", f2.Surprised) : "no face", UiPalette.Warning);
-            happy.Set(face?.Happy, face is FaceReading f3 ? Format("{0:0.00}", f3.Happy) : "no face", HushColors.Amused);
+            FaceReading? reading = sample.Face;
+            face.Set(session.State.FaceArousal, session.State.FaceArousal is float faceLevel ? Format("{0:0.00}  rest {1:+0.00;-0.00}", faceLevel, session.FaceBaseline.RestingArousal) : "no face", UiPalette.Accent);
+            fear.Set(reading?.Fearful, reading is FaceReading f1 ? Format("{0:0.00}", f1.Fearful) : "no face", HushColors.Afraid);
+            surprise.Set(reading?.Surprised, reading is FaceReading f2 ? Format("{0:0.00}", f2.Surprised) : "no face", UiPalette.Warning);
+            happy.Set(reading?.Happy, reading is FaceReading f3 ? Format("{0:0.00}", f3.Happy) : "no face", HushColors.Amused);
             eyes.Set(sample.EyesClosed ? 1f : 0f, sample.EyesClosed ? "closed" : "open", UiPalette.Accent);
         }
 
@@ -186,6 +191,7 @@ namespace GameHub.Horror
             AffectState state = session.State;
             arousal.Set(state.Arousal, Format("{0:0.00}  {1}", state.Arousal, state.Mood), HushColors.Mood(state.Mood), session.IsPlaying ? session.Director.TargetTension : null);
             valence.Set(state.Valence, Format("{0:+0.00;-0.00}", state.Valence), state.Valence >= 0f ? HushColors.Amused : HushColors.Afraid);
+            startle.Set(state.Startle, Format("{0:0.00} x{1}", state.Startle, session.TimesStartled), UiPalette.Warning, AffectModel.StartleLevel);
         }
 
         private void ShowDirector(HorrorSession session)

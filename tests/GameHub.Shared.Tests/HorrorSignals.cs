@@ -6,6 +6,8 @@ internal static class HorrorSignals
 
     public static readonly FaceReading NeutralFace = new(0f, 0f, 0f, 0f, 0f, 0f);
 
+    public static FaceReading Face(float valence, float arousal) => new(0f, 0f, 0f, 0f, 0f, 0f, valence, arousal);
+
     public static AffectSample Heart(float bpm, FaceReading? face = null) => new(bpm, null, face, -1f, false);
 
     public static AffectSample FaceOnly(FaceReading face) => new(null, null, face, -1f, false);

@@ -6,7 +6,7 @@
 
 ### Added
 
-- **Hush**: a horror demo that follows the heart rate, stress and face. It replaces the Horror Room and its Heart Rate - Horror door.
+- **Hush**: a horror demo that follows the heart rate, stress and face. It replaces the Horror Room and its Heart Rate - Horror door. The house reacts to a startle, a laugh or an unhappy face.
 - **Fireflies**: a hand-tracking game. Pinch fireflies, carry them to the lantern of their color and wave moths away.
 - **Semaphore**: a body-tracking game. Hold both arms like the flags to spell each word and guide ships away from the rocks.
 - **Hand control** (**X**): move in every menu with a hand. Point with the palm, pinch to select, close the fist to go back. A corner view shows the hand and where to move it.

@@ -38,7 +38,7 @@ namespace GameHub.Horror
             sinceSample = 0f;
             samples.Add(value);
             if (samples.Count >= MinSamples)
-                RestingBpm = SettledMedian();
+                RestingBpm = HorrorMath.SettledMedian(samples);
         }
 
         public bool FinishCapture()
@@ -47,17 +47,9 @@ namespace GameHub.Horror
             if (samples.Count < MinSamples)
                 return false;
 
-            RestingBpm = SettledMedian();
+            RestingBpm = HorrorMath.SettledMedian(samples);
             IsCaptured = true;
             return true;
-        }
-
-        private float SettledMedian()
-        {
-            List<float> settled = samples.GetRange(samples.Count / 2, samples.Count - (samples.Count / 2));
-            settled.Sort();
-            int middle = settled.Count / 2;
-            return settled.Count % 2 == 1 ? settled[middle] : (settled[middle - 1] + settled[middle]) / 2f;
         }
     }
 }

@@ -57,6 +57,28 @@ public sealed class HorrorSessionTests
     }
 
     [Fact]
+    public void AStartleCostsTheHidingPlaceSomeCover()
+    {
+        AffectState startled = new(0.2f, 0f, 0f, 1f, AffectMood.Calm, 0.2f, 0.9f, 0f, 0.8f, true);
+        MeditationSession session = new(30f, true);
+        session.Update(startled, false, Step);
+
+        Assert.InRange(session.Exposure, MeditationSession.StartleExposure - 0.02f, MeditationSession.StartleExposure);
+    }
+
+    [Fact]
+    public void AnUnhappyFaceChillsTheHouse()
+    {
+        HorrorAtmosphere neutral = AtmosphereMapper.Compose(new AffectState(0.1f, 0f, 0f, 1f, AffectMood.Calm, null, 0.1f, 0.3f), 0f, 70f);
+        HorrorAtmosphere unhappy = AtmosphereMapper.Compose(new AffectState(0.1f, -0.5f, 0f, 1f, AffectMood.Calm, null, 0.1f, 0.3f), 0f, 70f);
+
+        Assert.True(unhappy.LightColor.B > neutral.LightColor.B);
+        Assert.True(unhappy.Desaturation > neutral.Desaturation);
+        Assert.True(unhappy.StringsGain > neutral.StringsGain);
+        Assert.Equal(neutral.HearingRadius, unhappy.HearingRadius);
+    }
+
+    [Fact]
     public void ThePrologueCapturesTheBaselineThenExplores()
     {
         SimulatedAffectSource source = new();
@@ -77,7 +99,7 @@ public sealed class HorrorSessionTests
         HorrorAtmosphere calm = session.Atmosphere;
 
         source.Tension = 1f;
-        Tick(session, 20f);
+        Tick(session, 7f);
         HorrorAtmosphere scared = session.Atmosphere;
 
         Assert.True(calm.LightColor.B < calm.LightColor.R);
