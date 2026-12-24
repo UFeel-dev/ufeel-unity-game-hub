@@ -12,7 +12,6 @@ Bug fixes, tests, translations of the commands and documentation are welcome. Fo
 
 ## Test your change
 
-
 ```sh
 dotnet test tests/GameHub.Shared.Tests   # rules and screens of the games
 dotnet build tests/GameHub.Shared.Lint   # analyzers, warnings are errors
@@ -20,6 +19,8 @@ python3 tests/coverage.py                # needs 95% of lines and 90% of branche
 ```
 
 They need the .NET SDK 8 or later, without Unity. For everything else, open **Window > General > Test Runner** and run the play mode tests. They load every scene, walk through the doors and fail on any logged error.
+
+To play a build without a camera, start it with `--ufeel-video <path>`. It plays an MJPEG `.avi` video instead.
 
 Add a test for every bug you fix and every rule you add. Name it after the behavior it checks.
 

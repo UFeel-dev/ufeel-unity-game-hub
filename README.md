@@ -28,7 +28,7 @@ You need Linux or Windows (x86_64), a webcam, Unity 6000.0.58f2 and Git LFS. The
 2. Open the folder with Unity Hub.
 3. Open `Assets/Hub/Scenes/GameHub.unity` and press Play.
 
-The [controls](Documentation/GameHub/README.md) page lists the keys, the gamepad buttons and how to play without a keyboard. If something does not work, see [testing and troubleshooting](Documentation/GameHub/TestingTips.md).
+The [controls](Documentation/GameHub/README.md) page lists the keys, the gamepad buttons and how to play without a keyboard. If something does not work, see [troubleshooting](Documentation/GameHub/Troubleshooting.md).
 
 ## Work on it
 
