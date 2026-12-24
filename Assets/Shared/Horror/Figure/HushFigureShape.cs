@@ -124,8 +124,21 @@ namespace GameHub.Horror
 
         private static void AddHood(List<HushFigurePart> parts)
         {
-            parts.Add(new HushFigurePart(HushFigure.Head, new SolidMeshBuilder().Loft(HoodRings(0f), closed: false).Build(), HushFigureMaterial.Cloak));
-            parts.Add(new HushFigurePart(HushFigure.Head, new SolidMeshBuilder().Loft(HoodRings(ClothThickness * 1.6f), closed: false, inside: true).Build(), HushFigureMaterial.Lining));
+            Vector3[][] cloth = HoodRings(0f);
+            Vector3[][] lining = HoodRings(ClothThickness * 1.6f);
+            SolidMeshBuilder hood = new SolidMeshBuilder().Loft(cloth, closed: false);
+            AddRim(hood, cloth, lining, 0, inside: true);
+            AddRim(hood, cloth, lining, Around, inside: false);
+            parts.Add(new HushFigurePart(HushFigure.Head, hood.Build(), HushFigureMaterial.Cloak));
+            parts.Add(new HushFigurePart(HushFigure.Head, new SolidMeshBuilder().Loft(lining, closed: false, inside: true).Build(), HushFigureMaterial.Lining));
+        }
+
+        private static void AddRim(SolidMeshBuilder hood, Vector3[][] cloth, Vector3[][] lining, int column, bool inside)
+        {
+            Vector3[][] edge = new Vector3[cloth.Length][];
+            for (int level = 0; level < cloth.Length; level++)
+                edge[level] = new[] { cloth[level][column], lining[level][column] };
+            hood.Loft(edge, closed: false, inside: inside);
         }
 
         private static Vector3[][] HoodRings(float inset)
