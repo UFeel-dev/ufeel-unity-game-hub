@@ -101,9 +101,7 @@ namespace GameHub.Horror
             AnimateMonster(deltaTime);
             if (IsOver)
             {
-                Focus = null;
-                Dread = 0f;
-                stage.MonsterBreath(0f);
+                Quiet();
                 return;
             }
 
@@ -179,6 +177,7 @@ namespace GameHub.Horror
                 case HushInteraction.Exit when Session.Stage == HorrorStage.Escape:
                     Session.Escape();
                     stage.FreezePlayer(true);
+                    Quiet();
                     break;
             }
         }
@@ -233,6 +232,13 @@ namespace GameHub.Horror
                 MonsterState.Roam => 0.55f,
                 _ => 0.35f,
             };
+        }
+
+        private void Quiet()
+        {
+            Focus = null;
+            Dread = 0f;
+            stage.MonsterBreath(0f);
         }
 
         private bool Paused(float deltaTime)
