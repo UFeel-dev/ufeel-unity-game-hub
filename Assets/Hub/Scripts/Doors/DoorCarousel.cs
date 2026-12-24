@@ -114,7 +114,7 @@ namespace GameHub.Hub
                 zone.rectTransform.offsetMax = Vector2.zero;
 
                 Vector2 center = new(0.5f, 0.5f);
-                arrow = UiKit.NewImage("Arrow", zone.rectTransform, kit.Sprites.Triangle, Theme.TextDim);
+                arrow = UiKit.NewImage("Arrow", zone.rectTransform, kit.Sprites[UiIcon.Triangle], Theme.TextDim);
                 UiLayout.Place(arrow.rectTransform, center, new Vector2(0f, 48f), Vector2.one * ArrowSize);
                 arrow.rectTransform.localRotation = Quaternion.Euler(0f, 0f, angle);
                 label = kit.NewText("Label", zone.rectTransform, Theme.Heading, false, TextAlignmentOptions.Top, Theme.TextDim);

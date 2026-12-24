@@ -1,78 +1,59 @@
-using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Globalization;
+using System.Linq;
 using GameHub.Common;
 using UnityEngine;
 
 namespace GameHub.Hub
 {
-    public class DoorSelectionManager : MonoBehaviour
+    public sealed class DoorSelectionManager : MonoBehaviour, IDoorMenuView, IDoorStage
     {
-        private const int MaxDigits = 3;
-        private const string CategorySeparator = " - ";
-        private const string OtherCategory = "Other";
-        private const string RootTitle = "Rooms";
-        private const string BackLabel = "Back";
-        private const string InProgressCaption = "In progress";
-        private const string RoomSeparator = "      ";
-        private const float InProgressPlateAlpha = 0.4f;
-
         [SerializeField] private CarouselRotator carouselRotator;
         [SerializeField] private Transform doorHoldersParent;
         [SerializeField] private Transform? stairsRoot;
 
-        private readonly List<DoorCategory<DoorIdentifier>> categories = new();
-        private readonly List<MenuEntry> entries = new();
+        private readonly Dictionary<int, DoorIdentifier> holders = new();
+        private readonly Dictionary<int, HubDoor> doors = new();
         private readonly PointerInput mouse = new();
 
         private DoorPicker picker;
+        private DoorMenu menu;
+        private DoorSelection selection;
         private HubStairs? stairs;
         private CharacterController? rider;
-        private DoorCategory<DoorIdentifier>? openCategory;
-        private DoorChainController? loweredChain;
-        private Coroutine? lowering;
-        private string typed = string.Empty;
-        private string? notice;
         private DoorTrigger? labelledTrigger;
         private string? enterLabel;
 
-        private static (string Category, string Room) SplitName(string doorName)
-        {
-            int separator = doorName.IndexOf(CategorySeparator, StringComparison.Ordinal);
-            return separator < 0
-                ? (OtherCategory, doorName)
-                : (doorName[..separator], doorName[(separator + CategorySeparator.Length)..]);
-        }
+        int IDoorMenuView.Selected => picker.List.Selected;
 
-        private static Color DoorColor(DoorIdentifier door)
-        {
-            return door.TryGetComponent(out DoorReferences references) && references.Controller != null ? references.Controller.DoorColor : Color.white;
-        }
+        bool IDoorStage.IsRotating => carouselRotator.IsRotatingToTarget;
 
-        private static bool IsInProgress(DoorIdentifier door)
-        {
-            return door.TryGetComponent(out DoorReferences references) && references.Trigger != null && references.Trigger.IsInProgress;
-        }
+        bool IDoorStage.AreStairsHidden => stairs == null || stairs.IsHidden;
 
-        private static string? EnterLabel(DoorTrigger? trigger)
-        {
-            if (trigger == null || trigger.IsInProgress)
-                return null;
+        bool IDoorStage.AreStairsRaised => stairs == null || stairs.IsRaised;
 
-            DoorIdentifier? door = trigger.GetComponentInParent<DoorIdentifier>();
-            return door != null && !string.IsNullOrEmpty(door.DoorName) ? $"Enter {SplitName(door.DoorName).Room}" : "Enter";
+        private static HubDoor ToShared(DoorIdentifier door)
+        {
+            door.TryGetComponent(out DoorReferences? references);
+            Color color = references != null && references.Controller != null ? references.Controller.DoorColor : Color.white;
+            bool inProgress = references != null && references.Trigger != null && references.Trigger.IsInProgress;
+            return new HubDoor(door.DoorId, door.Number, door.DoorName ?? string.Empty, new Rgba(color.r, color.g, color.b), inProgress);
         }
 
         private void Awake()
         {
-            BuildCategories();
-            int rows = categories.Count;
-            foreach (DoorCategory<DoorIdentifier> category in categories)
-                rows = Math.Max(rows, category.Doors.Count + 1);
+            foreach (Transform child in doorHoldersParent)
+            {
+                if (!child.TryGetComponent(out DoorIdentifier door))
+                    continue;
 
-            picker = new DoorPicker(UiKit.Shared, transform, rows);
-            ShowRoot(0);
+                holders.Add(door.DoorId, door);
+                doors.Add(door.DoorId, ToShared(door));
+            }
+
+            List<HubDoor> all = doors.Values.ToList();
+            picker = new DoorPicker(UiKit.Shared, transform, DoorMenu.RowsFor(all));
+            menu = new DoorMenu(this, all, GoTo);
+            selection = new DoorSelection(this);
             if (stairsRoot != null)
                 stairs = new HubStairs(stairsRoot);
         }
@@ -80,6 +61,7 @@ namespace GameHub.Hub
         private void Update()
         {
             stairs?.Tick(Time.deltaTime, Rider());
+            selection.Tick();
             bool visible = SceneLoader.IsHubActive;
             picker.SetVisible(visible);
             if (!visible)
@@ -95,7 +77,7 @@ namespace GameHub.Hub
             picker.List.UseVerticalKeys = usingMenu;
             picker.List.UseGaze = !walking;
             picker.Tick(deltaTime, usingMenu || EyeControl.IsOn || HandControl.IsAwake);
-            picker.SetHints(usingMenu, openCategory != null, EyeControl.IsOn, GameSettings.HandControl, CurrentEnterLabel());
+            picker.SetHints(usingMenu, menu.IsInCategory, EyeControl.IsOn, GameSettings.HandControl, CurrentEnterLabel());
             picker.SetGaze(EyeControl.IsOn, walking);
 
             if (!UiFocus.IsFree)
@@ -106,19 +88,19 @@ namespace GameHub.Hub
             if (KeyBinds.Down(KeyAction.HandControl))
                 GameSettings.ToggleHandControl();
 
-            picker.List.AllowBack = openCategory != null || typed.Length > 0;
+            picker.List.AllowBack = menu.CanGoBack;
             HandleDigits();
             if (!walking)
-                HandleMenu(picker.List.HandleGazeInput(), true);
+                menu.Handle(picker.List.HandleGazeInput(), true);
 
             if (usingMenu)
-                HandleMenu(picker.List.HandleInput(deltaTime, mouse), HandControl.Pressed);
+                menu.Handle(picker.List.HandleInput(deltaTime, mouse), HandControl.Pressed);
             else if (HandControl.IsAwake)
-                HandleMenu(picker.List.HandlePointerInput(deltaTime, mouse), HandControl.Pressed);
-            else if (typed.Length > 0 && MenuKeys.Confirm())
-                GoToTyped();
-            else if (typed.Length > 0 && MenuKeys.Back())
-                SetTyped(string.Empty);
+                menu.Handle(picker.List.HandlePointerInput(deltaTime, mouse), HandControl.Pressed);
+            else if (menu.IsTyping && MenuKeys.Confirm())
+                menu.Handle(MenuAction.Confirmed, false);
+            else if (menu.IsTyping && MenuKeys.Back())
+                menu.Handle(MenuAction.Back, false);
         }
 
         private CharacterController? Rider()
@@ -138,219 +120,77 @@ namespace GameHub.Hub
             if (DoorTrigger.InRange != labelledTrigger)
             {
                 labelledTrigger = DoorTrigger.InRange;
-                enterLabel = EnterLabel(labelledTrigger);
+                DoorIdentifier? door = labelledTrigger != null ? labelledTrigger.GetComponentInParent<DoorIdentifier>() : null;
+                enterLabel = door != null ? doors[door.DoorId].EnterLabel : null;
             }
 
             return enterLabel;
-        }
-
-        private void HandleMenu(MenuAction action, bool handsFree)
-        {
-            switch (action)
-            {
-                case MenuAction.Confirmed when typed.Length > 0:
-                    GoToTyped();
-                    break;
-                case MenuAction.Confirmed:
-                case MenuAction.Increase when openCategory == null:
-                    ConfirmSelection(handsFree);
-                    break;
-                case MenuAction.Back when typed.Length > 0:
-                    SetTyped(string.Empty);
-                    break;
-                case MenuAction.Back:
-                case MenuAction.Decrease:
-                    CloseCategory();
-                    break;
-            }
-        }
-
-        private void ConfirmSelection(bool handsFree)
-        {
-            if (entries.Count == 0)
-                return;
-
-            int index = picker.List.Selected;
-            if (openCategory == null)
-                ShowCategory(categories[index], 0);
-            else if (index < openCategory.Doors.Count)
-                GoTo(openCategory.Doors[index], handsFree);
-            else
-                CloseCategory();
-        }
-
-        private void BuildCategories()
-        {
-            List<DoorIdentifier> doors = new();
-            foreach (Transform child in doorHoldersParent)
-            {
-                if (child.TryGetComponent(out DoorIdentifier identifier) && !string.IsNullOrEmpty(identifier.DoorName))
-                    doors.Add(identifier);
-            }
-
-            doors.Sort((left, right) => left.DoorId.CompareTo(right.DoorId));
-            foreach (DoorIdentifier door in doors)
-            {
-                string name = SplitName(door.DoorName).Category;
-                DoorCategory<DoorIdentifier>? category = categories.Find(existing => existing.Name == name);
-                if (category == null)
-                {
-                    category = new DoorCategory<DoorIdentifier>(name);
-                    categories.Add(category);
-                }
-
-                category.Doors.Add(door);
-            }
-        }
-
-        private void ShowRoot(int selected)
-        {
-            openCategory = null;
-            entries.Clear();
-            foreach (DoorCategory<DoorIdentifier> category in categories)
-            {
-                List<string> rooms = category.Doors.ConvertAll(door => SplitName(door.DoorName).Room);
-                entries.Add(new MenuEntry(category.Name, string.Empty, string.Join(RoomSeparator, rooms)));
-            }
-
-            picker.Show(RootTitle, entries, selected);
-        }
-
-        private void ShowCategory(DoorCategory<DoorIdentifier> category, int selected)
-        {
-            openCategory = category;
-            entries.Clear();
-            foreach (DoorIdentifier door in category.Doors)
-            {
-                bool inProgress = IsInProgress(door);
-                Color color = DoorColor(door);
-                Rgba plate = new(color.r, color.g, color.b, inProgress ? InProgressPlateAlpha : 1f);
-                string caption = inProgress ? InProgressCaption : string.Empty;
-                entries.Add(new MenuEntry(SplitName(door.DoorName).Room, door.Number.ToString(CultureInfo.InvariantCulture), caption, plate: plate));
-            }
-
-            entries.Add(new MenuEntry(BackLabel));
-            picker.Show(category.Name, entries, selected);
-        }
-
-        private void CloseCategory()
-        {
-            if (openCategory != null)
-                ShowRoot(categories.IndexOf(openCategory));
         }
 
         private void HandleDigits()
         {
             for (int digit = 0; digit <= 9; digit++)
             {
-                bool pressed = LayoutInput.GetKeyDown(KeyCode.Alpha0 + digit) || LayoutInput.GetKeyDown(KeyCode.Keypad0 + digit);
-                if (pressed && typed.Length < MaxDigits)
-                    SetTyped(typed + digit.ToString(CultureInfo.InvariantCulture));
+                if (LayoutInput.GetKeyDown(KeyCode.Alpha0 + digit) || LayoutInput.GetKeyDown(KeyCode.Keypad0 + digit))
+                    menu.Type(digit);
             }
 
-            if (typed.Length > 0 && LayoutInput.GetKeyDown(KeyCode.Backspace))
-                SetTyped(typed[..^1]);
+            if (LayoutInput.GetKeyDown(KeyCode.Backspace))
+                menu.Erase();
         }
 
-        private void SetTyped(string value)
+        private void GoTo(HubDoor door, bool walkIn)
         {
-            typed = value;
-            notice = null;
-            if (int.TryParse(typed, NumberStyles.None, CultureInfo.InvariantCulture, out int number))
-                Reveal(number);
-
-            RefreshFooter();
-        }
-
-        private void Reveal(int number)
-        {
-            foreach (DoorCategory<DoorIdentifier> category in categories)
-            {
-                int index = category.Doors.FindIndex(door => door.Number == number);
-                if (index < 0)
-                    continue;
-
-                if (category == openCategory)
-                    picker.List.Select(index);
-                else
-                    ShowCategory(category, index);
-                return;
-            }
-        }
-
-        private void GoToTyped()
-        {
-            int number = int.Parse(typed, NumberStyles.None, CultureInfo.InvariantCulture);
-            typed = string.Empty;
-            DoorIdentifier? door = FindDoor(number);
-            if (door != null)
-                GoTo(door, false);
-            else
-                notice = $"<color=#{Theme.Hex(Theme.Danger)}>No door {number}</color>";
-
-            RefreshFooter();
-        }
-
-        private void RefreshFooter()
-        {
-            picker.SetFooter(typed.Length > 0 ? $"Door <b>{typed}</b>" : notice ?? string.Empty);
-        }
-
-        private DoorIdentifier? FindDoor(int number)
-        {
-            foreach (Transform child in doorHoldersParent)
-            {
-                if (child.TryGetComponent(out DoorIdentifier identifier) && identifier.Number == number)
-                    return identifier;
-            }
-
-            return null;
-        }
-
-        private void GoTo(DoorIdentifier door, bool walkIn)
-        {
-            if (lowering != null)
-                StopCoroutine(lowering);
-
-            DoorChainController? chain = door.GetComponentInChildren<DoorChainController>();
-            lowering = StartCoroutine(Select(door, chain));
+            selection.Select(door.Id);
             if (SceneLoader.Instance == null)
                 return;
 
             SceneLoader.Instance.StopWalking();
-            if (walkIn && !IsInProgress(door) && door.TryGetComponent(out DoorReferences references) && references.Trigger != null &&
+            if (walkIn && !door.IsInProgress && holders[door.Id].TryGetComponent(out DoorReferences references) && references.Trigger != null &&
                 Rider() is { } body && body.TryGetComponent(out FirstPersonController player))
             {
-                SceneLoader.Instance.WalkIn(player, references.Trigger, () => loweredChain == chain && (stairs == null || stairs.IsRaised));
+                SceneLoader.Instance.WalkIn(player, references.Trigger, () => selection.IsReady(door.Id));
             }
         }
 
-        private IEnumerator Select(DoorIdentifier door, DoorChainController? chain)
+        private DoorChainController? Chain(int door) => holders[door].GetComponentInChildren<DoorChainController>();
+
+        void IDoorMenuView.Show(string title, IReadOnlyList<MenuEntry> entries, int selected) => picker.Show(title, entries, selected);
+
+        void IDoorMenuView.SelectRow(int index) => picker.List.Select(index);
+
+        void IDoorMenuView.ShowNumber(string number, bool isMissing)
         {
-            if (loweredChain != null && loweredChain != chain)
-            {
-                loweredChain.Retract();
-                loweredChain = null;
-                if (SceneLoader.Instance != null)
-                    SceneLoader.Instance.UnloadPendingRoom();
+            string footer = isMissing ? $"<color=#{Theme.Hex(Theme.Danger)}>No door {number}</color>" : $"Door <b>{number}</b>";
+            picker.SetFooter(number.Length > 0 ? footer : string.Empty);
+        }
 
-                if (stairs != null)
-                {
-                    stairs.Sink();
-                    yield return new WaitUntil(() => stairs.IsHidden);
-                }
-            }
+        void IDoorStage.RotateTo(int door) => carouselRotator.RotateToDoor(door);
 
-            carouselRotator.RotateToDoor(door.DoorId);
-            yield return new WaitUntil(() => !carouselRotator.IsRotatingToTarget);
-            lowering = null;
-            if (chain == null)
-                yield break;
+        void IDoorStage.Lower(int door)
+        {
+            if (Chain(door) is { } chain)
+                chain.Extend();
+        }
 
-            chain.Extend();
-            loweredChain = chain;
-            if (stairs != null)
-                stairs.Rise();
+        void IDoorStage.Lift(int door)
+        {
+            if (Chain(door) is { } chain)
+                chain.Retract();
+        }
+
+        void IDoorStage.MoveStairs(bool up)
+        {
+            if (up)
+                stairs?.Rise();
+            else
+                stairs?.Sink();
+        }
+
+        void IDoorStage.UnloadRoom()
+        {
+            if (SceneLoader.Instance != null)
+                SceneLoader.Instance.UnloadPendingRoom();
         }
     }
 }
