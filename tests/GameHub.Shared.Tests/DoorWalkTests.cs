@@ -62,6 +62,41 @@ public sealed class DoorWalkTests
         Assert.False(walk.IsWalking);
     }
 
+    [Fact]
+    public void ThePlayerWaitsWhileTheRoomLoads()
+    {
+        walk.Start();
+        Assert.Equal(Vector2.Zero, walk.Tick(Frame, new DoorWalkView { Room = RoomState.Loading }, out bool openDoor));
+        Assert.False(openDoor);
+        Assert.True(walk.IsWalking);
+    }
+
+    [Fact]
+    public void ThePlayerWaitsForTheStairs()
+    {
+        walk.Start();
+        Assert.Equal(Vector2.Zero, walk.Tick(Frame, new DoorWalkView { Climbed = true, Position = new Vector2(0f, 12f) }, out _));
+        Assert.True(walk.IsWalking);
+        Assert.NotEqual(Vector2.Zero, walk.Tick(Frame, new DoorWalkView { Climbed = true, StairsReady = true, Position = new Vector2(0f, 12f) }, out _));
+    }
+
+    [Fact]
+    public void AStoppedWalkLeavesThePlayerAlone()
+    {
+        walk.Start();
+        walk.Stop();
+        Assert.Equal(Vector2.Zero, walk.Tick(Frame, new DoorWalkView { Room = RoomState.Open, Climbed = true }, out _));
+    }
+
+    [Fact]
+    public void AnOpenRoomIsReachedByTheStairs()
+    {
+        walk.Start();
+        Vector2 way = walk.Tick(Frame, new DoorWalkView { Room = RoomState.Open, StairsReady = true }, out _);
+        Assert.Equal(new Vector2(0f, 1f), way);
+        Assert.Equal("Games", new DoorCategory<int>("Games") { Doors = { 1 } }.Name);
+    }
+
     private void Run(float seconds)
     {
         walk.Start();

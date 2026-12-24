@@ -27,17 +27,30 @@ public sealed class FakeHubUi : IHubUi
         return screen;
     }
 
-    public IKeyBar KeyBar() => new FakeKeyBar();
+    public List<FakeKeyBar> KeyBars { get; } = new();
+
+    public bool CursorCaptured { get; private set; }
+
+    public IKeyBar KeyBar()
+    {
+        FakeKeyBar bar = new();
+        KeyBars.Add(bar);
+        return bar;
+    }
+
+    public void Click(string hint) => KeyBars.Last(bar => bar.IsVisible).Click(hint);
 
     public ITabStrip TabStrip(IListScreen screen, float height, IReadOnlyList<string> names) => Tabs;
 
     public string Bold(string text) => text;
 
-    public object CaptureCursor() => new();
-
-    public void RestoreCursor(object state)
+    public object CaptureCursor()
     {
+        CursorCaptured = true;
+        return this;
     }
+
+    public void RestoreCursor(object state) => CursorCaptured = false;
 }
 
 public sealed class FakeListScreen : IListScreen
@@ -45,6 +58,10 @@ public sealed class FakeListScreen : IListScreen
     private IReadOnlyList<MenuEntry> entries = Array.Empty<MenuEntry>();
 
     public bool IsVisible { get; private set; }
+
+    public string Heading { get; private set; } = string.Empty;
+
+    public string Header { get; private set; } = string.Empty;
 
     public FakeMenuList Menu { get; } = new();
 
@@ -72,6 +89,8 @@ public sealed class FakeListScreen : IListScreen
     {
         this.entries = entries.ToArray();
         Menu.Items.Clear();
+        Menu.Select(selected);
+        Heading = heading;
         IsVisible = true;
     }
 
@@ -79,9 +98,7 @@ public sealed class FakeListScreen : IListScreen
 
     public void SetFooter(string text) => Footer = text;
 
-    public void SetHeaderText(string text)
-    {
-    }
+    public void SetHeaderText(string text) => Header = text;
 
     public void Hide() => IsVisible = false;
 
@@ -99,6 +116,8 @@ public sealed class FakeMenuList : IMenuList
     public int Selected { get; private set; }
 
     public Dictionary<int, MenuEntry> Items { get; } = new();
+
+    public void Select(int row) => Selected = row;
 
     public void Confirm(int row) => Press(row, MenuAction.Confirmed);
 
@@ -133,15 +152,24 @@ public sealed class FakeScrim : IScrim
 
 public sealed class FakeKeyBar : IKeyBar
 {
-    public void SetVisible(bool visible)
-    {
-    }
+    private int clicked;
 
-    public void SetHints(IReadOnlyList<KeyHint> hints)
-    {
-    }
+    public bool IsVisible { get; private set; } = true;
 
-    public int Clicked(IPointer mouse) => 0;
+    public IReadOnlyList<KeyHint> Hints { get; private set; } = Array.Empty<KeyHint>();
+
+    public void Click(string label) => clicked = Hints.Single(hint => hint.Label == label).Action;
+
+    public void SetVisible(bool visible) => IsVisible = visible;
+
+    public void SetHints(IReadOnlyList<KeyHint> hints) => Hints = hints;
+
+    public int Clicked(IPointer mouse)
+    {
+        int action = clicked;
+        clicked = 0;
+        return action;
+    }
 }
 
 public sealed class FakeTabStrip : ITabStrip
@@ -175,39 +203,47 @@ public sealed class FakeTabStrip : ITabStrip
 
 public sealed class FakePointer : IPointer
 {
-    public bool Moved => false;
+    public bool Moved { get; set; }
 
-    public bool Pressed => false;
+    public bool Pressed { get; set; }
 
-    public bool Held => false;
+    public bool Held { get; set; }
 
-    public float Scroll => 0f;
+    public float Scroll { get; set; }
 }
 
 public sealed class FakeUFeelViews : IUFeelViews
 {
-    public ICameraPanel CameraPanel() => new FakeCameraPanel();
+    public FakeCameraPanel Camera { get; } = new();
+
+    public FakeCalibrationView EyeCalibration { get; } = new();
+
+    public FakeCalibrationView EmotionView { get; } = new();
+
+    public FakeUiLayer Hands { get; } = new();
+
+    public FakeUiLayer Eyes { get; } = new();
+
+    public ICameraPanel CameraPanel() => Camera;
 
     public FakeToast Message { get; } = new();
 
     public IToast Toast() => Message;
 
-    public IEyeTrackingCalibrationView EyeTrackingCalibration() => new FakeCalibrationView();
+    public IEyeTrackingCalibrationView EyeTrackingCalibration() => EyeCalibration;
 
-    public IEmotionCalibrationView EmotionCalibration() => new FakeCalibrationView();
+    public IEmotionCalibrationView EmotionCalibration() => EmotionView;
 
-    public IUiLayer HandLayer() => new FakeUiLayer();
+    public IUiLayer HandLayer() => Hands;
 
-    public IUiLayer EyeLayer() => new FakeUiLayer();
+    public IUiLayer EyeLayer() => Eyes;
 }
 
 public sealed class FakeCameraPanel : ICameraPanel
 {
-    public bool IsVisible => false;
+    public bool IsVisible { get; private set; }
 
-    public void Toggle()
-    {
-    }
+    public void Toggle() => IsVisible = !IsVisible;
 
     public void Tick()
     {
@@ -220,9 +256,7 @@ public sealed class FakeToast : IToast
 
     public void Show(string message, float seconds) => Text = message;
 
-    public void Hide()
-    {
-    }
+    public void Hide() => Text = null;
 
     public void Tick(float deltaTime)
     {
@@ -231,15 +265,15 @@ public sealed class FakeToast : IToast
 
 public sealed class FakeCalibrationView : IEyeTrackingCalibrationView, IEmotionCalibrationView
 {
-    public void SetVisible(bool visible)
-    {
-    }
+    public bool IsVisible { get; private set; }
 
-    public void Draw(float x, float y, float pulse, string instruction, string status)
-    {
-    }
+    public string? Drawn { get; private set; }
 
-    public void Draw(string emotion, string instruction, string status, float progress)
-    {
-    }
+    public void SetVisible(bool visible) => IsVisible = visible;
+
+    public void Draw(float x, float y, float pulse, string instruction, string status) =>
+        Drawn = FormattableString.Invariant($"{x} {y} {instruction} {status}");
+
+    public void Draw(string emotion, string instruction, string status, float progress) =>
+        Drawn = FormattableString.Invariant($"{emotion} {instruction} {status} {progress}");
 }

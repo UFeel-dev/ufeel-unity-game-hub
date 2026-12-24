@@ -259,6 +259,106 @@ public sealed class FirefliesTests
     }
 
     [Fact]
+    public void TheMouseSavesFirefliesAndTheBestScoreIsKept()
+    {
+        FakeUiLayers layers = new();
+        FirefliesGame game = Play(layers);
+        Pond twin = new(Size, 1);
+
+        void Move(Vector2 position, bool held)
+        {
+            layers.Pointer.Screen = position;
+            layers.Pointer.Moved = true;
+            layers.Pointer.Held = held;
+            game.Tick(Frame, Frame);
+            twin.Tick(Frame, new[] { new PlayerHand(PlayerHand.MouseId, position, held ? 1f : 0f, held) });
+        }
+
+        void Carry(Func<Firefly, Lantern> target)
+        {
+            Firefly firefly = twin.Fireflies.First(other => twin.LanternAt(other.Position) == null);
+            Move(firefly.Position, false);
+            Move(firefly.Position, true);
+            Firefly caught = twin.Carried(PlayerHand.MouseId)!;
+            Vector2 lantern = target(caught).Position;
+            for (int i = 0; i < 20; i++)
+                Move(lantern, true);
+            for (int i = 0; i < 30; i++)
+                Move(lantern, false);
+        }
+
+        Carry(firefly => twin.Lanterns.First(lantern => lantern.Kind != firefly.Kind));
+        Assert.Contains(SoundCue.Fail, services.Sounds.Played);
+        Assert.Equal(0, twin.Score);
+
+        Carry(firefly => twin.Lanterns.First(lantern => lantern.Kind == firefly.Kind));
+        Assert.Contains(SoundCue.MenuMove, services.Sounds.Played);
+        Assert.Contains(SoundCue.Success, services.Sounds.Played);
+        Assert.Equal(1, twin.Score);
+        Assert.Contains("1", layers.Layers["Fireflies"].Texts);
+
+        for (int i = 0; i < 60 * 30 && !services.Sounds.Played.Contains(SoundCue.Hurt); i++)
+            Move(new Vector2(5f, 5f), false);
+        Assert.Contains(SoundCue.Hurt, services.Sounds.Played);
+
+        Moth moth = twin.Moths.First(other => other.IsSettled);
+        for (int i = 0; i < 60 && !moth.IsChased; i++)
+            Move(moth.Position, false);
+        Assert.Contains(SoundCue.Hit, services.Sounds.Played);
+
+        while (game.IsPlaying)
+            Move(new Vector2(5f, 5f), false);
+        Assert.DoesNotContain(moth, twin.Moths);
+        Assert.Equal(1, FirefliesGame.Best);
+        Assert.Contains("1 firefly", layers.Layers["StepsMenu"].Texts);
+        Assert.Contains("New best", layers.Layers["StepsMenu"].Texts);
+
+        layers.Layers["StepsMenu"].Menu.Confirm(0);
+        game.Tick(Frame, Frame);
+        Assert.True(game.IsPlaying);
+        game.Close();
+        FirefliesGame again = new(layers, _ => { }, 1);
+        Assert.Contains("Best 1", layers.Layers["StepsMenu"].Texts);
+        again.Close();
+    }
+
+    [Fact]
+    public void ALowerScoreKeepsTheBest()
+    {
+        services.Preferences.SetInt(FirefliesGame.BestKey, 7);
+        FakeUiLayers layers = new();
+        FirefliesGame game = Play(layers);
+        services.UFeel.HandTracking = TestHands.Of(TestHands.Hand(x: 0.9f, y: 0.05f));
+        while (game.IsPlaying)
+            game.Tick(0.1f, 0.1f);
+
+        Assert.Equal(7, FirefliesGame.Best);
+        Assert.Contains("Best 7", layers.Layers["StepsMenu"].Texts);
+        game.Close();
+    }
+
+    [Fact]
+    public void ThePauseStopsTheRound()
+    {
+        FakeUiLayers layers = new();
+        FirefliesGame game = Play(layers);
+        services.UFeel.HandTracking = TestHands.Of(TestHands.Hand(x: 0.9f, y: 0.05f));
+        game.Tick(1f, 1f);
+        game.Tick(0f, 1f);
+        Assert.Contains("1:29", layers.Layers["Fireflies"].Texts);
+        game.Close();
+        Assert.Contains(SoundCue.Start, services.Sounds.Played);
+    }
+
+    private static FirefliesGame Play(FakeUiLayers layers)
+    {
+        FirefliesGame game = new(layers, _ => { }, 1);
+        layers.Layers["StepsMenu"].Menu.Confirm(0);
+        game.Tick(Frame, Frame);
+        return game;
+    }
+
+    [Fact]
     public void TheMousePlaysWithoutAHand()
     {
         FirefliesMouse mouse = new();

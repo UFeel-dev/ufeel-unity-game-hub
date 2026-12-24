@@ -34,6 +34,19 @@ public sealed class GazeDrivingTests
     }
 
     [Fact]
+    public void ANewDriveForgetsTheLastOne()
+    {
+        DoubleBlink();
+        Assert.True(driving.IsStopped);
+
+        driving.Reset();
+        Assert.False(driving.IsStopped);
+        Assert.Null(driving.Gaze);
+        Assert.Equal(0f, driving.Throttle);
+        Assert.Equal(0f, driving.ReverseProgress);
+    }
+
+    [Fact]
     public void SingleBlinksKeepDriving()
     {
         for (int i = 0; i < 4; i++)

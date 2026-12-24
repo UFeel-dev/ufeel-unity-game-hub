@@ -93,6 +93,7 @@ public sealed class SemaphoreTests
     {
         SignalWords words = new(new Random(5));
         Assert.All(Enumerable.Range(0, 3).Select(words.Next), word => Assert.Equal(3, word.Length));
+        Assert.All(Enumerable.Range(7, 5).Select(words.Next), word => Assert.InRange(word.Length, 4, 5));
         List<string> late = Enumerable.Range(12, 40).Select(words.Next).ToList();
         Assert.Contains(late, word => word.Length >= 6);
         for (int i = 1; i < late.Count; i++)
@@ -237,6 +238,77 @@ public sealed class SemaphoreTests
         game.Close();
         Assert.False(HandControl.IsOn);
         Assert.All(layers.Layers.Values, layer => Assert.True(layer.IsClosed));
+    }
+
+    [Fact]
+    public void ASavedShipIsKeptAsTheBest()
+    {
+        FakeUiLayers layers = new();
+        SemaphoreGame game = new(layers, _ => { }, 1);
+        layers.Layers["StepsMenu"].Menu.Confirm(0);
+        game.Tick(Frame, Frame);
+
+        FakeUiLayer screen = layers.Layers["Semaphore"];
+        for (int i = 0; i < 60 * 30 && harbour.Docked == 0; i++)
+        {
+            Arms arms = harbour.Target?.Arms ?? default;
+            services.UFeel.BodyTracking = TestBodies.Of(arms.Left, arms.Right);
+            game.Tick(Frame, Frame);
+            harbour.Tick(Frame, arms);
+        }
+
+        Assert.Equal(1, harbour.Docked);
+        Assert.Equal(3, services.Sounds.Played.Count(cue => cue == SoundCue.MenuConfirm));
+        Assert.Contains(SoundCue.Success, services.Sounds.Played);
+        Assert.Contains("ship", screen.Texts);
+        Assert.Contains("1", screen.Texts);
+
+        services.UFeel.BodyTracking = TestBodies.Of(0f, 0f);
+        for (int i = 0; i < 60 * 200 && game.IsPlaying; i++)
+            game.Tick(Frame, Frame);
+        Assert.Contains(SoundCue.Hurt, services.Sounds.Played);
+        Assert.Equal(1, SemaphoreGame.Best);
+        Assert.Contains("1 ship saved", layers.Layers["StepsMenu"].Texts);
+        Assert.Contains("New best", layers.Layers["StepsMenu"].Texts);
+        game.Close();
+
+        SemaphoreGame again = new(layers, _ => { }, 1);
+        Assert.Contains("Best 1", layers.Layers["StepsMenu"].Texts);
+        again.Tick(Frame, Frame);
+        again.Close();
+    }
+
+    [Fact]
+    public void TheMouseSignalsWithoutACamera()
+    {
+        services.Preferences.SetInt(SemaphoreGame.BestKey, 4);
+        FakeUiLayers layers = new();
+        SemaphoreGame game = new(layers, _ => { }, 1);
+        layers.Layers["StepsMenu"].Menu.Confirm(0);
+        game.Tick(Frame, Frame);
+        layers.Pointer.Moved = true;
+        layers.Pointer.Screen = new Vector2(1300f, 640f);
+        game.Tick(Frame, Frame);
+        Assert.DoesNotContain("Step into view", layers.Layers["Semaphore"].Texts);
+
+        game.Tick(0f, Frame);
+        for (int i = 0; i < 60 * 200 && game.IsPlaying; i++)
+            game.Tick(Frame, Frame);
+        Assert.Equal(4, SemaphoreGame.Best);
+        Assert.Contains("Best 4", layers.Layers["StepsMenu"].Texts);
+        game.Close();
+    }
+
+    [Fact]
+    public void FlagsWithoutABodyGoDown()
+    {
+        Flags flags = new();
+        flags.Tick(1f, new Arms(90f, 45f), null);
+        Assert.Equal(90f, flags.Arms.Left, 1f);
+
+        flags.Tick(2f, null, null);
+        flags.Tick(2f, null, null);
+        Assert.Equal(0f, flags.Arms.Left, 1f);
     }
 
     private static void Wave(Flags flags, float seconds, float angle, float visibility = 1f)

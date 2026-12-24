@@ -57,6 +57,29 @@ public class SurvivorFlowTests
     }
 
     [Fact]
+    public void AShuffledChestStillOffersSpellLevels()
+    {
+        while (SurvivorMetaProgress.Rank(SurvivorMetaUpgrade.Reroll) < SurvivorMetaProgress.MaxRank(SurvivorMetaUpgrade.Reroll))
+        {
+            SurvivorMetaProgress.AddEssence(1000);
+            Assert.True(SurvivorMetaProgress.Buy(SurvivorMetaUpgrade.Reroll));
+        }
+
+        StartRun();
+        SkipUpgrades();
+        game.Spells.UnlockAllSpells();
+        game.CollectPickup(SurvivorPickupKind.Chest, game.Player.Position);
+        Assert.Equal("Upgrade", ui.CurrentName);
+        for (int shuffle = 0; shuffle < SurvivorMetaProgress.MaxRank(SurvivorMetaUpgrade.Reroll); shuffle++)
+        {
+            services.Keys.Letters.Add('r');
+            Tick(Step);
+            services.Keys.Letters.Clear();
+            Assert.All(ui.UpgradeCards, card => Assert.IsType<SurvivorSpellLevelUpgradeEffect>(card.Definition.Effect));
+        }
+    }
+
+    [Fact]
     public void OnlyUnabsorbedHitsKnockThePlayerBack()
     {
         StartRun();

@@ -242,6 +242,71 @@ public sealed class PlayersPanelTests : IDisposable
         Assert.Equal("Jean-Luc 2", PlayerNames.Type("Jean", "-Luc<> 2\n"));
     }
 
+    [Fact]
+    public void AFailedRememberingShowsItsReason()
+    {
+        Confirm(Recognize);
+        Confirm(Remember);
+        services.UFeel.FailRemembering(new InvalidOperationException("The camera stopped"));
+        Tick();
+        Assert.Equal("The camera stopped", Screen.Footer);
+        Assert.Contains("The camera stopped", services.Log.Failures);
+
+        Confirm(Remember);
+        services.UFeel.FailRemembering(new OperationCanceledException());
+        Tick();
+        Assert.Single(services.Log.Failures);
+        Assert.NotEqual("The camera stopped", Screen.Footer);
+    }
+
+    [Fact]
+    public void LeavingTheRowForgetsTheAskedDeletion()
+    {
+        Confirm(Recognize);
+        services.UFeel.Players = new uint[] { 1, 2 };
+        Tick();
+        Confirm("Forget everyone");
+        Assert.Equal("Press again to confirm", Screen.Entry("Forget everyone").Caption);
+        Screen.Menu.Select(0);
+        Tick();
+        Assert.NotEqual("Press again to confirm", Screen.Entry("Forget everyone").Caption);
+        Assert.Equal(2, services.UFeel.Players.Count);
+    }
+
+    [Fact]
+    public void RecognitionTogglesWithTheArrowsOnly()
+    {
+        Screen.Menu.Press(Screen.Row(Recognize), MenuAction.Increase);
+        Tick();
+        Assert.True(services.UFeel.IsPlayerRecognitionEnabled);
+        Screen.Menu.Press(Screen.Row(Remember), MenuAction.Increase);
+        Tick();
+        Assert.False(services.UFeel.IsRememberingPlayer);
+        Screen.Menu.Press(Screen.Row(Recognize), MenuAction.Decrease);
+        Tick();
+        Assert.False(services.UFeel.IsPlayerRecognitionEnabled);
+    }
+
+    [Fact]
+    public void TheKeyBarClosesBothScreens()
+    {
+        Confirm(Recognize);
+        services.UFeel.Players = new uint[] { 1 };
+        Tick();
+        Confirm("Player 1");
+        Tick();
+        Assert.True(PlayerScreen.IsVisible);
+        ClickHint("Back");
+        Tick();
+        Assert.False(PlayerScreen.IsVisible);
+        Tick();
+        ClickHint("Close");
+        Tick();
+        Assert.False(Screen.IsVisible);
+    }
+
+    private void ClickHint(string label) => ui.KeyBars.Last(bar => bar.IsVisible && bar.Hints.Any(hint => hint.Label == label)).Click(label);
+
     private void StartRenaming(string player)
     {
         Tick();

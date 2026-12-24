@@ -30,3 +30,22 @@ jobs:
 
       - name: Run the tests
         run: dotnet test tests/GameHub.Shared.Tests
+
+  coverage:
+    name: Shared code coverage
+    runs-on: ubuntu-latest
+    continue-on-error: true
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Report the coverage
+        run: python3 tests/coverage.py
