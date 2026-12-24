@@ -43,5 +43,13 @@ namespace GameHub.Tests
 
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(scene));
         }
+
+        // Builds leave out the fog shaders when no scene is saved with fog.
+        [Test]
+        public void HushIsSavedWithFog()
+        {
+            string scene = File.ReadAllText(Path.Combine(Application.dataPath, "Games/Mixed/Horror/Scenes/Horror.unity"));
+            Assert.That(scene, Does.Contain("m_Fog: 1"));
+        }
     }
 }
