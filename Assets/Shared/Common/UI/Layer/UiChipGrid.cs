@@ -113,7 +113,7 @@ namespace GameHub.Common
 
             pick.Clear();
             for (int i = 0; i < chips.Count && mouse.IsOver(root); i++)
-                pick.Offer(i, mouse.DistanceTo(chips[i]));
+                pick.Offer(i, chips[i].DistanceTo(mouse));
             if (pick.Index is int hit and >= 0)
             {
                 if (mouse.Pressed)
