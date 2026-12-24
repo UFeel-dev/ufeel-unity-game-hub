@@ -31,7 +31,7 @@ namespace GameHub.Hub
             if (!welcomeChecked && !UFeelOverlay.IsShowingStartup)
             {
                 welcomeChecked = true;
-                welcome = HubWelcome.ShowOnFirstVisit(UiKit.Shared, transform);
+                welcome = HubWelcome.ShowOnFirstVisit(new UnityUiLayers(UiKit.Shared, transform));
             }
 
             if (welcome != null && welcome.Tick(Time.unscaledDeltaTime))
