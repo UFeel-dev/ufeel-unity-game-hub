@@ -57,15 +57,16 @@ namespace GameHub.Fireflies
             if (layer.Size != size)
                 Resize();
 
+            bool played = menu == null && deltaTime > 0f;
             if (menu != null)
                 TickMenu(unscaledDeltaTime);
-            else if (deltaTime > 0f)
+            else if (played)
                 TickRound(deltaTime);
 
             if (closed)
                 return;
 
-            scene.Tick(deltaTime, pond?.Events ?? Array.Empty<PondEvent>());
+            scene.Tick(deltaTime, played ? pond!.Events : Array.Empty<PondEvent>());
             Draw();
         }
 
@@ -73,7 +74,6 @@ namespace GameHub.Fireflies
         {
             closed = true;
             HandControl.Release(this);
-            HandControl.Unreserve(this);
             UiSkin.Current = UiSkin.Default;
             menu?.Close();
             layer.Close();
@@ -110,7 +110,6 @@ namespace GameHub.Fireflies
                     menu.Close();
                     menu = null;
                     pond = new Pond(size, seed++);
-                    HandControl.Reserve(this);
                     showCursor(false);
                     HubServices.Sounds.Play(SoundCue.Start);
                     break;
@@ -157,7 +156,6 @@ namespace GameHub.Fireflies
         {
             menu = shown;
             hands.Clear();
-            HandControl.Unreserve(this);
             showCursor(true);
         }
 

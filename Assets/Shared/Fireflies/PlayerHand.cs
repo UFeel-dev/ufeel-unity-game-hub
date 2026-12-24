@@ -30,10 +30,9 @@ namespace GameHub.Fireflies
 
         public Hand? Tracked { get; }
 
-        public static PlayerHand From(Hand hand, Vector2 size, Glide glide, float deltaTime)
+        public static PlayerHand From(int id, Hand hand, Vector2 position, Vector2 raw)
         {
-            Vector2 raw = new Vector2(hand.PointerX, hand.PointerY) * size;
-            return new PlayerHand(hand.Id, glide.Follow(raw, deltaTime), hand.PinchStrength, hand.IsPinching, hand, raw);
+            return new PlayerHand(id, position, hand.PinchStrength, hand.IsPinching, hand, raw);
         }
     }
 }

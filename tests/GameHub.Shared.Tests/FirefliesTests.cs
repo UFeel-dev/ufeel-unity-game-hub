@@ -170,7 +170,61 @@ public sealed class FirefliesTests
 
         float back = Assert.Single(hands.Read(TestHands.Of(TestHands.Hand(x: 0.8f)), Size, Frame)).Position.X;
         Assert.InRange(back, Size.X * 0.5f, Size.X * 0.65f);
-        Assert.Empty(hands.Read(TestHands.None, Size, 0.3f));
+        Assert.Empty(hands.Read(TestHands.None, Size, 0.5f));
+    }
+
+    [Fact]
+    public void AFastHandFoundAgainIsTheSameHand()
+    {
+        PlayerHands hands = new();
+        int id = Assert.Single(hands.Read(TestHands.Of(TestHands.Hand(1, x: 0.2f)), Size, Frame)).Id;
+        hands.Read(TestHands.None, Size, Frame);
+
+        PlayerHand back = Assert.Single(hands.Read(TestHands.Of(TestHands.Hand(2, x: 0.8f)), Size, Frame));
+
+        Assert.Equal(id, back.Id);
+        Assert.InRange(back.Position.X, Size.X * 0.2f, Size.X * 0.4f);
+    }
+
+    [Fact]
+    public void AHandGlidesOnBetweenTwoPictures()
+    {
+        PlayerHands hands = new();
+        HandTrackingResult picture = TestHands.Of(TestHands.Hand(x: 0.5f, speedX: 1f));
+        float last = Assert.Single(hands.Read(picture, Size, Frame)).Position.X;
+        for (int i = 0; i < 4; i++)
+        {
+            float next = Assert.Single(hands.Read(picture, Size, Frame)).Position.X;
+            Assert.True(next > last, $"{next} after {last}");
+            last = next;
+        }
+
+        for (int i = 0; i < 20; i++)
+            last = Assert.Single(hands.Read(TestHands.None, Size, Frame)).Position.X;
+        Assert.InRange(last, Size.X * 0.5f, Size.X * 0.6f);
+    }
+
+    [Fact]
+    public void AHeldFistPausesARound()
+    {
+        FakeUiLayers layers = new();
+        FirefliesGame game = new(layers, _ => { }, 1);
+        layers.Layers["StepsMenu"].Menu.Confirm("Play");
+        game.Tick(Frame, Frame);
+        Assert.True(game.IsPlaying);
+        services.UFeel.HandTracking = TestHands.Of(TestHands.Hand(1, gesture: HandGesture.OpenPalm), TestHands.Hand(2, gesture: HandGesture.Fist));
+
+        int pauses = 0;
+        for (float time = 0f; time < 3f; time += Frame)
+        {
+            services.Clock.Frame++;
+            services.Clock.UnscaledTime += Frame;
+            pauses += MenuKeys.PauseGesture() ? 1 : 0;
+            Assert.True(pauses == 0 || time > 0.9f);
+        }
+
+        game.Close();
+        Assert.Equal(1, pauses);
     }
 
     [Fact]
@@ -430,5 +484,20 @@ public sealed class FirefliesTests
     {
         for (float time = 0f; time < seconds; time += Frame)
             pond.Tick(Frame, Array.Empty<PlayerHand>());
+    }
+
+    [Fact]
+    public void TheStepsMenuFollowsAResizedWindow()
+    {
+        FakeUiLayers layers = new();
+        FirefliesGame game = new(layers, _ => { }, 1);
+        game.Tick(0.016f, 0.016f);
+        foreach (FakeUiLayer layer in layers.Layers.Values)
+            layer.Size = new Vector2(1440f, 1080f);
+        services.Clock.Frame++;
+        game.Tick(0.016f, 0.016f);
+        FakeUiNode title = layers.Layers["StepsMenu"].Nodes.First(node => node.Text == "Fireflies");
+        game.Close();
+        Assert.Equal(720f, title.Rect.Center.X);
     }
 }
