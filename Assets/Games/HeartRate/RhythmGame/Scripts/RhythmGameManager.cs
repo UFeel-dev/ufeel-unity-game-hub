@@ -12,12 +12,10 @@ namespace GameHub.RhythmGame
         [Header("Songs")]
         [SerializeField] private RhythmSongLibrary library;
 
-        [Header("Audio")]
-        [SerializeField] private AudioClip ecgBeepClip;
-
         private readonly Dictionary<SongInfo, AudioClip> clips = new();
         private readonly PointerInput mouse = new();
 
+        private AudioClip beepClip;
         private AudioClip flatlineClip;
         private AudioClip clickClip;
         private AudioSource effects;
@@ -44,7 +42,7 @@ namespace GameHub.RhythmGame
         public void Beep(float pitch, float volume)
         {
             effects.pitch = pitch;
-            effects.PlayOneShot(ecgBeepClip, volume);
+            effects.PlayOneShot(beepClip, volume);
         }
 
         public void Flatline(float volume)
@@ -59,6 +57,7 @@ namespace GameHub.RhythmGame
 
         private void Awake()
         {
+            beepClip = CreateClip("Beep", RhythmTones.Beep());
             flatlineClip = CreateClip("Flatline", RhythmTones.Flatline());
             clickClip = CreateClip("Click", RhythmTones.Click());
             effects = CreateSource("Effects", AudioChannel.Effects);
@@ -85,6 +84,7 @@ namespace GameHub.RhythmGame
         private void OnDestroy()
         {
             GamePause.ReleaseCustomPause(OnFocusLost);
+            Destroy(beepClip);
             Destroy(flatlineClip);
             Destroy(clickClip);
         }

@@ -15,6 +15,10 @@ namespace GameHub.Common.Synth
         private const float EscapeRoomTempo = 84f;
         private const float TvSeconds = 8f;
         private const float TvLoopFade = 0.5f;
+        private const float WindSeconds = 12f;
+        private const float WindLoopFade = 1f;
+
+        private static readonly (int Cycles, float Level, float Phase)[] WindGusts = { (1, 0.45f, 0.15f), (3, 0.6f, 0.75f), (5, 0.45f, 0.3f), (11, 0.25f, 0.6f), (23, 0.18f, 0.1f) };
 
         private static readonly float[] PadDetune = { 0.998f, 1.002f };
         private static readonly float[] MazeDetune = { 0.995f, 1.005f };
@@ -166,6 +170,32 @@ namespace GameHub.Common.Synth
             }
 
             return Normalize(Loop(raw, Count(TvLoopFade)), 0.3f);
+        }
+
+        public static float[] Wind()
+        {
+            Random random = new(61);
+            SweepFilter body = new();
+            SweepFilter rumble = new();
+            float air = 0f;
+            float softened = 0f;
+            float[] raw = new float[Count(WindSeconds + WindLoopFade)];
+            for (int i = 0; i < raw.Length; i++)
+            {
+                float t = (float)i / Rate;
+                float gust = 0f;
+                foreach ((int cycles, float level, float phase) in WindGusts)
+                    gust += level * Sine(cycles / WindSeconds, t + (phase * WindSeconds / cycles));
+
+                float strength = MathF.Exp(gust * 0.65f);
+                float noise = Noise(random);
+                float voice = body.Next(noise, 215f * MathF.Pow(strength, 0.6f));
+                softened += 0.13f * (voice - softened);
+                air += 0.35f * (Noise(random) - air);
+                raw[i] = ((softened + (rumble.Next(noise, 85f) * 0.95f)) * strength) + (air * 0.055f);
+            }
+
+            return Normalize(Loop(raw, Count(WindLoopFade)), 0.98f);
         }
 
         public static float[] DefaultStep(int variant)

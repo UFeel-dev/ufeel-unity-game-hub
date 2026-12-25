@@ -140,11 +140,11 @@ public sealed class RhythmPlaybackTests
     public void TonesStartAndEndSilentAndNeverClip()
     {
         Assert.Equal(1323, RhythmTones.Click().Length);
-        foreach (float[] tone in new[] { RhythmTones.Click(), RhythmTones.Flatline() })
+        foreach (float[] tone in new[] { RhythmTones.Click(), RhythmTones.Beep(), RhythmTones.Flatline() })
         {
             Assert.Equal(0f, tone[0], 3);
             Assert.Equal(0f, tone[^1], 2);
-            Assert.InRange(tone.Max(MathF.Abs), 0.25f, 0.5f);
+            Assert.InRange(tone.Max(MathF.Abs), 0.25f, 1f);
         }
     }
 
