@@ -11,6 +11,10 @@ namespace GameHub.EscapeRoom
     {
         private const float TextFadeDelay = 3f;
         private const float CommandVolume = 0.5f;
+        private const int ScreenColumns = 17;
+        private const float BoardWidth = 4.5f;
+
+        private static readonly Color ScreenColor = new(0.04f, 0.1f, 0.45f);
 
         [Header("Scene References")]
         [SerializeField] private VoiceDoorController doorController;
@@ -27,7 +31,6 @@ namespace GameHub.EscapeRoom
 
         [Header("Scene Hints")]
         [SerializeField] private GameObject radioHintText;
-        [SerializeField] private GameObject windowHintText;
         [SerializeField] private GameObject windowHintTextLeft;
         [SerializeField] private GameObject windowHintTextRight;
         [SerializeField] private GameObject tvHintText;
@@ -40,23 +43,25 @@ namespace GameHub.EscapeRoom
         private Camera? viewCamera;
         private EscapeStep anchorStep = EscapeStep.Finished;
         private Vector3? anchorPoint;
+        private ScreenTyping? tvClue;
+        private float? tvTime;
 
         public float? DistanceInside => doorController != null && ViewCamera() is { } camera ? doorController.DistanceInside(camera.transform.position) : null;
 
         private void Awake()
         {
-            foreach (GameObject sceneHint in new[] { radioHintText, windowHintText, windowHintTextLeft, windowHintTextRight, tvHintText, bookHintText })
-            {
-                if (sceneHint != null && sceneHint.TryGetComponent(out TMP_Text text))
-                    WorldText.Style(text, false, text.color);
-            }
-
             game = new EscapeGame(this, new UnityUiLayers(UiKit.Shared, transform));
         }
 
         private void Update()
         {
             game.Tick(Time.deltaTime);
+            if (tvTime is { } time && tvClue != null)
+            {
+                SetText(tvHintText, tvClue.At(time));
+                tvTime = time + Time.deltaTime;
+            }
+
             if (UiFocus.IsFree && KeyBinds.Up(KeyAction.RestartListening))
                 UFeelAPI.SpeechToText.StartDetection();
         }
@@ -83,10 +88,14 @@ namespace GameHub.EscapeRoom
         public void SetClues(EscapeRoomTexts texts)
         {
             SetText(radioHintText, texts.RadioClue);
-            SetText(windowHintText, texts.WindowClue);
-            SetText(windowHintTextLeft, texts.WindowClue);
-            SetText(windowHintTextRight, texts.WindowClue);
-            SetText(tvHintText, texts.TvClue);
+            if (windowHintTextLeft != null && windowHintTextLeft.TryGetComponent(out TMP_Text board))
+            {
+                (string left, string right) = BoardWriting.Split(texts.WindowClue, BoardWidth, text => board.GetPreferredValues(text).x);
+                SetText(windowHintTextLeft, left);
+                SetText(windowHintTextRight, right);
+            }
+
+            tvClue = new ScreenTyping(texts.TvClue, ScreenColumns);
             SetText(bookHintText, texts.BookClue);
         }
 
@@ -129,12 +138,7 @@ namespace GameHub.EscapeRoom
 
         private static void SetText(GameObject textObject, string value)
         {
-            if (textObject == null)
-                return;
-
-            if (textObject.TryGetComponent(out TextHalf half))
-                half.ChangeText(value);
-            else if (textObject.TryGetComponent(out TMP_Text text))
+            if (textObject != null && textObject.TryGetComponent(out TMP_Text text))
                 text.text = value;
         }
 
@@ -158,18 +162,12 @@ namespace GameHub.EscapeRoom
         {
             roomLight.enabled = true;
             dummyLight.enabled = true;
-            radioHintText.SetActive(true);
-            windowHintTextLeft.SetActive(true);
-            windowHintTextRight.SetActive(true);
         }
 
         private void TurnOffRadio()
         {
             if (radioAudio != null)
                 radioAudio.Stop();
-
-            if (radioHintText != null)
-                radioHintText.SetActive(false);
         }
 
         private void CloseWindow()
@@ -177,11 +175,8 @@ namespace GameHub.EscapeRoom
             if (windowController != null)
             {
                 windowController.Close();
-                StartCoroutine(RevealWindowHint());
+                StartCoroutine(StopWindOnceShut());
             }
-
-            if (windAudio != null)
-                windAudio.Stop();
         }
 
         private void TurnOnBlueLight()
@@ -191,10 +186,6 @@ namespace GameHub.EscapeRoom
                 roomLight.enabled = false;
                 dummyLight.enabled = false;
                 blueLight.enabled = true;
-
-                if (windowHintText != null)
-                    windowHintText.SetActive(false);
-
                 StartCoroutine(FadeInText(bookHintText, 3f));
             }
         }
@@ -209,9 +200,6 @@ namespace GameHub.EscapeRoom
 
             if (tvRenderer != null)
                 StartCoroutine(FadeInTv(1.5f));
-
-            if (tvHintText != null)
-                StartCoroutine(FadeInText(tvHintText, 3f));
         }
 
         private void OpenDoor()
@@ -257,18 +245,12 @@ namespace GameHub.EscapeRoom
             return viewCamera;
         }
 
-        private IEnumerator RevealWindowHint()
+        private IEnumerator StopWindOnceShut()
         {
-            yield return new WaitUntil(() => windowController.IsClosed);
+            yield return new WaitUntil(() => windowController.AreCasementsShut);
 
-            if (windowHintTextLeft != null)
-                windowHintTextLeft.SetActive(false);
-
-            if (windowHintTextRight != null)
-                windowHintTextRight.SetActive(false);
-
-            if (windowHintText != null && windowHintText.TryGetComponent(out TextMeshPro text))
-                text.alpha = 1f;
+            if (windAudio != null)
+                windAudio.Stop();
         }
 
         private IEnumerator FadeInTv(float duration)
@@ -278,14 +260,16 @@ namespace GameHub.EscapeRoom
 
             for (float time = 0f; time < duration; time += Time.deltaTime)
             {
-                Color color = Color.Lerp(Color.black, Color.white, time / duration);
+                Color color = Color.Lerp(Color.black, ScreenColor, time / duration);
                 material.SetColor("_BaseColor", color);
-                material.SetColor("_EmissionColor", color * 3f);
+                material.SetColor("_EmissionColor", color.linear * 3f);
                 yield return null;
             }
 
             if (tvAudio != null)
                 tvAudio.Play();
+
+            tvTime = 0f;
         }
     }
 }
