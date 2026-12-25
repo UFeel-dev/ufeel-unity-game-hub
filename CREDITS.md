@@ -9,6 +9,7 @@ The [Apache 2.0 license](LICENSE) covers the code of the hub and the content mad
 - "Underclocked (underunderclocked mix)" by [Eric Skiff](https://ericskiff.com/music/), from the album Resistor Anthems, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - "[High-Energy Adventure Theme](https://opengameart.org/content/high-energy-adventure-theme)" by [SRG774](https://opengameart.org/users/srg774), under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 - "Flying Temple" by [Tricks & Traps](https://opengameart.org/users/tricksntraps), from [Free Rhythm Game Music Pack 1](https://opengameart.org/content/free-rhythm-game-music-pack-1), under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+- The hub doors are from [Various Sound Effects](https://opengameart.org/content/various-sound-effects) by [laleksic](https://opengameart.org/users/laleksic), under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 - The radio of Escape Room is a generated voice.
 - The rest of the music and sounds are generated for the hub.
 
