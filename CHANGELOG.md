@@ -36,8 +36,9 @@
 - **Survivor**: with French speech, only the spells, the level-up cards and the words to say are in French.
 - **Maze**: the level menu is a map with the best time of each level.
 - **Car**: the path on the ground shows driving, braking and reversing by color, and replaces the gear pad. The car tilts less.
-- **Car**: a new car model, bushes, ground and direction arrow.
-- **Escape Room**: new furniture and a new floor.
+- **Car**: a new car model, bushes, ground and direction arrow. The finish is a giant door that opens on the lobby.
+- **Escape Room**: new furniture, wooden walls, a new floor, and a window that sways in the wind until you close it.
+- **Escape Room**: the clues are written by hand on a note, in chalk and in ink, and typed on the screen.
 - **Animals**: new animals, which move while they wait, and a new stage.
 - **Car**: blinking twice stops the car or starts it again. Closing the eyes no longer stops it.
 - **Rhythm Game**: two new songs, High-Energy Adventure Theme and Flying Temple, replace Wolves.
