@@ -37,6 +37,7 @@
 - **Car**: the path on the ground shows driving, braking and reversing by color, and replaces the gear pad. The car tilts less.
 - **Car**: a new car model.
 - **Car**: blinking twice stops the car or starts it again. Closing the eyes no longer stops it.
+- **Rhythm Game**: two new songs, High-Energy Adventure Theme and Flying Temple, replace Wolves.
 - **Rhythm Game**: a heart monitor look, with the Standard skin in the options. Song select draws the difficulty against the heart rate, and results draw the run.
 - **Camera**: the picture is mirrored.
 - **F1 panel**: a two-column table, with the tracked hands and body drawn on the camera picture.

@@ -10,11 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b10721b4b0b2480580641e6def946e7f, type: 3}
-  m_Name: Wolves
+  m_Name: HighEnergyAdventureTheme
   m_EditorClassIdentifier: 
-  clip: {fileID: 8300000, guid: d24c6adb8bc7e3186877d111fc6502f1, type: 3}
-  title: Wolves
-  artist: Galshi Revolution
-  bpm: 125.02
-  firstBeatOffset: 0.264
-  previewStart: 57.9
+  clip: {fileID: 8300000, guid: d4189868a26c45b1b432c5bd52baa557, type: 3}
+  title: High-Energy Adventure Theme
+  artist: SRG774
+  bpm: 130
+  firstBeatOffset: 0.022
+  previewStart: 83.1
