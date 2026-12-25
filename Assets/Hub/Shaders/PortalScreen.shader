@@ -3,6 +3,7 @@ Shader "GameHub/PortalScreen"
     Properties
     {
         _MainTex ("Texture", 2D) = "black" {}
+        _Brightness ("Brightness", Float) = 1
     }
 
     SubShader
@@ -21,6 +22,10 @@ Shader "GameHub/PortalScreen"
 
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
+
+            CBUFFER_START(UnityPerMaterial)
+                float _Brightness;
+            CBUFFER_END
 
             struct Attributes
             {
@@ -44,7 +49,7 @@ Shader "GameHub/PortalScreen"
             half4 Fragment(Varyings input) : SV_Target
             {
                 float2 uv = input.screenPosition.xy / input.screenPosition.w;
-                return SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv);
+                return half4(SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv).rgb * _Brightness, 1);
             }
             ENDHLSL
         }

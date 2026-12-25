@@ -18,6 +18,7 @@ namespace GameHub.Hub
         private readonly RoomWalk walk = new();
         private RenderSettingsSnapshot? hubSettings;
         private RoomPortal? portal;
+        private LobbyView? lobbyView;
         private string? roomScene;
         private Action? onRoomUnloaded;
         private Scene hubScene;
@@ -62,6 +63,7 @@ namespace GameHub.Hub
 
         private void OnDestroy()
         {
+            CloseLobbyView();
             Watch(null);
             if (Instance != this)
                 return;
@@ -86,6 +88,31 @@ namespace GameHub.Hub
         private void Update()
         {
             walk.Tick(Time.deltaTime, Room, roomEntered, portal != null ? portal.RoomOffset : Vector3.zero);
+        }
+
+        private void LateUpdate()
+        {
+            MeshRenderer? screen = roomEntered && portal != null && HubView.Screen != null ? HubView.Screen : null;
+            if (lobbyView != null && lobbyView.Screen != screen)
+            {
+                CloseLobbyView();
+                if (roomEntered && portal != null)
+                    portal.HubRoot.SetActive(false);
+            }
+
+            if (lobbyView == null && screen != null && hubSettings != null)
+            {
+                portal!.HubRoot.SetActive(true);
+                lobbyView = new LobbyView(screen, portal.ScreenMaterial, portal.HubMask, hubSettings);
+            }
+
+            lobbyView?.Follow();
+        }
+
+        private void CloseLobbyView()
+        {
+            lobbyView?.Dispose();
+            lobbyView = null;
         }
 
         public bool Open()
@@ -115,6 +142,7 @@ namespace GameHub.Hub
                 loadCancelled = true;
 
             walk.Stop();
+            CloseLobbyView();
             Watch(null);
             deferredCameras.Clear();
             roomScene = null;

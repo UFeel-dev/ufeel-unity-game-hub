@@ -4,7 +4,7 @@
 
 ![Car](../../Assets/car.png)
 
-Drive to the finish line with your eyes. Walk into the car to get in.
+Drive with your eyes to the giant door that leads back to the lobby. Walk into the car to get in.
 
 - The car drives forward by itself. Look far left or far right to turn. Looking around the middle keeps it straight.
 - Look below the yellow line at the bottom of the screen to brake, and keep looking there to reverse.

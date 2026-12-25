@@ -44,6 +44,10 @@ namespace GameHub.Hub
 
         public GameObject HubRoot => hubRoot.gameObject;
 
+        public Material ScreenMaterial => screen.sharedMaterial;
+
+        public int HubMask => hubMask;
+
         private FirstPersonController Player => viewer.GetComponentInParent<FirstPersonController>();
 
         private void Awake()

@@ -42,6 +42,26 @@ namespace GameHub.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheFinishOfCarOpensOnTheLobby()
+        {
+            yield return OpenHub();
+            WalkTo("Car");
+            yield return Until(() => PlayerScene.Name == "Car", "the player enters Car");
+            yield return new WaitForSecondsRealtime(1f);
+            Assert.That(HubView.Screen == null, Is.True);
+
+            Transform finish = GameObject.Find("FinishLine").transform;
+            Rigidbody vehicle = GameObject.Find("Vehicle").GetComponent<Rigidbody>();
+            vehicle.position = finish.TransformPoint(new Vector3(-30f, 1f, 3f));
+            yield return Until(() => HubView.Screen != null && HubView.Screen.sharedMaterial.mainTexture is RenderTexture, "the lobby shows in the door");
+
+            GameFlow.ReturnToHub();
+            yield return Until(() => PlayerScene.Name == SceneNames.Hub && SceneManager.sceneCount == 1, "the hub comes back");
+            yield return null;
+            Assert.That(HubView.Screen == null, Is.True);
+        }
+
+        [UnityTest]
         public IEnumerator AnotherDoorClosesTheOpenRoom()
         {
             yield return OpenHub();

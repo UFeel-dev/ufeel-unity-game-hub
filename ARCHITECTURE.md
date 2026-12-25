@@ -66,6 +66,8 @@ New rules go in `Assets/Shared`, with tests in `tests/GameHub.Shared.Tests`. The
 
 `DoorWalk` finds the way into a room for a player who uses no keyboard, and `RoomWalk` moves the player along it. A room with a place to reach, such as the seat of the car, sets `RoomArrival.Target`.
 
+`LobbyView` draws the lobby on the mesh that a room sets in `HubView.Screen`, like the finish door of Car.
+
 A door shows "In progress" when it is marked so, or when its scene is not in the build settings.
 
 ## Add a game
