@@ -23,7 +23,7 @@ graph TD
 | `Assets/Games/<Category>/<Game>` | One folder per game, with its scenes, scripts and assets |
 | `Assets/Shared` | The code shared with the Godot hub |
 | `Assets/Tests` | Play mode tests |
-| `Assets/ThirdParty` | Imported assets, kept as distributed |
+| `Assets/ThirdParty` | Fonts and models of other authors, kept as distributed |
 | `Assets/Settings` | Render pipeline and Input System settings |
 | `tests` | Tests, analyzers and coverage of the shared code, without Unity |
 
