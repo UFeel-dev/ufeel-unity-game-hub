@@ -176,6 +176,25 @@ public sealed class UiWidgetTests
     }
 
     [Fact]
+    public void AnAutomatedRunGoesOnWithoutFocus()
+    {
+        List<string> paused = new();
+        Action pause = () => paused.Add("pause");
+        GamePause.UseCustomPause(pause);
+        AutomatedRun.IsOn = true;
+        try
+        {
+            Assert.True(GamePause.HandleFocusLost());
+            Assert.Empty(paused);
+        }
+        finally
+        {
+            AutomatedRun.IsOn = false;
+            GamePause.ReleaseCustomPause(pause);
+        }
+    }
+
+    [Fact]
     public void OnlyTheTopOwnerHasTheFocusFromTheNextFrame()
     {
         object below = new();

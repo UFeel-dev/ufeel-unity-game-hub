@@ -217,7 +217,7 @@ namespace GameHub.Common
                 return;
 
             startupCheckShown = true;
-            if (GameSettings.IsStartupCheckSeen && GameSettings.HideStartupCheck)
+            if (AutomatedRun.IsOn || (GameSettings.IsStartupCheckSeen && GameSettings.HideStartupCheck))
                 return;
 
             if (!GameSettings.IsStartupCheckSeen)

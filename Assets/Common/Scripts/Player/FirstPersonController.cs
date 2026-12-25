@@ -50,7 +50,7 @@ namespace GameHub.Common
                 return;
 
             UpdateFlashlight();
-            if (isMouseLookEnabled && Application.isFocused && Cursor.lockState != CursorLockMode.Locked)
+            if (isMouseLookEnabled && (Application.isFocused || AutomatedRun.IsOn) && CursorState.Lock != CursorLockMode.Locked)
                 SetCursorLocked(true);
 
             if (isMouseLookEnabled || Heading != null)
@@ -87,8 +87,7 @@ namespace GameHub.Common
 
         private static void SetCursorLocked(bool locked)
         {
-            Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
-            Cursor.visible = !locked;
+            CursorState.Set(locked ? CursorLockMode.Locked : CursorLockMode.None, !locked);
         }
 
         private void UpdateFlashlight()

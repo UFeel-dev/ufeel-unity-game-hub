@@ -13,7 +13,7 @@ namespace GameHub.Common
 
         System.Numerics.Vector2 IUiPointer.Screen => new(Screen.x / UiCanvas.PixelScale, (UnityEngine.Screen.height - Screen.y) / UiCanvas.PixelScale);
 
-        public bool CursorVisible => Cursor.visible || HandControl.Point != null;
+        public bool CursorVisible => CursorState.Visible || HandControl.Point != null;
 
         public bool Moved { get; private set; }
 
@@ -25,13 +25,12 @@ namespace GameHub.Common
 
         public static void ShowCursor(bool visible)
         {
-            Cursor.visible = visible;
-            Cursor.lockState = CursorLockMode.None;
+            CursorState.Set(CursorLockMode.None, visible);
         }
 
         public void Tick()
         {
-            if (Cursor.visible)
+            if (CursorState.Visible)
                 HandControl.Listen();
 
             TickMouse();
@@ -48,7 +47,7 @@ namespace GameHub.Common
         private void TickMouse()
         {
             Mouse? mouse = Mouse.current;
-            if (mouse == null)
+            if (mouse == null || AutomatedRun.IsOn)
             {
                 Moved = false;
                 Pressed = false;

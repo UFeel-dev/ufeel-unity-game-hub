@@ -73,7 +73,7 @@ namespace GameHub.Hub
 
             mouse.Tick();
             bool walking = SceneLoader.Instance != null && SceneLoader.Instance.IsWalkingIn;
-            bool usingMenu = Cursor.lockState != CursorLockMode.Locked;
+            bool usingMenu = CursorState.Lock != CursorLockMode.Locked;
             picker.List.UseVerticalKeys = usingMenu;
             picker.List.UseGaze = !walking;
             picker.Tick(deltaTime, usingMenu || EyeControl.IsOn || HandControl.IsAwake);

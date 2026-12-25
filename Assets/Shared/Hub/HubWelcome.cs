@@ -51,7 +51,7 @@ namespace GameHub.Hub
 
         public static HubWelcome? ShowOnFirstVisit(IUiLayers layers)
         {
-            return HubServices.Preferences.GetInt(SeenKey, 0) == 0 ? new HubWelcome(layers) : null;
+            return !AutomatedRun.IsOn && HubServices.Preferences.GetInt(SeenKey, 0) == 0 ? new HubWelcome(layers) : null;
         }
 
         public bool Tick(float deltaTime)

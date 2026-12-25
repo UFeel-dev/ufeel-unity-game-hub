@@ -28,6 +28,20 @@ public sealed class HubWelcomeTests
     }
 
     [Fact]
+    public void AnAutomatedRunSkipsIt()
+    {
+        AutomatedRun.IsOn = true;
+        try
+        {
+            Assert.Null(HubWelcome.ShowOnFirstVisit(layers));
+        }
+        finally
+        {
+            AutomatedRun.IsOn = false;
+        }
+    }
+
+    [Fact]
     public void ItHidesUnderAnotherPanel()
     {
         HubWelcome welcome = Show();

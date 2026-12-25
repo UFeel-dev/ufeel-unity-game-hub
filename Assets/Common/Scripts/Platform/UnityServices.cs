@@ -13,6 +13,8 @@ namespace GameHub.Common
         private static void Install()
         {
             HubServices.Install(new Preferences(), new Clock(), new Log(), new UFeelPort(), new Sounds(), new Keys(), new Display(), new Flow());
+            if (AutomatedRun.IsOn)
+                Application.runInBackground = true;
             UFeelOverlay.ResetSession();
             UiFocus.Reset();
             PlayerScene.Reset();

@@ -63,7 +63,7 @@ namespace GameHub.Maze
 
         public void ShowCursor()
         {
-            if (Cursor.lockState != CursorLockMode.None)
+            if (CursorState.Lock != CursorLockMode.None)
                 PointerInput.ShowCursor(true);
         }
 
@@ -73,8 +73,7 @@ namespace GameHub.Maze
             if (!walking)
                 return;
 
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
+            CursorState.Set(CursorLockMode.Locked, false);
         }
 
         public void Teleport(System.Numerics.Vector2 position) => player.Teleport(World(position));

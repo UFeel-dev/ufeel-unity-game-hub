@@ -43,7 +43,7 @@ namespace GameHub.Common
 
         public object CaptureCursor()
         {
-            (CursorLockMode, bool) previous = (Cursor.lockState, Cursor.visible);
+            (CursorLockMode, bool) previous = (CursorState.Lock, CursorState.Visible);
             PointerInput.ShowCursor(true);
             return previous;
         }
@@ -51,8 +51,7 @@ namespace GameHub.Common
         public void RestoreCursor(object state)
         {
             (CursorLockMode lockState, bool visible) = ((CursorLockMode, bool))state;
-            Cursor.lockState = lockState;
-            Cursor.visible = visible;
+            CursorState.Set(lockState, visible);
         }
     }
 }

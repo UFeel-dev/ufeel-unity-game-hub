@@ -61,6 +61,22 @@ public sealed class UFeelScreenTests : IDisposable
     }
 
     [Fact]
+    public void AnAutomatedRunSkipsTheStartupCheck()
+    {
+        services.Preferences.Delete("GameHub.Settings.HideStartupCheck");
+        AutomatedRun.IsOn = true;
+        try
+        {
+            Start();
+            Assert.False(Check.IsVisible);
+        }
+        finally
+        {
+            AutomatedRun.IsOn = false;
+        }
+    }
+
+    [Fact]
     public void DecliningQuits()
     {
         services.UFeel.HasConsent = false;

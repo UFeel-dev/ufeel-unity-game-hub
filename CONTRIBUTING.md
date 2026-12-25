@@ -22,6 +22,8 @@ They need the .NET SDK 8 or later, without Unity. For everything else, open **Wi
 
 To play a build without a camera, start it with `--ufeel-video <path>`. It plays an MJPEG `.avi` video instead.
 
+To run the hub from a script, set `GAMEHUB_AUTOMATED=1`. The startup check and the welcome screen are skipped, the game goes on without focus, and the mouse stays free.
+
 Add a test for every bug you fix and every rule you add. Name it after the behavior it checks.
 
 ## Send it

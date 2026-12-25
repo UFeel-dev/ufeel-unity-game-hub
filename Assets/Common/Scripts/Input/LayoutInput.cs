@@ -79,7 +79,7 @@ namespace GameHub.Common
 
         public static Vector2 GetMouseDelta()
         {
-            return new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y"));
+            return AutomatedRun.IsOn ? Vector2.zero : new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y"));
         }
 
         private static float GetAxis(KeyAction negative, KeyAction positive, Key negativeArrow, Key positiveArrow)
