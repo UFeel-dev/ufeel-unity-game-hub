@@ -98,6 +98,9 @@ jobs:
           cp -a "$BUILD/." "dist/$FOLDER/"
           cp LICENSE CREDITS.md DISCLAIMER.md PRIVACY.md "dist/$FOLDER/"
           cp Assets/ThirdParty/BarlowSemiCondensed/OFL.txt "dist/$FOLDER/BarlowSemiCondensed-OFL.txt"
+          cp Assets/ThirdParty/ReenieBeanie/OFL.txt "dist/$FOLDER/ReenieBeanie-OFL.txt"
+          cp Assets/ThirdParty/RockSalt/LICENSE.txt "dist/$FOLDER/RockSalt-LICENSE.txt"
+          cp Assets/ThirdParty/VT323/OFL.txt "dist/$FOLDER/VT323-OFL.txt"
           find "dist/$FOLDER" -name '*_BurstDebugInformation_DoNotShip' -prune -exec rm -rf {} +
           (cd dist && zip -qr -y "$FOLDER.zip" "$FOLDER")
           unzip -l "dist/$FOLDER.zip" | tail -1

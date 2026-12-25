@@ -12,9 +12,14 @@ The [Apache 2.0 license](LICENSE) covers the code of the hub and the content mad
 - The radio of Escape Room is a generated voice.
 - The rest of the music and sounds are generated for the hub.
 
-## Font
+## Fonts
 
-[Barlow Semi Condensed](https://github.com/jpt/barlow) by Jeremy Tribby, under the [SIL Open Font License 1.1](Assets/ThirdParty/BarlowSemiCondensed/OFL.txt).
+| Font | Author | License | Used for |
+| --- | --- | --- | --- |
+| [Barlow Semi Condensed](https://github.com/jpt/barlow) | Jeremy Tribby | [SIL Open Font License 1.1](Assets/ThirdParty/BarlowSemiCondensed/OFL.txt) | Menus and signs |
+| [Reenie Beanie](https://fonts.google.com/specimen/Reenie+Beanie) | James Grieshaber | [SIL Open Font License 1.1](Assets/ThirdParty/ReenieBeanie/OFL.txt) | Note and ink in Escape Room |
+| [Rock Salt](https://fonts.google.com/specimen/Rock+Salt) | Sideshow | [Apache License 2.0](Assets/ThirdParty/RockSalt/LICENSE.txt) | Chalk in Escape Room |
+| [VT323](https://fonts.google.com/specimen/VT323) | Peter Hull | [SIL Open Font License 1.1](Assets/ThirdParty/VT323/OFL.txt) | Screen in Escape Room |
 
 ## Models and textures
 
