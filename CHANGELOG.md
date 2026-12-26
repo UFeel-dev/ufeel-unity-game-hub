@@ -69,6 +69,7 @@
 - **Car**: it no longer drives on under an open screen, its engine is silent during a pause, and the finish line counts once.
 - **Escape Room**: the voice and the keys to listen again or get a hint do nothing while a menu is open.
 - **Hub**: the pause menu no longer offers the lobby while a door is open, and the welcome screen hides under another screen.
+- **Hub**: moving the mouse while the game starts no longer turns the player.
 
 ### Internal
 

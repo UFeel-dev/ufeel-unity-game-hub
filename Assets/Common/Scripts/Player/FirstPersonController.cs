@@ -50,7 +50,8 @@ namespace GameHub.Common
                 return;
 
             UpdateFlashlight();
-            if (isMouseLookEnabled && (Application.isFocused || AutomatedRun.IsOn) && CursorState.Lock != CursorLockMode.Locked)
+            bool mouseCaptured = CursorState.Lock == CursorLockMode.Locked;
+            if (isMouseLookEnabled && (Application.isFocused || AutomatedRun.IsOn) && !mouseCaptured)
                 SetCursorLocked(true);
 
             if (isMouseLookEnabled || Heading != null)
@@ -59,7 +60,7 @@ namespace GameHub.Common
                 if (Heading is { } heading)
                     Face(heading);
                 else
-                    Look();
+                    Look(mouseCaptured);
             }
 
             if (KeyBinds.Down(KeyAction.FreeMouse))
@@ -124,9 +125,10 @@ namespace GameHub.Common
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(heading), blend);
         }
 
-        private void Look()
+        private void Look(bool mouseCaptured)
         {
-            Vector2 look = LayoutInput.GetMouseDelta() + (PadInput.Look * (PadLookDegreesPerSecond * Time.deltaTime));
+            Vector2 mouseDelta = mouseCaptured ? LayoutInput.GetMouseDelta() : Vector2.zero;
+            Vector2 look = mouseDelta + (PadInput.Look * (PadLookDegreesPerSecond * Time.deltaTime));
             Vector2 delta = look * (mouseSensitivity * GameSettings.LookMultiplier);
 
             pitch = Mathf.Clamp(pitch - (GameSettings.InvertLook ? -delta.y : delta.y), -MaxPitch, MaxPitch);
