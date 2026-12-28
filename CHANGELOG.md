@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-28
+
 ### Breaking
 
 - **Calibration**: players calibrate their eyes and emotions once more, older calibrations no longer load.
@@ -216,7 +218,8 @@
 
 - `tools/update-ufeel.sh` syncs the UFeel package.
 
-[Unreleased]: https://github.com/UFeel-dev/ufeel-unity-game-hub/compare/v2.3.0...HEAD
+[Unreleased]: https://github.com/UFeel-dev/ufeel-unity-game-hub/compare/v2.4.0...HEAD
+[2.4.0]: https://github.com/UFeel-dev/ufeel-unity-game-hub/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/UFeel-dev/ufeel-unity-game-hub/compare/v2.0.0...v2.3.0
 [2.0.0]: https://github.com/UFeel-dev/ufeel-unity-game-hub/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/UFeel-dev/ufeel-unity-game-hub/compare/v1.0.0...v1.1.0
