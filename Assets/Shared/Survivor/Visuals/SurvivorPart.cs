@@ -31,25 +31,6 @@ namespace GameHub.Survivor
 
         public List<SurvivorPart> Children { get; } = new();
 
-        public SurvivorPart Clone()
-        {
-            SurvivorPart copy = new(Name)
-            {
-                Position = Position,
-                Rotation = Rotation,
-                Scale = Scale,
-                Modulate = Modulate,
-                Visible = Visible,
-                ZIndex = ZIndex,
-                Spin = Spin,
-                Shape = Shape?.Clone(),
-            };
-            foreach (SurvivorPart child in Children)
-                copy.Children.Add(child.Clone());
-
-            return copy;
-        }
-
         public SurvivorPart? Find(string name)
         {
             if (Name == name)

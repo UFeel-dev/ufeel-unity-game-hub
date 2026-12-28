@@ -15,8 +15,10 @@ namespace GameHub.Hub
         private static readonly Vector3 PendingRoomOffset = new(0f, 0f, -2000f);
 
         private readonly List<GameObject> deferredCameras = new();
+        private readonly RoomWalk walk = new();
         private RenderSettingsSnapshot? hubSettings;
         private RoomPortal? portal;
+        private LobbyView? lobbyView;
         private string? roomScene;
         private Action? onRoomUnloaded;
         private Scene hubScene;
@@ -32,6 +34,18 @@ namespace GameHub.Hub
         public bool IsLoading { get; private set; }
 
         public bool HasPendingRoom => roomScene != null;
+
+        public bool IsWalkingIn => walk.IsWalking;
+
+        private RoomState Room
+        {
+            get
+            {
+                if (IsLoading)
+                    return RoomState.Loading;
+                return HasPendingRoom ? RoomState.Open : RoomState.Closed;
+            }
+        }
 
         private void Awake()
         {
@@ -49,6 +63,7 @@ namespace GameHub.Hub
 
         private void OnDestroy()
         {
+            CloseLobbyView();
             Watch(null);
             if (Instance != this)
                 return;
@@ -64,6 +79,40 @@ namespace GameHub.Hub
         {
             if (!IsLoading && !HasPendingRoom)
                 StartCoroutine(LoadAdditiveScene(sceneName, position, onLoaded, onUnloaded));
+        }
+
+        public void WalkIn(FirstPersonController player, DoorTrigger door, Func<bool> stairsReady) => walk.Start(player, door, stairsReady);
+
+        public void StopWalking() => walk.Stop();
+
+        private void Update()
+        {
+            walk.Tick(Time.deltaTime, Room, roomEntered, portal != null ? portal.RoomOffset : Vector3.zero);
+        }
+
+        private void LateUpdate()
+        {
+            MeshRenderer? screen = roomEntered && portal != null && HubView.Screen != null ? HubView.Screen : null;
+            if (lobbyView != null && lobbyView.Screen != screen)
+            {
+                CloseLobbyView();
+                if (roomEntered && portal != null)
+                    portal.HubRoot.SetActive(false);
+            }
+
+            if (lobbyView == null && screen != null && hubSettings != null)
+            {
+                portal!.HubRoot.SetActive(true);
+                lobbyView = new LobbyView(screen, portal.ScreenMaterial, portal.HubMask, hubSettings);
+            }
+
+            lobbyView?.Follow();
+        }
+
+        private void CloseLobbyView()
+        {
+            lobbyView?.Dispose();
+            lobbyView = null;
         }
 
         public bool Open()
@@ -92,6 +141,8 @@ namespace GameHub.Hub
             if (IsLoading)
                 loadCancelled = true;
 
+            walk.Stop();
+            CloseLobbyView();
             Watch(null);
             deferredCameras.Clear();
             roomScene = null;
@@ -204,14 +255,12 @@ namespace GameHub.Hub
                 deferredCameras.Clear();
             }
             else if (!inRoom && roomEntered)
-            {
-                HubServices.UFeel.StopSpeech();
                 UnloadRoom();
-            }
         }
 
         private void UnloadRoom()
         {
+            HubServices.UFeel.StopSpeech();
             string? scene = roomScene;
             Action? unloaded = onRoomUnloaded;
             if (portal != null)

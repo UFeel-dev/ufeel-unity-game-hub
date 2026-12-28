@@ -18,8 +18,6 @@ namespace GameHub.Survivor
 
         public IReadOnlyList<Vector2> Points => points;
 
-        public override SurvivorShape Clone() => new SurvivorPolygonShape(points, Color);
-
         public override void Draw(IUiCanvas canvas, SurvivorEntity owner) => canvas.Polygon(points, Color);
     }
 }

@@ -4,6 +4,8 @@ using System.Linq;
 using System.Numerics;
 using GameHub.Horror;
 
+namespace GameHub.Shared.Tests;
+
 public class HushGameTests
 {
     private const float Step = 0.1f;
@@ -353,6 +355,30 @@ public class HushGameTests
             Assert.True(HushFigure.Point(pose, knee, new Vector3(0f, -0.49f, 0f)).Y > -0.05f);
     }
 
+    [Theory]
+    [InlineData(HushGame.GaspRange - 2f, MonsterState.Investigate)]
+    [InlineData(HushGame.GaspRange + 2f, MonsterState.Roam)]
+    public void AGaspDrawsAMonsterThatIsClose(float distance, MonsterState expected)
+    {
+        (HushGame game, FakeHushStage stage) = Start();
+        SimulatedAffectSource source = (SimulatedAffectSource)game.Session.Source;
+        stage.StandBefore(Prop(game, "FuseKitchen"));
+        game.Tick(Step, true);
+        stage.MonsterFeet = stage.PlayerFeet + new Vector3(distance, 0f, 0f);
+        for (float t = 0f; t < HushGame.WakeGrace + 1f; t += Step)
+        {
+            game.Tick(Step, false);
+            game.TickMonster(Step);
+        }
+
+        Assert.Equal(MonsterState.Roam, game.Brain.State);
+        source.Startle();
+        game.Tick(Step, false);
+
+        Assert.Equal(1, game.Session.TimesStartled);
+        Assert.Equal(expected, game.Brain.State);
+    }
+
     private static bool Inside(Vector3 point) => point.X > -7.9f && point.X < 7.9f && point.Z > -7.9f && point.Z < 3.9f;
 
     private static HushProp Prop(HushGame game, string name) => game.Props.Single(prop => prop.Name == name);
@@ -362,85 +388,5 @@ public class HushGameTests
         FakeHushStage stage = new();
         HushGame game = new(stage, HushLevel.House, new SimulatedAffectSource(), new Random(3));
         return (game, stage);
-    }
-
-    private sealed class FakeHushStage : IHushStage
-    {
-        public Vector3 PlayerFeet { get; set; } = HushLevel.House.Spawn;
-
-        public float Yaw { get; set; }
-
-        public float PlayerYaw => Yaw;
-
-        public Vector3 MonsterFeet { get; set; }
-
-        public bool Sees { get; set; }
-
-        public bool Frozen { get; private set; }
-
-        public bool Powered { get; private set; }
-
-        public List<HushProp> Removed { get; } = new();
-
-        public void StandBefore(HushProp prop)
-        {
-            Vector3 front = HushLevel.Rotate(Vector3.UnitZ, prop.Yaw);
-            PlayerFeet = new Vector3(prop.Position.X, 0f, prop.Position.Z) + front;
-            Yaw = prop.Yaw;
-        }
-
-        public bool MonsterSeesPlayer() => Sees;
-
-        public float ClearDistanceAhead(float maxDistance) => maxDistance;
-
-        public void MovePlayer(Vector3 feet, float yaw)
-        {
-            PlayerFeet = feet;
-            Yaw = yaw;
-        }
-
-        public void FreezePlayer(bool frozen) => Frozen = frozen;
-
-        public void PlaceMonster(Vector3 feet) => MonsterFeet = feet;
-
-        public void DriveMonster(Vector3 target, float speed, float deltaTime) => LastSpeed = speed;
-
-        public void ShowApparition(Vector3 feet, bool visible)
-        {
-        }
-
-        public void RemoveProp(HushProp prop) => Removed.Add(prop);
-
-        public void Play(string cue, float volume = 1f)
-        {
-        }
-
-        public void PlayAt(string cue, Vector3 position, float volume = 1f) => Sounds++;
-
-        public void Growl(float volume)
-        {
-        }
-
-        public void Blackout(float seconds)
-        {
-        }
-
-        public void PowerOn() => Powered = true;
-
-        public int Poses { get; private set; }
-
-        public float Breath { get; private set; }
-
-        public float LastSpeed { get; private set; } = -1f;
-
-        public int Sounds { get; private set; }
-
-        public bool ApparitionPosed { get; private set; }
-
-        public void PoseMonster(IReadOnlyList<Vector3> pose) => Poses++;
-
-        public void PoseApparition(IReadOnlyList<Vector3> pose) => ApparitionPosed = true;
-
-        public void MonsterBreath(float volume) => Breath = volume;
     }
 }

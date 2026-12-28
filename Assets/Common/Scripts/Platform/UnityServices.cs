@@ -13,12 +13,14 @@ namespace GameHub.Common
         private static void Install()
         {
             HubServices.Install(new Preferences(), new Clock(), new Log(), new UFeelPort(), new Sounds(), new Keys(), new Display(), new Flow());
+            if (AutomatedRun.IsOn)
+                Application.runInBackground = true;
             UFeelOverlay.ResetSession();
             UiFocus.Reset();
             PlayerScene.Reset();
         }
 
-        private sealed class Preferences : IPreferences
+        public sealed class Preferences : IPreferences
         {
             public bool Has(string key) => PlayerPrefs.HasKey(key);
 
@@ -100,9 +102,7 @@ namespace GameHub.Common
 
             public bool Down(MenuKey key)
             {
-                bool keyDown = key == MenuKey.Confirm
-                    ? LayoutInput.GetKeyDown(KeyCode.Return) || LayoutInput.GetKeyDown(KeyCode.KeypadEnter)
-                    : LayoutInput.GetKeyDown(Code(key));
+                bool keyDown = LayoutInput.GetKeyDown(Code(key)) || LayoutInput.GetKeyDown(SecondCode(key));
                 return keyDown || (Button(key) is PadButton button && PadInput.Down(button)) || (key == MenuKey.Back && PadInput.Down(PadBindings.Pause));
             }
 
@@ -115,6 +115,8 @@ namespace GameHub.Common
             }
 
             public bool LetterDown(char letter) => LayoutInput.GetKeyDown((KeyCode)char.ToLowerInvariant(letter));
+
+            public string TypedText => Input.inputString;
 
             public KeyBindResult? BindPressedKey(KeyAction action)
             {
@@ -158,7 +160,26 @@ namespace GameHub.Common
                     MenuKey.Tab => KeyCode.Tab,
                     MenuKey.Space => KeyCode.Space,
                     MenuKey.Reset => KeyCode.R,
-                    _ => KeyCode.LeftShift,
+                    MenuKey.Options => KeyCode.O,
+                    MenuKey.Clear => KeyCode.Backspace,
+                    MenuKey.PageUp => KeyCode.PageUp,
+                    MenuKey.PageDown => KeyCode.PageDown,
+                    MenuKey.Minus => KeyCode.Minus,
+                    MenuKey.Plus => KeyCode.Equals,
+                    MenuKey.Shift => KeyCode.LeftShift,
+                    _ => KeyCode.None,
+                };
+            }
+
+            private static KeyCode SecondCode(MenuKey key)
+            {
+                return key switch
+                {
+                    MenuKey.Confirm => KeyCode.KeypadEnter,
+                    MenuKey.Clear => KeyCode.Delete,
+                    MenuKey.Minus => KeyCode.KeypadMinus,
+                    MenuKey.Plus => KeyCode.KeypadPlus,
+                    _ => KeyCode.None,
                 };
             }
 
@@ -176,6 +197,9 @@ namespace GameHub.Common
                     MenuKey.Shift => PadBindings.Fine,
                     MenuKey.Reset => PadBindings.Reset,
                     MenuKey.Tab => PadBindings.NextTab,
+                    MenuKey.PreviousTab => PadBindings.PreviousTab,
+                    MenuKey.Options => PadBindings.Options,
+                    MenuKey.Clear => PadBindings.Clear,
                     _ => null,
                 };
             }

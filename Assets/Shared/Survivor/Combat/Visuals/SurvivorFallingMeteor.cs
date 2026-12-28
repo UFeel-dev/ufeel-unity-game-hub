@@ -12,8 +12,6 @@ namespace GameHub.Survivor
 
         public float RockRadius { get; set; } = 18f;
 
-        public override SurvivorShape Clone() => new SurvivorFallingMeteor { RockRadius = RockRadius };
-
         public override void Draw(IUiCanvas canvas, SurvivorEntity owner)
         {
             if (owner is not SurvivorStrike strike || strike.WindupProgress >= 1f)

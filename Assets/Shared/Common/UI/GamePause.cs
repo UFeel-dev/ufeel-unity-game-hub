@@ -19,6 +19,9 @@ namespace GameHub.Common
 
         public static bool HandleFocusLost()
         {
+            if (AutomatedRun.IsOn)
+                return true;
+
             if (FocusLostHandlers.Count == 0)
                 return false;
 

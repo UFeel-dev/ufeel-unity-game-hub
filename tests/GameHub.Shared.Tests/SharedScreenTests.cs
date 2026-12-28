@@ -45,6 +45,17 @@ public class SharedScreenTests
     }
 
     [Fact]
+    public void AWatchWithTheWrongCodeIsReported()
+    {
+        services.UFeel.Latest = new UFeelSnapshot(1, false, null, default, default, default, new HeartRateResult(HeartRateStatus.WrongPairingCode, 0));
+
+        MenuEntry entry = StartupCheckScreen.HeartRate(services.UFeel);
+
+        Assert.Equal("Wrong code", entry.Detail);
+        Assert.Contains("4821", entry.Caption, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void TheReadoutListsTheProcessingTimesAndTheVariability()
     {
         Assert.Null(ValueOf("Emotion processing"));
@@ -80,6 +91,32 @@ public class SharedScreenTests
         Assert.Equal(25, GameSettings.LookSensitivity);
         Assert.Equal((0.84f, 1f, 1f), services.Sounds.Volumes);
         Assert.Equal((false, false), services.Display.Applied);
+    }
+
+    [Fact]
+    public void ThePerformanceModeIsChosenInTheDisplaySettingsAndAppliedAtTheNextLaunch()
+    {
+        FakeHubUi ui = new();
+        SettingsPanel panel = new(ui);
+        FakeListScreen screen = ui.Screens["Settings"];
+        panel.Show();
+        ui.Tabs.Press(1);
+        services.Clock.Frame++;
+        panel.Tick(0.1f, new FakePointer());
+        Assert.Equal("Full", screen.Entry("Performance mode").Detail);
+
+        screen.Menu.Confirm(screen.Row("Performance mode"));
+        panel.Tick(0.1f, new FakePointer());
+        Assert.Equal("Light", screen.Entry("Performance mode").Detail);
+        Assert.Equal(PerformanceMode.Light, services.UFeel.Performance);
+        panel.Hide();
+
+        services.UFeel.Performance = PerformanceMode.Full;
+        GameSettings.Apply();
+        Assert.Equal(PerformanceMode.Light, services.UFeel.Performance);
+
+        GameSettings.TogglePerformance();
+        Assert.Equal(PerformanceMode.Full, services.UFeel.Performance);
     }
 
     [Fact]

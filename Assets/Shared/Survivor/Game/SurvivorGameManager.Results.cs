@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Linq;
 using GameHub.Common;
 using GameHub.Platform;
-using UFeel;
 
 namespace GameHub.Survivor
 {
@@ -44,12 +43,11 @@ namespace GameHub.Survivor
 
             SurvivorMetaProgress.RecordEncounters(encounters);
             SurvivorMetaProgress.RecordSpells(SpellStats.ByDamage.Select(entry => (entry.SpellId, entry.Stats.Casts, entry.Stats.Kills)));
-            SpeechLanguage language = HubServices.UFeel.SpeechLanguage;
             List<SurvivorEnemyTally> enemies = runEnemies.Values
                 .Where(entry => entry.Kills > 0)
                 .OrderByDescending(entry => entry.Definition.Tier == SurvivorEnemyTier.Boss)
                 .ThenByDescending(entry => entry.Kills)
-                .Select(entry => new SurvivorEnemyTally(entry.Definition.DisplayNameFor(language), entry.Definition.Tier, entry.Kills))
+                .Select(entry => new SurvivorEnemyTally(entry.Definition.DisplayName, entry.Definition.Tier, entry.Kills))
                 .ToList();
             runEnemies.Clear();
             runElites.Clear();
@@ -62,7 +60,7 @@ namespace GameHub.Survivor
 
             return new SurvivorRunResult(
                 outcome,
-                StageName(stage),
+                stage.DisplayName,
                 snapshot.Score,
                 seconds,
                 snapshot.Kills,

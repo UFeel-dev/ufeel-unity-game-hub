@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 
@@ -21,6 +22,8 @@ namespace GameHub.Survivor
         public bool FromHub { get; }
 
         public Func<string> EngineStats { get; init; } = () => string.Empty;
+
+        public Func<double> Milliseconds { get; init; } = () => Stopwatch.GetTimestamp() * 1000.0 / Stopwatch.Frequency;
 
         public bool Has(string flag) => Arguments.Contains(flag);
 

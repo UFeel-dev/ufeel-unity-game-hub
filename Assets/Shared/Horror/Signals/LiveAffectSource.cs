@@ -19,7 +19,7 @@ namespace GameHub.Horror
         {
             uint bpm = ufeel.HeartRate;
             EmotionResult emotions = ufeel.Emotions;
-            FaceReading? face = emotions.FacePresent && emotions.Status != EmotionStatus.Calibrating ? Face(emotions.Probabilities) : null;
+            FaceReading? face = emotions.FacePresent && emotions.Status != EmotionStatus.Calibrating ? Face(emotions) : null;
             return new AffectSample(
                 bpm == 0 ? null : bpm,
                 ufeel.HeartRateStress,
@@ -28,15 +28,18 @@ namespace GameHub.Horror
                 ufeel.EyeTracking.AreEyesClosed);
         }
 
-        private static FaceReading Face(IReadOnlyDictionary<string, float> probabilities)
+        private static FaceReading Face(EmotionResult emotions)
         {
+            IReadOnlyDictionary<string, float> probabilities = emotions.Probabilities;
             return new FaceReading(
                 Probability(probabilities, "happy"),
                 Probability(probabilities, "surprised"),
                 Probability(probabilities, "fearful"),
                 Probability(probabilities, "sad"),
                 Probability(probabilities, "disgusted"),
-                Probability(probabilities, "angry"));
+                Probability(probabilities, "angry"),
+                emotions.Affect?.Valence,
+                emotions.Affect?.Arousal);
         }
 
         private static float Probability(IReadOnlyDictionary<string, float> probabilities, string label)

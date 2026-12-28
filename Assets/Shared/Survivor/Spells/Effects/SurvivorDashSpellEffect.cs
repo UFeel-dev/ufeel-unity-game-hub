@@ -5,8 +5,6 @@ namespace GameHub.Survivor
 {
     public sealed class SurvivorDashSpellEffect : SurvivorSpellEffect
     {
-        private const float ArenaMargin = 64f;
-
         public float Distance { get; set; } = 220f;
         public float Duration { get; set; } = 0.18f;
         public bool Invulnerable { get; set; } = true;
@@ -39,7 +37,7 @@ namespace GameHub.Survivor
             if (Invulnerable)
                 caster.Buffs.GrantInvulnerability(Duration);
 
-            Vector2 landing = SurvivorArena.ClampInside(caster.Position + displacement, ArenaMargin);
+            Vector2 landing = caster.Position + displacement;
             LandingStrike?.Spawn(context, landing, caster.LookDirection, Duration);
             return true;
         }

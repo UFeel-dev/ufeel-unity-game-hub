@@ -82,8 +82,6 @@ namespace GameHub.Survivor
 
         public IReadOnlyList<SurvivorEntity> Entities => entities;
 
-        public int EffectCount => entities.Count;
-
         public T Add<T>(T entity)
             where T : SurvivorEntity
         {

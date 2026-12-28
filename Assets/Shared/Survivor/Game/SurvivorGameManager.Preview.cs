@@ -107,7 +107,7 @@ namespace GameHub.Survivor
                 new("Spitter", SurvivorEnemyTier.Regular, 23),
                 new("Big chaser", SurvivorEnemyTier.Heavy, 7),
             };
-            return new SurvivorRunResult(SurvivorRunOutcome.Victory, StageName(stage), 48210, 600, 349, 23, 64, true, spells, enemies);
+            return new SurvivorRunResult(SurvivorRunOutcome.Victory, stage.DisplayName, 48210, 600, 349, 23, 64, true, spells, enemies);
         }
 
         private int CountUnlocked()

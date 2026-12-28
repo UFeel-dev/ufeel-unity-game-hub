@@ -56,11 +56,6 @@ namespace GameHub.Common
             return new TableCell(TableCellKind.Bar) { Ratio = Math.Clamp(ratio, 0f, 1f), Content = text, Tint = tint };
         }
 
-        public static TableCell Buttons(params string[] labels)
-        {
-            return new TableCell(TableCellKind.Buttons) { Labels = labels };
-        }
-
         public static TableCell Buttons(IReadOnlyList<string> labels, int active, IReadOnlyList<bool>? disabled = null)
         {
             return new TableCell(TableCellKind.Buttons) { Labels = labels, Active = active, Disabled = disabled ?? Array.Empty<bool>() };

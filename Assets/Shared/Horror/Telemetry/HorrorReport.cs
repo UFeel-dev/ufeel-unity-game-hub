@@ -16,6 +16,8 @@ namespace GameHub.Horror
 
         public int TimesCaught { get; private set; }
 
+        public int TimesStartled { get; private set; }
+
         public static HorrorReport From(HorrorSession session)
         {
             AffectTimeline timeline = session.Timeline;
@@ -24,6 +26,7 @@ namespace GameHub.Horror
                 Duration = session.Time,
                 PeakBpm = timeline.PeakBpm()?.Bpm,
                 TimesCaught = session.TimesCaught,
+                TimesStartled = session.TimesStartled,
             };
 
             int afraid = 0;

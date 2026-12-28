@@ -20,8 +20,6 @@ namespace GameHub.Survivor
 
         public int Range(int from, int to) => random.Next(Math.Min(from, to), Math.Max(from, to) + 1);
 
-        public bool Chance(float probability) => Value() < probability;
-
         public float Angle() => Value() * SurvivorMath.Tau;
 
         public T Pick<T>(IReadOnlyList<T> items) => items[random.Next(items.Count)];

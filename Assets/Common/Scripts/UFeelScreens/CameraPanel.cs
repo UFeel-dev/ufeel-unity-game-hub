@@ -19,11 +19,12 @@ namespace GameHub.Common
         private const float RowHeight = 36f;
         private const float FaceLine = 2f;
         private const float LineHeight = 28f;
-        private const int MaxRows = 9;
+        private const int MaxRows = 13;
 
         private readonly RectTransform root;
         private readonly RawImage image;
         private readonly RectTransform face;
+        private readonly UnityUiDrawing hands;
         private readonly TextMeshProUGUI[] labels = new TextMeshProUGUI[MaxRows];
         private readonly TextMeshProUGUI[] values = new TextMeshProUGUI[MaxRows];
         private readonly Image[] lines = new Image[MaxRows];
@@ -43,8 +44,9 @@ namespace GameHub.Common
 
             image = UiKit.NewRect("Frame", root).gameObject.AddComponent<RawImage>();
             image.raycastTarget = false;
-            image.uvRect = new Rect(0f, 1f, 1f, -1f);
+            image.uvRect = new Rect(1f, 1f, -1f, -1f);
             face = FaceOutline(kit, image.rectTransform);
+            hands = new UnityUiDrawing(UiKit.NewRect("Hands", image.rectTransform), default, kit);
 
             for (int i = 0; i < MaxRows; i++)
             {
@@ -96,6 +98,8 @@ namespace GameHub.Common
                 shownStatus = hasStatus;
                 Layout();
             }
+
+            HandDrawing.OverCamera(hands, ufeel.HandTracking, ufeel.BodyTracking, image.rectTransform.rect.size.ToNumerics());
         }
 
         private static RectTransform FaceOutline(UiKit kit, Transform parent)
@@ -129,8 +133,8 @@ namespace GameHub.Common
             if (box is not FaceBox value)
                 return;
 
-            face.anchorMin = new Vector2(value.X, 1f - value.Y - value.Height);
-            face.anchorMax = new Vector2(value.X + value.Width, 1f - value.Y);
+            face.anchorMin = new Vector2(1f - value.X - value.Width, 1f - value.Y - value.Height);
+            face.anchorMax = new Vector2(1f - value.X, 1f - value.Y);
             face.offsetMin = Vector2.zero;
             face.offsetMax = Vector2.zero;
         }

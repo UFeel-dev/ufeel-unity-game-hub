@@ -54,7 +54,7 @@ namespace GameHub.Survivor
         {
             blinking = true;
             Modulate = FadedColor;
-            Vector2 landing = SurvivorArena.ClampInside(Target.Position + (SurvivorMath.FromAngle(World.Random.Angle()) * LandOffset), BodyRadius);
+            Vector2 landing = Target.Position + (SurvivorMath.FromAngle(World.Random.Angle()) * LandOffset);
             World.Sounds.PlayAt(SurvivorSound.Blink, Position);
             World.Telegraphs.Circle(landing, SlashRadius, Warning, SlashColor, () => Slash(landing));
         }

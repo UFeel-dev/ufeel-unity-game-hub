@@ -57,6 +57,29 @@ public class SurvivorFlowTests
     }
 
     [Fact]
+    public void AShuffledChestStillOffersSpellLevels()
+    {
+        while (SurvivorMetaProgress.Rank(SurvivorMetaUpgrade.Reroll) < SurvivorMetaProgress.MaxRank(SurvivorMetaUpgrade.Reroll))
+        {
+            SurvivorMetaProgress.AddEssence(1000);
+            Assert.True(SurvivorMetaProgress.Buy(SurvivorMetaUpgrade.Reroll));
+        }
+
+        StartRun();
+        SkipUpgrades();
+        game.Spells.UnlockAllSpells();
+        game.CollectPickup(SurvivorPickupKind.Chest, game.Player.Position);
+        Assert.Equal("Upgrade", ui.CurrentName);
+        for (int shuffle = 0; shuffle < SurvivorMetaProgress.MaxRank(SurvivorMetaUpgrade.Reroll); shuffle++)
+        {
+            services.Keys.Letters.Add('r');
+            Tick(Step);
+            services.Keys.Letters.Clear();
+            Assert.All(ui.UpgradeCards, card => Assert.IsType<SurvivorSpellLevelUpgradeEffect>(card.Definition.Effect));
+        }
+    }
+
+    [Fact]
     public void OnlyUnabsorbedHitsKnockThePlayerBack()
     {
         StartRun();
@@ -74,6 +97,49 @@ public class SurvivorFlowTests
         game.DamagePlayer(1, start + Vector2.UnitX);
         Tick(0.1f);
         Assert.True(game.Player.Position.X < start.X);
+    }
+
+    [Fact]
+    public void EnemiesLeftFarBehindComeBackAroundThePlayer()
+    {
+        StartRun();
+        game.SpawnDirector.SpawnNow(SurvivorEnemies.All[0], 3);
+        game.Player.Teleport(new Vector2(250000f, -90000f));
+        Tick(1f);
+        Assert.Equal(new Vector2(250000f, -90000f), game.Player.Position);
+        Assert.NotEmpty(world.Enemies.Enemies);
+        Assert.All(world.Enemies.Enemies, enemy => Assert.True(Vector2.Distance(enemy.Position, game.Player.Position) < 1900f));
+        Assert.NotNull(world.Enemies.FindNearestEnemy(game.Player.Position, 1900f));
+    }
+
+    [Fact]
+    public void ExperienceLeftBehindJoinsTheNewOrbs()
+    {
+        StartRun();
+        for (int i = 0; i < 300; i++)
+            world.Orbs.Spawn(new Vector2(3000f + (i * 100f), 0f), 1);
+
+        Vector2 near = game.Player.Position + new Vector2(300f, 0f);
+        world.Orbs.Spawn(near, 5);
+        Assert.Equal(300, world.Orbs.Count);
+        Assert.Equal(6, world.Orbs.TakeNear(near, 10f));
+    }
+
+    [Fact]
+    public void LevelsCanBeSetAndFrozenFromTheDebugMenu()
+    {
+        StartRun();
+        OpenDebug();
+        IReadOnlyList<SurvivorDebugRow> rows = ui.DebugCategories.First(category => category.Name == "Player").Rows;
+        rows.First(row => row.Label == "Level").Adjust!(9);
+        rows.First(row => row.Label == "Gain levels").Set!(false);
+        Choose(0);
+        int level = game.Level;
+        Assert.Equal(10, level);
+        game.CollectExperience(1000);
+        Tick(0.5f);
+        Assert.Equal(level, game.Level);
+        Assert.True(game.IsPlaying);
     }
 
     [Fact]

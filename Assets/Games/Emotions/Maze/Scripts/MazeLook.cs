@@ -1,3 +1,4 @@
+using GameHub.Common;
 using UnityEngine;
 
 namespace GameHub.Maze
@@ -21,9 +22,9 @@ namespace GameHub.Maze
 
         public MazeLook(Material floorBase, Material wallBase, Material ceilingBase)
         {
-            floorTexture = MazeTextures.Floor();
-            wallTexture = MazeTextures.Wall();
-            ceilingTexture = MazeTextures.Ceiling();
+            floorTexture = PixelTextures.Create("MazeFloor", MazeSurfaces.Floor(), TextureWrapMode.Repeat, 4);
+            wallTexture = PixelTextures.Create("MazeWall", MazeSurfaces.Wall(), TextureWrapMode.Repeat, 4);
+            ceilingTexture = PixelTextures.Create("MazeCeiling", MazeSurfaces.Ceiling(), TextureWrapMode.Repeat, 4);
             Floor = Build(floorBase, floorTexture, 0.35f);
             Wall = Build(wallBase, wallTexture, 0.12f);
             Ceiling = Build(ceilingBase, ceilingTexture, 0.05f);

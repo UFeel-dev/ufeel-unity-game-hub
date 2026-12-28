@@ -38,6 +38,7 @@ namespace GameHub.Horror
             if (previewScreen != null)
                 preview = new HushPreview(previewScreen.Substring(HushPreview.Argument.Length));
 
+            EyeControl.Reserve(this);
             Game.Caught += hud.Flash;
             Game.Session.ScareMeasured += debug.Measured;
         }
@@ -110,6 +111,7 @@ namespace GameHub.Horror
 
         public void Close()
         {
+            EyeControl.Unreserve(this);
             Game.Caught -= hud.Flash;
             Game.Session.ScareMeasured -= debug.Measured;
             hud.Close();

@@ -50,7 +50,7 @@ namespace GameHub.Survivor
             float width = frame.Width - (2f * Padding);
 
             IUiText title = layer.Text(new UiRect(Padding + 12f, Padding, width * 0.6f, TitleHeight), UiType.Title, true, TextAlign.Left, skin.Ink, panel);
-            title.Text = SurvivorLocalization.Text("Bestiary", "Bestiaire");
+            title.Text = "Bestiary";
 
             int known = pages.Sum(entry => entry.Entries.Count(enemy => enemy.Known));
             int total = pages.Sum(entry => entry.Entries.Count);
@@ -93,7 +93,7 @@ namespace GameHub.Survivor
             abilityLabel = layer.Text(new UiRect(textX, y + TitleHeight + 8f, textWidth, 120f), UiType.Body, false, TextAlign.TopLeft, UiPalette.Text, panel);
             abilityLabel.Wrap = true;
             counterCaption = layer.Text(new UiRect(textX, y + TitleHeight + 140f, textWidth, 24f), UiType.Small, false, TextAlign.Left, UiPalette.TextDim, panel);
-            counterCaption.Text = SurvivorLocalization.Text("Counter", "Parade");
+            counterCaption.Text = "Counter";
             counterLabel = layer.Text(new UiRect(textX, y + TitleHeight + 166f, textWidth, 70f), UiType.Body, false, TextAlign.TopLeft, UiPalette.Text, panel);
             counterLabel.Wrap = true;
             tilesArea = new UiRect(detailX, y + PreviewSize + SectionGap, detailWidth, SurvivorTiles.Height);
@@ -101,9 +101,9 @@ namespace GameHub.Survivor
             keyBar = layer.KeyBar();
             keyBar.SetHints(new[]
             {
-                new KeyHint(SurvivorLocalization.Text("Select", "Sélectionner"), 0, KeyHint.Up, KeyHint.Down),
-                new KeyHint(SurvivorLocalization.Text("Page", "Page"), 0, KeyHint.Left, KeyHint.Right),
-                new KeyHint(SurvivorLocalization.Text("Back", "Retour"), BackAction, HintKey.Back),
+                new KeyHint("Select", 0, KeyHint.Up, KeyHint.Down),
+                new KeyHint("Page", 0, KeyHint.Left, KeyHint.Right),
+                new KeyHint("Back", BackAction, HintKey.Back),
             });
             ShowPage(Math.Clamp(page, 0, pages.Count - 1));
             backend.ShowCursor(true);

@@ -10,6 +10,8 @@ namespace GameHub.Survivor
 
         private readonly Dictionary<long, List<int>> buckets = new();
         private readonly List<Segment> segments = new();
+        private Vector2 minimum = new(float.PositiveInfinity);
+        private Vector2 maximum = new(float.NegativeInfinity);
 
         public void Add(IReadOnlyList<Vector2> points, IReadOnlyList<float>? widths = null)
         {
@@ -19,6 +21,8 @@ namespace GameHub.Survivor
                 segments.Add(new Segment(points[i], points[i + 1], widths?[i] ?? 0f, widths?[i + 1] ?? 0f));
                 Vector2 min = Vector2.Min(points[i], points[i + 1]);
                 Vector2 max = Vector2.Max(points[i], points[i + 1]);
+                minimum = Vector2.Min(minimum, min);
+                maximum = Vector2.Max(maximum, max);
                 for (int y = Bucket(min.Y); y <= Bucket(max.Y); y++)
                 {
                     for (int x = Bucket(min.X); x <= Bucket(max.X); x++)
@@ -42,6 +46,9 @@ namespace GameHub.Survivor
         {
             float best = limit;
             width = 0f;
+            if (point.X < minimum.X - limit || point.Y < minimum.Y - limit || point.X > maximum.X + limit || point.Y > maximum.Y + limit)
+                return best;
+
             for (int y = Bucket(point.Y - limit); y <= Bucket(point.Y + limit); y++)
             {
                 for (int x = Bucket(point.X - limit); x <= Bucket(point.X + limit); x++)

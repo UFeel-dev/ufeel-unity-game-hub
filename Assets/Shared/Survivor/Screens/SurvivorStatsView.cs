@@ -30,7 +30,7 @@ namespace GameHub.Survivor
                 {
                     new(string.Empty),
                     new("Bonus", 100f, Align: TextAlign.Right),
-                    new(SurvivorLocalization.Text("Cap", "Max"), 100f, Align: TextAlign.Right),
+                    new("Cap", 100f, Align: TextAlign.Right),
                 },
                 RowHeight,
                 parent: root);
@@ -38,12 +38,6 @@ namespace GameHub.Survivor
             statsTable.SetRows(StatRows(snapshot), 0);
 
             _ = new SurvivorSpellList(layer, new UiRect(statsWidth + ColumnGap, top + 8f, width - statsWidth - ColumnGap - 12f, height - 8f), snapshot.Spells, parent: root);
-        }
-
-        public bool Visible
-        {
-            get => root.Visible;
-            set => root.Visible = value;
         }
 
         public void Tick(float deltaTime, IUiPointer mouse)
@@ -78,9 +72,9 @@ namespace GameHub.Survivor
         {
             return new[]
             {
-                (SurvivorLocalization.Text("health", "vie"), $"{Number(snapshot.Health)}/{Number(snapshot.MaxHealth)}", UiPalette.Text),
-                (string.Empty, SurvivorLocalization.Text($"Level {Number(snapshot.Level)}", $"Niveau {Number(snapshot.Level)}"), UiPalette.Text),
-                (SurvivorLocalization.Text("kills", "éliminations"), Number(snapshot.Kills), UiPalette.Text),
+                ("health", $"{Number(snapshot.Health)}/{Number(snapshot.MaxHealth)}", UiPalette.Text),
+                (string.Empty, $"Level {Number(snapshot.Level)}", UiPalette.Text),
+                ("kills", Number(snapshot.Kills), UiPalette.Text),
                 (string.Empty, SurvivorLocalization.Time(snapshot.Seconds), UiPalette.Text),
                 ("score", Number(snapshot.Score), UiPalette.Text),
             };

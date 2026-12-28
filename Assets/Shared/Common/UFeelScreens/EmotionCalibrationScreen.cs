@@ -71,6 +71,13 @@ namespace GameHub.Common
             }
         }
 
+        public void Stop()
+        {
+            HubServices.UFeel.CancelEmotionCalibration();
+            visible = false;
+            overlay.SetShown(false);
+        }
+
         public async void Reset()
         {
             IUFeel ufeel = HubServices.UFeel;

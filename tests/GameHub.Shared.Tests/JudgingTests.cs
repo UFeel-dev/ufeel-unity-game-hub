@@ -97,6 +97,59 @@ public class JudgingTests
         Assert.Equal(Judgement.Perfect, tail.Judgement);
     }
 
+    [Fact]
+    public void AHoldNobodyPressesMissesItsHeadAndItsTail()
+    {
+        NoteJudge judge = new();
+        judge.Add(new NoteData(0, 1.0, 2.0, 5f));
+        judge.Tick(1.2, new Lanes(), 1.0);
+        Assert.Equal(new[] { false, true }, judge.FrameEvents.Select(judged => judged.IsTail));
+        Assert.All(judge.FrameEvents, judged => Assert.Equal(Judgement.Miss, judged.Judgement));
+        Assert.Equal(new[] { true, false }, judge.FrameEvents.Select(judged => judged.DrainsHealth));
+        judge.Tick(2.5, new Lanes(), 1.0);
+        Assert.Empty(judge.FrameEvents);
+    }
+
+    [Fact]
+    public void APressIgnoresOtherLanesAndNotesTooFarAhead()
+    {
+        NoteJudge judge = new();
+        judge.Add(new NoteData(0, 1.0, 1.0, 5f));
+        judge.Add(new NoteData(1, 1.1, 1.1, 5f));
+        judge.Add(new NoteData(1, 3.0, 3.0, 5f));
+        Lanes input = new();
+        input.Press(1);
+        judge.Tick(1.1, input, 1.0);
+        Assert.Equal(1, Assert.Single(judge.FrameEvents).Lane);
+        input.Press(1);
+        judge.Tick(1.12, input, 1.0);
+        Assert.Empty(judge.FrameEvents);
+        input.Release(1);
+        judge.Tick(1.13, input, 1.0);
+        Assert.Empty(judge.FrameEvents);
+
+        input.Clear();
+        judge.Tick(2.5, input, 1.0);
+        Assert.Equal(3.0, Assert.Single(judge.Notes).Time);
+        judge.Clear();
+        Assert.Empty(judge.Notes);
+        Assert.Empty(judge.FrameEvents);
+    }
+
+    [Fact]
+    public void ReleasingAHoldTooEarlyMissesItsTail()
+    {
+        NoteJudge judge = new();
+        judge.Add(new NoteData(0, 1.0, 3.0, 5f));
+        judge.Add(new NoteData(1, 1.0, 1.0, 5f));
+        Lanes input = new();
+        input.Press(0);
+        judge.Tick(1.0, input, 1.0);
+        input.Release(0);
+        judge.Tick(1.5, input, 1.0);
+        Assert.Contains(judge.FrameEvents, judged => judged is { IsTail: true, Judgement: Judgement.Miss });
+    }
+
     private sealed class Lanes : ILaneInput
     {
         private readonly bool[] pressed = new bool[LaneMask.LaneCount];

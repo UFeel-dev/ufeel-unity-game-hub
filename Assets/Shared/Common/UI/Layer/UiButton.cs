@@ -71,6 +71,8 @@ namespace GameHub.Common
 
         public float PreferredWidth(float padding = DefaultPadding) => label.Measure(label.Text).X + (2f * padding);
 
+        public float DistanceTo(IUiPointer mouse) => mouse.DistanceTo(background);
+
         public bool IsHovered(IUiPointer mouse) => Enabled && mouse.IsOver(background);
 
         public bool Clicked(IUiPointer mouse) => mouse.Pressed && IsHovered(mouse);

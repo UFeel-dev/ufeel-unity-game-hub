@@ -16,6 +16,7 @@ namespace GameHub.Horror
         public const float BehindDistance = 4f;
         public const float SoundHeight = 1.2f;
         public const float GrowlInterval = 5f;
+        public const float GaspRange = 10f;
         public const float WalkPastDistance = 2.5f;
         public const float LeaveDistance = 1f;
         public const float BlackoutTime = 1.8f;
@@ -100,13 +101,13 @@ namespace GameHub.Horror
             AnimateMonster(deltaTime);
             if (IsOver)
             {
-                Focus = null;
-                Dread = 0f;
-                stage.MonsterBreath(0f);
+                Quiet();
                 return;
             }
 
             TickAmbient(deltaTime);
+            if (Session.State.Startled)
+                HearGasp();
 
             Focus = HidingIn ?? Nearest();
             if (interact && Focus != null)
@@ -176,6 +177,7 @@ namespace GameHub.Horror
                 case HushInteraction.Exit when Session.Stage == HorrorStage.Escape:
                     Session.Escape();
                     stage.FreezePlayer(true);
+                    Quiet();
                     break;
             }
         }
@@ -232,6 +234,13 @@ namespace GameHub.Horror
             };
         }
 
+        private void Quiet()
+        {
+            Focus = null;
+            Dread = 0f;
+            stage.MonsterBreath(0f);
+        }
+
         private bool Paused(float deltaTime)
         {
             if (Brain.State == MonsterState.Chase)
@@ -249,6 +258,15 @@ namespace GameHub.Horror
 
             pauseLeft -= deltaTime;
             return pauseLeft > 0f;
+        }
+
+        private void HearGasp()
+        {
+            bool roused = Brain.State is MonsterState.Roam or MonsterState.Search;
+            if (!roused || MonsterFrozen || Unseen || graceLeft > 0f || HidingIn != null || MonsterDistance > GaspRange)
+                return;
+
+            Brain.Alert(Flat(stage.PlayerFeet));
         }
 
         private float NextAmbient() => HorrorMath.Lerp(ShortestAmbient, LongestAmbient, (float)random.NextDouble());

@@ -37,7 +37,9 @@ namespace GameHub.Survivor
             if (!SurvivorValidation.IsPositive(Duration) || MaxStacks < 1 || FreezeAtStacks < 0)
                 return "status duration must be finite and positive, with at least one stack";
 
-            return FreezeAtStacks > 0 && FreezeStatus == null ? "a status that freezes needs a freeze status" : null;
+            return FreezeAtStacks > 0 && (FreezeStatus == null || FreezeAtStacks > MaxStacks)
+                ? "a status that freezes needs a freeze status and as many stacks as the freeze takes"
+                : null;
         }
 
         public virtual void OnTick(SurvivorEnemyBase target, int stacks, float damageMultiplier, string? source)

@@ -14,4 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   songs:
   - {fileID: 11400000, guid: 5194b77b741b43f5b9e674eb6ed9c0c5, type: 2}
-  - {fileID: 11400000, guid: 4e4d1fa72b62039ab9946bcbe38266ba, type: 2}
+  - {fileID: 11400000, guid: 7e4ba6e325004ecb8c77da1f6bc9c048, type: 2}
+  - {fileID: 11400000, guid: deeedc3f9c554150837147029b55f719, type: 2}

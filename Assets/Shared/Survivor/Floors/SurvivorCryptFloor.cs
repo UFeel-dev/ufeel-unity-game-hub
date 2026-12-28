@@ -20,6 +20,10 @@ namespace GameHub.Survivor
         private const float GrateSpacing = 1100f;
         private const float PoolCell = 16f;
         private const float RubbleSpacing = 1500f;
+        private const float GallerySpacing = 1400f;
+        private const float GalleryJitter = 200f;
+        private const float ColumnSpacing = 2000f;
+        private const float ColumnJitter = 400f;
 
         private static readonly Rgba StoneLow = new(0.1f, 0.097f, 0.11f);
         private static readonly Rgba StoneHigh = new(0.125f, 0.12f, 0.133f);
@@ -34,45 +38,12 @@ namespace GameHub.Survivor
 
         private readonly SurvivorFloorNoise low;
         private readonly SurvivorFloorNoise ripple;
-        private readonly List<Vector2> rubble = new();
-        private readonly float[] rows;
-        private readonly float[][] columns;
 
         public SurvivorCryptFloor(int seed)
             : base(seed)
         {
             low = Noise(3, 380f);
             ripple = Noise(4, 120f);
-            SurvivorFloorRandom layout = Random(7);
-            List<float> galleries = new() { 0f };
-            foreach (float direction in new[] { -1f, 1f })
-            {
-                for (float y = direction * layout.Range(1100f, 1700f); MathF.Abs(y) < Extent - 300f; y += direction * layout.Range(1100f, 1700f))
-                    galleries.Add(y);
-            }
-
-            galleries.Sort();
-            rows = galleries.ToArray();
-            columns = new float[rows.Length + 1][];
-            for (int band = 0; band < columns.Length; band++)
-            {
-                List<float> aisles = new();
-                for (float x = -Extent + layout.Range(300f, 1800f); x < Extent - 300f; x += layout.Range(1400f, 2600f))
-                    aisles.Add(x);
-
-                columns[band] = aisles.ToArray();
-            }
-
-            for (float y = -Extent; y < Extent; y += RubbleSpacing)
-            {
-                for (float x = -Extent; x < Extent; x += RubbleSpacing)
-                {
-                    SurvivorFloorRandom cell = new(SurvivorMath.FloorToInt(x), SurvivorMath.FloorToInt(y), Seed + 23);
-                    Vector2 center = new Vector2(x, y) + new Vector2(RubbleSpacing / 2f) + new Vector2(cell.Range(-400f, 400f), cell.Range(-400f, 400f));
-                    if (cell.Chance(0.4f) && InArena(center, 150f) && !NearSanctuary(center, 300f) && Gap(center) > 220f && Sunk(center) < 0.6f)
-                        rubble.Add(center);
-                }
-            }
         }
 
         public override void Paint(SurvivorFloorPainter painter, SurvivorRect chunk, SurvivorFloorLayer layer)
@@ -90,7 +61,7 @@ namespace GameHub.Survivor
                     PaintBorders(painter, chunk);
                     PaintGrates(painter, chunk);
                     PaintLedgers(painter, chunk);
-                    Owned(chunk, rubble, point => point, point => PaintRubble(painter, point));
+                    PaintRubble(painter, chunk);
                     break;
                 case SurvivorFloorLayer.Detail:
                     Scatter(chunk, 22f, 10f, 5, (Vector2 point, ref SurvivorFloorRandom random) =>
@@ -180,37 +151,46 @@ namespace GameHub.Survivor
             }
         }
 
-        private static float Nearest(float[] values, float value)
+        private float Gallery(int index) => index == 0 ? 0f : (index * GallerySpacing) + (((SurvivorFloorRandom.Unit(index, Seed, 71) * 2f) - 1f) * GalleryJitter);
+
+        private float Column(int band, int index)
         {
-            int index = Array.BinarySearch(values, value);
-            if (index < 0)
-                index = ~index;
-
-            float best = float.MaxValue;
-            for (int k = Math.Max(0, index - 1); k <= Math.Min(values.Length - 1, index); k++)
-            {
-                if (MathF.Abs(values[k] - value) < MathF.Abs(best - value))
-                    best = values[k];
-            }
-
-            return best;
+            float jitter = ((SurvivorFloorRandom.Unit(index, band, Seed + 73) * 2f) - 1f) * ColumnJitter;
+            return ColumnShift(band) + (index * ColumnSpacing) + jitter;
         }
+
+        private float ColumnShift(int band) => SurvivorFloorRandom.Unit(band, Seed, 79) * ColumnSpacing;
 
         private int BandAt(float y)
         {
-            int index = Array.BinarySearch(rows, y);
-            return index < 0 ? ~index : index + 1;
+            int index = SurvivorMath.FloorToInt(y / GallerySpacing) - 1;
+            while (Gallery(index) <= y)
+                index++;
+
+            return index;
         }
 
-        private float BandTop(int band) => band == 0 ? -Extent - 1000f : rows[band - 1];
+        private float BandTop(int band) => Gallery(band - 1);
 
-        private float BandBottom(int band) => band == rows.Length ? Extent + 1000f : rows[band];
+        private float BandBottom(int band) => Gallery(band);
 
-        private float NearestColumn(float x, float y) => Nearest(columns[BandAt(y)], x);
+        private static float Closest(float first, float second, float value) => MathF.Abs(first - value) <= MathF.Abs(second - value) ? first : second;
+
+        private float NearestGallery(float y)
+        {
+            int band = BandAt(y);
+            return Closest(BandTop(band), BandBottom(band), y);
+        }
+
+        private float NearestColumn(int band, float x)
+        {
+            int index = SurvivorMath.FloorToInt((x - ColumnShift(band)) / ColumnSpacing);
+            return Closest(Column(band, index), Column(band, index + 1), x);
+        }
 
         private static float Offsets(float offset) => MathF.Min(MathF.Abs(offset), MathF.Min(MathF.Abs(offset - LedgerOffset), MathF.Abs(offset + LedgerOffset)));
 
-        private float Gap(Vector2 point) => MathF.Min(Offsets(point.Y - Nearest(rows, point.Y)), Offsets(point.X - NearestColumn(point.X, point.Y)));
+        private float Gap(Vector2 point) => MathF.Min(Offsets(point.Y - NearestGallery(point.Y)), Offsets(point.X - NearestColumn(BandAt(point.Y), point.X)));
 
         private static bool Overlaps(float from, float to, float center, out float bandFrom, out float bandTo)
         {
@@ -219,9 +199,9 @@ namespace GameHub.Survivor
             return from < bandTo && to > bandFrom;
         }
 
-        private bool InRow(float from, float to, out float bandFrom, out float bandTo) => Overlaps(from, to, Nearest(rows, (from + to) / 2f), out bandFrom, out bandTo);
+        private bool InRow(float from, float to, out float bandFrom, out float bandTo) => Overlaps(from, to, NearestGallery((from + to) / 2f), out bandFrom, out bandTo);
 
-        private bool InColumn(float from, float to, int band, out float bandFrom, out float bandTo) => Overlaps(from, to, Nearest(columns[band], (from + to) / 2f), out bandFrom, out bandTo);
+        private bool InColumn(float from, float to, int band, out float bandFrom, out float bandTo) => Overlaps(from, to, NearestColumn(band, (from + to) / 2f), out bandFrom, out bandTo);
 
         private float Sunk(Vector2 point)
         {
@@ -309,21 +289,27 @@ namespace GameHub.Survivor
 
         private void PaintAisles(SurvivorFloorPainter painter, SurvivorRect chunk)
         {
-            foreach (float center in rows)
-            {
-                if (center + BandHalf > chunk.Position.Y && center - BandHalf < chunk.End.Y)
-                    AisleStones(painter, chunk, center, false, -Extent, Extent);
-            }
+            foreach (float center in Galleries(chunk, BandHalf))
+                AisleStones(painter, chunk, center, false, float.NegativeInfinity, float.PositiveInfinity);
 
             ForColumns(chunk, BandHalf, (center, top, bottom) => AisleStones(painter, chunk, center, true, top + AisleHalf, bottom - AisleHalf));
+        }
+
+        private IEnumerable<float> Galleries(SurvivorRect chunk, float margin)
+        {
+            for (int index = BandAt(chunk.Position.Y - margin); Gallery(index) < chunk.End.Y + margin; index++)
+                yield return Gallery(index);
         }
 
         private void ForColumns(SurvivorRect chunk, float margin, Action<float, float, float> action)
         {
             for (int band = BandAt(chunk.Position.Y - margin); band <= BandAt(chunk.End.Y + margin); band++)
             {
-                foreach (float center in columns[band])
+                int first = SurvivorMath.FloorToInt((chunk.Position.X - margin - ColumnJitter - ColumnShift(band)) / ColumnSpacing);
+                int last = SurvivorMath.CeilToInt((chunk.End.X + margin + ColumnJitter - ColumnShift(band)) / ColumnSpacing);
+                for (int index = first; index <= last; index++)
                 {
+                    float center = Column(band, index);
                     if (center + margin > chunk.Position.X && center - margin < chunk.End.X)
                         action(center, BandTop(band), BandBottom(band));
                 }
@@ -383,7 +369,7 @@ namespace GameHub.Survivor
         private void PaintBorders(SurvivorFloorPainter painter, SurvivorRect chunk)
         {
             Span<Vector2> diamond = stackalloc Vector2[4];
-            foreach (float center in rows)
+            foreach (float center in Galleries(chunk, BandHalf))
             {
                 foreach (float side in new[] { -1f, 1f })
                 {
@@ -455,15 +441,15 @@ namespace GameHub.Survivor
 
         private void PaintGrates(SurvivorFloorPainter painter, SurvivorRect chunk)
         {
-            foreach (float center in rows)
+            foreach (float center in Galleries(chunk, 0f))
             {
-                if (center < chunk.Position.Y || center >= chunk.End.Y)
+                if (center < chunk.Position.Y)
                     continue;
 
                 for (float x = Snap(chunk.Position.X - (GrateSpacing / 2f), GrateSpacing) + (GrateSpacing / 2f); x < chunk.End.X; x += GrateSpacing)
                 {
                     Vector2 point = new(x, center);
-                    if (chunk.HasPoint(point) && !InColumn(x - 120f, x + 120f, BandAt(center - 1f), out _, out _) && !InColumn(x - 120f, x + 120f, BandAt(center + 1f), out _, out _) && InArena(point, 100f) && !NearSanctuary(point, 60f))
+                    if (chunk.HasPoint(point) && !InColumn(x - 120f, x + 120f, BandAt(center - 1f), out _, out _) && !InColumn(x - 120f, x + 120f, BandAt(center + 1f), out _, out _) && !NearSanctuary(point, 60f))
                         Grate(painter, point, 0f);
                 }
             }
@@ -473,7 +459,7 @@ namespace GameHub.Survivor
                 for (float y = Snap(chunk.Position.Y - (GrateSpacing / 2f), GrateSpacing) + (GrateSpacing / 2f); y < chunk.End.Y; y += GrateSpacing)
                 {
                     Vector2 point = new(center, y);
-                    if (chunk.HasPoint(point) && y - top > BandHalf + 120f && bottom - y > BandHalf + 120f && InArena(point, 100f) && !NearSanctuary(point, 60f))
+                    if (chunk.HasPoint(point) && y - top > BandHalf + 120f && bottom - y > BandHalf + 120f && !NearSanctuary(point, 60f))
                         Grate(painter, point, SurvivorMath.Pi / 2f);
                 }
             });
@@ -498,18 +484,15 @@ namespace GameHub.Survivor
         private void PaintLedgers(SurvivorFloorPainter painter, SurvivorRect chunk)
         {
             const float margin = LedgerOffset + 60f;
-            foreach (float center in rows)
+            foreach (float center in Galleries(chunk, margin))
             {
-                if (center + margin < chunk.Position.Y || center - margin > chunk.End.Y)
-                    continue;
-
                 for (float x = Snap(chunk.Position.X - LedgerSpacing, LedgerSpacing); x < chunk.End.X + LedgerSpacing; x += LedgerSpacing)
                 {
                     foreach (int side in new[] { -1, 1 })
                     {
                         SurvivorFloorRandom random = new(SurvivorMath.RoundToInt(x), SurvivorMath.RoundToInt(center) + side, Seed + 29);
                         Vector2 point = new(x + random.Range(-40f, 40f), center + (side * LedgerOffset));
-                        if (chunk.HasPoint(point) && random.Chance(0.7f) && !InColumn(point.X - 220f, point.X + 220f, BandAt(center + side), out _, out _) && InArena(point, 150f) && !NearSanctuary(point, 160f))
+                        if (chunk.HasPoint(point) && random.Chance(0.7f) && !InColumn(point.X - 220f, point.X + 220f, BandAt(center + side), out _, out _) && !NearSanctuary(point, 160f))
                             Ledger(painter, point, 0f, side, ref random);
                     }
                 }
@@ -523,7 +506,7 @@ namespace GameHub.Survivor
                     {
                         SurvivorFloorRandom random = new(SurvivorMath.RoundToInt(center) + side, SurvivorMath.RoundToInt(y), Seed + 31);
                         Vector2 point = new(center + (side * LedgerOffset), y + random.Range(-40f, 40f));
-                        if (chunk.HasPoint(point) && random.Chance(0.7f) && point.Y - top > 300f && bottom - point.Y > 300f && InArena(point, 150f) && !NearSanctuary(point, 160f))
+                        if (chunk.HasPoint(point) && random.Chance(0.7f) && point.Y - top > 300f && bottom - point.Y > 300f && !NearSanctuary(point, 160f))
                             Ledger(painter, point, SurvivorMath.Pi / 2f, -side, ref random);
                     }
                 }
@@ -597,6 +580,20 @@ namespace GameHub.Survivor
                 canvas.Arc(Vector2.Zero, 6f + (k * 7f), 0f, SurvivorMath.Tau, 24, new Rgba(0.5f, 0.6f, 0.65f, 0.22f - (k * 0.06f)), 1f);
 
             canvas.PopTransform();
+        }
+
+        private void PaintRubble(SurvivorFloorPainter painter, SurvivorRect chunk)
+        {
+            for (int y = SurvivorMath.FloorToInt(chunk.Position.Y / RubbleSpacing); y * RubbleSpacing < chunk.End.Y; y++)
+            {
+                for (int x = SurvivorMath.FloorToInt(chunk.Position.X / RubbleSpacing); x * RubbleSpacing < chunk.End.X; x++)
+                {
+                    SurvivorFloorRandom cell = new(x, y, Seed + 23);
+                    Vector2 center = (new Vector2(x + 0.5f, y + 0.5f) * RubbleSpacing) + new Vector2(cell.Range(-400f, 400f), cell.Range(-400f, 400f));
+                    if (chunk.HasPoint(center) && cell.Chance(0.4f) && !NearSanctuary(center, 300f) && Gap(center) > 220f && Sunk(center) < 0.6f)
+                        PaintRubble(painter, center);
+                }
+            }
         }
 
         private void PaintRubble(SurvivorFloorPainter painter, Vector2 center)

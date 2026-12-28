@@ -69,11 +69,6 @@ namespace GameHub.Survivor
             Play(SurvivorSound.Denied);
         }
 
-        public void StopAll()
-        {
-            Output.StopAll();
-        }
-
         private void Play(SurvivorSound sound, Vector2? position, float volume, float pitch)
         {
             CueState? cue = cues[(int)sound];

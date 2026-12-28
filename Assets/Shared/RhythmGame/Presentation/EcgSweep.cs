@@ -71,7 +71,7 @@ namespace GameHub.RhythmGame
             Flush(canvas, points[..count], color, width);
         }
 
-        public static void DrawStatic(UiMeshCanvas canvas, UiRect area, int beats, Rgba color, float width, float flatShare = 1f)
+        public static void DrawStatic(UiMeshCanvas canvas, UiRect area, int beats, Rgba color, float width)
         {
             const int perBeat = 40;
             int total = beats * perBeat;
@@ -79,7 +79,7 @@ namespace GameHub.RhythmGame
             for (int i = 0; i <= total; i++)
             {
                 float t = (float)i / perBeat;
-                float value = t > flatShare * beats ? 0f : Waveform(t - MathF.Floor(t));
+                float value = Waveform(t - MathF.Floor(t));
                 points[i] = new Vector2(area.X + (area.Width * i / total), area.Y + (area.Height / 2f) - (value * Amplitude * area.Height));
             }
 

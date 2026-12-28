@@ -50,13 +50,15 @@ namespace GameHub.Maze
 
         public void DoorClosed(Vector3 position) => PlayAt(sounds.DoorClose, position, DoorVolume);
 
-        public void Hint() => cues.PlayOneShot(sounds.Hint, CueVolume);
+        public void Play(MazeCue cue) => cues.PlayOneShot(ClipOf(cue), CueVolume);
 
-        public void Bonus() => cues.PlayOneShot(sounds.Bonus, CueVolume);
-
-        public void Trap() => cues.PlayOneShot(sounds.Trap, CueVolume);
-
-        public void Win() => cues.PlayOneShot(sounds.Win, CueVolume);
+        private AudioClip ClipOf(MazeCue cue) => cue switch
+        {
+            MazeCue.Hint => sounds.Hint,
+            MazeCue.Bonus => sounds.Bonus,
+            MazeCue.Trap => sounds.Trap,
+            _ => sounds.Win,
+        };
 
         private void PlayAt(AudioClip clip, Vector3 position, float volume)
         {

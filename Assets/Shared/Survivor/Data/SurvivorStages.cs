@@ -8,7 +8,6 @@ namespace GameHub.Survivor
         {
             Id = "ember_wastes",
             DisplayName = "Ember Wastes",
-            FrenchDisplayName = "Terres de braise",
             RequiredStage = "verdant_grove",
             Theme = SurvivorThemes.Ember,
             Music = "Ember",
@@ -164,7 +163,6 @@ namespace GameHub.Survivor
         {
             Id = "hollow_crypt",
             DisplayName = "Hollow Crypt",
-            FrenchDisplayName = "Crypte creuse",
             RequiredStage = "ember_wastes",
             Theme = SurvivorThemes.Crypt,
             Music = "Crypt",
@@ -306,7 +304,6 @@ namespace GameHub.Survivor
         {
             Id = "rift",
             DisplayName = "Rift",
-            FrenchDisplayName = "Faille",
             RequiredStage = "hollow_crypt",
             Theme = SurvivorThemes.Rift,
             Music = "Rift",
@@ -460,7 +457,6 @@ namespace GameHub.Survivor
         {
             Id = "verdant_grove",
             DisplayName = "Verdant Grove",
-            FrenchDisplayName = "Bosquet verdoyant",
             Theme = SurvivorThemes.Grove,
             DurationSeconds = 600f,
             FirstSpawnSeconds = 0.7f,

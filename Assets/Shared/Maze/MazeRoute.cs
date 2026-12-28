@@ -48,8 +48,6 @@ namespace GameHub.Maze
 
         public int LevelCount { get; }
 
-        public int Unlimited => LevelCount;
-
         public IReadOnlyList<MazeRouteCell> Cells => cells;
 
         public static MazeRoute Build(int levelCount) => new(levelCount);

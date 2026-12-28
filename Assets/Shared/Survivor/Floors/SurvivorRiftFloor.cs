@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using GameHub.Common;
 
@@ -12,6 +13,8 @@ namespace GameHub.Survivor
         private const float TearSpacing = 1300f;
         private const float FragmentSpacing = 1100f;
         private const int PieceLength = 10;
+        private const float FissureReach = 1000f;
+        private const float PaintRange = 440f;
 
         private static readonly Rgba Glow = new(0.5f, 0.25f, 0.85f);
         private static readonly Rgba Rim = new(0.7f, 0.45f, 1f, 0.3f);
@@ -22,40 +25,21 @@ namespace GameHub.Survivor
         private static readonly Rgba StoneEdge = new(0.22f, 0.19f, 0.28f, 0.9f);
 
         private readonly SurvivorFloorNoise soil;
-        private readonly List<Fissure> fissures = new();
-        private readonly List<Tear> tears = new();
-        private readonly List<Fragment> fragments = new();
-        private readonly SurvivorFloorPaths paths = new();
+        private readonly SurvivorFloorRegions<Region> regions;
+        private readonly SurvivorFloorRegions<Fragment?> fragments;
 
         public SurvivorRiftFloor(int seed)
             : base(seed)
         {
             soil = Noise(3, 300f);
-            for (float y = -Extent; y < Extent; y += TearSpacing)
-            {
-                for (float x = -Extent; x < Extent; x += TearSpacing)
-                {
-                    SurvivorFloorRandom cell = new(SurvivorMath.FloorToInt(x), SurvivorMath.FloorToInt(y), Seed + 41);
-                    Vector2 center = new Vector2(x, y) + new Vector2(TearSpacing / 2f) + new Vector2(cell.Range(-400f, 400f), cell.Range(-400f, 400f));
-                    if (cell.Chance(0.65f) && InArena(center, 300f) && !NearSanctuary(center, 500f) && paths.Distance(center, 400f) >= 400f)
-                        AddTear(center, ref cell);
-                }
-            }
-
-            for (float y = -Extent; y < Extent; y += FragmentSpacing)
-            {
-                for (float x = -Extent; x < Extent; x += FragmentSpacing)
-                {
-                    SurvivorFloorRandom cell = new(SurvivorMath.FloorToInt(x), SurvivorMath.FloorToInt(y), Seed + 43);
-                    Vector2 center = new Vector2(x, y) + new Vector2(FragmentSpacing / 2f) + new Vector2(cell.Range(-300f, 300f), cell.Range(-300f, 300f));
-                    if (cell.Chance(0.45f) && InArena(center, 200f) && !NearSanctuary(center, 400f) && paths.Distance(center, 300f) >= 300f)
-                        fragments.Add(new Fragment(center, cell.Range(0, 3), cell.Seed()));
-                }
-            }
+            regions = new SurvivorFloorRegions<Region>(new Vector2(TearSpacing), FissureReach, CreateRegion);
+            fragments = new SurvivorFloorRegions<Fragment?>(new Vector2(FragmentSpacing), 0f, CreateFragment);
         }
 
         public override void Paint(SurvivorFloorPainter painter, SurvivorRect chunk, SurvivorFloorLayer layer)
         {
+            fragments.Focus(chunk);
+            regions.Focus(chunk.Grow(PaintRange));
             switch (layer)
             {
                 case SurvivorFloorLayer.Base:
@@ -72,30 +56,35 @@ namespace GameHub.Survivor
                     });
                     Scatter(chunk, 400f, 150f, 6, (Vector2 point, ref SurvivorFloorRandom random) =>
                     {
-                        if (random.Chance(0.5f) && paths.Distance(point, 160f) >= 160f && !NearSanctuary(point, 0f))
+                        if (random.Chance(0.5f) && Distance(point, 160f) >= 160f && !NearSanctuary(point, 0f))
                             painter.Crack(point, random.Angle(), random.Range(4, 10), ref random, new Rgba(0.035f, 0.03f, 0.045f, 0.8f), 1.4f, 13f);
                     });
                     break;
                 case SurvivorFloorLayer.Surface:
                     PaintHaze(painter, chunk);
-                    Owned(chunk, tears, tear => tear.Center, tear => PaintRings(painter, tear));
+                    OwnedTears(chunk, tear => PaintRings(painter, tear));
                     break;
                 case SurvivorFloorLayer.Structure:
                     PaintFissures(painter, chunk);
-                    Owned(chunk, tears, tear => tear.Center, tear => PaintTear(painter, tear));
-                    Owned(chunk, fragments, fragment => fragment.Center, fragment => PaintFragment(painter, fragment));
+                    OwnedTears(chunk, tear => PaintTear(painter, tear));
+                    foreach (Fragment? candidate in fragments.Near)
+                    {
+                        if (candidate is Fragment fragment && chunk.HasPoint(fragment.Center))
+                            PaintFragment(painter, fragment);
+                    }
+
                     break;
                 case SurvivorFloorLayer.Detail:
-                    Owned(chunk, tears, tear => tear.Center, tear => PaintDebris(painter, tear));
+                    OwnedTears(chunk, tear => PaintDebris(painter, tear));
                     Scatter(chunk, 70f, 30f, 7, (Vector2 point, ref SurvivorFloorRandom random) =>
                     {
-                        float distance = paths.Distance(point, 140f);
+                        float distance = Distance(point, 140f);
                         if (distance < 140f && distance > 45f && random.Chance(0.18f))
                             painter.Shard(point, random.Range(10f, 22f), random.Range(12f, 22f), random.Seed(), new Rgba(0.12f, 0.105f, 0.14f), new Rgba(0.2f, 0.17f, 0.25f, 0.9f));
                     });
                     Scatter(chunk, 50f, 22f, 8, (Vector2 point, ref SurvivorFloorRandom random) =>
                     {
-                        if (paths.Distance(point, 32f) < 32f && random.Chance(0.25f))
+                        if (Distance(point, 32f) < 32f && random.Chance(0.25f))
                             Crystals(painter, point, ref random);
                     });
                     break;
@@ -143,30 +132,69 @@ namespace GameHub.Survivor
             Crystals(painter, Vector2.Zero, ref random);
         }
 
-        private void AddTear(Vector2 center, ref SurvivorFloorRandom random)
+        private Region CreateRegion(int x, int y)
         {
-            float angle = random.Angle();
-            tears.Add(new Tear(center, angle, random.Seed()));
-            foreach (float arm in new[] { angle, angle + SurvivorMath.Pi + random.Range(-0.4f, 0.4f) })
-            {
-                Fissure main = Walk(center + (SurvivorMath.FromAngle(arm) * 26f), arm, random.Range(22, 34), 14f, ref random);
-                if (main.Points.Count > 12)
-                {
-                    int middle = main.Points.Count / 2;
-                    AddFissure(Walk(main.Points[middle], arm + ((random.Chance(0.5f) ? 1f : -1f) * 0.8f), 6, 6f, ref random));
-                }
+            Region region = new();
+            // Odd cells read their even neighbors, so the layout does not depend on the order cells are visited in.
+            if (((x + y) & 1) != 0)
+                region.Around = new[] { regions.Get(x - 1, y), regions.Get(x + 1, y), regions.Get(x, y - 1), regions.Get(x, y + 1) };
 
-                AddFissure(main);
+            SurvivorFloorRandom cell = new(x, y, Seed + 41);
+            Vector2 center = (new Vector2(x + 0.5f, y + 0.5f) * TearSpacing) + new Vector2(cell.Range(-400f, 400f), cell.Range(-400f, 400f));
+            if (cell.Chance(0.65f) && !NearSanctuary(center, 500f) && region.Distance(center, 400f) >= 400f)
+                AddTear(region, center, ref cell);
+
+            region.Around = Array.Empty<Region>();
+            return region;
+        }
+
+        private Fragment? CreateFragment(int x, int y)
+        {
+            SurvivorFloorRandom cell = new(x, y, Seed + 43);
+            Vector2 center = (new Vector2(x + 0.5f, y + 0.5f) * FragmentSpacing) + new Vector2(cell.Range(-300f, 300f), cell.Range(-300f, 300f));
+            if (!cell.Chance(0.45f) || NearSanctuary(center, 400f))
+                return null;
+
+            regions.Focus(new SurvivorRect(center, Vector2.Zero).Grow(300f));
+            return Distance(center, 300f) >= 300f ? new Fragment(center, cell.Range(0, 3), cell.Seed()) : null;
+        }
+
+        private float Distance(Vector2 point, float limit)
+        {
+            float distance = limit;
+            foreach (Region region in regions.Near)
+                distance = region.Paths.Distance(point, distance);
+
+            return distance;
+        }
+
+        private void OwnedTears(SurvivorRect chunk, Action<Tear> draw)
+        {
+            foreach (Region region in regions.Near)
+            {
+                if (region.Tear is Tear tear && chunk.HasPoint(tear.Center))
+                    draw(tear);
             }
         }
 
-        private void AddFissure(Fissure fissure)
+        private static void AddTear(Region region, Vector2 center, ref SurvivorFloorRandom random)
         {
-            fissures.Add(fissure);
-            paths.Add(fissure.Points, fissure.Widths);
+            float angle = random.Angle();
+            region.Tear = new Tear(center, angle, random.Seed());
+            foreach (float arm in new[] { angle, angle + SurvivorMath.Pi + random.Range(-0.4f, 0.4f) })
+            {
+                Fissure main = Walk(region, center, center + (SurvivorMath.FromAngle(arm) * 26f), arm, random.Range(22, 34), 14f, ref random);
+                if (main.Points.Count > 12)
+                {
+                    int middle = main.Points.Count / 2;
+                    region.Add(Walk(region, center, main.Points[middle], arm + ((random.Chance(0.5f) ? 1f : -1f) * 0.8f), 6, 6f, ref random));
+                }
+
+                region.Add(main);
+            }
         }
 
-        private Fissure Walk(Vector2 start, float angle, int steps, float width, ref SurvivorFloorRandom random)
+        private static Fissure Walk(Region region, Vector2 center, Vector2 start, float angle, int steps, float width, ref SurvivorFloorRandom random)
         {
             List<Vector2> points = new() { start };
             List<float> widths = new() { width };
@@ -175,11 +203,11 @@ namespace GameHub.Survivor
             {
                 angle += random.Range(-0.35f, 0.35f);
                 point += SurvivorMath.FromAngle(angle) * random.Range(18f, 34f);
-                if (!InArena(point, 60f) || NearSanctuary(point, 80f))
+                if (Vector2.Distance(point, center) > FissureReach || NearSanctuary(point, 80f))
                     break;
 
                 float taper = 1f - (i / (float)steps);
-                bool joins = i > 3 && paths.Distance(point, 40f) < 40f;
+                bool joins = i > 3 && region.Distance(point, 40f) < 40f;
                 points.Add(point);
                 widths.Add(MathF.Max(1.5f, ((8f + (5f * MathF.Sin((i * 0.7f) + random.Value()))) * (0.35f + (0.65f * taper))) + ((width - 8f) * MathF.Max(0f, 1f - (i / 4f)))));
                 if (joins)
@@ -191,7 +219,7 @@ namespace GameHub.Survivor
 
         private void PaintHaze(SurvivorFloorPainter painter, SurvivorRect chunk)
         {
-            foreach (Fissure fissure in fissures)
+            foreach (Fissure fissure in regions.Near.SelectMany(region => region.Fissures))
             {
                 for (int i = 0; i < fissure.Points.Count; i += 2)
                 {
@@ -225,7 +253,7 @@ namespace GameHub.Survivor
 
         private void PaintFissures(SurvivorFloorPainter painter, SurvivorRect chunk)
         {
-            foreach (Fissure fissure in fissures)
+            foreach (Fissure fissure in regions.Near.SelectMany(region => region.Fissures))
             {
                 for (int from = 0; from < fissure.Points.Count - 1; from += PieceLength)
                 {
@@ -271,7 +299,7 @@ namespace GameHub.Survivor
                 float angle = spin + (t * 3.6f) + random.Range(-0.15f, 0.15f);
                 float radius = 70f + (t * 300f) + random.Range(-12f, 12f);
                 Vector2 point = tear.Center + new Vector2(MathF.Cos(angle) * radius, MathF.Sin(angle) * radius * 0.9f);
-                if (paths.Distance(point, 20f) < 20f)
+                if (Distance(point, 20f) < 20f)
                     continue;
 
                 painter.Shard(point, (2f + (t * 9f)) * random.Range(0.7f, 1.3f), ((1f - t) * 18f) + 4f, random.Seed(), Stone, StoneEdge);
@@ -453,6 +481,32 @@ namespace GameHub.Survivor
 
                     Fill(painter, cell, pieces, SurvivorFloorPainter.Mix(new Rgba(0.075f, 0.066f, 0.062f), new Rgba(0.11f, 0.095f, 0.085f), random.Value()));
                 }
+            }
+        }
+
+        private sealed class Region
+        {
+            public Tear? Tear { get; set; }
+
+            public List<Fissure> Fissures { get; } = new();
+
+            public SurvivorFloorPaths Paths { get; } = new();
+
+            public Region[] Around { get; set; } = Array.Empty<Region>();
+
+            public void Add(Fissure fissure)
+            {
+                Fissures.Add(fissure);
+                Paths.Add(fissure.Points, fissure.Widths);
+            }
+
+            public float Distance(Vector2 point, float limit)
+            {
+                float distance = Paths.Distance(point, limit);
+                foreach (Region region in Around)
+                    distance = region.Paths.Distance(point, distance);
+
+                return distance;
             }
         }
 

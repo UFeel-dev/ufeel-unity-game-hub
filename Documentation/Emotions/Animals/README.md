@@ -1,24 +1,11 @@
 # Animals
 
-> [<- Scene Reference](../../GameHub/Scenes.md)
+> [<- Back to README](../../../README.md)
 
 ![Animals](../../Assets/animals.png)
 
-## Role
+Each animal goes with an emotion. Learn the pairs, then hold the right emotion for 2.5 s when an animal appears to score a point.
 
-Emotion-based memory game.
+There are 5 levels. Each one adds an animal and a little more time.
 
-## Gameplay
-
-- Each animal displayed on screen is associated with a specific emotion.
-- The player must hold the matching emotion for 2.5 seconds to score a point.
-- New animals and emotions are introduced as the game progresses.
-- Each of the 5 levels adds one animal and a little more time.
-
-## Objective
-
-Memorize animal-emotion associations and achieve the highest score possible.
-
-## Main Script
-
-`AnimalsManager`
+`AnimalsManager` runs the scene, and the rules are in `Assets/Shared/Animals`.

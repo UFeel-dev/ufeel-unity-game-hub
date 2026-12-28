@@ -47,7 +47,7 @@ namespace GameHub.Survivor
             }
 
             List<SurvivorSpellbookEntry> evolutions = spells.Where(spell => spellController.IsEvolution(spell.Id)).Select(spell => SpellEntry(spell, language, revealAll)).ToList();
-            pages.Add(new SurvivorSpellbookPage(SurvivorLocalization.Text("Evolutions", "Évolutions"), evolutions));
+            pages.Add(new SurvivorSpellbookPage("Evolutions", evolutions));
             return pages;
         }
 
@@ -55,11 +55,11 @@ namespace GameHub.Survivor
         {
             return role switch
             {
-                SurvivorSpellRole.Damage => SurvivorLocalization.Text("Damage", "Dégâts"),
-                SurvivorSpellRole.Area => SurvivorLocalization.Text("Area", "Zone"),
-                SurvivorSpellRole.Control => SurvivorLocalization.Text("Control", "Contrôle"),
-                SurvivorSpellRole.Mobility => SurvivorLocalization.Text("Mobility", "Mobilité"),
-                _ => SurvivorLocalization.Text("Defense", "Défense"),
+                SurvivorSpellRole.Damage => "Damage",
+                SurvivorSpellRole.Area => "Area",
+                SurvivorSpellRole.Control => "Control",
+                SurvivorSpellRole.Mobility => "Mobility",
+                _ => "Defense",
             };
         }
 
@@ -75,14 +75,14 @@ namespace GameHub.Survivor
             SurvivorSpellFacts facts = SurvivorSpellFacts.Of(spell);
             List<(string Value, string Unit)> figures = new();
             if (facts.Damage > 0f)
-                figures.Add((Whole(facts.Damage), SurvivorLocalization.Text("damage", "dégâts")));
+                figures.Add((Whole(facts.Damage), "damage"));
 
             if (facts.Healing > 0)
-                figures.Add(($"+{facts.Healing.ToString(CultureInfo.InvariantCulture)}", SurvivorLocalization.Text("health", "vie")));
+                figures.Add(($"+{facts.Healing.ToString(CultureInfo.InvariantCulture)}", "health"));
 
-            figures.Add(($"{spell.CooldownSeconds.ToString("0.#", CultureInfo.InvariantCulture)}s", SurvivorLocalization.Text("cooldown", "recharge")));
+            figures.Add(($"{spell.CooldownSeconds.ToString("0.#", CultureInfo.InvariantCulture)}s", "cooldown"));
             if (facts.Range > 0f)
-                figures.Add((Whole(facts.Range), SurvivorLocalization.Text("range", "portée")));
+                figures.Add((Whole(facts.Range), "range"));
 
             foreach (object effect in facts.Effects)
                 figures.Add((SurvivorSpellFacts.EffectName(effect), string.Empty));
@@ -99,8 +99,8 @@ namespace GameHub.Survivor
                 figures,
                 new[]
                 {
-                    (Whole(SurvivorMetaProgress.CastsOf(spell.Id)), SurvivorLocalization.Text("casts", "lancers")),
-                    (Whole(SurvivorMetaProgress.SpellKillsOf(spell.Id)), SurvivorLocalization.Text("kills", "éliminations")),
+                    (Whole(SurvivorMetaProgress.CastsOf(spell.Id)), "casts"),
+                    (Whole(SurvivorMetaProgress.SpellKillsOf(spell.Id)), "kills"),
                 },
                 Link(spell, evolution, language, revealAll),
                 () => new SurvivorSpellPreview(spell, ui));

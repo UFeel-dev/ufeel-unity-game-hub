@@ -88,6 +88,7 @@ namespace GameHub.Common
                 headerText = kit.NewText("HeaderText", Header, Theme.Body, false, TextAlignmentOptions.TopLeft, Theme.TextDim);
                 UiLayout.Stretch(headerText.rectTransform);
                 headerText.margin = new Vector4(TextInset, 0f, TextInset, 0f);
+                headerText.textWrappingMode = TextWrappingModes.Normal;
             }
 
             headerText.text = text;

@@ -47,9 +47,11 @@ namespace GameHub.Survivor
         private Action<int>? screenSelected;
         private IReadOnlyList<SurvivorUpgradeDefinition> currentUpgradeChoices = Array.Empty<SurvivorUpgradeDefinition>();
         private int pendingUpgrades;
+        private bool choosingFromChest;
         private int pendingChests;
         private float playerDamageCooldown;
         private SurvivorGameState state = SurvivorGameState.Menu;
+        private int runNumber;
         private bool gameEntered;
         private SurvivorEnemyBase? hudTarget;
         private float hudTargetTimer;
@@ -194,7 +196,7 @@ namespace GameHub.Survivor
             if (TryOpenDebugMenu())
                 return;
 
-            if (UiFocus.IsFree && MenuKeys.Pause())
+            if (UiFocus.IsFree && (MenuKeys.Pause() || MenuKeys.PauseGesture()))
             {
                 PauseGame();
                 return;
@@ -253,7 +255,7 @@ namespace GameHub.Survivor
             if (!seenEnemies.Add(definition.DisplayName) || score.SurvivalTime < AnnounceAfterSeconds || hud == null)
                 return;
 
-            hud.ShowBanner(definition.DisplayNameFor(HubServices.UFeel.SpeechLanguage).ToUpperInvariant(), UiPalette.Danger);
+            hud.ShowBanner(definition.DisplayName.ToUpperInvariant(), UiPalette.Danger);
         }
 
         public IEnumerable<Vector2> RecentDeathsNear(Vector2 center, float radius, float maxAge)
@@ -276,8 +278,7 @@ namespace GameHub.Survivor
         public void AnnounceElite(SurvivorEnemyDefinition definition, SurvivorEliteModifier modifier)
         {
             RecordElite(modifier, 0);
-            string name = definition.DisplayNameFor(HubServices.UFeel.SpeechLanguage);
-            string text = SurvivorLocalization.Text($"Elite - {SurvivorElites.Name(modifier)} {name}", $"Élite - {name} {SurvivorElites.Name(modifier)}");
+            string text = $"Elite - {SurvivorElites.Name(modifier)} {definition.DisplayName}";
             hud?.ShowBanner(text.ToUpperInvariant(), SurvivorElites.Color(modifier));
         }
 
@@ -301,9 +302,14 @@ namespace GameHub.Survivor
 
         public void CollectExperience(int amount)
         {
-            if (!IsRunInProgress)
+            if (!IsRunInProgress || debugLevelsFrozen)
                 return;
 
+            GainExperience(amount);
+        }
+
+        private void GainExperience(int amount)
+        {
             int multiplier = waveEvent == SurvivorWaveEvent.DoubleExperience ? 2 : 1;
             pendingUpgrades += progression.AddExperience(Math.Max(1, SurvivorMath.RoundToInt(amount * multiplier * experienceMultiplier)));
             if (IsPlaying)
@@ -327,22 +333,7 @@ namespace GameHub.Survivor
 
         private static string BossName(SurvivorEnemyBase enemy)
         {
-            return (enemy.Definition?.DisplayNameFor(HubServices.UFeel.SpeechLanguage) ?? "Boss").ToUpperInvariant();
-        }
-
-        private static string SettingsText()
-        {
-            return SurvivorLocalization.Text("Settings", "Paramètres");
-        }
-
-        private static string ExitText()
-        {
-            return SurvivorLocalization.Text("Exit", "Quitter");
-        }
-
-        private static string RetryText()
-        {
-            return SurvivorLocalization.Text("Retry", "Recommencer");
+            return (enemy.Definition?.DisplayName ?? "Boss").ToUpperInvariant();
         }
 
         private void SelectStage(SurvivorStageDefinition selected)
@@ -406,7 +397,7 @@ namespace GameHub.Survivor
             if (!bossWarned && time >= bossTime - BossWarningSeconds)
             {
                 bossWarned = true;
-                hud!.ShowBanner(SurvivorLocalization.Text("BOSS INCOMING", "BOSS EN APPROCHE"), UiPalette.Danger);
+                hud!.ShowBanner("BOSS INCOMING", UiPalette.Danger);
                 World.Sounds.Play(SurvivorSound.WaveHorn);
             }
 
@@ -542,10 +533,11 @@ namespace GameHub.Survivor
         private async void StartGame()
         {
             BeginRunState();
+            int run = runNumber;
             System.Threading.Tasks.Task<bool> starting = spellController.BeginRunAsync();
             ApplyMeta();
             bool spellInputReady = await starting;
-            if (!IsActive || !IsPlaying || spellInputReady)
+            if (!IsActive || run != runNumber || !IsRunInProgress || spellInputReady)
                 return;
 
             spellController.EndRun();
@@ -553,11 +545,12 @@ namespace GameHub.Survivor
             state = SurvivorGameState.Menu;
             music.Layered = false;
             hud!.SetVisible(false);
-            OpenRunMenu(() => (SurvivorLocalization.Text("Voice unavailable", "Voix indisponible"), RetryText(), string.Empty));
+            OpenRunMenu(() => ("Voice unavailable", "Retry", string.Empty));
         }
 
         private void BeginRunState()
         {
+            runNumber++;
             ResetMetaRun();
             runEnemies.Clear();
             runElites.Clear();
@@ -584,7 +577,7 @@ namespace GameHub.Survivor
             player.ResetForRun(Vector2.Zero);
             state = SurvivorGameState.Playing;
             hud.SetVisible(true);
-            hud.ShowBanner(stage.DisplayNameFor(HubServices.UFeel.SpeechLanguage).ToUpperInvariant(), UiPalette.Accent);
+            hud.ShowBanner(stage.DisplayName.ToUpperInvariant(), UiPalette.Accent);
             HubServices.Sounds.Play(SoundCue.Start);
         }
 
@@ -605,9 +598,9 @@ namespace GameHub.Survivor
         {
             MenuEntry[] actions =
             {
-                new(SurvivorLocalization.Text("Resume", "Reprendre")),
+                new("Resume"),
                 new("Stats"),
-                new(SettingsText()),
+                new("Settings"),
                 new("Menu"),
             };
             ISurvivorMenuScreen menu = ui.Menu("Pause", actions, 0, selected: selected);
@@ -688,13 +681,11 @@ namespace GameHub.Survivor
                     else
                         pendingUpgrades--;
 
+                    choosingFromChest = chest;
                     hud!.SetTarget(null);
                     state = SurvivorGameState.UpgradeSelection;
-                    List<SurvivorUpgradeCard> cards = currentUpgradeChoices.Select(CreateUpgradeCard).ToList();
                     spellController.ResetVoice();
-                    OpenScreen(
-                        ui.Upgrade(cards, progression.Level, spellController.ChoosePrompt, CreateStatsSnapshot(), ShufflePrompt()),
-                        CompleteUpgrade);
+                    OpenUpgradeScreen();
                     return;
                 }
             }
@@ -708,6 +699,15 @@ namespace GameHub.Survivor
                 state = SurvivorGameState.Playing;
                 LevelUpBurst();
             }
+        }
+
+        private void OpenUpgradeScreen()
+        {
+            List<SurvivorUpgradeCard> cards = currentUpgradeChoices.Select(CreateUpgradeCard).ToList();
+            OpenScreen(
+                ui.Upgrade(cards, progression.Level, spellController.ChoosePrompt, CreateStatsSnapshot(), ShufflePrompt()),
+                CompleteUpgrade);
+            reopenScreen = OpenUpgradeScreen;
         }
 
         private void OnSpellChanged(SurvivorSpellDefinition definition)

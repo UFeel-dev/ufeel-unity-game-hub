@@ -22,7 +22,7 @@ namespace GameHub.EscapeRoom
             endTitle: "Évasion réussie",
             radioClue: "Faites-la taire",
             windowClue: "Les traces les plus discrètes ne se révèlent qu'à la lumière violette.",
-            bookClue: "Ecran",
+            bookClue: "Écran",
             tvClue: "Les mots justes ouvrent les portes");
 
         public static readonly EscapeRoomTexts English = new(

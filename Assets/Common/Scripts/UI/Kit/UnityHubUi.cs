@@ -14,15 +14,15 @@ namespace GameHub.Common
             this.canvas = canvas;
         }
 
-        public object ChevronIcon => kit.Sprites.Chevron;
+        public object ChevronIcon => kit.Sprites[UiIcon.Chevron];
 
-        public object PlayIcon => kit.Sprites.Play;
+        public object PlayIcon => kit.Sprites[UiIcon.Play];
 
-        public object ResetIcon => kit.Sprites.Reset;
+        public object ResetIcon => kit.Sprites[UiIcon.Reset];
 
-        public object CheckedIcon => kit.Sprites.Checked;
+        public object CheckedIcon => kit.Sprites[UiIcon.Checked];
 
-        public object UncheckedIcon => kit.Sprites.Unchecked;
+        public object UncheckedIcon => kit.Sprites[UiIcon.Unchecked];
 
         public IScrim Scrim(float opacity) => new Scrim(kit, canvas, opacity);
 
@@ -43,7 +43,7 @@ namespace GameHub.Common
 
         public object CaptureCursor()
         {
-            (CursorLockMode, bool) previous = (Cursor.lockState, Cursor.visible);
+            (CursorLockMode, bool) previous = (CursorState.Lock, CursorState.Visible);
             PointerInput.ShowCursor(true);
             return previous;
         }
@@ -51,8 +51,7 @@ namespace GameHub.Common
         public void RestoreCursor(object state)
         {
             (CursorLockMode lockState, bool visible) = ((CursorLockMode, bool))state;
-            Cursor.lockState = lockState;
-            Cursor.visible = visible;
+            CursorState.Set(lockState, visible);
         }
     }
 }

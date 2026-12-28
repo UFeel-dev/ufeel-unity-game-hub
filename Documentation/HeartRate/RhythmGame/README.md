@@ -1,10 +1,10 @@
 # Rhythm Game
 
-> [<- Scene Reference](../../GameHub/Scenes.md)
+> [<- Back to README](../../../README.md)
 
-## Role
+![Rhythm Game](../../Assets/rhythm_game.png)
 
-Four-lane rhythm game in the style of osu!mania. The heart rate sets the difficulty.
+A four-lane rhythm game in the style of osu!mania. The faster your heart beats, the harder the song gets.
 
 ## Gameplay
 
@@ -16,14 +16,14 @@ Four-lane rhythm game in the style of osu!mania. The heart rate sets the difficu
 - Misses drain the health bar. An empty bar ends the run in a flatline.
 - The screen edges flash with each heartbeat (Options > Display > Heart flash).
 
-## Resting Heart Rate
+## Resting heart rate
 
 - Measured in song select as the lowest steady value over 30 s.
 - Measurement only lowers it, so a rising heart rate in the menus does not raise it.
 - Set it by hand in Options > Heart rate > Resting heart rate.
 - Kept between sessions.
 
-## Song Speed
+## Song speed
 
 Options > Heart rate > **Speed at rest** and **Speed at peak**, from 50% to 200%. Both 100% by default, so the song keeps its tempo.
 
@@ -35,7 +35,7 @@ Options > Heart rate > **Speed at rest** and **Speed at peak**, from 50% to 200%
 
 ## Difficulty
 
-Rows of `DifficultyTable` (`Scripts/Difficulty`). Levels between rows are interpolated.
+Rows of `DifficultyTable` (`Assets/Shared/RhythmGame/Difficulty`). Levels between rows are interpolated.
 
 | Column | Meaning |
 | --- | --- |
@@ -64,11 +64,7 @@ Slider ranges, steps and the heart rate span: `DifficultySettings`.
 - Points x combo tier (x2 from 25, x3 from 50, x4 from 100) x `1 + 0.1 x (level - 1)`.
 - Grades: SS >= 98%, S >= 94%, A >= 88%, B >= 78%, C >= 65%, D below, F on flatline.
 
-## Main Script
-
-`RhythmGameManager`
-
-## Keyboard Shortcuts
+## Keyboard
 
 | Key | Action |
 | --- | --- |
@@ -86,7 +82,7 @@ Slider ranges, steps and the heart rate span: `DifficultySettings`.
 
 The mouse works in every menu.
 
-## Adding a Song
+## Add a song
 
 **Tools > Rhythm Game > Add Song**, or right-click an audio clip > **Add to Rhythm Game**.
 
@@ -99,7 +95,7 @@ The mouse works in every menu.
 
 Songs are listed in `Songs/SongLibrary.asset`, in song select order.
 
-## Known Limitations
+## Known limits
 
 - Key presses use the frame time.
 - Song speed changes the pitch.
@@ -111,17 +107,18 @@ Songs are listed in `Songs/SongLibrary.asset`, in song select order.
 
 ```mermaid
 flowchart TD
-    Manager["RhythmGameManager<br/>state machine"] --> Context[SessionContext]
-    Context --> Stage["StageView<br/>canvas and screens"]
+    Manager["RhythmGameManager<br/>audio, keys, backdrop"] -->|IRhythmHost| Flow["RhythmFlow<br/>state machine"]
+    Flow --> Context[SessionContext]
+    Context --> Stage["RhythmStage<br/>canvas and screens"]
     Context --> Conductor["SongConductor<br/>song clock"]
     Context --> Monitor[HeartRateMonitor]
     Context --> Resting[RestingRate]
-    Manager --> SongSelect[SongSelectController]
-    Manager --> Menus["OptionsController<br/>KeyBindingController<br/>CalibrationController<br/>HudLayoutController"]
-    Manager --> Session[GameSession]
-    Manager --> Flatline[FlatlineSequence]
-    SongSelect --> Analyzer[OnsetAnalyzer]
-    Analyzer --> Sets[("ChartSet per song")]
+    Flow --> SongSelect[SongSelectFlow]
+    Flow --> Menus["OptionsFlow<br/>KeyBindingFlow<br/>OffsetCalibrationFlow<br/>RhythmHudLayoutEditor"]
+    Flow --> Session[GameSession]
+    Flow --> Flatline[FlatlineSequence]
+    SongSelect --> Loader[SongChartLoader]
+    Loader --> Sets[("ChartSet per song")]
     Sets --> Session
 ```
 
@@ -152,7 +149,7 @@ stateDiagram-v2
     SongSelect --> [*]: Escape, back to the hub
 ```
 
-### Chart Generation
+### Chart generation
 
 Runs once per song, on a background thread, for every level from 1 to 16 in steps of 0.5.
 
@@ -168,7 +165,7 @@ flowchart LR
     Lanes --> Set[(ChartSet)]
 ```
 
-### Play Loop
+### Play loop
 
 ```mermaid
 flowchart LR
@@ -190,16 +187,25 @@ flowchart LR
 
 ### Folders
 
+`Assets/Shared/RhythmGame` holds the game, shared by both hubs.
+
 | Folder | Content |
 | --- | --- |
-| `Scripts/Analysis` | Audio analysis and song detection |
-| `Scripts/Charting` | Chart generation and live layer selection |
-| `Scripts/Difficulty` | Difficulty table and settings |
-| `Scripts/Gameplay` | Input, judging, scoring |
-| `Scripts/HeartRate` | Heart rate smoothing, resting rate, run statistics |
-| `Scripts/Playback` | Song clock, preview, generated sounds |
-| `Scripts/Presentation` | Rhythm game screens and widgets, built at runtime from the shared UI kit (`Common/Scripts/UI/Kit`) |
-| `Scripts/Flow` | Screen controllers and the game session |
-| `Scripts/Settings` | Saved settings and records |
+| `Analysis` | Audio analysis and song detection |
+| `Charting` | Chart generation and live layer selection |
+| `Difficulty` | Difficulty table and settings |
+| `Flow` | State machine, menus and the game session |
+| `Gameplay` | Lane keys, judging, scoring |
+| `HeartRate` | Heart rate smoothing, resting rate, run statistics |
+| `Host` | What the engine provides |
+| `Playback` | Song clock, preview, generated sounds |
+| `Presentation` | Screens and widgets |
+| `Settings` | Saved settings and records |
+
+The game folder holds the engine side.
+
+| Folder | Content |
+| --- | --- |
+| `Scripts` | `RhythmGameManager`, audio players, metronome, lane keys, audio samples, backdrop |
 | `Scripts/Songs` | `RhythmSong` and `RhythmSongLibrary` |
 | `Editor` | Add Song tool |

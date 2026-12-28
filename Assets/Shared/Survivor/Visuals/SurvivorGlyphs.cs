@@ -57,8 +57,6 @@ namespace GameHub.Survivor
             ["vitality"] = Heart(new Vector2(-0.1f, 0.06f), 0.86f).Line(new(0.62f, -0.86f), new(0.62f, -0.38f)).Line(new(0.38f, -0.62f), new(0.86f, -0.62f)),
         };
 
-        public static bool Has(string id) => Glyphs.ContainsKey(id);
-
         public static Rgba Color(string id)
         {
             foreach (SurvivorSpellDefinition spell in SurvivorSpells.All)

@@ -14,6 +14,7 @@ namespace GameHub.Hub
         private const float CrossMargin = 0.03f;
         private const float ScreenDepth = 0.5f;
         private const float ScreenInset = 0.998f;
+        private const int ScreenCorners = 8;
 
         [SerializeField] private Camera viewer;
         [SerializeField] private Transform hubRoot;
@@ -39,7 +40,13 @@ namespace GameHub.Hub
 
         public bool InRoom { get; private set; }
 
+        public Vector3 RoomOffset => InRoom ? offset : Vector3.zero;
+
         public GameObject HubRoot => hubRoot.gameObject;
+
+        public Material ScreenMaterial => screen.sharedMaterial;
+
+        public int HubMask => hubMask;
 
         private FirstPersonController Player => viewer.GetComponentInParent<FirstPersonController>();
 
@@ -251,6 +258,12 @@ namespace GameHub.Hub
 
             Transform view = viewer.transform;
             portalCamera!.transform.SetPositionAndRotation(view.position + shift, view.rotation);
+            Rect area = VisibleArea();
+            portalCamera.enabled = area.width > 0f && area.height > 0f;
+            if (!portalCamera.enabled)
+                return;
+
+            portalCamera.rect = area;
             portalCamera.fieldOfView = viewer.fieldOfView;
             portalCamera.projectionMatrix = viewer.projectionMatrix;
 
@@ -258,13 +271,50 @@ namespace GameHub.Hub
             Vector3 cameraPosition = portalCamera.transform.position;
             Vector3 normal = transform.forward * Mathf.Sign(Vector3.Dot(transform.forward, planePoint - cameraPosition));
             if (Mathf.Abs(Vector3.Dot(normal, planePoint - cameraPosition)) < MinClipDistance)
+            {
+                portalCamera.projectionMatrix = Crop(area) * viewer.projectionMatrix;
                 return;
+            }
 
             Matrix4x4 worldToCamera = portalCamera.worldToCameraMatrix;
             Vector3 cameraPoint = worldToCamera.MultiplyPoint(planePoint);
             Vector3 cameraNormal = worldToCamera.MultiplyVector(normal).normalized;
             Vector4 plane = new(cameraNormal.x, cameraNormal.y, cameraNormal.z, -Vector3.Dot(cameraPoint, cameraNormal));
-            portalCamera.projectionMatrix = viewer.CalculateObliqueMatrix(plane);
+            portalCamera.projectionMatrix = Crop(area) * viewer.CalculateObliqueMatrix(plane);
+        }
+
+        private static Matrix4x4 Crop(Rect area)
+        {
+            Vector3 scale = new(1f / area.width, 1f / area.height, 1f);
+            Vector3 shift = new((1f - (2f * area.center.x)) * scale.x, (1f - (2f * area.center.y)) * scale.y, 0f);
+            return Matrix4x4.TRS(shift, Quaternion.identity, scale);
+        }
+
+        private Rect VisibleArea()
+        {
+            Rect full = new(0f, 0f, 1f, 1f);
+            Transform shown = InRoom && roomScreen != null ? roomScreen.transform : transform;
+            Vector2 min = Vector2.one;
+            Vector2 max = Vector2.zero;
+            int behind = 0;
+            for (int i = 0; i < ScreenCorners; i++)
+            {
+                Vector3 corner = new((i & 1) - 0.5f, ((i >> 1) & 1) - 0.5f, (i >> 2) * ScreenDepth);
+                Vector3 point = viewer.WorldToViewportPoint(shown.TransformPoint(corner));
+                if (point.z <= viewer.nearClipPlane)
+                    behind++;
+
+                min = Vector2.Min(min, point);
+                max = Vector2.Max(max, point);
+            }
+
+            if (behind > 0)
+                return behind == ScreenCorners ? Rect.zero : full;
+
+            Vector2 size = new(texture!.width, texture.height);
+            min = Vector2.Max(Vector2.zero, Vector2Int.FloorToInt(min * size) / size);
+            max = Vector2.Min(Vector2.one, Vector2Int.CeilToInt(max * size) / size);
+            return Rect.MinMaxRect(min.x, min.y, Mathf.Max(min.x, max.x), Mathf.Max(min.y, max.y));
         }
 
         private void OnBeginCamera(ScriptableRenderContext context, Camera renderingCamera)

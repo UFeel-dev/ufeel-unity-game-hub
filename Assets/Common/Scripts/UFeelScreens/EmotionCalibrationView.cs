@@ -42,7 +42,7 @@ namespace GameHub.Common
 
             frame = UiKit.NewRect("Frame", rect).gameObject.AddComponent<RawImage>();
             frame.raycastTarget = false;
-            frame.uvRect = new Rect(0f, 1f, 1f, -1f);
+            frame.uvRect = new Rect(1f, 1f, -1f, -1f);
 
             emotion = kit.NewText("Emotion", rect, Theme.Display, true, TextAlignmentOptions.Center, Theme.Accent);
             UiLayout.Place(emotion.rectTransform, center, new Vector2(0f, -150f), new Vector2(1200f, 90f));

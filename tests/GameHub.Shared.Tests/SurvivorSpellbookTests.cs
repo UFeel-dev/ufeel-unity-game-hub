@@ -1,6 +1,7 @@
 using System.Numerics;
 using GameHub.Common;
 using GameHub.Survivor;
+using UFeel;
 
 namespace GameHub.Shared.Tests;
 
@@ -58,6 +59,20 @@ public class SurvivorSpellbookTests
         Assert.Single(armageddon.Effects);
         Assert.All(SurvivorSpells.All, spell => Assert.NotEmpty(spell.Description));
         Assert.All(SurvivorSpells.All, spell => Assert.NotEmpty(spell.FrenchDescription));
+    }
+
+    [Fact]
+    public void EveryLevelUpCardIsInFrench()
+    {
+        IEnumerable<SurvivorUpgradeDefinition> cards = SurvivorUpgrades.All
+            .Concat(SurvivorSpells.All.Select(SurvivorSpellLevelUpgradeEffect.CreateDefinition))
+            .Concat(SurvivorEvolutions.All.Select(SurvivorEvolutionUpgradeEffect.CreateDefinition));
+        Assert.All(cards, card =>
+        {
+            Assert.NotEmpty(card.FrenchDisplayName);
+            Assert.NotEmpty(card.FrenchDescription);
+        });
+        Assert.Equal("Magnétisme", SurvivorUpgrades.All.First(card => card.Id == "magnetism").DisplayNameFor(SpeechLanguage.French));
     }
 
     [Fact]

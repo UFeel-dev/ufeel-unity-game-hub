@@ -16,24 +16,13 @@ namespace GameHub.Survivor
 
         public SurvivorEmitter Settings { get; }
 
-        public bool Emitting { get; set; } = true;
-
-        public override SurvivorShape Clone() => new SurvivorEmitterShape(Settings) { Emitting = Emitting };
-
         public override void Draw(IUiCanvas canvas, SurvivorEntity owner)
         {
         }
 
-        public void Restart()
-        {
-            fired = false;
-            emitTimer = 0f;
-            Emitting = true;
-        }
-
         public void Tick(float deltaTime, SurvivorWorld world, Matrix3x2 transform, bool emit)
         {
-            if (!Emitting || !emit)
+            if (!emit)
                 return;
 
             SurvivorEmitter settings = Settings;

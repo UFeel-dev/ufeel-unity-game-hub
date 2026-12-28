@@ -76,6 +76,49 @@ public class UiMeshCanvasTests
         Assert.Empty(canvas.Batches);
     }
 
+    [Fact]
+    public void DegenerateShapesAddNothing()
+    {
+        RecordingCanvas canvas = new();
+        canvas.Begin();
+        canvas.Polygon(new[] { Vector2.Zero, Vector2.UnitX }, Rgba.White);
+        canvas.Polygon(new[] { Vector2.Zero, Vector2.UnitX }, new[] { Rgba.White, Rgba.White });
+        canvas.Polygon(new[] { Vector2.Zero, Vector2.UnitX, Vector2.UnitY }, Array.Empty<Rgba>());
+        canvas.Polyline(new[] { Vector2.Zero }, Rgba.White);
+        canvas.Circle(Vector2.Zero, 0f, Rgba.White);
+        canvas.Glow(Vector2.Zero, 0f, Rgba.White);
+        canvas.Text(Vector2.Zero, string.Empty, 12, Rgba.White);
+        canvas.Mesh(new UiMeshBatch(Array.Empty<Vector2>(), Array.Empty<Rgba>(), Array.Empty<int>()));
+        canvas.End();
+        Assert.Empty(canvas.Calls);
+        Assert.Null(UiMeshBatch.Record(new UiRect(0f, 0f, 10f, 10f), _ => { }));
+        Assert.Equal(0, UiTriangulation.Triangulate(new[] { Vector2.Zero, Vector2.One }, new int[3], new int[2]));
+    }
+
+    [Fact]
+    public void OneShadeFillsTheWholePolygon()
+    {
+        RecordingCanvas canvas = new();
+        canvas.Begin();
+        canvas.Polygon(new[] { Vector2.Zero, Vector2.UnitX, Vector2.UnitY }, new[] { new Rgba(1f, 0f, 0f) });
+        canvas.End();
+        Assert.All(Assert.Single(canvas.Batches).Shades, shade => Assert.Equal(new Rgba(1f, 0f, 0f), shade));
+    }
+
+    [Fact]
+    public void ALargePolygonAndASharpTurnStayFinite()
+    {
+        RecordingCanvas canvas = new();
+        canvas.Begin();
+        Vector2[] circle = Enumerable.Range(0, 600).Select(i => SurvivorMath.FromAngle(i * SurvivorMath.Tau / 600f) * 100f).ToArray();
+        canvas.Polygon(circle, Rgba.White);
+        canvas.Polyline(new[] { Vector2.Zero, new Vector2(10f, 0f), Vector2.Zero }, Rgba.White, 4f, true);
+        canvas.Polyline(new[] { Vector2.Zero, Vector2.Zero }, Rgba.White);
+        canvas.End();
+        Assert.All(canvas.Batches.SelectMany(batch => batch.Vertices), point => Assert.True(float.IsFinite(point.X) && float.IsFinite(point.Y)));
+        Assert.True(canvas.Batches.Sum(batch => batch.Indices.Length) >= 598 * 3);
+    }
+
     private sealed record Batch(Vector2[] Vertices, Rgba[] Shades, int[] Indices);
 
     private sealed class RecordingCanvas : UiMeshCanvas

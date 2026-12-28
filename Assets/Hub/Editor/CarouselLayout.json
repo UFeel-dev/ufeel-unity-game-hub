@@ -27,6 +27,20 @@
             "InProgress": true
         },
         {
+            "DoorIndex": 10,
+            "DoorName": "Hand tracking - Fireflies",
+            "TargetSceneName": "Fireflies",
+            "DoorColor": { "r": 0.2, "g": 0.72, "b": 0.66, "a": 1.0 },
+            "InProgress": false
+        },
+        {
+            "DoorIndex": 11,
+            "DoorName": "Body tracking - Semaphore",
+            "TargetSceneName": "Semaphore",
+            "DoorColor": { "r": 0.36, "g": 0.46, "b": 0.78, "a": 1.0 },
+            "InProgress": false
+        },
+        {
             "DoorIndex": 18,
             "DoorName": "Eye tracking - Car",
             "TargetSceneName": "Car",

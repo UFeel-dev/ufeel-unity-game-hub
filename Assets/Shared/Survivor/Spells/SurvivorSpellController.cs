@@ -208,8 +208,6 @@ namespace GameHub.Survivor
 
         public bool IsEvolution(string spellId) => evolutionsByEvolved.ContainsKey(spellId);
 
-        public SurvivorSpellDefinition Definition(string spellId) => Find(spellId).Definition;
-
         public string HudName(SurvivorSpellDefinition definition)
         {
             SpeechLanguage language = HubServices.UFeel.SpeechLanguage;

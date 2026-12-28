@@ -19,11 +19,11 @@ namespace GameHub.Horror
             foreach (HushFigureMaterial kind in (HushFigureMaterial[])System.Enum.GetValues(typeof(HushFigureMaterial)))
             {
                 bool unlit = kind is HushFigureMaterial.Eyes or HushFigureMaterial.Void;
-                Material material = new(unlit ? glow : lit) { color = HushPalette.Figure(kind).ToColor() };
+                Material material = new(unlit ? glow : lit) { name = kind.ToString(), color = HushPalette.Figure(kind).ToColor() };
                 if (!unlit)
                 {
                     material.SetFloat("_Smoothness", kind == HushFigureMaterial.Skin ? 0.35f : 0f);
-                    if (kind == HushFigureMaterial.Cloak)
+                    if (kind is HushFigureMaterial.Cloak or HushFigureMaterial.Lining)
                     {
                         material.SetFloat("_SpecularHighlights", 0f);
                         material.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
@@ -41,7 +41,7 @@ namespace GameHub.Horror
             }
 
             foreach (HushFigurePart part in HushFigure.Parts)
-                AddPart(part, materials[part.Material]);
+                joints[part.Joint].AddSolid(part.Mesh, materials[part.Material]);
 
             GameObject glowNode = new("EyeGlow");
             glowNode.transform.SetParent(joints[HushFigure.Head], false);
@@ -62,29 +62,6 @@ namespace GameHub.Horror
         {
             for (int i = 0; i < joints.Length; i++)
                 joints[i].localRotation = HushSpace.Euler(pose[i]);
-        }
-
-        private void AddPart(HushFigurePart part, Material material)
-        {
-            PrimitiveType type = part.Shape switch
-            {
-                HushShape.Box => PrimitiveType.Cube,
-                HushShape.Sphere => PrimitiveType.Sphere,
-                HushShape.Capsule => PrimitiveType.Capsule,
-                _ => PrimitiveType.Cylinder,
-            };
-
-            GameObject shape = GameObject.CreatePrimitive(type);
-            Object.Destroy(shape.GetComponent<Collider>());
-            shape.transform.SetParent(joints[part.Joint], false);
-            shape.transform.SetLocalPositionAndRotation(part.Center.ToUnity(), HushSpace.Euler(part.Rotation));
-            Vector3 size = HushSpace.Size(part.Size);
-            if (type is PrimitiveType.Capsule or PrimitiveType.Cylinder)
-                size.y /= 2f;
-            shape.transform.localScale = size;
-            MeshRenderer renderer = shape.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = material;
-            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
         }
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace GameHub.Horror
 {
@@ -16,6 +17,14 @@ namespace GameHub.Horror
                 return target;
 
             return current + ((target - current) * (1f - MathF.Exp(-deltaTime / timeConstant)));
+        }
+
+        public static float SettledMedian(List<float> samples)
+        {
+            List<float> settled = samples.GetRange(samples.Count / 2, samples.Count - (samples.Count / 2));
+            settled.Sort();
+            int middle = settled.Count / 2;
+            return settled.Count % 2 == 1 ? settled[middle] : (settled[middle - 1] + settled[middle]) / 2f;
         }
     }
 }

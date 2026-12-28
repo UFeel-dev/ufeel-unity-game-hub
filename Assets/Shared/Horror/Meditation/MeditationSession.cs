@@ -8,6 +8,7 @@ namespace GameHub.Horror
         public const float AlarmArousal = 0.7f;
         public const float EyesClosedBonus = 1.5f;
         public const float ExposeTime = 8f;
+        public const float StartleExposure = 0.25f;
 
         private readonly float requiredTime;
         private readonly bool canBeExposed;
@@ -45,7 +46,7 @@ namespace GameHub.Horror
 
             bool alarmed = affect.Trend >= RisingTrend || affect.Arousal >= AlarmArousal;
             float change = alarmed ? deltaTime / ExposeTime : -deltaTime / (ExposeTime * 2f);
-            Exposure = HorrorMath.Clamp01(Exposure + change);
+            Exposure = HorrorMath.Clamp01(Exposure + change + (affect.Startled ? StartleExposure : 0f));
         }
     }
 }

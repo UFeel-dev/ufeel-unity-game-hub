@@ -10,7 +10,7 @@ namespace GameHub.Common
         public static IReadOnlyList<(string Name, KeyAction[] Actions)> Categories { get; } = new (string, KeyAction[])[]
         {
             ("General", new[] { KeyAction.MoveForward, KeyAction.MoveBack, KeyAction.MoveLeft, KeyAction.MoveRight, KeyAction.Interact, KeyAction.Flashlight, KeyAction.FreeMouse }),
-            ("Hub", new[] { KeyAction.Jump, KeyAction.EyeControl, KeyAction.FastCarousel }),
+            ("Hub", new[] { KeyAction.Jump, KeyAction.EyeControl, KeyAction.HandControl, KeyAction.FastCarousel }),
             ("UFeel", new[] { KeyAction.CameraPanel, KeyAction.EmotionCalibration, KeyAction.EyeTrackingCalibration, KeyAction.Microphone, KeyAction.StartupCheck }),
             ("Maze", new[] { KeyAction.LevelSelect }),
             ("Escape Room", new[] { KeyAction.Hint, KeyAction.RestartListening }),
@@ -32,6 +32,7 @@ namespace GameHub.Common
                 KeyAction.Flashlight => "Flashlight",
                 KeyAction.FreeMouse => "Free the mouse",
                 KeyAction.EyeControl => "Eye control",
+                KeyAction.HandControl => "Hand control",
                 KeyAction.FastCarousel => "Fast carousel",
                 KeyAction.LevelSelect => "Level select",
                 KeyAction.Hint => "Hint",

@@ -1,0 +1,8 @@
+{
+    "name": "GameHub.Fireflies",
+    "rootNamespace": "GameHub.Fireflies",
+    "references": [
+        "GameHub.Shared",
+        "GameHub.Common"
+    ]
+}

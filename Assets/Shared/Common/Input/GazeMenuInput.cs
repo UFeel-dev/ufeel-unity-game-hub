@@ -6,52 +6,56 @@ namespace GameHub.Common
 {
     public sealed class GazeMenuInput
     {
-        public const float GlanceOffset = 0.35f;
+        public const float GlanceOffset = 0.5f;
         public const float ReturnOffset = 0.15f;
         public const float GlanceSeconds = 1.2f;
         public const float CooldownSeconds = 0.5f;
         public const float SettleSeconds = 0.2f;
         public const float BaselineSeconds = 1.5f;
-        public const float CloseSeconds = 1f;
+        public const float BackSeconds = 1.5f;
 
+        private readonly DoubleBlink doubleBlink = new();
         private float? baseline;
         private float settleTime;
         private float glanceTime;
         private float cooldown;
         private float closedTime;
-        private bool opened;
-
-        public bool IsOn { get; private set; }
+        private bool wentBack;
 
         /// <summary>The gaze relative to where the eyes rest, normalized to the screen with the origin top-left.</summary>
         public (float X, float Y)? Point { get; private set; }
 
         public int Direction { get; private set; }
 
-        public float CloseProgress => Math.Min(closedTime / CloseSeconds, 1f);
+        public float CloseProgress => wentBack ? 0f : Math.Min(closedTime / BackSeconds, 1f);
 
-        public void Toggle()
+        public void Rest()
         {
-            IsOn = !IsOn;
             Point = null;
             closedTime = 0f;
-            opened = false;
+            wentBack = true;
+            doubleBlink.Reset();
             Restart();
         }
 
         public GazeAction Tick(float deltaTime)
         {
-            if (!IsOn)
-                return GazeAction.None;
-
             EyeTrackingResult eyes = HubServices.UFeel.EyeTracking;
             if (!eyes.IsTracked)
             {
                 Point = null;
                 closedTime = 0f;
-                opened = false;
+                doubleBlink.Reset();
                 Restart();
                 return GazeAction.None;
+            }
+
+            if (doubleBlink.Tick(Math.Max(eyes.LeftOpenness, eyes.RightOpenness), deltaTime) && !wentBack)
+            {
+                closedTime = 0f;
+                wentBack = eyes.AreEyesClosed;
+                Restart();
+                return GazeAction.Open;
             }
 
             if (eyes.AreEyesClosed)
@@ -61,7 +65,7 @@ namespace GameHub.Common
             }
 
             closedTime = 0f;
-            opened = false;
+            wentBack = false;
             if (settleTime < SettleSeconds)
             {
                 settleTime += deltaTime;
@@ -116,11 +120,11 @@ namespace GameHub.Common
         private GazeAction TickClosed(float deltaTime)
         {
             closedTime += deltaTime;
-            if (opened || closedTime < CloseSeconds)
+            if (wentBack || closedTime < BackSeconds)
                 return GazeAction.None;
 
-            opened = true;
-            return GazeAction.Open;
+            wentBack = true;
+            return GazeAction.Back;
         }
 
         private void Restart()

@@ -21,15 +21,6 @@ namespace GameHub.Survivor
 
         public Rgba EdgeColor { get; set; } = Rgba.White;
 
-        public override SurvivorShape Clone() => new SurvivorArcSlash
-        {
-            OuterRadius = OuterRadius,
-            InnerRadius = InnerRadius,
-            ArcDegrees = ArcDegrees,
-            Color = Color,
-            EdgeColor = EdgeColor,
-        };
-
         public override void Draw(IUiCanvas canvas, SurvivorEntity owner)
         {
             if (owner is not SurvivorStrike strike)

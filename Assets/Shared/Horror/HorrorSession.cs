@@ -12,7 +12,7 @@ namespace GameHub.Horror
         public HorrorSession(IAffectSource source, Random random, IReadOnlyList<ScareKind> scareKinds)
         {
             Source = source;
-            Affect = new AffectModel(Baseline);
+            Affect = new AffectModel(Baseline, FaceBaseline);
             Scares = new ScareSelector(random, scareKinds);
             Scares.SetAvailable(ScareKind.Chase, false);
             Baseline.BeginCapture();
@@ -25,6 +25,8 @@ namespace GameHub.Horror
         public IAffectSource Source { get; set; }
 
         public HeartBaseline Baseline { get; } = new();
+
+        public FaceBaseline FaceBaseline { get; } = new();
 
         public AffectModel Affect { get; }
 
@@ -45,6 +47,8 @@ namespace GameHub.Horror
         public int Fuses { get; private set; }
 
         public int TimesCaught { get; private set; }
+
+        public int TimesStartled { get; private set; }
 
         public MeditationSession? Hiding { get; private set; }
 
@@ -78,6 +82,8 @@ namespace GameHub.Horror
             if (Stage == HorrorStage.Prologue)
             {
                 Baseline.Observe(Sample.Bpm, deltaTime);
+                if (AffectModel.Lighting(Sample.CameraBrightness) >= 1f)
+                    FaceBaseline.Observe(Sample.Face, deltaTime);
                 Breathing.Tick(deltaTime);
                 if (StageTime >= PrologueTime)
                     EndPrologue();
@@ -85,9 +91,11 @@ namespace GameHub.Horror
 
             AffectState state = Affect.Update(Sample, deltaTime);
             Timeline.Record(Time, Affect.Bpm, state);
+            if (IsPlaying && state.Startled)
+                TimesStartled++;
             Hiding?.Update(state, Sample.EyesClosed, deltaTime);
 
-            if (Scares.Observe(state.Arousal, deltaTime) is ScareResult measured)
+            if (Scares.Observe(state.Fear, deltaTime) is ScareResult measured)
                 ScareMeasured?.Invoke(measured);
             if (IsPlaying && Hiding == null)
                 Direct(state, deltaTime);
@@ -163,7 +171,7 @@ namespace GameHub.Horror
             if (Stage == HorrorStage.Ended)
                 return;
 
-            if (Scares.Fired(kind, State.Arousal) is ScareResult previous)
+            if (Scares.Fired(kind, State.Fear) is ScareResult previous)
                 ScareMeasured?.Invoke(previous);
 
             Timeline.Mark(Time, ScareLabel(kind));

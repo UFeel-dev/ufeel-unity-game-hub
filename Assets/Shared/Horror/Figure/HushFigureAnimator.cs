@@ -43,6 +43,7 @@ namespace GameHub.Horror
             still[HushFigure.Spine] = new Vector3(Hunch * 0.6f, 0f, 0f);
             still[HushFigure.Neck] = new Vector3(0.1f, 0f, 0f);
             still[HushFigure.Head] = new Vector3(0.15f, 0f, 0.75f);
+            still[HushFigure.Jaw] = new Vector3(-0.35f, 0f, 0f);
             still[HushFigure.ShoulderLeft] = new Vector3(0.05f, 0f, -0.05f);
             still[HushFigure.ShoulderRight] = new Vector3(0.9f, 0f, 0.15f);
             still[HushFigure.ElbowRight] = new Vector3(0.3f, 0f, 0f);
@@ -72,7 +73,7 @@ namespace GameHub.Horror
             pose[HushFigure.Spine] = new Vector3(Hunch - (0.3f * chase) - (0.2f * lurch) + (0.025f * breath), 0.05f * sway, -0.06f);
             pose[HushFigure.Neck] = new Vector3(0.1f + (0.35f * chase), 0f, 0f);
             pose[HushFigure.Head] = new Vector3(0.15f * chase, gaze, (HeadTilt * (1f - chase)) + twitch);
-            pose[HushFigure.Jaw] = Vector3.Zero;
+            pose[HushFigure.Jaw] = new Vector3(-0.1f - (0.03f * breath) - (chase * (0.35f + (0.2f * lurch))), 0f, 0f);
             pose[HushFigure.ShoulderLeft] = new Vector3(0.05f + (reach * 1.15f), 0f, -0.06f - (0.1f * chase));
             pose[HushFigure.ElbowLeft] = new Vector3(0.05f + (0.1f * chase), 0f, 0f);
             pose[HushFigure.ShoulderRight] = new Vector3(0.18f + reach + (0.6f * search), 0f, 0.05f + tremor);

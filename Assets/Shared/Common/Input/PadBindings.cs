@@ -31,6 +31,7 @@ namespace GameHub.Common
                 KeyAction.FastCarousel or KeyAction.LevelSelect or KeyAction.Hint or KeyAction.UprightCar => PadButton.X,
                 KeyAction.EyeControl or KeyAction.EyeDrivingMode or KeyAction.RestartListening or KeyAction.ToggleVoiceInput
                     => PadButton.RightShoulder,
+                KeyAction.HandControl => PadButton.LeftShoulder,
                 _ => null,
             };
         }

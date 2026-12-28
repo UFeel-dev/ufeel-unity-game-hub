@@ -53,7 +53,7 @@ namespace GameHub.Common
 
         public IUiIcon Icon(UiRect rect, UiIcon icon, Rgba color, IUiNode? parent = null)
         {
-            Image image = UiKit.NewImage("Icon", Parent(Canvas, parent), kit.Sprites.Icon(icon) ?? kit.Sprites.Solid, color.ToColor());
+            Image image = UiKit.NewImage("Icon", Parent(Canvas, parent), kit.Sprites[icon], color.ToColor());
             image.preserveAspect = true;
             return new UnityUiTinted(image, rect, kit, icon) { GammaBlend = true, Color = color };
         }
@@ -64,7 +64,7 @@ namespace GameHub.Common
         {
             RectTransform area = UiKit.NewRect("List", Canvas);
             UnityUiNode.Place(area, rect);
-            return new UnityUiMenuList(new MenuList(kit, area, visibleRows, rowHeight, labelSize) { GammaBlend = true });
+            return new UnityUiMenuList(area, new MenuList(kit, area, visibleRows, rowHeight, labelSize) { GammaBlend = true });
         }
 
         public IUiGazeMarker GazeMarker() => new UnityUiGazeMarker(new GazeMarker(kit, Canvas));
@@ -82,6 +82,7 @@ namespace GameHub.Common
             UiLayerOrder.Screen => UiCanvas.FullScreenGameOrder,
             UiLayerOrder.Gaze => UiCanvas.FullScreenGameOrder + 1,
             UiLayerOrder.Overlay => UiCanvas.FullScreenGameOrder + 2,
+            UiLayerOrder.Hands => UiCanvas.SystemOrder + 1,
             _ => UiCanvas.PauseOrder,
         };
     }

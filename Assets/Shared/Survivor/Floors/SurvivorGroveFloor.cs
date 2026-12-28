@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using GameHub.Common;
 
@@ -9,7 +10,13 @@ namespace GameHub.Survivor
     {
         public static readonly Rgba Ground = new(0.05f, 0.08f, 0.07f);
 
-        private const int TrailCount = 6;
+        private const float CrossingSpacing = 2400f;
+        private const float CrossingRow = 2078f;
+        private const float CrossingJitter = 200f;
+        private const float TrailChance = 0.45f;
+        private const float TrailReach = 1700f;
+        private const float StumpReach = 650f;
+        private const float PaintRange = 170f;
         private const float TrailStep = 10f;
         private const float StumpSpacing = 1100f;
 
@@ -23,9 +30,8 @@ namespace GameHub.Survivor
         private readonly SurvivorFloorNoise moss;
         private readonly SurvivorFloorNoise dirt;
         private readonly SurvivorFloorNoise shade;
-        private readonly List<Trail> trails = new();
-        private readonly List<Stump> stumps = new();
-        private readonly SurvivorFloorPaths paths = new();
+        private readonly SurvivorFloorRegions<TrailRegion> trails;
+        private readonly SurvivorFloorRegions<List<Stump>> stumps;
 
         public SurvivorGroveFloor(int seed)
             : base(seed)
@@ -33,27 +39,14 @@ namespace GameHub.Survivor
             moss = Noise(3, 340f);
             dirt = Noise(5, 420f);
             shade = Noise(7, 520f);
-            SurvivorFloorRandom random = Random(1);
-            float start = random.Angle();
-            for (int i = 0; i < TrailCount; i++)
-                AddTrail(start + (i * SurvivorMath.Tau / TrailCount) + random.Range(-0.3f, 0.3f), ref random);
-
-            for (float y = -Extent; y < Extent; y += StumpSpacing)
-            {
-                for (float x = -Extent; x < Extent; x += StumpSpacing)
-                {
-                    SurvivorFloorRandom cell = new(SurvivorMath.FloorToInt(x), SurvivorMath.FloorToInt(y), Seed + 17);
-                    Vector2 center = new Vector2(x, y) + new Vector2(StumpSpacing / 2f) + new Vector2(cell.Range(-350f, 350f), cell.Range(-350f, 350f));
-                    if (!cell.Chance(0.55f) || !InArena(center, 200f) || center.Length() < 900f || paths.Distance(center, 220f) < 220f)
-                        continue;
-
-                    stumps.Add(new Stump(center, cell.Range(50f, 64f), cell.Seed(), center + new Vector2(cell.Range(40f, 140f), cell.Range(20f, 90f))));
-                }
-            }
+            trails = new SurvivorFloorRegions<TrailRegion>(new Vector2(CrossingSpacing, CrossingRow), TrailReach, CreateTrails);
+            stumps = new SurvivorFloorRegions<List<Stump>>(new Vector2(StumpSpacing), StumpReach, CreateStumps);
         }
 
         public override void Paint(SurvivorFloorPainter painter, SurvivorRect chunk, SurvivorFloorLayer layer)
         {
+            stumps.Focus(chunk.Grow(PaintRange));
+            trails.Focus(chunk.Grow(PaintRange));
             switch (layer)
             {
                 case SurvivorFloorLayer.Base:
@@ -70,7 +63,9 @@ namespace GameHub.Survivor
                     PaintRoots(painter, chunk);
                     break;
                 case SurvivorFloorLayer.Structure:
-                    Owned(chunk, stumps, stump => stump.Center, stump => PaintStump(painter, stump));
+                    foreach (List<Stump> region in stumps.Near)
+                        Owned(chunk, region, stump => stump.Center, stump => PaintStump(painter, stump));
+
                     break;
                 case SurvivorFloorLayer.Detail:
                     Scatter(chunk, 34f, 14f, 9, (Vector2 point, ref SurvivorFloorRandom random) => Cover(painter, point, ref random));
@@ -149,40 +144,138 @@ namespace GameHub.Survivor
             painter.FillBlob(center + random.Spread(size * 0.3f), size * 0.45f, random.Seed(), new Rgba(0.16f, 0.3f, 0.15f, 0.85f), 9, 0.35f);
         }
 
-        private void AddTrail(float angle, ref SurvivorFloorRandom random)
+        private TrailRegion CreateTrails(int x, int y)
+        {
+            TrailRegion region = new();
+            SurvivorFloorRandom random = new(x, y, Seed + 61);
+            for (int direction = 0; direction < 3; direction++)
+            {
+                if (!HasTrail(x, y, direction))
+                    continue;
+
+                (int toX, int toY) = Next(x, y, direction);
+                region.Add(CreateTrail(Crossing(x, y), Crossing(toX, toY), ref random));
+            }
+
+            if (TrailsAt(x, y) == 1)
+                region.End = Crossing(x, y);
+
+            return region;
+        }
+
+        private static (int X, int Y) Next(int x, int y, int direction) => direction switch
+        {
+            0 => (x + 1, y),
+            1 => (x + (y & 1), y + 1),
+            _ => (x + (y & 1) - 1, y + 1),
+        };
+
+        private bool HasTrail(int x, int y, int direction)
+        {
+            return (x, y) == (0, 0) || Next(x, y, direction) == (0, 0) || SurvivorFloorRandom.Unit(x, y, Seed + 63 + direction) < TrailChance;
+        }
+
+        private int TrailsAt(int x, int y)
+        {
+            int above = (y - 1) & 1;
+            int count = HasTrail(x - 1, y, 0) ? 1 : 0;
+            count += HasTrail(x - above, y - 1, 1) ? 1 : 0;
+            count += HasTrail(x - above + 1, y - 1, 2) ? 1 : 0;
+            for (int direction = 0; direction < 3; direction++)
+                count += HasTrail(x, y, direction) ? 1 : 0;
+
+            return count;
+        }
+
+        private Vector2 Crossing(int x, int y)
+        {
+            if ((x, y) == (0, 0))
+                return Vector2.Zero;
+
+            SurvivorFloorRandom random = new(x, y, Seed + 67);
+            return new Vector2((x + ((y & 1) * 0.5f)) * CrossingSpacing, y * CrossingRow) + new Vector2(random.Range(-CrossingJitter, CrossingJitter), random.Range(-CrossingJitter, CrossingJitter));
+        }
+
+        private static Trail CreateTrail(Vector2 from, Vector2 to, ref SurvivorFloorRandom random)
         {
             List<Vector2> points = new();
             List<float> widths = new();
-            Vector2 point = SurvivorMath.FromAngle(angle) * (SurvivorArenaSanctuary.Radius + 30f);
-            float heading = angle;
+            Vector2 along = to - from;
+            float length = along.Length();
+            Vector2 normal = new Vector2(-along.Y, along.X) / length;
             float p0 = random.Angle();
             float p1 = random.Angle();
             float p2 = random.Angle();
-            float drift = 0f;
-            for (float s = 0f; s < Extent * 3f && InArena(point, -100f); s += TrailStep)
+            float p3 = random.Angle();
+            for (float t = 0f; t <= length; t += TrailStep)
             {
-                drift = Math.Clamp(drift + random.Range(-0.02f, 0.02f), -0.5f, 0.5f);
-                heading = SurvivorMath.LerpAngle(heading, MathF.Atan2(point.Y, point.X), 0.01f);
-                float bend = (0.4f * MathF.Sin((s / 240f) + p0)) + (0.22f * MathF.Sin((s / 85f) + p1)) + drift;
-                point += SurvivorMath.FromAngle(heading + bend) * TrailStep;
+                float envelope = MathF.Min(1f, MathF.Sin(SurvivorMath.Pi * t / length) * 2f);
+                float offset = envelope * ((150f * MathF.Sin((t / 420f) + p0)) + (60f * MathF.Sin((t / 170f) + p1)) + (16f * MathF.Sin((t / 70f) + p2)));
+                Vector2 point = from + (along * (t / length)) + (normal * offset);
+                if (NearSanctuary(point, 30f))
+                    continue;
+
                 points.Add(point);
-                widths.Add(58f + (16f * MathF.Sin((s / 150f) + p2)));
+                widths.Add(58f + (16f * MathF.Sin((t / 150f) + p3)));
             }
 
-            trails.Add(new Trail(points, widths));
-            paths.Add(points, widths);
+            return new Trail(points, widths);
+        }
+
+        private List<Stump> CreateStumps(int x, int y)
+        {
+            List<Stump> region = new();
+            SurvivorRect area = stumps.Area(x, y);
+            trails.Focus(area.Grow(220f));
+            SurvivorFloorRandom cell = new(x, y, Seed + 17);
+            foreach (TrailRegion trail in trails.Near)
+            {
+                if (trail.End is Vector2 end && area.HasPoint(end))
+                    region.Add(CreateStump(end, ref cell));
+            }
+
+            Vector2 center = (new Vector2(x + 0.5f, y + 0.5f) * StumpSpacing) + new Vector2(cell.Range(-350f, 350f), cell.Range(-350f, 350f));
+            if (cell.Chance(0.55f) && center.Length() >= 900f && TrailDistance(center, 220f, out _) >= 220f)
+                region.Add(CreateStump(center, ref cell));
+
+            return region;
+        }
+
+        private static Stump CreateStump(Vector2 center, ref SurvivorFloorRandom random)
+        {
+            return new Stump(center, random.Range(50f, 64f), random.Seed(), center + new Vector2(random.Range(40f, 140f), random.Range(20f, 90f)));
+        }
+
+        private float TrailDistance(Vector2 point, float limit, out float width)
+        {
+            float distance = limit;
+            width = 0f;
+            foreach (TrailRegion region in trails.Near)
+            {
+                float found = region.Paths.Distance(point, distance, out float foundWidth);
+                if (found >= distance)
+                    continue;
+
+                distance = found;
+                width = foundWidth;
+            }
+
+            return distance;
         }
 
         private float Light(Vector2 point)
         {
             float best = 0f;
-            foreach (Stump stump in stumps)
+            foreach (List<Stump> region in stumps.Near)
             {
-                Vector2 offset = point - stump.Light;
-                if (MathF.Abs(offset.X) > 420f || MathF.Abs(offset.Y) > 300f)
-                    continue;
+                foreach (Stump stump in region)
+                {
+                    Vector2 offset = point - stump.Light;
+                    if (MathF.Abs(offset.X) > 420f || MathF.Abs(offset.Y) > 300f)
+                        continue;
 
-                best = MathF.Max(best, 1f - MathF.Sqrt((offset.X / 420f * (offset.X / 420f)) + (offset.Y / 300f * (offset.Y / 300f))));
+                    best = MathF.Max(best, 1f - MathF.Sqrt((offset.X / 420f * (offset.X / 420f)) + (offset.Y / 300f * (offset.Y / 300f))));
+                }
             }
 
             return best + (MathF.Max(0f, shade.At(point) - 0.62f) * 2f);
@@ -205,7 +298,7 @@ namespace GameHub.Survivor
 
         private void PaintTrails(SurvivorFloorPainter painter, SurvivorRect chunk)
         {
-            foreach (Trail trail in trails)
+            foreach (Trail trail in trails.Near.SelectMany(region => region.Trails))
             {
                 for (int i = 0; i < trail.Points.Count; i += 2)
                 {
@@ -223,7 +316,7 @@ namespace GameHub.Survivor
         {
             Span<Vector2> root = stackalloc Vector2[16];
             Span<Vector2> offset = stackalloc Vector2[16];
-            foreach (Trail trail in trails)
+            foreach (Trail trail in trails.Near.SelectMany(region => region.Trails))
             {
                 for (int i = 8; i < trail.Points.Count - 8; i += 23)
                 {
@@ -305,13 +398,16 @@ namespace GameHub.Survivor
 
         private void Cover(SurvivorFloorPainter painter, Vector2 point, ref SurvivorFloorRandom random)
         {
-            foreach (Stump stump in stumps)
+            foreach (List<Stump> region in stumps.Near)
             {
-                if (Vector2.DistanceSquared(point, stump.Center) < (stump.Radius + 30f) * (stump.Radius + 30f))
-                    return;
+                foreach (Stump stump in region)
+                {
+                    if (Vector2.DistanceSquared(point, stump.Center) < (stump.Radius + 30f) * (stump.Radius + 30f))
+                        return;
+                }
             }
 
-            float distance = paths.Distance(point, 90f, out float width);
+            float distance = TrailDistance(point, 90f, out float width);
             if (distance < width * 0.6f)
             {
                 if (random.Chance(0.3f))
@@ -351,6 +447,21 @@ namespace GameHub.Survivor
         {
             Vector2 delta = points[Math.Min(points.Count - 1, index + 1)] - points[Math.Max(0, index - 1)];
             return MathF.Atan2(delta.Y, delta.X);
+        }
+
+        private sealed class TrailRegion
+        {
+            public List<Trail> Trails { get; } = new();
+
+            public SurvivorFloorPaths Paths { get; } = new();
+
+            public Vector2? End { get; set; }
+
+            public void Add(Trail trail)
+            {
+                Trails.Add(trail);
+                Paths.Add(trail.Points, trail.Widths);
+            }
         }
 
         private sealed class Trail

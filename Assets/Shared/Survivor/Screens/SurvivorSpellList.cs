@@ -33,10 +33,10 @@ namespace GameHub.Survivor
             float barLeft = shareRight - 50f - barWidth;
             float levelCenter = barLeft - 34f;
 
-            Caption(new UiRect(levelCenter - 30f, 0f, 60f, CaptionHeight), TextAlign.Center, SurvivorLocalization.Text("level", "niveau"));
-            Caption(new UiRect(damageRight - 120f, 0f, 120f, CaptionHeight), TextAlign.Right, SurvivorLocalization.Text("damage", "dégâts"));
-            Caption(new UiRect(killsRight - 60f, 0f, 60f, CaptionHeight), TextAlign.Right, SurvivorLocalization.Text("kills", "élim."));
-            Caption(new UiRect(castsRight - 60f, 0f, 60f, CaptionHeight), TextAlign.Right, SurvivorLocalization.Text("casts", "lancers"));
+            Caption(new UiRect(levelCenter - 30f, 0f, 60f, CaptionHeight), TextAlign.Center, "level");
+            Caption(new UiRect(damageRight - 120f, 0f, 120f, CaptionHeight), TextAlign.Right, "damage");
+            Caption(new UiRect(killsRight - 60f, 0f, 60f, CaptionHeight), TextAlign.Right, "kills");
+            Caption(new UiRect(castsRight - 60f, 0f, 60f, CaptionHeight), TextAlign.Right, "casts");
 
             float rowsHeight = area.Height - CaptionHeight;
             float rowHeight = MathF.Min(MaxRowHeight, rowsHeight / Math.Max(1, Math.Max(minRows, spells.Count)));
