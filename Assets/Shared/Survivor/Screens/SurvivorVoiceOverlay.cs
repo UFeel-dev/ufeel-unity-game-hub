@@ -33,7 +33,11 @@ namespace GameHub.Survivor
 
         public bool Visible
         {
-            get => root.Visible;
+            get
+            {
+                return root.Visible;
+            }
+
             set
             {
                 root.Visible = value;

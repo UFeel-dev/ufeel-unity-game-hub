@@ -95,7 +95,7 @@ namespace GameHub.Maze
                 float t2 = Math.Clamp((halfWidth - la) / (lb - la), 0f, 1f);
                 if (t1 > t2)
                     (t1, t2) = (t2, t1);
-                if (t2 - t1 <= 0f || Vector2.Dot(Vector2.Lerp(a, b, (t1 + t2) / 2f), forward) <= 0f)
+                if (t2 <= t1 || Vector2.Dot(Vector2.Lerp(a, b, (t1 + t2) / 2f), forward) <= 0f)
                     continue;
 
                 segments.RemoveAt(i);

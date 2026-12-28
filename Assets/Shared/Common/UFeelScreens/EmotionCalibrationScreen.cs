@@ -37,7 +37,7 @@ namespace GameHub.Common
 
         void IEmotionCalibrationPresenter.Hide() => visible = false;
 
-        void IEmotionCalibrationPresenter.ShowEmotion(EmotionType value) => emotion = value.ToString();
+        void IEmotionCalibrationPresenter.ShowEmotion(EmotionType emotion) => this.emotion = emotion.ToString();
 
         void IEmotionCalibrationPresenter.ShowProgress(float fraction) => progress = Math.Clamp(fraction, 0f, 1f);
 

@@ -10,9 +10,10 @@ namespace GameHub.Survivor
 
         public override string? ValidationError()
         {
-            return SurvivorValidation.IsPositive(Duration) &&
-                   float.IsFinite(MoveSpeedMultiplier) && MoveSpeedMultiplier >= 1f &&
-                   float.IsFinite(CooldownRateMultiplier) && CooldownRateMultiplier >= 1f
+            bool valid = SurvivorValidation.IsPositive(Duration) &&
+                         float.IsFinite(MoveSpeedMultiplier) && MoveSpeedMultiplier >= 1f &&
+                         float.IsFinite(CooldownRateMultiplier) && CooldownRateMultiplier >= 1f;
+            return valid
                 ? null
                 : "haste effect needs a positive duration and multipliers of at least one";
         }

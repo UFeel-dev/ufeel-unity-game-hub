@@ -10,3 +10,7 @@ updates:
     directory: "/tests/GameHub.Shared.Tests"
     schedule:
       interval: "weekly"
+    groups:
+      csharp:
+        patterns:
+          - "*"

@@ -27,14 +27,14 @@ namespace GameHub.Common
             Result = indices.Count == 0 ? null : new UiMeshBatch(vertices.ToArray(), shades.ToArray(), indices.ToArray());
         }
 
-        protected override void Submit(ReadOnlySpan<Vector2> mesh, ReadOnlySpan<Rgba> colors, ReadOnlySpan<int> order)
+        protected override void Submit(ReadOnlySpan<Vector2> mesh, ReadOnlySpan<Rgba> shades, ReadOnlySpan<int> order)
         {
             int start = vertices.Count;
             foreach (Vector2 vertex in mesh)
                 vertices.Add(vertex);
 
-            foreach (Rgba color in colors)
-                shades.Add(color);
+            foreach (Rgba color in shades)
+                this.shades.Add(color);
 
             foreach (int index in order)
                 indices.Add(start + index);

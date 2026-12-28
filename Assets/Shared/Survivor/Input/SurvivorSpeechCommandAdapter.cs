@@ -140,7 +140,7 @@ namespace GameHub.Survivor
             ApplyTuning();
         }
 
-        public override void Tick(float delta)
+        public override void Tick(float deltaTime)
         {
             if (!isListening || listener == null)
                 return;

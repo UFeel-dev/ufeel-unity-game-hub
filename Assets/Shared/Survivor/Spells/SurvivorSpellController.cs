@@ -125,12 +125,12 @@ namespace GameHub.Survivor
             HubServices.UFeel.SpeechLanguageChanged += OnSpeechLanguageChanged;
         }
 
-        public override void Tick(float delta)
+        public override void Tick(float deltaTime)
         {
             if (!isActive)
                 return;
 
-            float cooldownDelta = delta * Player.Buffs.CooldownRateMultiplier;
+            float cooldownDelta = deltaTime * Player.Buffs.CooldownRateMultiplier;
             foreach (SpellRuntime spell in spells)
             {
                 spell.Tick(cooldownDelta);

@@ -21,7 +21,11 @@ namespace GameHub.Survivor
 
         public SurvivorArenaTheme Theme
         {
-            get => theme;
+            get
+            {
+                return theme;
+            }
+
             set
             {
                 if (theme == value)

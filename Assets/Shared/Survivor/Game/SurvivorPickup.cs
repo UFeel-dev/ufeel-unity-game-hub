@@ -44,9 +44,9 @@ namespace GameHub.Survivor
             player = World.Player;
         }
 
-        public override void Tick(float delta)
+        public override void Tick(float deltaTime)
         {
-            elapsed += delta;
+            elapsed += deltaTime;
             if (elapsed >= Lifetime)
             {
                 Remove();

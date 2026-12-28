@@ -40,16 +40,16 @@ namespace GameHub.Survivor
             return true;
         }
 
-        public override void Tick(float delta)
+        public override void Tick(float deltaTime)
         {
             SurvivorPlayerController caster = context.Caster;
             Vector2 start = caster.Position;
-            caster.MoveOverridden(velocity, delta);
+            caster.MoveOverridden(velocity, deltaTime);
             float travelled = start.DistanceTo(caster.Position);
             LeaveAfterimages(travelled);
             LeaveTrail(travelled);
 
-            timeLeft -= delta;
+            timeLeft -= deltaTime;
             if (timeLeft <= 0f)
                 Remove();
         }

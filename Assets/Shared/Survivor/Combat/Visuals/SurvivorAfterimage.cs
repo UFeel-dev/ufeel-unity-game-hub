@@ -20,9 +20,9 @@ namespace GameHub.Survivor
             world.Add(new SurvivorAfterimage { color = color, Layer = -1, IsRunEntity = true, Position = position });
         }
 
-        public override void Tick(float delta)
+        public override void Tick(float deltaTime)
         {
-            timeLeft -= delta;
+            timeLeft -= deltaTime;
             if (timeLeft <= 0f)
             {
                 Remove();

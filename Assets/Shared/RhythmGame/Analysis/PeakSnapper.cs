@@ -39,7 +39,7 @@ namespace GameHub.RhythmGame
 
             for (int offset = 1; offset <= PeakRadius; offset++)
             {
-                if (index - offset >= 0 && values[index - offset] >= value)
+                if (index >= offset && values[index - offset] >= value)
                     return false;
                 if (index + offset < values.Length && values[index + offset] > value)
                     return false;
