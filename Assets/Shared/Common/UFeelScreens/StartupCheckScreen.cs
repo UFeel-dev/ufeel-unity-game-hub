@@ -175,6 +175,9 @@ namespace GameHub.Common
         public static MenuEntry HeartRate(IUFeel ufeel)
         {
             uint bpm = ufeel.HeartRate;
+            if (ufeel.Latest?.HeartRate.Status == HeartRateStatus.WrongPairingCode)
+                return new MenuEntry("Heart rate", "Wrong code", $"Enter {ufeel.PairingCode} in the watch app");
+
             return bpm > 0
                 ? new MenuEntry("Heart rate", $"{bpm} BPM")
                 : new MenuEntry("Heart rate", "None", $"Optional: Bluetooth strap or watch, or watch app with code {ufeel.PairingCode}");

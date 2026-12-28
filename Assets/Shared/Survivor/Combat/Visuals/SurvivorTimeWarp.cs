@@ -38,7 +38,7 @@ namespace GameHub.Survivor
             Position = caster.Position;
         }
 
-        public override void Draw(ISurvivorCanvas canvas)
+        public override void Draw(IUiCanvas canvas)
         {
             float strength = Math.Clamp(Math.Min(elapsed, duration - elapsed) / FadeDuration, 0f, 1f);
             canvas.Rect(new SurvivorRect(-TintExtent, -TintExtent, TintExtent * 2f, TintExtent * 2f), new Rgba(Tint, Tint.A * strength));

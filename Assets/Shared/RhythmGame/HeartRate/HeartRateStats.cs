@@ -9,6 +9,7 @@ namespace GameHub.RhythmGame
 
         private readonly List<float> bpmSeries = new(256);
         private readonly List<float> levelSeries = new(256);
+        private readonly List<float> missTimes = new(64);
 
         private double weightedBpm;
         private double readingTime;
@@ -24,8 +25,15 @@ namespace GameHub.RhythmGame
 
         public IReadOnlyList<float> LevelSeries => levelSeries;
 
+        public IReadOnlyList<float> MissTimes => missTimes;
+
+        public float Duration { get; private set; }
+
+        public void MarkMiss() => missTimes.Add(Duration);
+
         public void Record(float deltaTime, float bpm, bool hasReading, float level)
         {
+            Duration += deltaTime;
             if (hasReading)
             {
                 readingTime += deltaTime;

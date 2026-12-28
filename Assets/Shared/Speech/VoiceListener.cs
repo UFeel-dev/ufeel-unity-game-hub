@@ -21,8 +21,6 @@ namespace GameHub.Speech
 
         public event Action<VoiceDecision>? Decided;
 
-        public VoiceVocabulary Vocabulary => parser.Vocabulary;
-
         public VoiceMatchSettings Settings => parser.Settings;
 
         public VoiceSequenceResolver Combos { get; }

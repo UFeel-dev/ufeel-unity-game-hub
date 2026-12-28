@@ -227,6 +227,17 @@ namespace GameHub.Survivor
             });
         }
 
+        public static float[] CastMend()
+        {
+            Func<float, float> sparkle = Sparkle(351, 0.7f, 8f, 1800f, 3600f);
+            return Wave(1f, Peak, t =>
+            {
+                float swell = Clamp01(t / 0.18f) * MathF.Exp(-MathF.Max(0f, t - 0.18f) * 3f);
+                float pad = (Sine(261.63f, t) * 0.4f) + (Sine(329.63f, t) * 0.3f) + (Sine(392f, t) * 0.25f);
+                return (pad * swell * 0.6f) + (Arpeggio(t, 0.08f, 523.25f, 659.25f, 783.99f, 1046.5f) * 0.9f) + (sparkle(t) * 0.6f);
+            });
+        }
+
         public static float[] ShieldBreak()
         {
             Func<float, float> shards = Sparkle(331, 0.25f, 60f, 1800f, 4800f);
@@ -598,6 +609,7 @@ namespace GameHub.Survivor
                 ("CastShadow", CastShadow),
                 ("CastGrapple", CastGrapple),
                 ("CastShield", CastShield),
+                ("CastMend", CastMend),
                 ("ShieldBreak", ShieldBreak),
                 ("CastHaste", CastHaste),
                 ("CastSlowTime", CastSlowTime),

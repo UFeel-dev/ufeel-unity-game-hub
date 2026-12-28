@@ -12,10 +12,14 @@ namespace GameHub.Common
         private readonly StartupCheckScreen startupCheck;
         private readonly MicrophonePanel microphone;
         private readonly CameraSourcePanel cameraSource;
+        private readonly PlayersPanel players;
         private readonly EyeTrackingCalibrationScreen eyeTrackingCalibration;
         private readonly EmotionCalibrationScreen emotionCalibration;
         private readonly CalibrationToast toast;
+        private readonly HandControlView hands;
+        private readonly EyeControlView eyes;
         private bool returnToStartupCheck;
+        private float? pausedTimeScale;
 
         public UFeelOverlay(IHubUi ui, IUFeelViews views)
         {
@@ -23,10 +27,13 @@ namespace GameHub.Common
             startupCheck = new StartupCheckScreen(ui, ShowCameraSource, BeginEyeTrackingCalibration, BeginEmotionCalibration);
             microphone = new MicrophonePanel(ui);
             cameraSource = new CameraSourcePanel(ui);
+            players = new PlayersPanel(ui);
             toast = new CalibrationToast(views.Toast());
             eyeTrackingCalibration = new EyeTrackingCalibrationScreen(ui, views.EyeTrackingCalibration(), toast);
             emotionCalibration = new EmotionCalibrationScreen(ui, views.EmotionCalibration(), toast);
             consent = new ConsentScreen(ui);
+            hands = new HandControlView(views.HandLayer());
+            eyes = new EyeControlView(views.EyeLayer());
         }
 
         private static bool IsCalibrating => HubServices.UFeel.IsEyeTrackingCalibrating || HubServices.UFeel.IsEmotionCalibrating;
@@ -36,12 +43,20 @@ namespace GameHub.Common
             (current.consent.IsVisible || current.startupCheck.IsVisible || current.returnToStartupCheck ||
              current.cameraSource.IsVisible || current.microphone.IsVisible || IsCalibrating);
 
+        public static void ShowMessage(string message) => current?.toast.ShowMessage(message);
+
         public static void ShowMicrophone() => current?.microphone.Show();
 
         public static void ShowCameraSource()
         {
             if (current != null && !IsCalibrating)
                 current.cameraSource.Show();
+        }
+
+        public static void ShowPlayers()
+        {
+            if (current != null && !IsCalibrating)
+                current.players.Show();
         }
 
         public static void ShowStartupCheck()
@@ -82,12 +97,19 @@ namespace GameHub.Common
         public static void ResetEmotionCalibration() => current?.emotionCalibration.Reset();
 
         /// <summary>Shows the startup check again on the next start, for engines keeping static state between play sessions.</summary>
-        public static void ResetSession() => startupCheckShown = false;
+        public static void ResetSession()
+        {
+            startupCheckShown = false;
+            CameraCapture.Reset();
+            HandControl.Reset();
+            EyeControl.Reset();
+        }
 
         public void Start()
         {
             current = this;
             HubServices.UFeel.MicrophonesChanged += microphone.OnDevicesChanged;
+            HubServices.UFeel.PlayerChanged += OnPlayerChanged;
             if (!HubServices.UFeel.HasConsent)
                 consent.Show();
             else
@@ -100,11 +122,19 @@ namespace GameHub.Common
                 return;
 
             HubServices.UFeel.MicrophonesChanged -= microphone.OnDevicesChanged;
+            HubServices.UFeel.PlayerChanged -= OnPlayerChanged;
             microphone.Hide();
             cameraSource.Hide();
+            players.Hide();
             startupCheck.Hide();
+            consent.Hide();
+            eyeTrackingCalibration.Stop();
+            emotionCalibration.Stop();
             returnToStartupCheck = false;
-            HubServices.UFeel.IsCapturingCamera = false;
+            CameraCapture.Set(this, false);
+            PauseGame(false);
+            hands.Close();
+            eyes.Close();
             current = null;
         }
 
@@ -149,14 +179,36 @@ namespace GameHub.Common
                 startupCheck.Show();
             }
 
-            HubServices.UFeel.IsCapturingCamera = cameraPanel.IsVisible || emotionCalibration.IsShown || startupCheck.IsVisible;
+            CameraCapture.Set(this, cameraPanel.IsVisible || emotionCalibration.IsShown || startupCheck.IsVisible);
+            HubServices.UFeel.CanChangePlayer = GameFlow.IsInHub || players.IsVisible;
             cameraPanel.Tick();
             microphone.Tick(deltaTime, mouse);
             cameraSource.Tick(deltaTime, mouse);
+            players.Tick(deltaTime, mouse);
             startupCheck.Tick(deltaTime, mouse, !microphone.IsVisible && !cameraSource.IsVisible);
             eyeTrackingCalibration.Tick(deltaTime);
             emotionCalibration.Tick();
             toast.Tick(deltaTime, eyeTrackingCalibration.Hint);
+            hands.Tick();
+            eyes.Tick(deltaTime);
+            PauseGame(consent.IsVisible || startupCheck.IsVisible || returnToStartupCheck || microphone.IsVisible || cameraSource.IsVisible || players.IsVisible);
+        }
+
+        private void PauseGame(bool paused)
+        {
+            if (paused == pausedTimeScale.HasValue || (paused && GameFlow.IsInHub))
+                return;
+
+            IGameClock clock = HubServices.Clock;
+            float? resumed = pausedTimeScale;
+            pausedTimeScale = paused ? clock.TimeScale : null;
+            clock.TimeScale = resumed ?? 0f;
+        }
+
+        private void OnPlayerChanged(uint player)
+        {
+            if (player != 0)
+                toast.ShowMessage($"{PlayerNames.Of(player)} recognized");
         }
 
         private void ShowStartupCheckOnce()
@@ -165,7 +217,7 @@ namespace GameHub.Common
                 return;
 
             startupCheckShown = true;
-            if (GameSettings.IsStartupCheckSeen && GameSettings.HideStartupCheck)
+            if (AutomatedRun.IsOn || (GameSettings.IsStartupCheckSeen && GameSettings.HideStartupCheck))
                 return;
 
             if (!GameSettings.IsStartupCheckSeen)

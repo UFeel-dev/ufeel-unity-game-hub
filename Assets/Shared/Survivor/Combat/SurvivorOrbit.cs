@@ -64,7 +64,7 @@ namespace GameHub.Survivor
             }
         }
 
-        public override void Draw(ISurvivorCanvas canvas)
+        public override void Draw(IUiCanvas canvas)
         {
             float alpha = Math.Clamp(Math.Min(elapsed, duration - elapsed) / FadeSeconds, 0f, 1f);
             canvas.Arc(Vector2.Zero, radius, 0f, SurvivorMath.Tau, 48, new Rgba(color, 0.18f * alpha), bladeRadius * 0.6f, true);

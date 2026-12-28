@@ -93,7 +93,7 @@ namespace GameHub.Survivor
             World.Sounds.PlayAt(SurvivorSound.Summon, Position);
             for (int i = 0; i < SummonCount; i++)
             {
-                Vector2 point = SurvivorArena.ClampInside(Position + (SurvivorMath.FromAngle(SurvivorMath.Tau * i / SummonCount) * SummonDistance), 40f);
+                Vector2 point = Position + (SurvivorMath.FromAngle(SurvivorMath.Tau * i / SummonCount) * SummonDistance);
                 bool last = i == SummonCount - 1;
                 World.Telegraphs.Circle(point, 30f, 0.8f, SlamColor, () =>
                 {
@@ -111,7 +111,7 @@ namespace GameHub.Survivor
         {
             Vector2 from = Position;
             Vector2 direction = (Target.Position - from).Normalized();
-            Vector2 to = SurvivorArena.ClampInside(from + (direction * ChargeLength), BodyRadius);
+            Vector2 to = from + (direction * ChargeLength);
             int damage = ScaledDamage(ChargeDamage);
             World.Telegraphs.Line(from, to, ChargeWidth, ChargeWarning, ChargeColor, () =>
             {

@@ -40,6 +40,24 @@ namespace GameHub.Platform
         /// <summary>Gets whether a game read the eye tracking in the last seconds.</summary>
         bool IsEyeTrackingInUse { get; }
 
+        HandTrackingResult HandTracking { get; }
+
+        BodyTrackingResult BodyTracking { get; }
+
+        bool IsPlayerRecognitionSupported { get; }
+
+        bool IsPlayerRecognitionEnabled { get; set; }
+
+        bool CanChangePlayer { get; set; }
+
+        FaceRecognitionResult PlayerRecognition { get; }
+
+        uint PlayerId { get; }
+
+        IReadOnlyList<uint> Players { get; }
+
+        bool IsRememberingPlayer { get; }
+
         bool IsSpeechRunning { get; }
 
         /// <summary>Gets the recognized text, null while speech detection is stopped.</summary>
@@ -52,6 +70,8 @@ namespace GameHub.Platform
         uint HeartRate { get; }
 
         float? HeartRateVariability { get; }
+
+        float? HeartRateStress { get; }
 
         string PairingCode { get; }
 
@@ -68,7 +88,11 @@ namespace GameHub.Platform
         /// <summary>Gets or sets whether the camera frames are copied for display.</summary>
         bool IsCapturingCamera { get; set; }
 
+        PerformanceMode Performance { get; set; }
+
         bool HasConsent { get; }
+
+        event Action<uint>? PlayerChanged;
 
         event Action? MicrophonesChanged;
 
@@ -88,6 +112,18 @@ namespace GameHub.Platform
 
         /// <summary>Returns false when the calibration was reset but its profile could not be deleted.</summary>
         Task<bool> ResetEmotionCalibrationAsync();
+
+        Task<uint> RememberPlayerAsync();
+
+        void CancelRememberingPlayer();
+
+        string? PlayerName(uint player);
+
+        bool RenamePlayer(uint player, string name);
+
+        Task<bool> ForgetPlayerAsync(uint player);
+
+        Task<bool> ForgetEveryPlayerAsync();
 
         void StartSpeech();
 

@@ -8,7 +8,7 @@ namespace GameHub.Common
         private sealed class CellView
         {
             private const float IconSize = 22f;
-            private const float PipSize = 10f;
+            private const float PipSize = 12f;
             private const float PipGap = 5f;
             private const float ButtonGap = 6f;
             private const float MinimumButtonWidth = 52f;
@@ -27,7 +27,7 @@ namespace GameHub.Common
             private readonly float height;
             private readonly TextAlign align;
             private readonly IUiText label;
-            private readonly List<IUiBox> pips = new();
+            private readonly List<IUiIcon> pips = new();
             private readonly List<UiButton> buttons = new();
             private IUiIcon? icon;
             private IUiBox? barTrack;
@@ -59,7 +59,7 @@ namespace GameHub.Common
                 label.Rect = new UiRect(0f, 0f, width, height);
                 if (icon != null)
                     icon.Visible = false;
-                foreach (IUiBox pip in pips)
+                foreach (IUiIcon pip in pips)
                     pip.Visible = false;
                 if (barTrack != null)
                     barTrack.Visible = false;
@@ -145,7 +145,7 @@ namespace GameHub.Common
             private void BindPips(TableCell cell, bool enabled)
             {
                 while (pips.Count < cell.Total)
-                    pips.Add(layer.Rounded(default, UiPalette.Text, PipSize / 2f, root));
+                    pips.Add(layer.Icon(default, UiSkin.Current.Marker == UiMarker.Hexagon ? UiIcon.Hexagon : UiIcon.Circle, UiPalette.Text, root));
 
                 float pipsWidth = (cell.Total * (PipSize + PipGap)) - PipGap;
                 float textWidth = cell.Content.Length > 0 ? label.Measure(cell.Content).X + 10f : 0f;
@@ -154,7 +154,7 @@ namespace GameHub.Common
                 for (int i = 0; i < cell.Total; i++)
                 {
                     pips[i].Visible = true;
-                    pips[i].Color = i < cell.Filled && enabled ? tint : UiPalette.Text.WithAlpha(i < cell.Filled ? 0.35f : 0.12f);
+                    pips[i].Color = i < cell.Filled && enabled ? tint : UiPalette.Text.WithAlpha(i < cell.Filled ? 0.4f : 0.2f);
                     pips[i].Rect = new UiRect(x + (i * (PipSize + PipGap)), (height - PipSize) / 2f, PipSize, PipSize);
                 }
 

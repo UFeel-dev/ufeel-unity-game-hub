@@ -11,5 +11,7 @@ namespace GameHub.Common
         void Tick();
 
         bool IsOver(IUiNode node);
+
+        float DistanceTo(IUiNode node);
     }
 }

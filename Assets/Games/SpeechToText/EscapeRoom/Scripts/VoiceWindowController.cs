@@ -4,44 +4,34 @@ namespace GameHub.EscapeRoom
 {
     public class VoiceWindowController : MonoBehaviour
     {
-        private const float ClosedTolerance = 0.01f;
-
         [SerializeField] private Transform leftShutter;
         [SerializeField] private Transform rightShutter;
-        [SerializeField] private Transform leftShutterText;
-        [SerializeField] private Transform rightShutterText;
+        [SerializeField] private Transform leftCasement;
+        [SerializeField] private Transform rightCasement;
 
         [SerializeField] private float openLeftX = -7.5f;
         [SerializeField] private float openRightX = 7f;
         [SerializeField] private float closedLeftX = -2.85f;
         [SerializeField] private float closedRightX = 2.15f;
-        [SerializeField] private float speed = 2f;
 
-        private bool isOpen = true;
+        private readonly WindowMotion motion = new();
 
-        public bool IsClosed =>
-            !isOpen &&
-            Mathf.Abs(leftShutter.localPosition.x - closedLeftX) < ClosedTolerance &&
-            Mathf.Abs(rightShutter.localPosition.x - closedRightX) < ClosedTolerance;
+        public bool AreCasementsShut => motion.AreCasementsShut;
 
         private void Update()
         {
-            MoveShutter(leftShutter, leftShutterText, isOpen ? openLeftX : closedLeftX);
-            MoveShutter(rightShutter, rightShutterText, isOpen ? openRightX : closedRightX);
+            motion.Tick(Time.deltaTime);
+            leftCasement.localRotation = Quaternion.Euler(0f, -motion.CasementAngle(1f), 0f);
+            rightCasement.localRotation = Quaternion.Euler(0f, motion.CasementAngle(-1f), 0f);
+            MoveShutter(leftShutter, Mathf.Lerp(openLeftX, closedLeftX, motion.ShutterTravel));
+            MoveShutter(rightShutter, Mathf.Lerp(openRightX, closedRightX, motion.ShutterTravel));
         }
 
-        public void Close()
-        {
-            isOpen = false;
-        }
+        public void Close() => motion.Close();
 
-        private void MoveShutter(Transform shutter, Transform text, float targetX)
+        private static void MoveShutter(Transform shutter, float x)
         {
             Vector3 position = shutter.localPosition;
-            float x = Mathf.Lerp(position.x, targetX, Time.deltaTime * speed);
-            if (text != null)
-                text.position += transform.TransformVector(x - position.x, 0f, 0f);
-
             position.x = x;
             shutter.localPosition = position;
         }

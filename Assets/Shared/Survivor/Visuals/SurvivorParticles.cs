@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using GameHub.Common;
 
 namespace GameHub.Survivor
 {
@@ -10,8 +11,6 @@ namespace GameHub.Survivor
         public int Count { get; private set; }
 
         public int Budget { get; set; } = 6000;
-
-        public void Clear() => Count = 0;
 
         public void Emit(SurvivorEmitter settings, Matrix3x2 transform, SurvivorRandom random)
         {
@@ -76,7 +75,7 @@ namespace GameHub.Survivor
             Count = write;
         }
 
-        public void Draw(ISurvivorCanvas canvas)
+        public void Draw(IUiCanvas canvas)
         {
             for (int i = 0; i < Count; i++)
             {

@@ -71,7 +71,7 @@ namespace GameHub.Survivor
             player.Buffs.GrantInvulnerability(SecondChanceInvulnerability);
             PushEnemiesAway(SecondChanceColor);
             World.Sounds.Play(SurvivorSound.LevelUp);
-            hud!.ShowBanner(SurvivorLocalization.Text("SECOND CHANCE", "SECONDE CHANCE"), SecondChanceColor);
+            hud!.ShowBanner("SECOND CHANCE", SecondChanceColor);
             return true;
         }
 
@@ -92,8 +92,9 @@ namespace GameHub.Survivor
             if (shuffles <= 0)
                 return null;
 
-            string word = SurvivorSpellController.ShuffleCommand(HubServices.UFeel.SpeechLanguage).ToUpperInvariant();
-            return SurvivorLocalization.Text($"\"{word}\" OR R TO SHUFFLE ({shuffles})", $"\"{word}\" OU R POUR MÉLANGER ({shuffles})");
+            string word = SurvivorSpellController.ShuffleCommand(HubServices.UFeel.SpeechLanguage);
+            word = char.ToUpperInvariant(word[0]) + word[1..];
+            return $"{word} - {shuffles} left";
         }
 
         private bool TryShuffle()
@@ -102,7 +103,11 @@ namespace GameHub.Survivor
                 return false;
 
             shuffles--;
-            pendingUpgrades++;
+            if (choosingFromChest)
+                pendingChests++;
+            else
+                pendingUpgrades++;
+
             currentUpgradeChoices = Array.Empty<SurvivorUpgradeDefinition>();
             HubServices.Sounds.Play(SoundCue.MenuMove);
             OpenNextUpgrade();

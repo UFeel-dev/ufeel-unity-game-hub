@@ -145,6 +145,12 @@ namespace GameHub.Survivor
             if (!isListening || listener == null)
                 return;
 
+            if (!UiFocus.IsFree)
+            {
+                ResetListener();
+                return;
+            }
+
             if (HubServices.Keys.Down(KeyAction.ToggleVoiceInput))
                 SetVoiceInputEnabled(!isVoiceInputEnabled);
 

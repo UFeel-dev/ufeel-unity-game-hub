@@ -41,12 +41,12 @@ namespace GameHub.Survivor
         {
             return modifier switch
             {
-                SurvivorEliteModifier.Swift => SurvivorLocalization.Text("Swift", "Rapide"),
-                SurvivorEliteModifier.Armored => SurvivorLocalization.Text("Armored", "Blindé"),
-                SurvivorEliteModifier.Vampiric => SurvivorLocalization.Text("Vampiric", "Vampire"),
-                SurvivorEliteModifier.Volatile => SurvivorLocalization.Text("Volatile", "Explosif"),
-                SurvivorEliteModifier.Splitting => SurvivorLocalization.Text("Splitting", "Scissipare"),
-                _ => SurvivorLocalization.Text("Frenzied", "Enragé"),
+                SurvivorEliteModifier.Swift => "Swift",
+                SurvivorEliteModifier.Armored => "Armored",
+                SurvivorEliteModifier.Vampiric => "Vampiric",
+                SurvivorEliteModifier.Volatile => "Volatile",
+                SurvivorEliteModifier.Splitting => "Splitting",
+                _ => "Frenzied",
             };
         }
     }

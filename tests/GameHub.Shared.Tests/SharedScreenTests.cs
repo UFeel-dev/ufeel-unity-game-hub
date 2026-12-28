@@ -36,23 +36,37 @@ public class SharedScreenTests
     public void WithoutHeartRateThePairingCodeIsShown()
     {
         Assert.Contains("4821", StartupCheckScreen.HeartRate(services.UFeel).Caption, StringComparison.Ordinal);
-        Assert.Equal("Code 4821", CameraReadout.HeartRate(services.UFeel));
+        Assert.Equal("Not connected", ValueOf("Heart rate"));
+        Assert.Equal("4821", ValueOf("Pairing code"));
 
         services.UFeel.HeartRate = 72;
-        Assert.Equal("72 BPM", CameraReadout.HeartRate(services.UFeel));
+        Assert.Equal("72 BPM", ValueOf("Heart rate"));
+        Assert.Null(ValueOf("Pairing code"));
+    }
+
+    [Fact]
+    public void AWatchWithTheWrongCodeIsReported()
+    {
+        services.UFeel.Latest = new UFeelSnapshot(1, false, null, default, default, default, new HeartRateResult(HeartRateStatus.WrongPairingCode, 0));
+
+        MenuEntry entry = StartupCheckScreen.HeartRate(services.UFeel);
+
+        Assert.Equal("Wrong code", entry.Detail);
+        Assert.Contains("4821", entry.Caption, StringComparison.Ordinal);
     }
 
     [Fact]
     public void TheReadoutListsTheProcessingTimesAndTheVariability()
     {
-        Assert.Equal("None", CameraReadout.ProcessingTime(services.UFeel));
-        Assert.Null(CameraReadout.HeartRateVariability(services.UFeel));
+        Assert.Null(ValueOf("Emotion processing"));
+        Assert.Null(ValueOf("Heart rate variability"));
 
         services.UFeel.Timings[DetectionType.Emotions] = new FeatureTiming(1, TimeSpan.FromMilliseconds(12));
         services.UFeel.HeartRateVariability = 41.6f;
 
-        Assert.Equal("Emotions 12 ms", CameraReadout.ProcessingTime(services.UFeel));
-        Assert.Equal("42 ms", CameraReadout.HeartRateVariability(services.UFeel));
+        Assert.Equal("12 ms", ValueOf("Emotion processing"));
+        Assert.Null(ValueOf("Eye processing"));
+        Assert.Equal("42 ms", ValueOf("Heart rate variability"));
     }
 
     [Fact]
@@ -80,6 +94,32 @@ public class SharedScreenTests
     }
 
     [Fact]
+    public void ThePerformanceModeIsChosenInTheDisplaySettingsAndAppliedAtTheNextLaunch()
+    {
+        FakeHubUi ui = new();
+        SettingsPanel panel = new(ui);
+        FakeListScreen screen = ui.Screens["Settings"];
+        panel.Show();
+        ui.Tabs.Press(1);
+        services.Clock.Frame++;
+        panel.Tick(0.1f, new FakePointer());
+        Assert.Equal("Full", screen.Entry("Performance mode").Detail);
+
+        screen.Menu.Confirm(screen.Row("Performance mode"));
+        panel.Tick(0.1f, new FakePointer());
+        Assert.Equal("Light", screen.Entry("Performance mode").Detail);
+        Assert.Equal(PerformanceMode.Light, services.UFeel.Performance);
+        panel.Hide();
+
+        services.UFeel.Performance = PerformanceMode.Full;
+        GameSettings.Apply();
+        Assert.Equal(PerformanceMode.Light, services.UFeel.Performance);
+
+        GameSettings.TogglePerformance();
+        Assert.Equal(PerformanceMode.Full, services.UFeel.Performance);
+    }
+
+    [Fact]
     public void BackIsReadOncePerFrame()
     {
         services.Keys.Down.Add(MenuKey.Back);
@@ -89,5 +129,18 @@ public class SharedScreenTests
 
         services.Clock.Frame++;
         Assert.True(MenuKeys.Back());
+    }
+
+    private string? ValueOf(string label)
+    {
+        List<(string Label, string Value)> rows = new();
+        CameraReadout.Rows(services.UFeel, rows);
+        foreach ((string Label, string Value) row in rows)
+        {
+            if (row.Label == label)
+                return row.Value;
+        }
+
+        return null;
     }
 }

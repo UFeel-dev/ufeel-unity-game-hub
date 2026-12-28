@@ -6,12 +6,9 @@ namespace GameHub.Hub
 {
     public class CarouselRotator : MonoBehaviour
     {
-        private const float FullTurnSeconds = 20f;
-        private const float AcceleratedSpeedMultiplier = 5f;
-
         [Header("Layout")]
         [SerializeField] private Transform doorHoldersParent;
-        [SerializeField] private float radius = 19.7f;
+        [SerializeField] private float radius = 20.29f;
 
         [Header("Rotation")]
         [SerializeField] private float rotationSpeed = 0.5f;
@@ -19,13 +16,9 @@ namespace GameHub.Hub
         [SerializeField] private float rotationSmoothSpeed = 3f;
 
         private Transform[] doorHolders;
-        private float currentAngle;
-        private float targetAngle;
-        private bool isAccelerated;
+        private CarouselMotion motion;
 
-        public bool IsRotatingToTarget { get; private set; }
-
-        private float AngleStep => 360f / doorHolders.Length;
+        public bool IsRotatingToTarget => motion.IsRotatingToDoor;
 
         private void Start()
         {
@@ -37,47 +30,23 @@ namespace GameHub.Hub
             }
 
             doorHolders = holders.ToArray();
+            motion = new CarouselMotion(doorHolders.Length, rotationSpeed, rotationSmoothSpeed, isRotatingContinuously);
             PositionDoors();
         }
 
         private void Update()
         {
-            if (IsRotatingToTarget)
-            {
-                RotateTowardsTarget();
-            }
-            else if (isRotatingContinuously)
-            {
-                currentAngle += rotationSpeed * Time.deltaTime * 360f / FullTurnSeconds;
+            if (motion.Tick(Time.deltaTime))
                 PositionDoors();
-            }
-
-            if (KeyBinds.Down(KeyAction.FastCarousel))
-                isAccelerated = !isAccelerated;
         }
 
-        public void RotateToDoor(int doorIndex)
-        {
-            targetAngle = -doorIndex * AngleStep;
-            IsRotatingToTarget = true;
-            isRotatingContinuously = false;
-        }
-
-        private void RotateTowardsTarget()
-        {
-            float speed = isAccelerated ? rotationSmoothSpeed * AcceleratedSpeedMultiplier : rotationSmoothSpeed;
-            currentAngle = Mathf.MoveTowardsAngle(currentAngle, targetAngle, speed * Time.deltaTime);
-            PositionDoors();
-
-            if (Mathf.Approximately(currentAngle, targetAngle))
-                IsRotatingToTarget = false;
-        }
+        public void RotateToDoor(int doorIndex) => motion.RotateTo(doorIndex);
 
         private void PositionDoors()
         {
             for (int i = 0; i < doorHolders.Length; i++)
             {
-                float degrees = (i * AngleStep) + currentAngle;
+                float degrees = motion.AngleOf(i);
                 float angle = Mathf.Deg2Rad * degrees;
                 Vector3 position = doorHolders[i].localPosition;
                 doorHolders[i].localPosition = new Vector3(Mathf.Sin(angle) * radius, position.y, Mathf.Cos(angle) * radius);

@@ -17,6 +17,8 @@ namespace GameHub.Survivor
 
         public bool AroundCaster { get; private set; }
 
+        public int Healing { get; private set; }
+
         public IReadOnlyList<object> Effects => effects;
 
         public static SurvivorSpellFacts Of(SurvivorSpellDefinition spell)
@@ -28,24 +30,23 @@ namespace GameHub.Survivor
 
         public static string EffectName(object effect)
         {
-            (string english, string french) = effect switch
+            return effect switch
             {
-                SurvivorLifeStealHitEffect => ("Life steal", "Vol de vie"),
-                SurvivorChainLightningHitEffect => ("Chain lightning", "Éclair en chaîne"),
-                _ when effect == SurvivorStatuses.Bleed => ("Bleed", "Saignement"),
-                _ when effect == SurvivorStatuses.Burn => ("Burn", "Brûlure"),
-                _ when effect == SurvivorStatuses.Freeze => ("Freeze", "Gel"),
-                _ when effect == SurvivorStatuses.Chill => ("Chill", "Froid"),
-                _ when effect == SurvivorStatuses.Confusion => ("Confusion", "Confusion"),
-                _ when effect == SurvivorStatuses.Corrosion => ("Corrosion", "Corrosion"),
-                _ when effect == SurvivorStatuses.Mark => ("Mark", "Marque"),
-                _ when effect == SurvivorStatuses.Poison => ("Poison", "Poison"),
-                _ when effect == SurvivorStatuses.Silence => ("Silence", "Silence"),
-                _ when effect == SurvivorStatuses.Stun => ("Stun", "Étourdissement"),
-                _ when effect == SurvivorStatuses.TimeSlow => ("Time slow", "Ralenti"),
-                _ => (string.Empty, string.Empty),
+                SurvivorLifeStealHitEffect => "Life steal",
+                SurvivorChainLightningHitEffect => "Chain lightning",
+                _ when effect == SurvivorStatuses.Bleed => "Bleed",
+                _ when effect == SurvivorStatuses.Burn => "Burn",
+                _ when effect == SurvivorStatuses.Freeze => "Freeze",
+                _ when effect == SurvivorStatuses.Chill => "Chill",
+                _ when effect == SurvivorStatuses.Confusion => "Confusion",
+                _ when effect == SurvivorStatuses.Corrosion => "Corrosion",
+                _ when effect == SurvivorStatuses.Mark => "Mark",
+                _ when effect == SurvivorStatuses.Poison => "Poison",
+                _ when effect == SurvivorStatuses.Silence => "Silence",
+                _ when effect == SurvivorStatuses.Stun => "Stun",
+                _ when effect == SurvivorStatuses.TimeSlow => "Time slow",
+                _ => string.Empty,
             };
-            return SurvivorLocalization.Text(english, french);
         }
 
         private void Walk(SurvivorSpellEffect? effect, float damage)
@@ -97,6 +98,10 @@ namespace GameHub.Survivor
                 case SurvivorScatterSpellEffect scatter:
                     Reach(scatter.Radius);
                     Walk(scatter.Strike, damage);
+                    break;
+                case SurvivorMendSpellEffect mend:
+                    Healing = Math.Max(Healing, mend.Health);
+                    Walk(mend.Pulse, damage);
                     break;
                 case SurvivorSlowTimeSpellEffect slow:
                     AddEffect(slow.Status);

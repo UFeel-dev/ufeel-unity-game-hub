@@ -38,9 +38,10 @@ namespace GameHub.Survivor
 
         public static readonly SurvivorModifierStatus Chill = new SurvivorModifierStatus
         {
-            Duration = 1.2f,
+            Duration = 1.3f,
             Tint = new Rgba(0.6f, 0.85f, 1f),
             Kind = SurvivorStatusKind.Slow,
+            MaxStacks = 3,
             FreezeAtStacks = 3,
             FreezeStatus = SurvivorStatuses.Freeze,
             SpeedMultiplier = 0.45f,

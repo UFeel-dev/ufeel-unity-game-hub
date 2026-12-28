@@ -6,6 +6,7 @@ namespace GameHub.Common
     public class FirstPersonController : MonoBehaviour
     {
         private const float MaxPitch = 89f;
+        private const float TurnRate = 4f;
         private const float PadLookDegreesPerSecond = 70f;
 
         [Header("Movement")]
@@ -49,13 +50,17 @@ namespace GameHub.Common
                 return;
 
             UpdateFlashlight();
-            if (isMouseLookEnabled && Application.isFocused && Cursor.lockState != CursorLockMode.Locked)
+            bool mouseCaptured = CursorState.Lock == CursorLockMode.Locked;
+            if (isMouseLookEnabled && (Application.isFocused || AutomatedRun.IsOn) && !mouseCaptured)
                 SetCursorLocked(true);
 
-            if (isMouseLookEnabled)
+            if (isMouseLookEnabled || Heading != null)
             {
                 Move();
-                Look();
+                if (Heading is { } heading)
+                    Face(heading);
+                else
+                    Look(mouseCaptured);
             }
 
             if (KeyBinds.Down(KeyAction.FreeMouse))
@@ -64,6 +69,14 @@ namespace GameHub.Common
                 SetCursorLocked(isMouseLookEnabled);
             }
         }
+
+        public Vector3? Heading { get; set; }
+
+        public float FootHeight => controller.bounds.min.y;
+
+        public Light? Flashlight => flashlight;
+
+        public Camera? ViewCamera => playerCamera;
 
         public void Teleport(Vector3 position)
         {
@@ -74,8 +87,7 @@ namespace GameHub.Common
 
         private static void SetCursorLocked(bool locked)
         {
-            Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
-            Cursor.visible = !locked;
+            CursorState.Set(locked ? CursorLockMode.Locked : CursorLockMode.None, !locked);
         }
 
         private void UpdateFlashlight()
@@ -91,7 +103,7 @@ namespace GameHub.Common
 
         private void Move()
         {
-            Vector3 move = (transform.right * LayoutInput.GetHorizontalAxis()) + (transform.forward * LayoutInput.GetVerticalAxis());
+            Vector3 move = Heading ?? ((transform.right * LayoutInput.GetHorizontalAxis()) + (transform.forward * LayoutInput.GetVerticalAxis()));
             verticalVelocity += gravity * Time.deltaTime;
             if (jumpHeight > 0f && controller.isGrounded && KeyBinds.Down(KeyAction.Jump))
                 verticalVelocity = Mathf.Sqrt(2f * -gravity * jumpHeight / moveSpeed);
@@ -103,9 +115,19 @@ namespace GameHub.Common
             footsteps.Tick(transform.position, controller.isGrounded);
         }
 
-        private void Look()
+        private void Face(Vector3 heading)
         {
-            Vector2 look = LayoutInput.GetMouseDelta() + (PadInput.Look * (PadLookDegreesPerSecond * Time.deltaTime));
+            float blend = 1f - Mathf.Exp(-TurnRate * Time.deltaTime);
+            pitch = Mathf.Lerp(pitch, 0f, blend);
+            cameraRoot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+            if (heading != Vector3.zero)
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(heading), blend);
+        }
+
+        private void Look(bool mouseCaptured)
+        {
+            Vector2 mouseDelta = mouseCaptured ? LayoutInput.GetMouseDelta() : Vector2.zero;
+            Vector2 look = mouseDelta + (PadInput.Look * (PadLookDegreesPerSecond * Time.deltaTime));
             Vector2 delta = look * (mouseSensitivity * GameSettings.LookMultiplier);
 
             pitch = Mathf.Clamp(pitch - (GameSettings.InvertLook ? -delta.y : delta.y), -MaxPitch, MaxPitch);

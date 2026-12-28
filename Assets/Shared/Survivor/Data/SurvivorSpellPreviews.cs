@@ -158,6 +158,15 @@ namespace GameHub.Survivor
                 Groups = new[] { Group(new[] { new Vector2(70f, 0f) }, speed: 0.5f) },
                 Casts = new[] { Cast(0.3f) },
             },
+            [SurvivorSpells.Mend.Id] = () => new SurvivorSpellPreviewScene
+            {
+                Duration = 3.8f,
+                PlayerTakesHits = true,
+                Center = new Vector2(20f, 0f),
+                Groups = new[] { Group(new[] { new Vector2(70f, 0f) }, speed: 0.5f) },
+                Casts = new[] { Cast(2.1f) },
+                Moves = new[] { new SurvivorPreviewMove(1.4f, Left * 0.7f), new SurvivorPreviewMove(2f, Vector2.Zero) },
+            },
             [SurvivorSpells.Haste.Id] = () => new SurvivorSpellPreviewScene
             {
                 Duration = 3.6f,

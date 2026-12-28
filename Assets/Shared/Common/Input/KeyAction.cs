@@ -11,6 +11,7 @@ namespace GameHub.Common
         Flashlight,
         FreeMouse,
         EyeControl,
+        HandControl,
         FastCarousel,
         LevelSelect,
         Hint,
@@ -23,5 +24,14 @@ namespace GameHub.Common
         Microphone,
         StartupCheck,
         ToggleVoiceInput,
+        DebugOptions,
+        HushPreset,
+        HushStartle,
+        HushSkip,
+        HushFreeze,
+        HushScareNoise,
+        HushScareLights,
+        HushScareApparition,
+        HushScareChase,
     }
 }

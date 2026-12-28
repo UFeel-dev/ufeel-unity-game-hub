@@ -50,7 +50,7 @@ namespace GameHub.Survivor
             SurvivorPerfCounters.Effects = activeCount;
         }
 
-        public override void Draw(ISurvivorCanvas canvas)
+        public override void Draw(IUiCanvas canvas)
         {
             for (int i = 0; i < Capacity; i++)
             {
@@ -91,7 +91,7 @@ namespace GameHub.Survivor
             };
         }
 
-        private static void DrawBurst(ISurvivorCanvas canvas, ref Entry entry)
+        private static void DrawBurst(IUiCanvas canvas, ref Entry entry)
         {
             float progress = entry.Elapsed / entry.Lifetime;
             float easeOut = 1f - ((1f - progress) * (1f - progress));

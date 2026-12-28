@@ -12,7 +12,7 @@ namespace GameHub.Survivor
 
         private SurvivorWorld world = null!;
         private SurvivorGameManager game = null!;
-        private UnitySurvivorCanvas canvas = null!;
+        private UnityUiMeshCanvas canvas = null!;
         private UnitySurvivorInput input = null!;
         private UnitySurvivorAudio sounds = null!;
         private NumericsVector2 focus;
@@ -24,7 +24,7 @@ namespace GameHub.Survivor
             RectTransform layer = UiCanvas.Create("SurvivorWorld", transform, WorldOrder, false);
             RectTransform area = UiKit.NewRect("World", layer);
             UiLayout.Stretch(area);
-            canvas = new UnitySurvivorCanvas(area, kit);
+            canvas = new UnityUiMeshCanvas(area, kit);
             input = new UnitySurvivorInput();
             world = new SurvivorWorld(sounds, input);
             SurvivorLaunch launch = new(Environment.GetCommandLineArgs(), Debug.isDebugBuild, GameFlow.IsInHub)

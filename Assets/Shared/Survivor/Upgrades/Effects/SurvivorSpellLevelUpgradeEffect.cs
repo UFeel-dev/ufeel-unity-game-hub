@@ -33,8 +33,8 @@ namespace GameHub.Survivor
                 Id = $"level_{spell.Id}",
                 DisplayName = englishName,
                 FrenchDisplayName = frenchName,
-                Description = $"Empower {englishName}. {Join(english, "and")}.",
-                FrenchDescription = $"Renforce {frenchName}. {Join(french, "et")}.",
+                Description = string.Join("\n", english),
+                FrenchDescription = string.Join("\n", french),
                 Rarity = SurvivorUpgradeRarity.Uncommon,
                 MaximumStacks = SurvivorSpellController.MaximumSpellLevel - 1,
                 Effect = new SurvivorSpellLevelUpgradeEffect { Spell = spell.Id },
@@ -49,11 +49,6 @@ namespace GameHub.Survivor
             int percent = SurvivorMath.RoundToInt(perLevel * 100f);
             english.Add($"+{percent}% {englishLabel}");
             french.Add($"+{percent} % {frenchLabel}");
-        }
-
-        private static string Join(List<string> parts, string conjunction)
-        {
-            return parts.Count == 1 ? parts[0] : $"{string.Join(", ", parts.GetRange(0, parts.Count - 1))} {conjunction} {parts[^1]}";
         }
 
         public override bool CanApply(SurvivorUpgradeContext context)

@@ -64,7 +64,7 @@ namespace GameHub.Survivor
 
             System.Numerics.Vector2 viewport = layer.Size;
             UiRect frame = UiRect.Centered(viewport, new System.Numerics.Vector2(MathF.Min(1640f, viewport.X * 0.95f), MathF.Min(960f, viewport.Y * 0.88f)));
-            layer.Rounded(frame, UiPalette.Backdrop, 20f);
+            layer.Panel(frame, 1f);
 
             IUiText title = layer.Text(new UiRect(frame.X + Padding + 12f, frame.Y + Padding, SidebarWidth, HeadingHeight), UiType.Title, true, TextAlign.Left, UiPalette.Text);
             title.Text = "Debug";

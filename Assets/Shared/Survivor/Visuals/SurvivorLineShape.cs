@@ -22,9 +22,7 @@ namespace GameHub.Survivor
 
         public bool Closed { get; }
 
-        public override SurvivorShape Clone() => new SurvivorLineShape(points, Color, Width, Closed);
-
-        public override void Draw(ISurvivorCanvas canvas, SurvivorEntity owner)
+        public override void Draw(IUiCanvas canvas, SurvivorEntity owner)
         {
             if (!Closed)
             {

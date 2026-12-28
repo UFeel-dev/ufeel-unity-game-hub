@@ -13,6 +13,7 @@ namespace GameHub.Survivor
         private const float SimulationCastInterval = 1.3f;
         private const float SimulationReportInterval = 30f;
         private const float SimulationDangerRadius = 260f;
+        private const float SimulationHomeRange = 5000f;
         private const float SimulationMaxSeconds = 1200f;
         private const int SimulationSpellTarget = 6;
 
@@ -96,7 +97,7 @@ namespace GameHub.Survivor
             }
 
             Vector2 circle = position.LengthSquared() < 1f ? SurvivorMath.Right : position.Orthogonal().Normalized();
-            Vector2 home = -position / SurvivorArena.WorldExtent;
+            Vector2 home = -position / SimulationHomeRange;
             Vector2 direction = (away * 4000f) + (circle * 0.4f) + home;
             return direction.LengthSquared() < 0.0001f ? Vector2.Zero : direction.Normalized();
         }

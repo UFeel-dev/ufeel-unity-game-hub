@@ -47,17 +47,40 @@ namespace GameHub.EscapeRoom
             return phrases;
         }
 
-        /// <summary>Gets the main phrase and one alternative.</summary>
-        public string Hint(string say, string or)
+        public IReadOnlyList<string> PromptParts()
+        {
+            return parts.Where(part => !part.Optional).Select(part => part.Phrases[0]).ToArray();
+        }
+
+        public string? Alternative()
         {
             VoicePart[] required = parts.Where(part => !part.Optional).ToArray();
             VoicePart? varied = Array.Find(required, part => part.Phrases.Count > 1);
-            string main = string.Join(" ", required.Select(part => part.Phrases[0]));
-            if (varied == null)
-                return $"{say}\n\"{main}\"";
+            return varied == null ? null : string.Join(" ", required.Select(part => part.Phrases[part == varied ? 1 : 0]));
+        }
 
-            string alternative = string.Join(" ", required.Select(part => part.Phrases[part == varied ? 1 : 0]));
-            return $"{say}\n\"{main}\"\n{or} \"{alternative}\"";
+        public bool[] Heard(string transcript)
+        {
+            string[] spoken = SpeechNormalizer.Tokenize(transcript);
+            return parts.Where(part => !part.Optional).Select(part => part.Phrases.Any(phrase => Contains(spoken, SpeechNormalizer.Tokenize(phrase)))).ToArray();
+        }
+
+        private static bool Contains(string[] spoken, string[] phrase)
+        {
+            if (phrase.Length == 0)
+                return false;
+
+            for (int start = 0; start + phrase.Length <= spoken.Length; start++)
+            {
+                int matched = 0;
+                while (matched < phrase.Length && spoken[start + matched] == phrase[matched])
+                    matched++;
+
+                if (matched == phrase.Length)
+                    return true;
+            }
+
+            return false;
         }
 
         private static string Join(string start, string next)

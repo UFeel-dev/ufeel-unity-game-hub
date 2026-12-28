@@ -243,6 +243,46 @@ public class VoiceTests
         Assert.Empty(decision.Actions);
     }
 
+    [Fact]
+    public void SilenceIsNoCommand()
+    {
+        VoiceParse parse = Parse(Final());
+
+        Assert.Equal(VoiceRejection.NoWords, parse.Rejection);
+        Assert.Empty(parse.Hits);
+    }
+
+    [Fact]
+    public void APartialWithoutACommandStartsTheWaitAgain()
+    {
+        VoiceListener listener = Listener(new VoiceMatchSettings { StablePartials = 2 });
+        List<string> actions = new();
+        listener.Process(Partial(1, "bouclier"), 0f, actions);
+        listener.Process(Partial(1, "vite"), 0.1f, actions);
+        listener.Process(Partial(1, "bouclier"), 0.2f, actions);
+        Assert.Empty(actions);
+
+        listener.Process(Partial(1, "bouclier"), 0.3f, actions);
+        Assert.Equal(new[] { "shield" }, actions);
+        Assert.Equal(2, listener.Settings.StablePartials);
+    }
+
+    [Fact]
+    public void APhraseNeedsACommandAndAWord()
+    {
+        Assert.Throws<ArgumentNullException>(() => new VoicePhrase(null!, "nova"));
+        Assert.Throws<ArgumentException>(() => new VoicePhrase("nova", "la"));
+    }
+
+    [Fact]
+    public void FillersFollowTheLanguage()
+    {
+        Assert.Same(VoiceFillers.French, VoiceFillers.For(SpeechLanguage.French));
+        Assert.Same(VoiceFillers.English, VoiceFillers.For(SpeechLanguage.English));
+        Assert.Empty(VoiceFillers.For((SpeechLanguage)99));
+        Assert.Equal(new[] { "vite" }, new VoiceVocabulary(SpellPhrases, new[] { "vite", "!", "nova", "vite" }).Fillers);
+    }
+
     private static VoiceParse Parse(SpeechUtterance utterance)
     {
         return new VoiceUtteranceParser(new VoiceVocabulary(SpellPhrases), new VoiceMatchSettings()).Parse(utterance);

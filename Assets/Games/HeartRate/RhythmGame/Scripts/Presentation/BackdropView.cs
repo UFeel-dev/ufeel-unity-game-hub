@@ -6,42 +6,29 @@ namespace GameHub.RhythmGame
 {
     public sealed class BackdropView
     {
-        private const float MenuDim = 0.72f;
-        private const float PlayDim = 0.5f;
-        private const float DimSpeed = 3f;
-        private const float VignetteAlpha = 0.7f;
-        private const float TintShare = 0.12f;
-        private const float TintPulse = 0.08f;
-        private const float FlashBase = 0.35f;
-        private const float FlashPulse = 0.25f;
-
         private readonly Image dim;
         private readonly Image vignette;
         private readonly Image flash;
 
-        private float targetDim = MenuDim;
-
         public BackdropView(Transform parent, SpriteLibrary sprites)
         {
-            dim = UiKit.NewImage("Dim", parent, sprites.Solid, Theme.Fade(Theme.Backdrop, MenuDim));
-            UiLayout.Stretch(dim.rectTransform);
-            vignette = UiKit.NewImage("Vignette", parent, sprites.Vignette, Color.clear);
-            UiLayout.Stretch(vignette.rectTransform);
-            flash = UiKit.NewImage("Flash", parent, sprites.Vignette, Color.clear);
-            UiLayout.Stretch(flash.rectTransform);
+            dim = Layer("Dim", parent, sprites.Solid);
+            vignette = Layer("Vignette", parent, sprites[UiIcon.Vignette]);
+            flash = Layer("Flash", parent, sprites[UiIcon.Vignette]);
         }
 
-        public void SetPlaying(bool playing)
+        public void Paint(Rgba shade, Rgba edges, Rgba pulse)
         {
-            targetDim = playing ? PlayDim : MenuDim;
+            dim.color = GammaBlend.Apply(shade.ToColor());
+            vignette.color = GammaBlend.Apply(edges.ToColor());
+            flash.color = GammaBlend.Apply(pulse.ToColor());
         }
 
-        public void Tick(float deltaTime, Color tint, float pulse, float flashIntensity)
+        private static Image Layer(string name, Transform parent, Sprite sprite)
         {
-            float alpha = Mathf.MoveTowards(dim.color.a, targetDim, deltaTime * DimSpeed);
-            dim.color = Theme.Fade(Theme.Backdrop, alpha);
-            vignette.color = Theme.Fade(Color.Lerp(Theme.Backdrop, tint, TintShare + (TintPulse * pulse)), VignetteAlpha);
-            flash.color = Theme.Fade(tint, flashIntensity * (FlashBase + (FlashPulse * pulse)));
+            Image image = UiKit.NewImage(name, parent, sprite, Color.clear);
+            UiLayout.Stretch(image.rectTransform);
+            return image;
         }
     }
 }

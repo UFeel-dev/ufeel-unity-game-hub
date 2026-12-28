@@ -26,9 +26,9 @@ namespace GameHub.Common
         private static readonly Row[][] Categories =
         {
             new[] { Row.MasterVolume, Row.MusicVolume, Row.EffectsVolume, Row.Microphone, Row.SpeechLanguage },
-            new[] { Row.Fullscreen, Row.VSync, Row.FieldOfView, Row.FlashlightIntensity },
-            new[] { Row.LookSensitivity, Row.InvertLook, Row.KeyBindings },
-            new[] { Row.Camera, Row.EyeTrackingCalibration, Row.EmotionCalibration, Row.ResetEmotionCalibration, Row.StartupCheck, Row.Privacy, Row.WatchCode },
+            new[] { Row.Fullscreen, Row.VSync, Row.PerformanceMode, Row.FieldOfView, Row.FlashlightIntensity },
+            new[] { Row.LookSensitivity, Row.InvertLook, Row.EyeControl, Row.HandControl, Row.KeyBindings },
+            new[] { Row.Camera, Row.EyeTrackingCalibration, Row.EmotionCalibration, Row.ResetEmotionCalibration, Row.Players, Row.StartupCheck, Row.Privacy, Row.WatchCode },
         };
 
         private readonly IHubUi ui;
@@ -66,14 +66,18 @@ namespace GameHub.Common
             SpeechLanguage,
             Fullscreen,
             VSync,
+            PerformanceMode,
             FieldOfView,
             FlashlightIntensity,
             LookSensitivity,
             InvertLook,
+            EyeControl,
+            HandControl,
             KeyBindings,
             EyeTrackingCalibration,
             EmotionCalibration,
             ResetEmotionCalibration,
+            Players,
             StartupCheck,
             Privacy,
             Camera,
@@ -159,6 +163,9 @@ namespace GameHub.Common
                 return;
             }
 
+            if (HandControl.DragSteps != 0 && IsRange(Current))
+                Adjust(HandControl.DragSteps);
+
             switch (screen.List.HandleInput(deltaTime, mouse))
             {
                 case MenuAction.Back:
@@ -185,6 +192,11 @@ namespace GameHub.Common
                 Refresh();
         }
 
+        private static bool IsRange(Row row)
+        {
+            return row is Row.MasterVolume or Row.MusicVolume or Row.EffectsVolume or Row.FieldOfView or Row.FlashlightIntensity or Row.LookSensitivity;
+        }
+
         private void Confirm(Row row)
         {
             switch (row)
@@ -203,6 +215,9 @@ namespace GameHub.Common
                     break;
                 case Row.ResetEmotionCalibration:
                     ConfirmEmotionReset();
+                    break;
+                case Row.Players:
+                    UFeelOverlay.ShowPlayers();
                     break;
                 case Row.StartupCheck:
                     UFeelOverlay.ShowStartupCheck();
@@ -255,6 +270,9 @@ namespace GameHub.Common
                 case Row.VSync:
                     GameSettings.ToggleVSync();
                     break;
+                case Row.PerformanceMode:
+                    GameSettings.TogglePerformance();
+                    break;
                 case Row.FieldOfView:
                     GameSettings.AdjustFieldOfView(direction, fine);
                     break;
@@ -266,6 +284,12 @@ namespace GameHub.Common
                     break;
                 case Row.InvertLook:
                     GameSettings.ToggleInvertLook();
+                    break;
+                case Row.EyeControl:
+                    GameSettings.ToggleEyeControl();
+                    break;
+                case Row.HandControl:
+                    GameSettings.ToggleHandControl();
                     break;
                 case Row.SpeechLanguage:
                     SwitchSpeechLanguage();
@@ -328,19 +352,30 @@ namespace GameHub.Common
                 Row.SpeechLanguage => new MenuEntry("Speech language", SpeechLanguageName()),
                 Row.Fullscreen => new MenuEntry("Fullscreen", OnOff(GameSettings.Fullscreen)),
                 Row.VSync => new MenuEntry("VSync", OnOff(GameSettings.VSync)),
+                Row.PerformanceMode => PerformanceEntry(),
                 Row.FieldOfView => new MenuEntry("Field of view", FormattableString.Invariant($"{GameSettings.FieldOfView}°")),
                 Row.FlashlightIntensity => new MenuEntry("Flashlight intensity", Percent(GameSettings.FlashlightIntensity)),
                 Row.LookSensitivity => new MenuEntry("Mouse sensitivity", Percent(GameSettings.LookSensitivity)),
                 Row.InvertLook => new MenuEntry("Invert mouse Y", OnOff(GameSettings.InvertLook)),
+                Row.EyeControl => new MenuEntry("Eye control", OnOff(GameSettings.EyeControl)),
+                Row.HandControl => new MenuEntry("Hand control", OnOff(GameSettings.HandControl)),
                 Row.KeyBindings => new MenuEntry("Key bindings", icon: ui.ChevronIcon),
                 Row.EyeTrackingCalibration => new MenuEntry("Eye-tracking calibration", caption: eyeTrackingCalibrated ? "Calibrated" : "Not calibrated", icon: ui.PlayIcon),
                 Row.EmotionCalibration => new MenuEntry("Emotion calibration", caption: emotionCalibrated ? "Personal profile" : "General model", icon: ui.PlayIcon),
                 Row.Camera => new MenuEntry("Camera", icon: ui.ChevronIcon),
                 Row.WatchCode => new MenuEntry("Watch code", HubServices.UFeel.PairingCode, $"{ConfirmLabel()}: new code"),
+                Row.Players => new MenuEntry("Players", icon: ui.ChevronIcon),
                 Row.StartupCheck => new MenuEntry("Startup check", icon: ui.ChevronIcon),
                 Row.Privacy => new MenuEntry("Privacy", icon: ui.ChevronIcon),
                 _ => new MenuEntry("Reset emotion calibration", caption: resetArmed ? "Press again to confirm" : "Back to the general model", icon: ui.ResetIcon, isEnabled: emotionCalibrated),
             };
+        }
+
+        private static MenuEntry PerformanceEntry()
+        {
+            return GameSettings.Performance == PerformanceMode.Light
+                ? new MenuEntry("Performance mode", "Light", "Slower tracking, smoother game")
+                : new MenuEntry("Performance mode", "Full", "Tracking at full speed");
         }
 
         private string SpeechLanguageName()

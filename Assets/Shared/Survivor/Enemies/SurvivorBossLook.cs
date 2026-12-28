@@ -10,13 +10,13 @@ namespace GameHub.Survivor
         private const int GlowLayers = 18;
         private const float GlowLayerAlpha = 0.055f;
 
-        private ISurvivorCanvas canvas = null!;
+        private IUiCanvas canvas = null!;
 
         public float Rotation { get; set; }
 
         protected SurvivorEnemyBase Owner { get; private set; } = null!;
 
-        protected ISurvivorCanvas Canvas => canvas;
+        protected IUiCanvas Canvas => canvas;
 
         protected float Time { get; private set; }
 
@@ -51,7 +51,7 @@ namespace GameHub.Survivor
             Animate(deltaTime);
         }
 
-        internal void Draw(ISurvivorCanvas target)
+        internal void Draw(IUiCanvas target)
         {
             canvas = target;
             canvas.PushTransform(Vector2.Zero, Rotation, Vector2.One);

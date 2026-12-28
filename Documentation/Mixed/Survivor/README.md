@@ -1,16 +1,13 @@
 # Survivor
 
-> [<- Scene Reference](../../GameHub/Scenes.md)
+> [<- Back to README](../../../README.md)
 
 ![Survivor](../../Assets/survivor.png)
 
-## Role
-
-2D top-down survival game. Spells are cast by saying their name.
+Survive the waves of a stage, seen from above. You move with your eyes and cast spells by saying their name.
 
 ## Gameplay
 
-- Pick a stage in the start menu and survive its waves.
 - Move with the eyes, the keys, or toward the mouse.
 - The eyes steer in 8 directions. Only looking right at the player stands still.
 - Each stage ends with a boss. Beating it unlocks the next stage. The Rift is endless, with a boss every 5 minutes.
@@ -23,7 +20,7 @@
 - The Bestiary in the start menu lists the enemies, elites and bosses met, with their stats and counter.
 - The Spellbook in the start menu lists the spells and evolutions by role. Each spell cast once shows a live preview of it in use, its phrase, effects, damage, cooldown, range, casts and kills.
 
-Balance: [Survivor Balance Model](Balance.md).
+Balance: [Survivor balance](Balance.md).
 
 ## Voice
 
@@ -32,7 +29,7 @@ Balance: [Survivor Balance Model](Balance.md).
 - A spell said up to 0.35 s before it is ready waits for it.
 - The thresholds are in `Assets/Shared/Survivor/Data/SurvivorVoiceDefaults.cs` and can be tuned live in the debug Voice tab.
 
-## Keyboard Shortcuts
+## Keyboard
 
 | Key | Action |
 | --- | --- |
@@ -43,7 +40,7 @@ Balance: [Survivor Balance Model](Balance.md).
 | **Esc** | Pause |
 | **F9** | Debug menu |
 
-Keys can be rebound in **Pause > Settings > Controls > Key bindings**.
+The movement keys, **Tab** and **C** can be changed in **Settings > Controls > Key bindings**.
 
 ## Code
 
@@ -58,7 +55,6 @@ The game is engine-free code in `Assets/Shared/Survivor` (see [Shared code](../.
 | `SurvivorSpellController` | Spells, levels and evolutions |
 | `SurvivorSpeechCommandAdapter` | Utterances to spell casts and card picks |
 | `SurvivorSounds` | Cue playback, voice limits and mixing |
-| `SurvivorMeshCanvas` | Draws everything as one premultiplied triangle list per run, with text in between |
 | `SurvivorUi` | Screens and HUD, built on the `IUiLayer` widgets |
 
 `Assets/Games/Mixed/Survivor/Scripts/Host` is the Unity side:
@@ -66,21 +62,20 @@ The game is engine-free code in `Assets/Shared/Survivor` (see [Shared code](../.
 | Script | Role |
 | --- | --- |
 | `SurvivorHost` | Scene component. Ticks the world, follows the player and draws the world |
-| `UnitySurvivorCanvas`, `SurvivorMeshGraphic` | `SurvivorMeshCanvas` as UI meshes with the `SurvivorPremultiplied` shader, and TextMesh Pro labels |
 | `UnitySurvivorAudio` | Cue sources, music stems and the music low-pass |
-| `UnitySurvivorUiBackend`, `UnitySurvivorDrawing` | UI layers and drawing nodes for the screens |
+| `UnitySurvivorUiBackend` | UI layers for the screens |
 | `UnitySurvivorInput` | Mouse and screen-to-world conversions |
 
 Translucent shapes look lighter than in the Godot hub, since Unity blends in linear color space. Unity has no compressor or limiter on the Survivor sounds.
 
-## Debug Menu
+## Debug menu
 
 **F9** during a run or in the start menus, in the editor and development builds, or with `--survivor-debug`. **Tab** switches tab, **Left** and **Right** change a value, **Shift** steps by 10.
 
 | Tab | Content |
 | --- | --- |
 | Run | God mode, speed, time skips, boss warning, arena theme, end of the run |
-| Player | Level, health, combo, stats, gaze grid |
+| Player | Level, level gains, health, combo, stats, gaze grid |
 | Spells | Spell levels, evolutions, cooldowns |
 | Enemies | Spawns, elites, patterns, bosses, stage scaling |
 | Events | Wave events, pickups |
@@ -91,9 +86,9 @@ Translucent shapes look lighter than in the Godot hub, since Unity blends in lin
 
 Before a run, only Progress, Voice and Audio are shown.
 
-## Command Line
+## Command line
 
-Arguments are passed to the player, for example `./UFeelGameHub.x86_64 --survivor-debug`. They apply when the Survivor door is entered.
+Arguments are passed to the player, for example `./GameHub.x86_64 --survivor-debug`. They apply when the Survivor door is entered.
 
 | Argument | Effect |
 | --- | --- |
@@ -105,7 +100,7 @@ Arguments are passed to the player, for example `./UFeelGameHub.x86_64 --survivo
 
 Preview screens: `menu`, `stages`, `shop`, `settings`, `stats`, `upgrade`, `results`, `bestiary:<page>`, `spellbook:<page>`, `debug:<tab>`, `menu-debug:<tab>`, `pause`, `hud`, `boss:<index>`.
 
-## Adding Content
+## Add content
 
 The catalogs in `Assets/Shared/Survivor/Data` hold every stage, enemy, spell, evolution, status, upgrade, cue and arena theme. Run `dotnet test tests/GameHub.Shared.Tests` after a change. The Godot hub copies them with its `tools/update-shared.sh`.
 
@@ -146,8 +141,9 @@ The catalogs in `Assets/Shared/Survivor/Data` hold every stage, enemy, spell, ev
 | `Assets/Shared/Survivor/Player`, `Spells`, `Enemies`, `Combat`, `Stages`, `Upgrades` | Gameplay |
 | `Assets/Shared/Survivor/Input` | Voice commands and tuning |
 | `Assets/Shared/Survivor/Audio`, `Synth` | Cues, mixer, music, synths |
-| `Assets/Shared/Survivor/Visuals` | Canvas, particles, glows, boss looks |
+| `Assets/Shared/Survivor/Floors` | Generated floor of each stage |
+| `Assets/Shared/Survivor/Visuals` | Shapes, particles, glows |
 | `Assets/Shared/Survivor/Screens`, `UI` | HUD and screens |
 | `Assets/Games/Mixed/Survivor/Scripts/Host` | Unity host |
-| `Assets/Games/Mixed/Survivor/Resources` | Baked cues and music stems, mesh shader |
+| `Assets/Games/Mixed/Survivor/Resources` | Baked cues and music stems |
 | `Assets/Games/Mixed/Survivor/Editor` | Sound baker |

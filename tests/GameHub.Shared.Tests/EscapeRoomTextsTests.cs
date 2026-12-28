@@ -47,11 +47,46 @@ public class EscapeRoomTextsTests
     }
 
     [Fact]
-    public void TheHintUsesTheWordsOfItsLanguage()
+    public void ThePromptUsesTheWordsOfItsLanguage()
     {
-        Assert.Equal("Dites :\n\"allume la lumière\"\nou \"active la lumière\"", EscapeRoomTexts.French.Hint(EscapeStep.Light));
-        Assert.Equal("Say:\n\"turn on the light\"\nor \"switch on the light\"", EscapeRoomTexts.English.Hint(EscapeStep.Light));
-        Assert.Equal("Say:\n\"the purple light\"\nor \"the violet light\"", EscapeRoomTexts.English.Hint(EscapeStep.BlueLight));
+        Assert.Equal(new[] { "allume", "la lumière" }, EscapeRoomTexts.French.PromptParts(EscapeStep.Light));
+        Assert.Equal(new[] { "turn on", "the light" }, EscapeRoomTexts.English.PromptParts(EscapeStep.Light));
+        Assert.Equal(new[] { "the purple", "light" }, EscapeRoomTexts.English.PromptParts(EscapeStep.BlueLight));
+        Assert.Equal("ou active la lumière", EscapeRoomTexts.French.PromptAlternative(EscapeStep.Light));
+        Assert.Equal("or switch on the light", EscapeRoomTexts.English.PromptAlternative(EscapeStep.Light));
+        Assert.Empty(EscapeRoomTexts.English.PromptParts(EscapeStep.Finished));
+    }
+
+    [Theory]
+    [InlineData("turn on", true, false)]
+    [InlineData("uh turn on the light", true, true)]
+    [InlineData("switch on the lamp", true, true)]
+    [InlineData("the lamp", false, true)]
+    [InlineData("turn off", false, false)]
+    public void HeardPartsFollowTheTranscript(string transcript, bool verb, bool thing)
+    {
+        Assert.Equal(new[] { verb, thing }, EscapeRoomTexts.English.Heard(EscapeStep.Light, transcript));
+    }
+
+    [Fact]
+    public void FrenchHeardPartsIgnoreElisionAndAccents()
+    {
+        Assert.Equal(new[] { true, true }, EscapeRoomTexts.French.Heard(EscapeStep.Tv, "allume l'ecran"));
+    }
+
+    [Fact]
+    public void TheRunKeepsATimePerStep()
+    {
+        EscapeRun run = new();
+        run.Start(10f);
+        run.Complete(31f);
+        run.Complete(79f);
+        run.Complete(90f);
+        Assert.Equal(new[] { 21f, 48f, 11f }, run.Splits);
+        Assert.Equal(80f, run.Total);
+        Assert.Equal(1, run.Slowest());
+        Assert.Equal("1:20", EscapeRun.Clock(run.Total));
+        Assert.Equal("0:07", EscapeRun.Clock(7.9f));
     }
 
     [Fact]
@@ -73,7 +108,7 @@ public class EscapeRoomTextsTests
     public void TheFinishedRoomHasNoCommand()
     {
         Assert.Null(EscapeRoomTexts.English.Command(EscapeStep.Finished));
-        Assert.Equal(string.Empty, EscapeRoomTexts.English.Hint(EscapeStep.Finished));
+        Assert.Equal(string.Empty, EscapeRoomTexts.English.PromptAlternative(EscapeStep.Finished));
     }
 
     [Theory]

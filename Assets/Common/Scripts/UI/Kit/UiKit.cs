@@ -55,9 +55,9 @@ namespace GameHub.Common
 
         public Image NewRounded(string name, Transform parent, Color color, float radius)
         {
-            Image image = NewImage(name, parent, Sprites.Pill, color);
+            Image image = NewImage(name, parent, Sprites[UiIcon.Pill], color);
             image.type = Image.Type.Sliced;
-            image.pixelsPerUnitMultiplier = SpriteLibrary.PillBorder / Mathf.Max(1f, radius);
+            image.pixelsPerUnitMultiplier = UiAtlas.PillBorder / Mathf.Max(1f, radius);
             return image;
         }
 
@@ -71,7 +71,7 @@ namespace GameHub.Common
                 _ => (new Vector2(1f, 0.5f), 90f),
             };
 
-            Image image = NewImage(name, parent, Sprites.Fade, Theme.Fade(Theme.Backdrop, opacity));
+            Image image = NewImage(name, parent, Sprites[UiIcon.Fade], Theme.Fade(Theme.Backdrop, opacity));
             Vector2 inward = (new Vector2(0.5f, 0.5f) - anchor).normalized;
             UiLayout.Place(image.rectTransform, anchor, new Vector2(0.5f, 0.5f), inward * (depth / 2f), new Vector2(ShadeLength, depth));
             image.rectTransform.localRotation = Quaternion.Euler(0f, 0f, angle);

@@ -1,0 +1,8 @@
+{
+    "name": "GameHub.Semaphore",
+    "rootNamespace": "GameHub.Semaphore",
+    "references": [
+        "GameHub.Shared",
+        "GameHub.Common"
+    ]
+}

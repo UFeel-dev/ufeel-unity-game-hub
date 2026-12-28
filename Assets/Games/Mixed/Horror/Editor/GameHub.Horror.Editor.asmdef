@@ -1,0 +1,11 @@
+{
+    "name": "GameHub.Horror.Editor",
+    "rootNamespace": "GameHub.Horror.Editor",
+    "references": [
+        "GameHub.Shared",
+        "GameHub.Common.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ]
+}

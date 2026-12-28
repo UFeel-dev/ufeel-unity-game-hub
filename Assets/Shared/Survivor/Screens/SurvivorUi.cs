@@ -28,9 +28,19 @@ namespace GameHub.Survivor
 
         public ISurvivorOverlay VoiceOverlay(SurvivorSpeechCommandAdapter voice) => new SurvivorVoiceOverlay(backend, voice);
 
-        public ISurvivorMenuScreen Menu(string heading, IReadOnlyList<MenuEntry> entries, int backSelection, string details = "", int selected = 0)
+        public ISurvivorMenuScreen Menu(string heading, IReadOnlyList<MenuEntry> entries, int backSelection, int selected = 0)
         {
-            return new SurvivorMenuScreen(backend, heading, entries, backSelection, details, selected);
+            return new SurvivorMenuScreen(backend, heading, entries, backSelection, selected);
+        }
+
+        public ISurvivorMenuScreen MainMenu(string heading, string subtitle, IReadOnlyList<MenuEntry> entries, IReadOnlyList<int> groups, int backSelection, int selected, int coinEntry)
+        {
+            return new SurvivorMainMenuScreen(backend, heading, subtitle, entries, groups, backSelection, selected, coinEntry);
+        }
+
+        public ISurvivorMenuScreen Dial(string heading, string subtitle, IReadOnlyList<MenuEntry> entries, int backSelection, int selected, int coinEntry)
+        {
+            return new SurvivorDialScreen(backend, heading, subtitle, entries, backSelection, selected, coinEntry);
         }
 
         public ISurvivorTableScreen Table(string title, IReadOnlyList<TableColumn> columns, IReadOnlyList<TableRow> rows, int selected, string confirmLabel, Vector2 size)

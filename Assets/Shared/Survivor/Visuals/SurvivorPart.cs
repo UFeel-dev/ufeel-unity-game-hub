@@ -31,25 +31,6 @@ namespace GameHub.Survivor
 
         public List<SurvivorPart> Children { get; } = new();
 
-        public SurvivorPart Clone()
-        {
-            SurvivorPart copy = new(Name)
-            {
-                Position = Position,
-                Rotation = Rotation,
-                Scale = Scale,
-                Modulate = Modulate,
-                Visible = Visible,
-                ZIndex = ZIndex,
-                Spin = Spin,
-                Shape = Shape?.Clone(),
-            };
-            foreach (SurvivorPart child in Children)
-                copy.Children.Add(child.Clone());
-
-            return copy;
-        }
-
         public SurvivorPart? Find(string name)
         {
             if (Name == name)
@@ -78,7 +59,7 @@ namespace GameHub.Survivor
                 child.Tick(deltaTime, world, global, emit);
         }
 
-        public void Draw(ISurvivorCanvas canvas, SurvivorEntity owner)
+        public void Draw(IUiCanvas canvas, SurvivorEntity owner)
         {
             if (!Visible)
                 return;

@@ -1,72 +1,84 @@
-# Game Hub
+# Controls
 
 > [<- Back to README](../../README.md)
 
-Unity project showcasing the [UFeel](../../Packages/com.ufcorp.ufeel) biometric input package through a hub of small games.
+Pick a room in the menu, climb the stairs to its door and press **E**. You can use the keyboard, a gamepad, your eyes or a hand.
 
-![Game Hub](../Assets/game_hub.png)
+## Keyboard
 
-## Features
-
-- First-person hub with a door carousel leading to each game
-- Room menu with one sub-menu per category, driven by the mouse, the arrow keys, the door number or the eyes
-- Games driven by emotion detection, eye tracking, speech to text and heart rate
-- Additive scene loading, one assembly per game
-- Round room with textures, floating dust and a coloured light above each room door (`Assets/Hub/Prefabs/HubRoom.prefab`)
-- The selected door stops halfway down and a staircase rises up to it, the room behind is shown through the doorway
-- Carousel sounds in `Assets/Hub/Audio` (regenerate them with **Tools > Hub > Bake Sounds**), and a welcome screen on first launch
-
-## Technologies
-
-- Unity 6000.0.58f2 (URP)
-- UFeel (emotion detection, eye tracking and speech to text through the webcam and microphone, heart rate through a Bluetooth strap or watch, the watch app or a sensor)
-- C#, Unity Physics and the Input System
-
-## Keyboard shortcuts
-
-Defaults below. Every key except Esc, Enter, arrows, digits and Backspace can be rebound in **Pause > Settings > Controls > Key bindings**. Binding a key already in use swaps the two. Keys are physical positions (WASD on QWERTY is ZQSD on AZERTY).
+These are the default keys. **Settings > Controls > Key bindings** changes them, with one tab per game, and choosing a key already in use swaps the two. Keys keep their position on the keyboard, so WASD becomes ZQSD on AZERTY.
 
 | Key | Action |
 | --- | --- |
-| **WASD / ZQSD / Arrow keys** | Move around |
+| **WASD**, arrows | Move |
 | **Mouse** | Look around |
+| **Space** | Jump |
 | **E** | Enter the door in front of you |
-| **N** | Toggle eye control of the room menu. The selected room shows on a large card. Glance at the left or right side of the screen and back to change room, keep your eyes closed for 1 s to open it. A ring shows the glance and fills while your eyes are closed |
-| **F** | Toggle faster carousel rotation |
-| **T** | Toggle the flashlight (intensity is in the settings) |
-| **Tab** | Toggle between looking around and using the menus |
-| **0-9**, **Enter** | Go to the door with this number |
-| **Esc** | Back in the room menu, otherwise toggle the pause menu and its settings (audio, microphone and speech language, display, controls and key bindings, calibrations) |
-| **F1** | Camera feedback and debug data |
+| **Tab** | Switch between looking around and using the menus |
+| **0-9**, then **Enter** | Go to the door with this number |
+| **F** | Turn the doors faster |
+| **T** | Flashlight |
+| **N** | Eye control |
+| **X** | Hand control |
+| **Esc** | Go back, or open the pause menu |
+| **F1** | Camera picture and readings |
 | **F2** | Emotion calibration |
 | **F3** | Eye-tracking calibration |
-| **F4** | Microphone selector |
-| **F5** | Startup check (opens by itself at the first launch) |
+| **F4** | Microphone |
+| **F5** | Startup check, opens by itself at the first launch |
+
+Esc, Enter, Backspace, the arrows, the digits and the debug key **F9** cannot be changed. Each game page lists its own keys.
+
+## Eye control
+
+Press **N**. In a menu:
+
+- Glance at one side of the screen and back to move the selection.
+- Blink twice to select.
+- Close your eyes for 1.5 s to go back.
+
+In a room, closing your eyes for 1.5 s pauses the game.
+
+## Hand control
+
+Press **X** and hold an open hand up. The bottom right corner shows the hand and where to move it.
+
+- Point with the palm.
+- Pinch to select. Pinch and move to scroll or change a value.
+- Close the fist to go back. In a room, hold it to pause.
+
+## Without the keyboard
+
+Eye and hand control stay on at the next launch. When you pick a room with either one, the player climbs the stairs, opens the door and goes in, up to the driver's seat in Car. Any movement key takes over.
+
+| Room | Keyboard still needed |
+| --- | --- |
+| Car, Animals, Fireflies, Semaphore, Escape Room | No |
+| Survivor | For the menus, with eye control alone |
+| Maze, Hush | To walk |
+| Rhythm Game | To play |
+
+Closed eyes do not pause Hush, and a fist does not pause Semaphore, since these games use them. Fireflies pauses on a fist of either hand held for 1 second.
 
 ## Gamepad
 
-The layout is fixed and follows the printed labels: on Nintendo Switch pads A is the right button, on Xbox pads the bottom one. On-screen hints show the buttons of the device used last, and keys with no button, such as 0-9, on both. **Pause > Settings > Controls > Key bindings** shows the button of each action next to its key. Names below are the Switch ones (LB, RB, LT, RT, Select and Start on Xbox). Unity knows the wired PowerA NSW controller as a joystick only, so `SwitchPadLayouts` turns it into a gamepad. Another wired Switch pad needs the same mapping there.
+The buttons cannot be changed. They follow the printed labels, so A is on the right on a Nintendo Switch pad and at the bottom on an Xbox pad. The hints on screen show the device you used last, and **Key bindings** shows the button of each action.
 
-| Button | Action |
-| --- | --- |
-| **Left stick, D-pad** | Move around, move in menus |
-| **Right stick** | Look around |
-| **A** | Confirm, enter the door in front of you |
-| **B** | Back in menus, jump in the hub |
-| **Y** | Toggle the flashlight, options and clear a key (Rhythm Game) |
-| **X** | Fast carousel (hub), level select (Maze), hint (Escape Room), back on the wheels (Car), retry and reset (Rhythm Game) |
-| **R** | Eye control (hub), eye driving mode (Car), listen again (Escape Room), voice input (Survivor) |
-| **L, R** | Previous and next tab in the settings |
-| **ZL** | Hold for fine steps in menus, brake in the Car |
-| **ZR** | Accelerate in the Car |
-| **-** | Toggle between looking around and using the menus |
-| **+** | Pause menu, back in menus, stop the audio offset test (Rhythm Game) |
-| **D-pad left and right, Y, A** | The four lanes of the Rhythm Game (X and B on Xbox) |
+| Switch | Xbox | Action |
+| --- | --- | --- |
+| **Left stick**, **D-pad** | same | Move, in rooms and in menus |
+| **Right stick** | same | Look around |
+| **A** | **A** | Confirm, enter the door in front of you |
+| **B** | **B** | Go back in menus, jump in the hub |
+| **Y** | **Y** | Flashlight. Options and clear a key in Rhythm Game |
+| **X** | **X** | Faster doors in the hub, level select in Maze, hint in Escape Room, back on the wheels in Car, retry in Rhythm Game |
+| **R** | **RB** | Eye control in the hub, driving mode in Car, listen again in Escape Room, voice input in Survivor |
+| **L** | **LB** | Hand control in the hub |
+| **L**, **R** | **LB**, **RB** | Change tab in the settings |
+| **ZL** | **LT** | Brake in Car, fine steps in menus |
+| **ZR** | **RT** | Accelerate in Car |
+| **-** | **Select** | Switch between looking around and using the menus |
+| **+** | **Start** | Pause menu, go back in menus |
+| **D-pad** left and right, **Y**, **A** | **D-pad** left and right, **X**, **B** | Lanes of Rhythm Game |
 
-## Documentation
-
-| Document | Description |
-| --- | --- |
-| [Scene Reference](Scenes.md) | Scene-by-scene breakdown |
-| [Testing & Debugging](TestingTips.md) | Testing and debugging guide |
-| [API Reference](../../Packages/com.ufcorp.ufeel/Runtime/API.md) | UFeel Unity API |
+Unity sees the wired PowerA Switch controller as a joystick, so `SwitchPadLayouts` turns it into a gamepad. Another wired Switch pad needs the same mapping there.

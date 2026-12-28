@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GameHub.Common;
 using UFeel;
 using UnityEngine;
 
@@ -28,39 +29,17 @@ namespace GameHub.Maze
         [SerializeField, Range(MazeLevelDefinition.MinSize, MazeLevelDefinition.MaxSize)] private int unlimitedStartSize = 5;
         [SerializeField, Range(MazeLevelDefinition.MinSize, MazeLevelDefinition.MaxSize)] private int unlimitedMaxSize = 10;
 
-        public IReadOnlyList<MazeLevelDefinition> Levels => levels;
-
-        public IReadOnlyList<EmotionInfo> Emotions => emotions;
-
-        public MazeLevelDefinition Unlimited => unlimited;
-
-        public int UnlimitedSize(int round)
-        {
-            return Mathf.Min(unlimitedStartSize + round, Mathf.Max(unlimitedStartSize, unlimitedMaxSize));
-        }
-
-        public List<EmotionInfo> EmotionsOf(MazeLevelDefinition level)
-        {
-            List<EmotionInfo> result = new();
-            foreach (EmotionInfo info in emotions)
-            {
-                if (level.Uses(info.Emotion) && !result.Exists(item => item.Emotion == info.Emotion))
-                    result.Add(info);
-            }
-
-            if (result.Count == 0 && emotions.Count > 0)
-            {
-                Debug.LogError($"Maze level {level.name} uses no emotion of the catalog; using {emotions[0].Emotion}.", level);
-                result.Add(emotions[0]);
-            }
-
-            return result;
-        }
+        public MazeLevels ToShared() => new(
+            levels.ConvertAll(level => level.ToRules()),
+            unlimited.ToRules(),
+            emotions.ConvertAll(emotion => emotion.ToShared()),
+            unlimitedStartSize,
+            unlimitedMaxSize);
 
         [ContextMenu("Reset saved progress")]
         private void ResetProgress()
         {
-            MazeSave.Reset();
+            MazeSave.Reset(new UnityServices.Preferences());
         }
     }
 }

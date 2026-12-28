@@ -19,5 +19,13 @@ namespace GameHub.Common
         Pill,
         Fade,
         ArrowOutline,
+        Hexagon,
+        Door,
+        Bulb,
+        BulbLit,
+        Radio,
+        Window,
+        Screen,
+        Microphone,
     }
 }

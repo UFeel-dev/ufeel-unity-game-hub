@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using GameHub.Common;
 
 namespace GameHub.Survivor
 {
@@ -81,8 +82,6 @@ namespace GameHub.Survivor
 
         public IReadOnlyList<SurvivorEntity> Entities => entities;
 
-        public int EffectCount => entities.Count;
-
         public T Add<T>(T entity)
             where T : SurvivorEntity
         {
@@ -134,7 +133,7 @@ namespace GameHub.Survivor
             }
         }
 
-        public void Draw(ISurvivorCanvas canvas)
+        public void Draw(IUiCanvas canvas)
         {
             drawOrder.Clear();
             foreach (SurvivorEntity entity in entities)

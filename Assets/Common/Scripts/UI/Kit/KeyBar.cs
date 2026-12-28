@@ -35,6 +35,7 @@ namespace GameHub.Common
         private readonly RectTransform root;
         private readonly List<RectTransform> items = new();
         private readonly List<int> actions = new();
+        private readonly PointerPick pick = new(20f);
         private readonly List<HintCap> caps = new();
         private IReadOnlyList<KeyHint> hints = Array.Empty<KeyHint>();
 
@@ -67,12 +68,10 @@ namespace GameHub.Common
             if (!mouse.Pressed || !root.gameObject.activeInHierarchy)
                 return -1;
 
+            pick.Clear();
             for (int i = 0; i < items.Count; i++)
-            {
-                if (mouse.IsOver(items[i]))
-                    return actions[i];
-            }
-            return -1;
+                pick.Offer(i, mouse.DistanceTo(items[i]));
+            return pick.Index < 0 ? -1 : actions[pick.Index];
         }
 
         private static float ArrowAngle(CapDirections direction)
@@ -173,7 +172,7 @@ namespace GameHub.Common
 
         private float BuildRoundButton(RectTransform item, HintCap cap, float x, float size)
         {
-            Image button = UiKit.NewImage("Button", item, kit.Sprites.Circle, Theme.Fade(Theme.Text, 0.16f));
+            Image button = UiKit.NewImage("Button", item, kit.Sprites[UiIcon.Circle], Theme.Fade(Theme.Text, 0.16f));
             AddText(button.rectTransform, cap.Text);
             UiLayout.Place(button.rectTransform, Vector2.zero, Vector2.zero, new Vector2(x, (CapHeight - size) / 2f), new Vector2(size, size));
             return size;
@@ -181,7 +180,7 @@ namespace GameHub.Common
 
         private float BuildShoulder(RectTransform item, HintCap cap, float x)
         {
-            Image shoulder = UiKit.NewImage("Shoulder", item, kit.Sprites.Pill, Theme.Fade(Theme.Text, 0.16f));
+            Image shoulder = UiKit.NewImage("Shoulder", item, kit.Sprites[UiIcon.Pill], Theme.Fade(Theme.Text, 0.16f));
             float width = Mathf.Max(ShoulderWidth, AddText(shoulder.rectTransform, cap.Text, TriggerBarRoom) + (2f * CapPadding));
             AddTriggerBar(shoulder.rectTransform, width - ShoulderHeight);
             UiLayout.Place(shoulder.rectTransform, Vector2.zero, Vector2.zero, new Vector2(x, (CapHeight - ShoulderHeight) / 2f), new Vector2(width, ShoulderHeight));
@@ -199,10 +198,10 @@ namespace GameHub.Common
 
         private float BuildStick(RectTransform item, HintCap cap, float x)
         {
-            Image stick = UiKit.NewImage("Stick", item, kit.Sprites.Circle, Theme.Fade(Theme.Text, 0.16f));
-            Image ring = UiKit.NewImage("Ring", stick.rectTransform, kit.Sprites.Ring, Theme.Fade(Theme.Text, 0.4f));
+            Image stick = UiKit.NewImage("Stick", item, kit.Sprites[UiIcon.Circle], Theme.Fade(Theme.Text, 0.16f));
+            Image ring = UiKit.NewImage("Ring", stick.rectTransform, kit.Sprites[UiIcon.Ring], Theme.Fade(Theme.Text, 0.4f));
             UiLayout.Stretch(ring.rectTransform);
-            Image thumb = UiKit.NewImage("Thumb", stick.rectTransform, kit.Sprites.Circle, Theme.Text);
+            Image thumb = UiKit.NewImage("Thumb", stick.rectTransform, kit.Sprites[UiIcon.Circle], Theme.Text);
             UiLayout.Place(thumb.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(StickThumbSize, StickThumbSize));
             AddArrows(stick.rectTransform, cap.Directions, StickArrowOffset);
             UiLayout.Place(stick.rectTransform, Vector2.zero, Vector2.zero, new Vector2(x, 0f), new Vector2(CapHeight, CapHeight));
@@ -247,7 +246,7 @@ namespace GameHub.Common
 
         private void AddArrow(RectTransform cap, CapDirections direction, Vector2 position, float size)
         {
-            Image arrow = UiKit.NewImage("Arrow", cap, kit.Sprites.Triangle, Theme.Text);
+            Image arrow = UiKit.NewImage("Arrow", cap, kit.Sprites[UiIcon.Triangle], Theme.Text);
             UiLayout.Place(arrow.rectTransform, new Vector2(0.5f, 0.5f), position, new Vector2(size, size));
             arrow.rectTransform.localRotation = Quaternion.Euler(0f, 0f, ArrowAngle(direction));
         }

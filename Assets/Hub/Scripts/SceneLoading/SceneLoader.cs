@@ -2,33 +2,50 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using GameHub.Common;
+using GameHub.Platform;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace GameHub.Hub
 {
-    public class SceneLoader : MonoBehaviour
+    public class SceneLoader : MonoBehaviour, IWayBack
     {
         private const string SceneRootName = "Root";
 
         private static readonly Vector3 PendingRoomOffset = new(0f, 0f, -2000f);
 
         private readonly List<GameObject> deferredCameras = new();
-        private RenderSettingsSnapshot? loadedSceneSettings;
+        private readonly RoomWalk walk = new();
+        private RenderSettingsSnapshot? hubSettings;
         private RoomPortal? portal;
-        private string? pendingScene;
-        private Action? onPendingUnloaded;
+        private LobbyView? lobbyView;
+        private string? roomScene;
+        private Action? onRoomUnloaded;
         private Scene hubScene;
+        private bool roomEntered;
         private bool loadCancelled;
 
         public static SceneLoader? Instance { get; private set; }
 
         public static bool IsHubActive =>
-            SceneManager.GetActiveScene().name == SceneNames.Hub || (Instance != null && Instance.HasPendingRoom);
+            SceneManager.GetActiveScene().name == SceneNames.Hub
+            || (Instance != null && Instance.roomScene != null && Instance.portal != null && !Instance.portal.InRoom);
 
         public bool IsLoading { get; private set; }
 
-        public bool HasPendingRoom => pendingScene != null;
+        public bool HasPendingRoom => roomScene != null;
+
+        public bool IsWalkingIn => walk.IsWalking;
+
+        private RoomState Room
+        {
+            get
+            {
+                if (IsLoading)
+                    return RoomState.Loading;
+                return HasPendingRoom ? RoomState.Open : RoomState.Closed;
+            }
+        }
 
         private void Awake()
         {
@@ -39,15 +56,22 @@ namespace GameHub.Hub
             }
 
             Instance = this;
+            GameFlow.WayBack = this;
             DontDestroyOnLoad(gameObject);
+            SceneManager.sceneLoaded += OnSceneLoaded;
         }
 
         private void OnDestroy()
         {
+            CloseLobbyView();
+            Watch(null);
             if (Instance != this)
                 return;
 
             Instance = null;
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            if (ReferenceEquals(GameFlow.WayBack, this))
+                GameFlow.WayBack = null;
             PlayerScene.Pinned = null;
         }
 
@@ -57,30 +81,75 @@ namespace GameHub.Hub
                 StartCoroutine(LoadAdditiveScene(sceneName, position, onLoaded, onUnloaded));
         }
 
-        public void EnterLoadedScene()
+        public void WalkIn(FirstPersonController player, DoorTrigger door, Func<bool> stairsReady) => walk.Start(player, door, stairsReady);
+
+        public void StopWalking() => walk.Stop();
+
+        private void Update()
         {
-            if (!HasPendingRoom)
-                return;
+            walk.Tick(Time.deltaTime, Room, roomEntered, portal != null ? portal.RoomOffset : Vector3.zero);
+        }
 
-            loadedSceneSettings?.Apply();
-            if (portal != null)
-                portal.Enter();
-
-            foreach (GameObject deferredCamera in deferredCameras)
+        private void LateUpdate()
+        {
+            MeshRenderer? screen = roomEntered && portal != null && HubView.Screen != null ? HubView.Screen : null;
+            if (lobbyView != null && lobbyView.Screen != screen)
             {
-                if (deferredCamera != null)
-                    deferredCamera.SetActive(true);
+                CloseLobbyView();
+                if (roomEntered && portal != null)
+                    portal.HubRoot.SetActive(false);
             }
 
-            ClearPendingRoom();
+            if (lobbyView == null && screen != null && hubSettings != null)
+            {
+                portal!.HubRoot.SetActive(true);
+                lobbyView = new LobbyView(screen, portal.ScreenMaterial, portal.HubMask, hubSettings);
+            }
+
+            lobbyView?.Follow();
+        }
+
+        private void CloseLobbyView()
+        {
+            lobbyView?.Dispose();
+            lobbyView = null;
+        }
+
+        public bool Open()
+        {
+            if (!roomEntered || portal == null)
+                return false;
+
+            portal.HubRoot.SetActive(true);
+            portal.Wake();
+            return true;
         }
 
         public void UnloadPendingRoom()
         {
             if (IsLoading)
                 loadCancelled = true;
-            else if (HasPendingRoom)
-                StartCoroutine(UnloadPending());
+            else if (roomScene != null && portal != null && !portal.InRoom)
+                UnloadRoom();
+        }
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (mode != LoadSceneMode.Single)
+                return;
+
+            if (IsLoading)
+                loadCancelled = true;
+
+            walk.Stop();
+            CloseLobbyView();
+            Watch(null);
+            deferredCameras.Clear();
+            roomScene = null;
+            onRoomUnloaded = null;
+            roomEntered = false;
+            hubSettings = null;
+            PlayerScene.Pinned = null;
         }
 
         private static void HideHub()
@@ -127,19 +196,21 @@ namespace GameHub.Hub
                     rootObject.transform.position += PendingRoomOffset;
                 Physics.SyncTransforms();
 
-                pendingScene = sceneName;
+                roomScene = sceneName;
+                roomEntered = false;
                 PlayerScene.Pinned = hubScene.name;
-                onPendingUnloaded = onUnloaded;
+                onRoomUnloaded = onUnloaded;
                 DeferUntilEntered(rootObjects);
 
-                RenderSettingsSnapshot hubSettings = RenderSettingsSnapshot.Capture();
+                RenderSettingsSnapshot hub = RenderSettingsSnapshot.Capture();
+                hubSettings = hub;
                 SceneManager.SetActiveScene(loadedScene);
-                loadedSceneSettings = RenderSettingsSnapshot.Capture();
-                hubSettings.Apply();
+                RenderSettingsSnapshot room = RenderSettingsSnapshot.Capture();
+                hub.Apply();
 
-                portal = FindAnyObjectByType<RoomPortal>();
+                Watch(FindAnyObjectByType<RoomPortal>());
                 if (portal != null)
-                    portal.Open(position + PendingRoomOffset, rootObjects, hubSettings, loadedSceneSettings);
+                    portal.Open(position + PendingRoomOffset, rootObjects, hub, room);
             }
 
             onLoaded?.Invoke();
@@ -147,31 +218,66 @@ namespace GameHub.Hub
             IsLoading = false;
         }
 
-        private IEnumerator UnloadPending()
+        private void Watch(RoomPortal? watched)
         {
-            if (pendingScene == null)
-                yield break;
+            if (portal != null)
+            {
+                portal.Crossed -= OnCrossed;
+                portal.Settled -= OnSettled;
+            }
 
-            string sceneName = pendingScene;
-            Action? unloaded = onPendingUnloaded;
+            portal = watched;
+            if (portal != null)
+            {
+                portal.Crossed += OnCrossed;
+                portal.Settled += OnSettled;
+            }
+        }
+
+        private void OnCrossed(bool intoRoom)
+        {
+            PlayerScene.Pinned = intoRoom ? null : hubScene.name;
+        }
+
+        private void OnSettled(bool inRoom)
+        {
+            if (inRoom && !roomEntered && portal != null)
+            {
+                roomEntered = true;
+                portal.Sleep();
+                portal.HubRoot.SetActive(false);
+                foreach (GameObject deferredCamera in deferredCameras)
+                {
+                    if (deferredCamera != null)
+                        deferredCamera.SetActive(true);
+                }
+
+                deferredCameras.Clear();
+            }
+            else if (!inRoom && roomEntered)
+                UnloadRoom();
+        }
+
+        private void UnloadRoom()
+        {
+            HubServices.UFeel.StopSpeech();
+            string? scene = roomScene;
+            Action? unloaded = onRoomUnloaded;
             if (portal != null)
                 portal.Close();
 
-            ClearPendingRoom();
-            SceneManager.SetActiveScene(hubScene);
-            unloaded?.Invoke();
-
-            yield return SceneManager.UnloadSceneAsync(sceneName);
-        }
-
-        private void ClearPendingRoom()
-        {
+            Watch(null);
             deferredCameras.Clear();
-            loadedSceneSettings = null;
-            portal = null;
-            pendingScene = null;
-            onPendingUnloaded = null;
+            roomScene = null;
+            onRoomUnloaded = null;
+            roomEntered = false;
             PlayerScene.Pinned = null;
+            SceneManager.SetActiveScene(hubScene);
+            hubSettings?.Apply();
+            hubSettings = null;
+            unloaded?.Invoke();
+            if (scene != null)
+                SceneManager.UnloadSceneAsync(scene);
         }
 
         private void DeferUntilEntered(GameObject[] rootObjects)

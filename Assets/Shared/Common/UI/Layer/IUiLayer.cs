@@ -20,6 +20,8 @@ namespace GameHub.Common
 
         IUiIcon Icon(UiRect rect, UiIcon icon, Rgba color, IUiNode? parent = null);
 
+        IUiDrawing Drawing(UiRect rect, IUiNode? parent = null);
+
         IUiMenuList MenuList(UiRect rect, int visibleRows, float rowHeight, float labelSize);
 
         IUiGazeMarker GazeMarker();

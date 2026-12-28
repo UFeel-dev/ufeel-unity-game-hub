@@ -4,21 +4,34 @@ namespace GameHub.EscapeRoom
 {
     public class VoiceDoorController : MonoBehaviour
     {
-        [SerializeField] private Transform pivot;
-        [SerializeField] private float openAngle = 90f;
-        [SerializeField] private float speed = 2f;
+        [SerializeField] private Transform leaf;
+        [SerializeField] private float openAngle = 100f;
+        [SerializeField] private float speed = 3f;
 
-        private bool isOpen;
+        private Transform hinge;
+        private bool isOpen = true;
+        private float angle;
+
+        private void Awake()
+        {
+            hinge = new GameObject("Hinge").transform;
+            hinge.SetParent(transform, false);
+            hinge.position = leaf.position;
+            leaf.SetParent(hinge, true);
+            angle = openAngle;
+            hinge.localRotation = Quaternion.Euler(0f, angle, 0f);
+        }
 
         private void Update()
         {
-            Quaternion target = Quaternion.Euler(0f, isOpen ? openAngle : 0f, 0f);
-            pivot.localRotation = Quaternion.Lerp(pivot.localRotation, target, Time.deltaTime * speed);
+            angle = Mathf.Lerp(angle, isOpen ? openAngle : 0f, Mathf.Min(1f, Time.deltaTime * speed));
+            hinge.localRotation = Quaternion.Euler(0f, angle, 0f);
         }
 
-        public void Open()
-        {
-            isOpen = true;
-        }
+        public float DistanceInside(Vector3 point) => Vector3.Dot(point - hinge.position, transform.forward);
+
+        public void Open() => isOpen = true;
+
+        public void Close() => isOpen = false;
     }
 }

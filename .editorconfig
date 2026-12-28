@@ -28,6 +28,8 @@ dotnet_diagnostic.CA2007.severity = none
 dotnet_diagnostic.CA2101.severity = none
 dotnet_diagnostic.CA2211.severity = none
 dotnet_diagnostic.CA2213.severity = none
+dotnet_diagnostic.CA5394.severity = none
+dotnet_diagnostic.CA1308.severity = none
 dotnet_diagnostic.CS1591.severity = none
 dotnet_diagnostic.CS8618.severity = none
 dotnet_diagnostic.IDE0009.severity = none
@@ -90,6 +92,7 @@ dotnet_diagnostic.SA1615.severity = none
 dotnet_diagnostic.SA1618.severity = none
 dotnet_diagnostic.SA1629.severity = none
 dotnet_diagnostic.SA1633.severity = none
+dotnet_diagnostic.SA1649.severity = none
 
 dotnet_style_require_accessibility_modifiers = always:warning
 dotnet_style_qualification_for_field = false:warning
@@ -102,3 +105,18 @@ csharp_style_var_elsewhere = false:warning
 
 csharp_style_expression_bodied_methods = when_on_single_line:suggestion
 csharp_style_expression_bodied_properties = true:suggestion
+
+[Packages/com.ufcorp.ufeel/Runtime/Core/**.cs]
+
+generated_code = true
+dotnet_analyzer_diagnostic.severity = none
+dotnet_diagnostic.CS8600.severity = none
+
+[Assets/Shared/**.cs]
+
+dotnet_diagnostic.CA2263.severity = none
+dotnet_style_prefer_collection_expression = never
+
+[Assets/Shared/Common/Flow/SceneNames.cs]
+
+dotnet_diagnostic.RCS1043.severity = none

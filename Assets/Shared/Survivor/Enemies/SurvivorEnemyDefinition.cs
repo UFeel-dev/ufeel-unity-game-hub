@@ -1,5 +1,4 @@
 using System;
-using UFeel;
 
 namespace GameHub.Survivor
 {
@@ -18,17 +17,11 @@ namespace GameHub.Survivor
 
         public string DisplayName { get; set; } = string.Empty;
 
-        public string FrenchDisplayName { get; set; } = string.Empty;
-
         public string Id { get; set; } = string.Empty;
 
         public string Ability { get; set; } = string.Empty;
 
-        public string FrenchAbility { get; set; } = string.Empty;
-
         public string Counter { get; set; } = string.Empty;
-
-        public string FrenchCounter { get; set; } = string.Empty;
 
         public SurvivorEnemyTier Tier { get; set; } = SurvivorEnemyTier.Fodder;
 
@@ -44,15 +37,6 @@ namespace GameHub.Survivor
 
         public SurvivorSound DeathSound => Enum.TryParse(DeathCue, out SurvivorSound sound) ? sound : SurvivorSound.EnemyDeath;
 
-        public string DisplayNameFor(SpeechLanguage language)
-        {
-            return language == SpeechLanguage.French && !string.IsNullOrWhiteSpace(FrenchDisplayName) ? FrenchDisplayName : DisplayName;
-        }
-
-        public string AbilityFor(SpeechLanguage language) => Localized(language, Ability, FrenchAbility);
-
-        public string CounterFor(SpeechLanguage language) => Localized(language, Counter, FrenchCounter);
-
         public string? ValidationError()
         {
             if (Create == null || string.IsNullOrWhiteSpace(DisplayName) || string.IsNullOrWhiteSpace(Id))
@@ -65,11 +49,6 @@ namespace GameHub.Survivor
             }
 
             return Enum.TryParse(DeathCue, out SurvivorSound _) ? null : $"enemy '{DisplayName}' names an unknown death cue";
-        }
-
-        private static string Localized(SpeechLanguage language, string english, string french)
-        {
-            return language == SpeechLanguage.French && !string.IsNullOrWhiteSpace(french) ? french : english;
         }
     }
 }

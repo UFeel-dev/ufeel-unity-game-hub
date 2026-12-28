@@ -1,54 +1,57 @@
-using System.Collections.Generic;
-using System.Numerics;
+using GameHub.Common;
 
 namespace GameHub.Survivor
 {
     public sealed class SurvivorArena : SurvivorEntity
     {
-        public const float WorldExtent = 5000f;
+        private const float ViewMargin = 64f;
+        private const int DefaultSeed = 20261204;
 
-        private const int ChunksPerSide = 10;
-        private const int DecorationCount = 2200;
-        private const int DecorationSeed = 20261204;
-
-        private readonly List<SurvivorArenaChunk> chunks = new();
+        private SurvivorArenaTheme theme = SurvivorThemes.Grove;
+        private int seed = DefaultSeed;
+        private SurvivorTerrain terrain;
+        private SurvivorFloorCache floor;
 
         public SurvivorArena()
         {
             Layer = -10;
-            const float size = WorldExtent * 2f / ChunksPerSide;
-            const int decorationsPerChunk = DecorationCount / (ChunksPerSide * ChunksPerSide);
-            for (int y = 0; y < ChunksPerSide; y++)
+            terrain = theme.Terrain;
+            floor = new SurvivorFloorCache(SurvivorFloor.Create(terrain, seed));
+        }
+
+        public SurvivorArenaTheme Theme
+        {
+            get => theme;
+            set
             {
-                for (int x = 0; x < ChunksPerSide; x++)
-                {
-                    SurvivorRect area = new(-WorldExtent + (x * size), -WorldExtent + (y * size), size, size);
-                    chunks.Add(new SurvivorArenaChunk(area, DecorationSeed + (y * ChunksPerSide) + x, decorationsPerChunk, SurvivorArenaSanctuary.Radius));
-                }
+                if (theme == value)
+                    return;
+
+                theme = value;
+                Rebuild();
             }
         }
 
-        public SurvivorArenaTheme Theme { get; set; } = new();
-
-        public static Vector2 ClampInside(Vector2 point, float margin)
+        public void Reseed(int value)
         {
-            Vector2 bounds = Vector2.One * (WorldExtent - margin);
-            return point.Clamp(-bounds, bounds);
+            seed = value;
+            Rebuild();
         }
 
-        public override void Draw(ISurvivorCanvas canvas)
+        public override void Draw(IUiCanvas canvas)
         {
-            SurvivorRect bounds = new(-WorldExtent, -WorldExtent, WorldExtent * 2f, WorldExtent * 2f);
-            canvas.Rect(bounds, Theme.Floor);
-            canvas.Rect(bounds, Theme.Border, false, 4f);
-            SurvivorRect view = canvas.View.Grow(32f);
-            foreach (SurvivorArenaChunk chunk in chunks)
-            {
-                if (chunk.Bounds.Intersects(view))
-                    chunk.Draw(canvas, Theme);
-            }
+            SurvivorRect view = canvas.View;
+            canvas.Rect(view.Grow(ViewMargin), theme.Floor);
+            floor.Draw(canvas, view);
+        }
 
-            SurvivorArenaSanctuary.Draw(canvas, Theme);
+        private void Rebuild()
+        {
+            if (floor.Floor.Seed == seed && terrain == theme.Terrain)
+                return;
+
+            terrain = theme.Terrain;
+            floor = new SurvivorFloorCache(SurvivorFloor.Create(terrain, seed));
         }
     }
 }

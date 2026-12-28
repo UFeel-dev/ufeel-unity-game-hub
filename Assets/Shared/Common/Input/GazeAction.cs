@@ -6,5 +6,6 @@ namespace GameHub.Common
         Previous,
         Next,
         Open,
+        Back,
     }
 }

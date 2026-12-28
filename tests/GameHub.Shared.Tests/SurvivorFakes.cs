@@ -16,6 +16,8 @@ public sealed class FakeSurvivorUi : ISurvivorUi
 
     public IReadOnlyList<SurvivorDebugCategory> DebugCategories { get; private set; } = Array.Empty<SurvivorDebugCategory>();
 
+    public IReadOnlyList<SurvivorUpgradeCard> UpgradeCards { get; private set; } = Array.Empty<SurvivorUpgradeCard>();
+
     public IReadOnlyList<SurvivorSpellbookPage> SpellbookPages { get; private set; } = Array.Empty<SurvivorSpellbookPage>();
 
     public ISurvivorHud Hud(SurvivorGameManager game, int maxHealth, IReadOnlyList<SurvivorSpellDefinition> spells, Func<SurvivorSpellDefinition, string> spellName, Func<SurvivorSpellDefinition, bool> isEvolution) => new FakeSurvivorHud();
@@ -24,7 +26,11 @@ public sealed class FakeSurvivorUi : ISurvivorUi
 
     public ISurvivorOverlay VoiceOverlay(SurvivorSpeechCommandAdapter voice) => new FakeSurvivorOverlay();
 
-    public ISurvivorMenuScreen Menu(string heading, IReadOnlyList<MenuEntry> entries, int backSelection, string details = "", int selected = 0) => Open<ISurvivorMenuScreen>(heading);
+    public ISurvivorMenuScreen Menu(string heading, IReadOnlyList<MenuEntry> entries, int backSelection, int selected = 0) => Open<ISurvivorMenuScreen>(heading);
+
+    public ISurvivorMenuScreen MainMenu(string heading, string subtitle, IReadOnlyList<MenuEntry> entries, IReadOnlyList<int> groups, int backSelection, int selected, int coinEntry) => Open<ISurvivorMenuScreen>(heading);
+
+    public ISurvivorMenuScreen Dial(string heading, string subtitle, IReadOnlyList<MenuEntry> entries, int backSelection, int selected, int coinEntry) => Open<ISurvivorMenuScreen>(heading);
 
     public ISurvivorTableScreen Table(string title, IReadOnlyList<TableColumn> columns, IReadOnlyList<TableRow> rows, int selected, string confirmLabel, Vector2 size) => Open<ISurvivorTableScreen>(title);
 
@@ -32,7 +38,11 @@ public sealed class FakeSurvivorUi : ISurvivorUi
 
     public ISurvivorScreen Stats(SurvivorStatsSnapshot snapshot) => Open<ISurvivorScreen>(nameof(Stats));
 
-    public ISurvivorUpgradeScreen Upgrade(IReadOnlyList<SurvivorUpgradeCard> cards, int level, string choosePrompt, SurvivorStatsSnapshot snapshot, string? shufflePrompt) => Open<ISurvivorUpgradeScreen>(nameof(Upgrade));
+    public ISurvivorUpgradeScreen Upgrade(IReadOnlyList<SurvivorUpgradeCard> cards, int level, string choosePrompt, SurvivorStatsSnapshot snapshot, string? shufflePrompt)
+    {
+        UpgradeCards = cards;
+        return Open<ISurvivorUpgradeScreen>(nameof(Upgrade));
+    }
 
     public ISurvivorScreen Results(SurvivorRunResult result) => Open<ISurvivorScreen>(nameof(Results));
 

@@ -571,7 +571,6 @@ MonoBehaviour:
   playerObject: {fileID: 1489305189}
   catalog: {fileID: 11400000, guid: 0bd22451a546814b4371a4b242552f2b, type: 2}
   sounds: {fileID: 11400000, guid: 0c9fed14ce734fb79f500cf7b5f16032, type: 2}
-  roomSpacing: 20
 --- !u!4 &2128694441
 Transform:
   m_ObjectHideFlags: 0

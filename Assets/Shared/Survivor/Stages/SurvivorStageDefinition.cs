@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using UFeel;
 
 namespace GameHub.Survivor
 {
@@ -9,8 +8,6 @@ namespace GameHub.Survivor
         public string Id { get; set; } = string.Empty;
 
         public string DisplayName { get; set; } = string.Empty;
-
-        public string FrenchDisplayName { get; set; } = string.Empty;
 
         public string RequiredStage { get; set; } = string.Empty;
 
@@ -51,11 +48,6 @@ namespace GameHub.Survivor
         public float BossInterval { get; set; } = 300f;
 
         public float EndlessHealthPerMinute { get; set; }
-
-        public string DisplayNameFor(SpeechLanguage language)
-        {
-            return language == SpeechLanguage.French && !string.IsNullOrWhiteSpace(FrenchDisplayName) ? FrenchDisplayName : DisplayName;
-        }
 
         public SurvivorEnemyScaling ScalingAt(float seconds)
         {

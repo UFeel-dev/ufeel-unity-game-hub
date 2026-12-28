@@ -7,11 +7,9 @@ namespace GameHub.Common
     public sealed class TitleCard
     {
         private const float Width = 1400f;
-        private static readonly Vector2 AccentSize = new(56f, 3f);
 
         private readonly RectTransform root;
         private readonly CanvasGroup group;
-        private readonly Image accent;
         private readonly TextMeshProUGUI title;
         private readonly TextMeshProUGUI subtitle;
         private readonly Fader fader = new();
@@ -28,9 +26,6 @@ namespace GameHub.Common
             UiLayout.Stretch(scrim.rectTransform);
 
             Vector2 center = new(0.5f, 0.5f);
-            accent = kit.NewSolid("Accent", root, Theme.Accent);
-            UiLayout.Place(accent.rectTransform, center, new Vector2(0f, 76f), AccentSize);
-
             title = kit.NewText("Title", root, Theme.Display, true, TextAlignmentOptions.Center, Theme.Text);
             UiLayout.Place(title.rectTransform, center, new Vector2(0f, 12f), new Vector2(Width, 96f));
 
@@ -45,7 +40,7 @@ namespace GameHub.Common
         {
             title.text = heading;
             subtitle.text = detail;
-            accent.color = color;
+            title.color = color;
             fader.To(true, fadeSeconds);
             Apply();
         }

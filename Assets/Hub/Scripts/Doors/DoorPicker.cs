@@ -22,10 +22,8 @@ namespace GameHub.Hub
         private readonly KeyBar keys;
         private readonly RectTransform menuRoot;
         private readonly DoorCarousel carousel;
-        private readonly GazeMarker gazeMarker;
-        private readonly List<KeyHint> hints = new();
 
-        private (bool UsingMenu, bool InCategory, bool EyeControl, string? EnterLabel, int KeysVersion)? shownHints;
+        private (bool UsingMenu, bool InCategory, bool EyeControl, bool HandControl, string? EnterLabel, int KeysVersion)? shownHints;
         private string title = string.Empty;
         private IReadOnlyList<MenuEntry> entries = new List<MenuEntry>();
 
@@ -42,10 +40,10 @@ namespace GameHub.Hub
             menu.blocksRaycasts = false;
 
             screen = new ListScreen(kit, menuRoot, "Doors", Mathf.Clamp(rows, 1, MaxRows), new Vector2(0f, 0.5f), new Vector2(Theme.Margin - 22f, 0f), Width, RowHeight);
+            screen.List.Skin = UiSkin.Hub;
             keys = new KeyBar(kit, canvas);
 
             carousel = new DoorCarousel(kit, canvas);
-            gazeMarker = new GazeMarker(kit, canvas);
         }
 
         public MenuList List => screen.List;
@@ -68,44 +66,22 @@ namespace GameHub.Hub
             screen.SetFooter(text);
         }
 
-        public void SetHints(bool usingMenu, bool inCategory, bool eyeControl, string? enterLabel)
+        public void SetHints(bool usingMenu, bool inCategory, bool eyeControl, bool handControl, string? enterLabel)
         {
-            (bool, bool, bool, string?, int) wanted = (usingMenu, inCategory, eyeControl, enterLabel, KeyBinds.Version);
+            (bool, bool, bool, bool, string?, int) wanted = (usingMenu, inCategory, eyeControl, handControl, enterLabel, KeyBinds.Version);
             if (shownHints == wanted)
                 return;
 
             shownHints = wanted;
-            hints.Clear();
-            if (enterLabel != null)
-                hints.Add(new KeyHint(enterLabel, 0, HintKey.Of(KeyAction.Interact)));
-
-            if (usingMenu)
-            {
-                hints.Add(new KeyHint("Select", 0, KeyHint.Up, KeyHint.Down));
-                hints.Add(new KeyHint(inCategory ? "Go" : "Open", 0, HintKey.Confirm));
-                if (inCategory)
-                    hints.Add(new KeyHint("Back", 0, HintKey.Back));
-                hints.Add(new KeyHint("Look around", 0, HintKey.Of(KeyAction.FreeMouse)));
-            }
-            else
-            {
-                hints.Add(new KeyHint("Use the menu", 0, HintKey.Of(KeyAction.FreeMouse)));
-            }
-
-            hints.Add(new KeyHint("Door number", 0, "0-9"));
-            string state = eyeControl ? $"<color=#{Theme.Hex(Theme.Accent)}>on</color>" : "off";
-            hints.Add(new KeyHint($"Eye control {state}", 0, HintKey.Of(KeyAction.EyeControl)));
-            hints.Add(new KeyHint("Pause", 0, HintKey.Pause));
-            keys.Set(hints);
+            keys.Set(DoorHints.Build(usingMenu, inCategory, eyeControl, handControl, enterLabel, $"<color=#{Theme.Hex(Theme.Accent)}>on</color>"));
         }
 
-        public void SetGaze(GazeMenuInput? input, bool tracking, float deltaTime)
+        public void SetGaze(bool eyeControl, bool walking)
         {
-            menuRoot.gameObject.SetActive(input == null);
-            carousel.SetVisible(input != null);
-            if (input != null)
-                carousel.Set(title, entries, screen.List.Selected, input.Direction);
-            gazeMarker.Set(tracking ? input?.Point : null, input?.CloseProgress ?? 0f, deltaTime);
+            menuRoot.gameObject.SetActive(!eyeControl);
+            carousel.SetVisible(eyeControl && !walking);
+            if (eyeControl)
+                carousel.Set(title, entries, screen.List.Selected, EyeControl.IsListening ? EyeControl.Current.Direction : 0);
         }
 
         public void Tick(float deltaTime, bool active)

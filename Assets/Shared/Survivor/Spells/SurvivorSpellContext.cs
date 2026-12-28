@@ -39,6 +39,8 @@ namespace GameHub.Survivor
 
         public SurvivorPlayerController Caster { get; }
 
+        public SurvivorHealth PlayerHealth => controller.PlayerHealth;
+
         public float DamageMultiplier { get; }
 
         public float AreaMultiplier { get; }

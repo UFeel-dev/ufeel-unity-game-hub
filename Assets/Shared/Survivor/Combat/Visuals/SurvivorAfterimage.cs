@@ -29,7 +29,7 @@ namespace GameHub.Survivor
             }
         }
 
-        public override void Draw(ISurvivorCanvas canvas)
+        public override void Draw(IUiCanvas canvas)
         {
             canvas.Polygon(Silhouette, new Rgba(color, color.A * (timeLeft / Lifetime)));
         }

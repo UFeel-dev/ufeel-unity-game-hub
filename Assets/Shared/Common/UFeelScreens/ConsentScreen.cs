@@ -5,8 +5,8 @@ namespace GameHub.Common
     public sealed class ConsentScreen
     {
         public const string Notice =
-            "The games react to your emotions, gaze, voice and heart rate through your camera, microphone and heart-rate sensor.\n\n" +
-            "Everything stays on this computer: nothing is sent, and no image or sound is saved.\n\n" +
+            "The games react to your emotions, gaze, hands, body, voice and heart rate through your camera, microphone and heart-rate sensor.\n\n" +
+            "Everything stays on this computer. Your calibrations are saved, but no image or sound.\n\n" +
             "Settings > Sensors > Privacy shows this again.";
 
         private const int Rows = 2;
@@ -85,8 +85,11 @@ namespace GameHub.Common
             return true;
         }
 
-        private void Hide()
+        public void Hide()
         {
+            if (!IsVisible)
+                return;
+
             IsVisible = false;
             UiFocus.Release(this);
             if (cursor != null)

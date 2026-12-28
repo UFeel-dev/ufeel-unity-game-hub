@@ -54,11 +54,14 @@ namespace GameHub.Hub
 
         private void Update()
         {
-            SceneLoader? loader = SceneLoader.Instance;
-            if (!playerInRange || loader == null || loader.IsLoading || loader.HasPendingRoom || !UiFocus.IsFree || !KeyBinds.Down(KeyAction.Interact))
-                return;
+            if (KeyBinds.Down(KeyAction.Interact))
+                TryOpen();
+        }
 
-            if (IsInProgress)
+        public void TryOpen()
+        {
+            SceneLoader? loader = SceneLoader.Instance;
+            if (!playerInRange || loader == null || loader.IsLoading || loader.HasPendingRoom || !UiFocus.IsFree || IsInProgress)
                 return;
 
             if (string.IsNullOrEmpty(targetSceneName))

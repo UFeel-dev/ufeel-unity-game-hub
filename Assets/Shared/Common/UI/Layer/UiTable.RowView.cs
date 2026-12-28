@@ -7,9 +7,10 @@ namespace GameHub.Common
     {
         private sealed class RowView
         {
-            private readonly IUiBox stripe;
+            private readonly IUiBox rule;
             private readonly IUiBox highlight;
-            private readonly IUiBox bar;
+            private readonly IUiBox edge;
+            private readonly IUiIcon cursor;
             private readonly CellView[] cells;
             private float selection;
             private float hover;
@@ -18,9 +19,10 @@ namespace GameHub.Common
             public RowView(IUiLayer layer, IUiNode parent, float top, float height, float width, float[] x, float[] widths, IReadOnlyList<TableColumn> columns)
             {
                 Root = layer.Group(new UiRect(0f, top, width, height), false, parent);
-                stripe = layer.Solid(new UiRect(0f, 0f, width, height), Rgba.Transparent, Root);
-                highlight = layer.Solid(new UiRect(0f, 0f, width, height), Rgba.Transparent, Root);
-                bar = layer.Solid(new UiRect(0f, 6f, BarWidth, height - 12f), Rgba.Transparent, Root);
+                rule = layer.Solid(new UiRect(0f, height - 1f, width, 1f), Rgba.Transparent, Root);
+                highlight = layer.Solid(new UiRect(0f, 0f, width, height - 1f), Rgba.Transparent, Root);
+                edge = layer.Solid(new UiRect(0f, 0f, width, 1.5f), Rgba.Transparent, Root);
+                cursor = layer.Icon(new UiRect(-CursorSize + 4f, (height - CursorSize) / 2f, CursorSize, CursorSize), UiSkin.Current.MarkerIcon, Rgba.Transparent, Root);
 
                 cells = new CellView[columns.Count];
                 for (int i = 0; i < columns.Count; i++)
@@ -29,14 +31,14 @@ namespace GameHub.Common
 
             public IUiNode Root { get; }
 
-            public void Bind(TableRow? row, int index)
+            public void Bind(TableRow? row)
             {
                 Root.Visible = row != null;
                 if (row == null)
                     return;
 
                 enabled = row.Enabled;
-                stripe.Color = index % 2 == 0 ? UiPalette.Text.WithAlpha(0.025f) : Rgba.Transparent;
+                rule.Color = UiPalette.Text.WithAlpha(0.045f);
                 for (int i = 0; i < cells.Length; i++)
                     cells[i].Bind(i < row.Cells.Count ? row.Cells[i] : TableCell.Empty, enabled);
             }
@@ -45,9 +47,12 @@ namespace GameHub.Common
             {
                 selection += ((isSelected ? 1f : 0f) - selection) * blend;
                 hover += ((isHovered ? 1f : 0f) - hover) * blend;
-                Rgba accent = enabled ? UiPalette.Accent : UiPalette.TextFaint;
-                highlight.Color = accent.WithAlpha(0.08f * Math.Max(selection, hover * HoverStrength));
-                bar.Color = accent.WithAlpha(selection);
+                UiSkin skin = UiSkin.Current;
+                Rgba accent = enabled ? skin.Accent : UiPalette.TextFaint;
+                bool banded = skin.Panel == UiPanelShape.Chamfered;
+                highlight.Color = accent.WithAlpha((banded ? 0.2f : 0.07f) * Math.Max(selection, hover * HoverStrength));
+                edge.Color = banded ? accent.WithAlpha(0.75f * selection) : Rgba.Transparent;
+                cursor.Color = accent.WithAlpha(selection);
                 foreach (CellView cell in cells)
                     cell.Tick(deltaTime, mouse);
             }

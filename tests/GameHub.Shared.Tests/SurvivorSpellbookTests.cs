@@ -1,6 +1,7 @@
 using System.Numerics;
 using GameHub.Common;
 using GameHub.Survivor;
+using UFeel;
 
 namespace GameHub.Shared.Tests;
 
@@ -36,11 +37,12 @@ public class SurvivorSpellbookTests
         OpenSpellbook();
         entries = ui.SpellbookPages.SelectMany(page => page.Entries).ToList();
         SurvivorSpellbookEntry fireball = Assert.Single(entries, entry => entry.Known && entry.Name == Name(SurvivorSpells.Fireball));
-        Assert.Contains(fireball.Tiles, tile => tile.Value == "3");
+        Assert.Contains(fireball.Record, figure => figure.Value == "3");
         Assert.NotEmpty(fireball.Description);
         Assert.NotEmpty(fireball.Phrase);
         SurvivorSpellbookEntry armageddon = Assert.Single(entries, entry => entry.Known && entry.Name == Name(SurvivorSpells.Armageddon));
-        Assert.Equal($"{Name(SurvivorSpells.MeteorShower)} + {Name(SurvivorSpells.Fireball)}", armageddon.Pair);
+        Assert.Equal(Name(SurvivorSpells.MeteorShower), armageddon.Link!.FirstName);
+        Assert.Equal(Name(SurvivorSpells.Fireball), armageddon.Link.SecondName);
         Assert.Equal(2, entries.Count(entry => entry.Known));
     }
 
@@ -57,6 +59,20 @@ public class SurvivorSpellbookTests
         Assert.Single(armageddon.Effects);
         Assert.All(SurvivorSpells.All, spell => Assert.NotEmpty(spell.Description));
         Assert.All(SurvivorSpells.All, spell => Assert.NotEmpty(spell.FrenchDescription));
+    }
+
+    [Fact]
+    public void EveryLevelUpCardIsInFrench()
+    {
+        IEnumerable<SurvivorUpgradeDefinition> cards = SurvivorUpgrades.All
+            .Concat(SurvivorSpells.All.Select(SurvivorSpellLevelUpgradeEffect.CreateDefinition))
+            .Concat(SurvivorEvolutions.All.Select(SurvivorEvolutionUpgradeEffect.CreateDefinition));
+        Assert.All(cards, card =>
+        {
+            Assert.NotEmpty(card.FrenchDisplayName);
+            Assert.NotEmpty(card.FrenchDescription);
+        });
+        Assert.Equal("Magnétisme", SurvivorUpgrades.All.First(card => card.Id == "magnetism").DisplayNameFor(SpeechLanguage.French));
     }
 
     [Fact]
@@ -120,7 +136,7 @@ public class SurvivorSpellbookTests
         Assert.Equal("Spellbook", ui.CurrentName);
     }
 
-    private sealed class CountingCanvas : SurvivorMeshCanvas
+    private sealed class CountingCanvas : UiMeshCanvas
     {
         public int Triangles { get; private set; }
 

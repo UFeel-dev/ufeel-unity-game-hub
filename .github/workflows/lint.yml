@@ -29,6 +29,28 @@ jobs:
       - name: Check the C# formatting
         run: dotnet format whitespace --folder --verify-no-changes --exclude Assets/ThirdParty Packages/com.ufcorp.ufeel
 
+  analyzers:
+    name: C# analyzers
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - name: Set up .NET
+        id: dotnet
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Use the .NET SDK set up above
+        run: dotnet new globaljson --sdk-version "${{ steps.dotnet.outputs.dotnet-version }}"
+
+      - name: Analyze the shared code
+        run: dotnet build tests/GameHub.Shared.Lint --nologo
+
   workflows:
     name: Workflows
     runs-on: ubuntu-latest

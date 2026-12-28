@@ -74,9 +74,7 @@ namespace GameHub.Survivor
 
         private void Teleport()
         {
-            Vector2 destination = SurvivorArena.ClampInside(
-                Target.Position + (SurvivorMath.FromAngle(World.Random.Angle()) * TeleportDistance),
-                BodyRadius);
+            Vector2 destination = Target.Position + (SurvivorMath.FromAngle(World.Random.Angle()) * TeleportDistance);
             World.Sounds.PlayAt(SurvivorSound.Blink, Position);
             World.Telegraphs.Circle(destination, 48f, TeleportWarning, VoidColor, () =>
             {
@@ -118,7 +116,7 @@ namespace GameHub.Survivor
             World.Sounds.PlayAt(SurvivorSound.Summon, Position);
             for (int i = 0; i < CloneCount; i++)
             {
-                Vector2 point = SurvivorArena.ClampInside(Position + (SurvivorMath.FromAngle(SurvivorMath.Tau * i / CloneCount) * 120f), 40f);
+                Vector2 point = Position + (SurvivorMath.FromAngle(SurvivorMath.Tau * i / CloneCount) * 120f);
                 bool last = i == CloneCount - 1;
                 World.Telegraphs.Circle(point, 32f, 0.8f, VoidColor, () =>
                 {

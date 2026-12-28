@@ -15,6 +15,13 @@ namespace GameHub.Car
         {
             player = GameObject.FindWithTag(Tags.Player);
             SetVehicleActive(false);
+            RoomArrival.Target = transform;
+        }
+
+        private void OnDestroy()
+        {
+            if (RoomArrival.Target == transform)
+                RoomArrival.Target = null;
         }
 
         private void OnTriggerEnter(Collider other)

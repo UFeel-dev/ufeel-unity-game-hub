@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace GameHub.RhythmGame
@@ -6,8 +7,11 @@ namespace GameHub.RhythmGame
     {
         private readonly int[] counts = new int[5];
 
-        public RunResult(string songId, string songTitle, ScoreKeeper score, HeartRateStats heart, RunSettings settings, bool failed)
+        public RunResult(string songId, string songTitle, ScoreKeeper score, HeartRateStats heart, RunSettings settings, bool failed, float progress = 1f)
         {
+            Progress = Math.Clamp(progress, 0f, 1f);
+            Duration = heart.Duration;
+            MissTimes = heart.MissTimes;
             SongId = songId;
             SongTitle = songTitle;
             Score = score.Score;
@@ -56,6 +60,12 @@ namespace GameHub.RhythmGame
         public IReadOnlyList<float> BpmSeries { get; }
 
         public IReadOnlyList<float> LevelSeries { get; }
+
+        public IReadOnlyList<float> MissTimes { get; }
+
+        public float Duration { get; }
+
+        public float Progress { get; }
 
         public int Count(Judgement judgement)
         {

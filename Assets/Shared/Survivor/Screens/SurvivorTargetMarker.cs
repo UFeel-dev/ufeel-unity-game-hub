@@ -9,7 +9,7 @@ namespace GameHub.Survivor
         private const float EdgeMargin = 36f;
         private static readonly Rgba MarkerColor = new(1f, 0.3f, 0.22f, 0.95f);
 
-        public static void Draw(SurvivorMeshCanvas canvas, Vector2 target, Vector2 viewport)
+        public static void Draw(UiMeshCanvas canvas, Vector2 target, Vector2 viewport)
         {
             Vector2 center = viewport / 2f;
             Vector2 direction = target - center;

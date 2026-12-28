@@ -165,14 +165,14 @@ namespace GameHub.Survivor
 
             Target = ResolveTarget(deltaTime);
             movedVelocity = (Steer(deltaTime) * Statuses.MoveSpeedMultiplier * speedScale * (IsFrenzied ? FrenzySpeed : 1f)) + repulsionVelocity + pullVelocity + (SeparationVelocity * (1f - KnockbackResistance));
-            Position = SurvivorArena.ClampInside(Position + (movedVelocity * deltaTime), BodyRadius);
+            Position += movedVelocity * deltaTime;
             repulsionVelocity = repulsionVelocity.MoveToward(Vector2.Zero, RepulsionDeceleration * deltaTime);
             pullVelocity = Vector2.Zero;
             ResolveContactDamage(deltaTime);
             UpdateStatusRing();
         }
 
-        public override void Draw(ISurvivorCanvas canvas)
+        public override void Draw(IUiCanvas canvas)
         {
             Look?.Draw(canvas);
             if (statusRingColor is Rgba color)
@@ -182,7 +182,7 @@ namespace GameHub.Survivor
                 canvas.Arc(Vector2.Zero, StatusRingRadius + EliteRingGap, 0f, SurvivorMath.Tau, 40, SurvivorElites.Color(modifier), EliteRingWidth, true);
         }
 
-        internal void DrawLookStill(ISurvivorCanvas canvas)
+        internal void DrawLookStill(IUiCanvas canvas)
         {
             if (Look == null)
                 return;

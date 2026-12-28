@@ -17,6 +17,8 @@ namespace GameHub.Survivor
 
         public event Action? Depleted;
 
+        public event Action<int>? Changed;
+
         public void Reset()
         {
             if (StartingMaxHealth <= 0 || !SurvivorValidation.IsNonNegative(RegenerationInterval))
@@ -36,6 +38,7 @@ namespace GameHub.Survivor
 
             int damageDealt = Math.Min(CurrentHealth, amount);
             CurrentHealth -= damageDealt;
+            Changed?.Invoke(-damageDealt);
             if (CurrentHealth == 0)
                 Depleted?.Invoke();
 
@@ -46,8 +49,12 @@ namespace GameHub.Survivor
         {
             SurvivorGuard.Positive(amount, nameof(amount));
 
-            if (CurrentHealth > 0)
-                CurrentHealth = (int)Math.Min(currentMaxHealth, (long)CurrentHealth + amount);
+            if (CurrentHealth <= 0 || CurrentHealth >= currentMaxHealth)
+                return;
+
+            int healed = (int)Math.Min(currentMaxHealth - CurrentHealth, (long)amount);
+            CurrentHealth += healed;
+            Changed?.Invoke(healed);
         }
 
         public void Regenerate(float deltaTime)
