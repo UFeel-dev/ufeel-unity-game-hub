@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **Animals**: the tiger is smaller and looks closer to a real one.
+
 ### Fixed
 
 - **Fireflies**: the number on each lantern is readable, the bar no longer crosses it.
