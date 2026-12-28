@@ -41,6 +41,6 @@ A pull request to `main` runs three workflows:
 - **Test**: the shared tests with their coverage. The play mode tests only run when the workflow is started by hand, so run them in Unity before you open the pull request.
 - **Build**: the game for Linux and Windows.
 
-The play mode tests and the builds need the `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD` secrets.
+The play mode tests and the builds need the `UNITY_EMAIL` and `UNITY_PASSWORD` secrets.
 
 Only add pictures, models, music and fonts whose license allows us to share them, and keep that license next to them. Your contribution is licensed under [Apache 2.0](LICENSE), like the rest of the project.
