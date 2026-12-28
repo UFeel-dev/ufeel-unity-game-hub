@@ -123,6 +123,7 @@ namespace GameHub.Common
                 KeyAction.EyeControl => Key.N,
                 KeyAction.HandControl => Key.X,
                 KeyAction.FastCarousel => Key.F,
+                KeyAction.EnterRoom => Key.Q,
                 KeyAction.LevelSelect => Key.L,
                 KeyAction.Hint => Key.H,
                 KeyAction.RestartListening => Key.V,

@@ -32,6 +32,7 @@ namespace GameHub.Common
                 KeyAction.EyeControl or KeyAction.EyeDrivingMode or KeyAction.RestartListening or KeyAction.ToggleVoiceInput
                     => PadButton.RightShoulder,
                 KeyAction.HandControl => PadButton.LeftShoulder,
+                KeyAction.EnterRoom => PadButton.RightTrigger,
                 _ => null,
             };
         }

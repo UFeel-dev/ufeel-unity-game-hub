@@ -60,8 +60,14 @@ namespace GameHub.Hub
 
         public void TryOpen()
         {
+            if (playerInRange && UiFocus.IsFree)
+                Open();
+        }
+
+        public void Open()
+        {
             SceneLoader? loader = SceneLoader.Instance;
-            if (!playerInRange || loader == null || loader.IsLoading || loader.HasPendingRoom || !UiFocus.IsFree || IsInProgress)
+            if (loader == null || loader.IsLoading || loader.HasPendingRoom || IsInProgress)
                 return;
 
             if (string.IsNullOrEmpty(targetSceneName))

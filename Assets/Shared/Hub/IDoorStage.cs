@@ -16,6 +16,8 @@ namespace GameHub.Hub
 
         void MoveStairs(bool up);
 
+        void Place(int door);
+
         void UnloadRoom();
     }
 }

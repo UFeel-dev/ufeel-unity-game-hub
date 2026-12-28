@@ -36,6 +36,12 @@ namespace GameHub.Hub
             idle = false;
         }
 
+        public void Place(int door)
+        {
+            RotateTo(door);
+            angle = target;
+        }
+
         public bool Tick(float deltaTime)
         {
             if (HubServices.Keys.Down(KeyAction.FastCarousel))

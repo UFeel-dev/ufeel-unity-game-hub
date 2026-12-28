@@ -18,15 +18,19 @@ namespace GameHub.Hub
         {
             wanted = door;
             rotating = false;
-            if (lowered is int old && old != door)
-            {
-                lowered = null;
-                stage.Lift(old);
-                stage.UnloadRoom();
+            if (Leave(door))
                 stage.MoveStairs(false);
-            }
 
             Tick();
+        }
+
+        public void Place(int door)
+        {
+            wanted = null;
+            rotating = false;
+            Leave(door);
+            lowered = door;
+            stage.Place(door);
         }
 
         public void Tick()
@@ -51,6 +55,17 @@ namespace GameHub.Hub
             lowered = door;
             stage.Lower(door);
             stage.MoveStairs(true);
+        }
+
+        private bool Leave(int door)
+        {
+            if (lowered is not int old || old == door)
+                return false;
+
+            lowered = null;
+            stage.Lift(old);
+            stage.UnloadRoom();
+            return true;
         }
     }
 }

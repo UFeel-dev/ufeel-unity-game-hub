@@ -16,6 +16,7 @@ namespace GameHub.Hub
 
         private readonly List<GameObject> deferredCameras = new();
         private readonly RoomWalk walk = new();
+        private readonly RoomSkip skip = new();
         private RenderSettingsSnapshot? hubSettings;
         private RoomPortal? portal;
         private LobbyView? lobbyView;
@@ -36,6 +37,8 @@ namespace GameHub.Hub
         public bool HasPendingRoom => roomScene != null;
 
         public bool IsWalkingIn => walk.IsWalking;
+
+        public bool IsEntering => skip.IsActive;
 
         private RoomState Room
         {
@@ -85,8 +88,11 @@ namespace GameHub.Hub
 
         public void StopWalking() => walk.Stop();
 
+        public void EnterNow(FirstPersonController player, DoorTrigger door, Action bringDoor) => skip.Start(player, door, bringDoor, transform);
+
         private void Update()
         {
+            skip.Tick(Time.unscaledDeltaTime, Room, this);
             walk.Tick(Time.deltaTime, Room, roomEntered, portal != null ? portal.RoomOffset : Vector3.zero);
         }
 
@@ -142,6 +148,7 @@ namespace GameHub.Hub
                 loadCancelled = true;
 
             walk.Stop();
+            skip.Cancel();
             CloseLobbyView();
             Watch(null);
             deferredCameras.Clear();

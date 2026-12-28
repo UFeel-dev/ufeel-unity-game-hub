@@ -18,15 +18,18 @@ namespace GameHub.Hub
         private readonly IDoorMenuView view;
         private readonly IReadOnlyList<HubDoor> doors;
         private readonly Action<HubDoor, bool> chosen;
+        private readonly Action<HubDoor> entered;
         private readonly List<DoorCategory<HubDoor>> categories = new();
         private DoorCategory<HubDoor>? openCategory;
+        private HubDoor? last;
         private string typed = string.Empty;
 
-        public DoorMenu(IDoorMenuView view, IReadOnlyList<HubDoor> doors, Action<HubDoor, bool> chosen)
+        public DoorMenu(IDoorMenuView view, IReadOnlyList<HubDoor> doors, Action<HubDoor, bool> chosen, Action<HubDoor> entered)
         {
             this.view = view;
             this.doors = doors;
-            this.chosen = chosen;
+            this.chosen = Remember(chosen);
+            this.entered = entered;
             categories = CategoriesOf(doors);
             ShowRoot(0);
         }
@@ -36,6 +39,14 @@ namespace GameHub.Hub
         public bool IsTyping => typed.Length > 0;
 
         public bool CanGoBack => IsInCategory || IsTyping;
+
+        public string Typed => typed;
+
+        public HubDoor? Target => IsTyping ? Find(typed) : last;
+
+        public HubDoor? Highlighted => openCategory != null && view.Selected < openCategory.Doors.Count ? openCategory.Doors[view.Selected] : null;
+
+        public IReadOnlyList<DoorCategory<HubDoor>> Categories => categories;
 
         public static int RowsFor(IReadOnlyList<HubDoor> doors)
         {
@@ -68,6 +79,30 @@ namespace GameHub.Hub
         {
             if (typed.Length < MaxDigits)
                 SetTyped(typed + digit.ToString(CultureInfo.InvariantCulture));
+        }
+
+        public void Go(HubDoor door)
+        {
+            SetTyped(string.Empty);
+            chosen(door, false);
+        }
+
+        public void Enter(HubDoor? door)
+        {
+            if (door is not { CanEnter: true })
+                return;
+
+            SetTyped(string.Empty);
+            last = door;
+            entered(door);
+        }
+
+        public void Call()
+        {
+            if (IsTyping)
+                GoToTyped();
+            else if (last != null)
+                chosen(last, false);
         }
 
         public void Erase()
@@ -161,12 +196,24 @@ namespace GameHub.Hub
             }
         }
 
+        private Action<HubDoor, bool> Remember(Action<HubDoor, bool> choose) => (door, walkIn) =>
+        {
+            last = door;
+            choose(door, walkIn);
+        };
+
+        private HubDoor? Find(string number)
+        {
+            int wanted = int.Parse(number, NumberStyles.None, CultureInfo.InvariantCulture);
+            return doors.FirstOrDefault(door => door.Number == wanted);
+        }
+
         private void GoToTyped()
         {
-            int number = int.Parse(typed, NumberStyles.None, CultureInfo.InvariantCulture);
+            string number = typed;
+            HubDoor? door = Find(number);
             typed = string.Empty;
-            HubDoor? door = doors.FirstOrDefault(door => door.Number == number);
-            view.ShowNumber(door != null ? string.Empty : number.ToString(CultureInfo.InvariantCulture), door == null);
+            view.ShowNumber(door != null ? string.Empty : number, door == null);
             if (door != null)
                 chosen(door, false);
         }

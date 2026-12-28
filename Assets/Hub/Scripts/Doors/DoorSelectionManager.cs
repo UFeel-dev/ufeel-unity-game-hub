@@ -10,6 +10,7 @@ namespace GameHub.Hub
         [SerializeField] private CarouselRotator carouselRotator;
         [SerializeField] private Transform doorHoldersParent;
         [SerializeField] private Transform? stairsRoot;
+        [SerializeField] private ConsoleStand console;
 
         private readonly Dictionary<int, DoorIdentifier> holders = new();
         private readonly Dictionary<int, HubDoor> doors = new();
@@ -22,6 +23,7 @@ namespace GameHub.Hub
         private CharacterController? rider;
         private DoorTrigger? labelledTrigger;
         private string? enterLabel;
+        private bool typedAway;
 
         int IDoorMenuView.Selected => picker.List.Selected;
 
@@ -52,7 +54,8 @@ namespace GameHub.Hub
 
             List<HubDoor> all = doors.Values.ToList();
             picker = new DoorPicker(UiKit.Shared, transform, DoorMenu.RowsFor(all));
-            menu = new DoorMenu(this, all, GoTo);
+            menu = new DoorMenu(this, all, GoTo, EnterNow);
+            console.Setup(menu);
             selection = new DoorSelection(this);
             if (stairsRoot != null)
                 stairs = new HubStairs(stairsRoot);
@@ -65,23 +68,33 @@ namespace GameHub.Hub
             bool visible = SceneLoader.IsHubActive;
             picker.SetVisible(visible);
             if (!visible)
+            {
+                console.Tick(null, false);
                 return;
+            }
 
             float deltaTime = Time.unscaledDeltaTime;
             if (UiFocus.IsFree)
                 HandControl.Listen();
 
             mouse.Tick();
-            bool walking = SceneLoader.Instance != null && SceneLoader.Instance.IsWalkingIn;
+            bool skipping = SceneLoader.Instance != null && SceneLoader.Instance.IsEntering;
+            bool walking = skipping || (SceneLoader.Instance != null && SceneLoader.Instance.IsWalkingIn);
             bool usingMenu = CursorState.Lock != CursorLockMode.Locked;
+            bool aiming = UiFocus.IsFree && !walking && !usingMenu && !EyeControl.IsOn && !HandControl.IsAwake;
+            console.Tick(aiming ? Player()?.ViewCamera : null, mouse.Pressed);
+            HubDoor? target = walking ? null : (usingMenu ? menu.Highlighted : null) ?? menu.Target;
             picker.List.UseVerticalKeys = usingMenu;
             picker.List.UseGaze = !walking;
-            picker.Tick(deltaTime, usingMenu || EyeControl.IsOn || HandControl.IsAwake);
-            picker.SetHints(usingMenu, menu.IsInCategory, EyeControl.IsOn, GameSettings.HandControl, CurrentEnterLabel());
+            picker.Tick(deltaTime, usingMenu || EyeControl.IsOn || HandControl.IsAwake || typedAway);
+            picker.SetHints(usingMenu, menu.IsInCategory, EyeControl.IsOn, GameSettings.HandControl, console.Hint ?? CurrentEnterLabel(), console.Hint == target?.SkipLabel ? null : target?.SkipLabel);
             picker.SetGaze(EyeControl.IsOn, walking);
 
-            if (!UiFocus.IsFree)
+            if (!UiFocus.IsFree || skipping)
                 return;
+
+            if (KeyBinds.Down(KeyAction.EnterRoom))
+                menu.Enter(target);
 
             if (KeyBinds.Down(KeyAction.EyeControl))
                 GameSettings.ToggleEyeControl();
@@ -90,6 +103,7 @@ namespace GameHub.Hub
 
             picker.List.AllowBack = menu.CanGoBack;
             HandleDigits();
+            typedAway &= menu.IsTyping;
             if (!walking)
                 menu.Handle(picker.List.HandleGazeInput(), true);
 
@@ -115,6 +129,8 @@ namespace GameHub.Hub
             return rider;
         }
 
+        private FirstPersonController? Player() => Rider() is { } body && body.TryGetComponent(out FirstPersonController player) ? player : null;
+
         private string? CurrentEnterLabel()
         {
             if (DoorTrigger.InRange != labelledTrigger)
@@ -132,7 +148,10 @@ namespace GameHub.Hub
             for (int digit = 0; digit <= 9; digit++)
             {
                 if (LayoutInput.GetKeyDown(KeyCode.Alpha0 + digit) || LayoutInput.GetKeyDown(KeyCode.Keypad0 + digit))
+                {
                     menu.Type(digit);
+                    typedAway = console.Hint == null;
+                }
             }
 
             if (LayoutInput.GetKeyDown(KeyCode.Backspace))
@@ -147,10 +166,22 @@ namespace GameHub.Hub
 
             SceneLoader.Instance.StopWalking();
             if (walkIn && !door.IsInProgress && holders[door.Id].TryGetComponent(out DoorReferences references) && references.Trigger != null &&
-                Rider() is { } body && body.TryGetComponent(out FirstPersonController player))
+                Player() is { } player)
             {
                 SceneLoader.Instance.WalkIn(player, references.Trigger, () => selection.IsReady(door.Id));
             }
+        }
+
+        private void EnterNow(HubDoor door)
+        {
+            if (SceneLoader.Instance == null || !holders[door.Id].TryGetComponent(out DoorReferences references) || references.Trigger == null ||
+                Player() is not { } player)
+            {
+                return;
+            }
+
+            SceneLoader.Instance.StopWalking();
+            SceneLoader.Instance.EnterNow(player, references.Trigger, () => selection.Place(door.Id));
         }
 
         private DoorChainController? Chain(int door) => holders[door].GetComponentInChildren<DoorChainController>();
@@ -185,6 +216,14 @@ namespace GameHub.Hub
                 stairs?.Rise();
             else
                 stairs?.Sink();
+        }
+
+        void IDoorStage.Place(int door)
+        {
+            carouselRotator.PlaceDoor(door);
+            if (Chain(door) is { } chain)
+                chain.Place();
+            stairs?.Place();
         }
 
         void IDoorStage.UnloadRoom()

@@ -13,6 +13,7 @@ namespace GameHub.Common
         EyeControl,
         HandControl,
         FastCarousel,
+        EnterRoom,
         LevelSelect,
         Hint,
         RestartListening,

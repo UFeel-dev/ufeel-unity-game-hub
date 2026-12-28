@@ -42,6 +42,18 @@ namespace GameHub.Tests
         }
 
         [UnityTest]
+        public IEnumerator EntersARoomWithoutWalking()
+        {
+            yield return OpenHub();
+            WalkTo("Car");
+            yield return Until(() => SceneLoader.Instance!.HasPendingRoom, "the door opens");
+
+            Choose("EnterNow", DoorOf("EscapeRoom"));
+            yield return Until(() => PlayerScene.Name == "EscapeRoom" && !SceneLoader.Instance!.IsEntering, "the player enters the other room");
+            Assert.That(SceneManager.GetSceneByName("Car").isLoaded, Is.False);
+        }
+
+        [UnityTest]
         public IEnumerator TheFinishOfCarOpensOnTheLobby()
         {
             yield return OpenHub();
@@ -111,13 +123,19 @@ namespace GameHub.Tests
             yield return null;
         }
 
-        private static void WalkTo(string room)
+        private static void WalkTo(string room) => Choose("GoTo", DoorOf(room), true);
+
+        private static HubDoor DoorOf(string room)
         {
-            DoorSelectionManager manager = Object.FindAnyObjectByType<DoorSelectionManager>();
             DoorIdentifier door = Object.FindObjectsByType<DoorIdentifier>(FindObjectsSortMode.None)
                 .First(door => door.TryGetComponent(out DoorReferences references) && references.Trigger != null && references.Trigger.TargetSceneName == room);
-            MethodInfo goTo = typeof(DoorSelectionManager).GetMethod("GoTo", BindingFlags.Instance | BindingFlags.NonPublic)!;
-            goTo.Invoke(manager, new object[] { new HubDoor(door.DoorId, door.Number, door.DoorName, default, false), true });
+            return new HubDoor(door.DoorId, door.Number, door.DoorName, default, false);
+        }
+
+        private static void Choose(string method, params object[] arguments)
+        {
+            DoorSelectionManager manager = Object.FindAnyObjectByType<DoorSelectionManager>();
+            typeof(DoorSelectionManager).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(manager, arguments);
         }
 
         private static IEnumerator Until(Func<bool> condition, string step)

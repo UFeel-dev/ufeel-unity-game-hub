@@ -85,6 +85,13 @@ namespace GameHub.Common
             controller.enabled = true;
         }
 
+        public void LookAhead()
+        {
+            pitch = 0f;
+            cameraRoot.localRotation = Quaternion.identity;
+            transform.rotation = Quaternion.identity;
+        }
+
         private static void SetCursorLocked(bool locked)
         {
             CursorState.Set(locked ? CursorLockMode.Locked : CursorLockMode.None, !locked);
