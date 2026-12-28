@@ -23,7 +23,6 @@ namespace GameHub.Common
             return Vector2.Max(offset, Vector2.Zero).Length() + MathF.Min(MathF.Max(offset.X, offset.Y), 0f) - radius;
         }
 
-        /// <summary>Gets the distance to the outline, negative inside.</summary>
         public static float Polygon(Vector2 point, IReadOnlyList<Vector2> vertices)
         {
             float distance = float.MaxValue;

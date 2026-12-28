@@ -46,7 +46,6 @@ namespace GameHub.Fireflies
             return hands;
         }
 
-        // * a fast hand is lost in the motion blur and can come back as a new one
         private Seen? Lost(Hand hand, HandTrackingResult result)
         {
             Seen? nearest = null;

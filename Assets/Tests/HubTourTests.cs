@@ -107,7 +107,6 @@ namespace GameHub.Tests
             yield return SceneManager.LoadSceneAsync(SceneNames.Hub);
             yield return new WaitForSecondsRealtime(1f);
 
-            // * leaves the privacy and welcome screens unanswered, so the settings of this computer stay as they are
             UiFocus.Reset();
             yield return null;
         }

@@ -16,7 +16,6 @@ namespace GameHub.RhythmGame
 
         public string Artist { get; }
 
-        /// <summary>Gets the seconds of audio, 0 when the song has none.</summary>
         public double Length { get; }
 
         public float Bpm { get; init; }

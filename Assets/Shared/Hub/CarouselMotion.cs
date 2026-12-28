@@ -17,7 +17,6 @@ namespace GameHub.Hub
         private bool idle;
         private bool fast;
 
-        /// <param name="idleSpeed">The turns in 20 seconds while no door is chosen.</param>
         public CarouselMotion(int doorCount, float idleSpeed, float selectSpeed, bool idle)
         {
             this.doorCount = doorCount;
@@ -28,7 +27,6 @@ namespace GameHub.Hub
 
         public bool IsRotatingToDoor { get; private set; }
 
-        /// <summary>Gets the degrees of the door from the front, clockwise from above.</summary>
         public float AngleOf(int door) => (door * 360f / doorCount) + angle;
 
         public void RotateTo(int door)

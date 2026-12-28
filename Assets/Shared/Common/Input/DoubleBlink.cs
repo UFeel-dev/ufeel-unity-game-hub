@@ -24,7 +24,6 @@ namespace GameHub.Common
             blinks = 0;
         }
 
-        /// <summary>Returns true once, when the eyes reopen from the second blink.</summary>
         public bool Tick(float openness, float deltaTime)
         {
             sinceBlink += deltaTime;

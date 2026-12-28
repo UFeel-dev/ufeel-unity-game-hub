@@ -3,7 +3,6 @@ using System.Collections.Generic;
 
 namespace GameHub.Semaphore
 {
-    /// <summary>The flag semaphore letters that need no crossed arm.</summary>
     public readonly struct Signal
     {
         public const float Tolerance = 30f;
@@ -45,7 +44,6 @@ namespace GameHub.Semaphore
 
         public static Signal Of(char letter) => Letters[letter];
 
-        /// <summary>Tells which flags of the signal are held, whichever arm holds them.</summary>
         public (bool Left, bool Right) Held(Arms player)
         {
             float left = player.Left;

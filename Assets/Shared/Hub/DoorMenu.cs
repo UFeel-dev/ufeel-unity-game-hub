@@ -22,7 +22,6 @@ namespace GameHub.Hub
         private DoorCategory<HubDoor>? openCategory;
         private string typed = string.Empty;
 
-        /// <param name="chosen">Called with the door to go to, and whether the player walks there by itself.</param>
         public DoorMenu(IDoorMenuView view, IReadOnlyList<HubDoor> doors, Action<HubDoor, bool> chosen)
         {
             this.view = view;

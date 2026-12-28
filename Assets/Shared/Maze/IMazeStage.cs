@@ -4,13 +4,10 @@ namespace GameHub.Maze
 {
     public interface IMazeStage
     {
-        /// <summary>Gets the position of the player from the centre of the first room, with X to the east and Y to the north.</summary>
         Vector2 PlayerPosition { get; }
 
         Vector2 ViewDirection { get; }
 
-        /// <summary>Gets where the door shows on the screen, from (0, 0) at the top left to (1, 1).</summary>
-        /// <returns>Null when the door is behind the player.</returns>
         Vector2? Project(MazeRoom room, Direction side);
 
         void ShowCursor();

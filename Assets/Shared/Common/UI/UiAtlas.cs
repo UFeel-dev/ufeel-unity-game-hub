@@ -82,7 +82,6 @@ namespace GameHub.Common
             Fill(Areas[UiIcon.ArrowOutline], (x, y) => Clamp(0.5f - ArrowDistance(x, y)) * Clamp(ArrowDistance(x, y) + ArrowOutline + 0.5f));
         }
 
-        /// <summary>Gets the opacity of each pixel, row by row from the bottom left.</summary>
         public IReadOnlyList<byte> Opacity => opacity;
 
         public static UiAtlasArea? AreaOf(UiIcon icon) => Areas.TryGetValue(icon, out UiAtlasArea area) ? area : null;

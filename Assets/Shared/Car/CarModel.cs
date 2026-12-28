@@ -5,7 +5,6 @@ using GameHub.Common;
 
 namespace GameHub.Car
 {
-    // Godot axes, facing -Z, centered on a hull of 1.5 x 0.5 x 3 whose bottom touches the ground.
     public static class CarModel
     {
         public const float MaxSteerAngle = 25f;
@@ -29,7 +28,6 @@ namespace GameHub.Car
 
         public static IReadOnlyList<CarModelPart> Wheel { get; } = BuildWheel();
 
-        // The front pair comes first.
         public static IReadOnlyList<Vector3> Wheels { get; } = new Vector3[]
         {
             new(-0.64f, WheelHeight, -Axle),
@@ -243,7 +241,6 @@ namespace GameHub.Car
             builder.Loft(Array.ConvertAll(profile, ring => Array.ConvertAll(Outline((size.X / 2f) - ring.Inset, (size.Z / 2f) - ring.Inset, corner, 64), point => center + point + new Vector3(0f, ring.Height, 0f))), capped: true);
         }
 
-        // Points are evenly spaced from the middle of the +X side towards +Z.
         private static Vector3[] Outline(float halfWidth, float halfLength, float corner, int count)
         {
             float radius = MathF.Min(corner, MathF.Min(halfWidth, halfLength) * 0.98f);

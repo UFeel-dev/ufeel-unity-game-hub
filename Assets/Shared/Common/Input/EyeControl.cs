@@ -38,10 +38,8 @@ namespace GameHub.Common
 
         public static void Listen() => listenFrame = HubServices.Clock.Frame;
 
-        /// <summary>Reads only the pause gesture, for a room that shows no menu.</summary>
         public static void Watch() => watchFrame = HubServices.Clock.Frame;
 
-        /// <summary>Turns the pause gesture off while a game gives closed eyes another meaning.</summary>
         public static void Reserve(object owner) => reservedBy = owner;
 
         public static void Unreserve(object owner)
@@ -50,7 +48,6 @@ namespace GameHub.Common
                 reservedBy = null;
         }
 
-        /// <summary>Returns the action of this frame to its first caller only.</summary>
         public static GazeAction Take()
         {
             if (!IsListening)

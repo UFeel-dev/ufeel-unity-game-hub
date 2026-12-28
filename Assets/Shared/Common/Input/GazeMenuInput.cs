@@ -29,7 +29,6 @@ namespace GameHub.Common
 
         public float CloseProgress => wentBack ? 0f : Math.Min(closedTime / BackSeconds, 1f);
 
-        /// <summary>Starts over. Eyes already closed do nothing until they open again.</summary>
         public void Rest()
         {
             Point = null;

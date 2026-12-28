@@ -33,7 +33,6 @@ namespace GameHub.Platform
         /// <summary>Gets whether the key printing this letter on the player's layout went down this frame.</summary>
         bool LetterDown(char letter);
 
-        /// <summary>Gets the characters typed this frame on the player's layout, with '\b' for Backspace.</summary>
         string TypedText { get; }
 
         /// <summary>Binds the first key that went down this frame to the action, unless it is reserved.</summary>

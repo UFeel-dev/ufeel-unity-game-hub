@@ -29,7 +29,7 @@ namespace GameHub.Common
         /// <summary>Gets whether the pause key went down. It shares the back key's once-per-frame use, since Esc is both.</summary>
         public static bool Pause() => Consume(HubServices.Keys.Down(MenuKey.Pause));
 
-        /// <summary>Gets whether a fist or closed eyes were held long enough to pause. Call it every frame the game can pause.</summary>
+        /// <summary>Call it every frame the game can pause.</summary>
         public static bool PauseGesture()
         {
             HandControl.Watch();

@@ -12,7 +12,6 @@ namespace GameHub.Hub
 
     public readonly struct DoorWalkView
     {
-        /// <summary>Sideways and forward position. A room continues the hub's forward axis past the doorway.</summary>
         public Vector2 Position { get; init; }
 
         public bool Climbed { get; init; }
@@ -57,7 +56,6 @@ namespace GameHub.Hub
 
         public void Stop() => IsWalking = false;
 
-        /// <summary>Returns the way to walk, zero to wait. Asks to open the door once, in front of it.</summary>
         public Vector2 Tick(float deltaTime, in DoorWalkView view, out bool openDoor)
         {
             openDoor = false;

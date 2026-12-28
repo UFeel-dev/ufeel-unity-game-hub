@@ -46,15 +46,12 @@ namespace GameHub.Platform
 
         bool IsPlayerRecognitionSupported { get; }
 
-        /// <summary>Gets or sets whether remembered players are recognized. Off by default, saved for the next start.</summary>
         bool IsPlayerRecognitionEnabled { get; set; }
 
-        /// <summary>Gets or sets whether recognizing another player may change the calibrations now.</summary>
         bool CanChangePlayer { get; set; }
 
         FaceRecognitionResult PlayerRecognition { get; }
 
-        /// <summary>Gets the player whose calibrations are used, 0 for the shared ones.</summary>
         uint PlayerId { get; }
 
         IReadOnlyList<uint> Players { get; }
@@ -95,7 +92,6 @@ namespace GameHub.Platform
 
         bool HasConsent { get; }
 
-        /// <summary>Raised when another player is recognized, with 0 for somebody who is not remembered.</summary>
         event Action<uint>? PlayerChanged;
 
         event Action? MicrophonesChanged;
@@ -117,21 +113,16 @@ namespace GameHub.Platform
         /// <summary>Returns false when the calibration was reset but its profile could not be deleted.</summary>
         Task<bool> ResetEmotionCalibrationAsync();
 
-        /// <summary>Records the closest face, 0 when cancelled.</summary>
         Task<uint> RememberPlayerAsync();
 
         void CancelRememberingPlayer();
 
-        /// <summary>Gets the name given to this player, null without one.</summary>
         string? PlayerName(uint player);
 
-        /// <summary>An empty name removes it. Returns false when the file could not be changed.</summary>
         bool RenamePlayer(uint player, string name);
 
-        /// <summary>Returns false when a file could not be changed.</summary>
         Task<bool> ForgetPlayerAsync(uint player);
 
-        /// <summary>Returns false when a file could not be removed.</summary>
         Task<bool> ForgetEveryPlayerAsync();
 
         void StartSpeech();

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 
 namespace GameHub.Common
 {
-    /// <summary>Pixels painted by code, row by row from the bottom left.</summary>
     public sealed class PixelImage
     {
         public PixelImage(int width, int height, Func<int, int, Rgba> shade)

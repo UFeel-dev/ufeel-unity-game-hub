@@ -61,10 +61,8 @@ namespace GameHub.Common
 
         public static void Listen() => listenFrame = HubServices.Clock.Frame;
 
-        /// <summary>Reads only the pause gesture, for a room that shows no menu.</summary>
         public static void Watch() => watchFrame = HubServices.Clock.Frame;
 
-        /// <summary>Turns the pause gesture off while a game uses the hands itself.</summary>
         public static void Reserve(object owner) => reservedBy = owner;
 
         public static void Unreserve(object owner)
@@ -128,7 +126,6 @@ namespace GameHub.Common
             moved = true;
         }
 
-        // * a game that shows the hands reads the fist of either one, without the palm that wakes the pointer
         private static void TickGameFist(float deltaTime, HandTrackingResult hands)
         {
             if (game == null || IsListening)

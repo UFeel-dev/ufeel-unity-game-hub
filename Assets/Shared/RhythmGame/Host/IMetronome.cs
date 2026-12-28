@@ -4,7 +4,6 @@ namespace GameHub.RhythmGame
     {
         double Now { get; }
 
-        /// <summary>Gets when the first click is heard, which can be later than asked.</summary>
         double FirstClick { get; }
 
         void Play(double firstClick, double interval);

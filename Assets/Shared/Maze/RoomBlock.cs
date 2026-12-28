@@ -16,7 +16,6 @@ namespace GameHub.Maze
 
         public Vector2 Center { get; }
 
-        /// <summary>Gets the radians from the X axis towards the Y axis.</summary>
         public float Angle { get; }
 
         public float Length { get; }
