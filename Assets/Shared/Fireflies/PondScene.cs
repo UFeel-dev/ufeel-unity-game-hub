@@ -14,7 +14,8 @@ namespace GameHub.Fireflies
         private const float HandSize = 330f;
         private const float BurstSeconds = 0.7f;
         private const int BurstDots = 10;
-        private const int CountSize = 26;
+        private const float CountPane = 42f;
+        private const int CountSize = 32;
         private const float Tau = MathF.PI * 2f;
 
         private static readonly Rgba SkyTop = new(0.012f, 0.024f, 0.055f);
@@ -226,13 +227,16 @@ namespace GameHub.Fireflies
             canvas.Rect(body.Grow(6f), Wood);
             canvas.Rect(body, new Rgba(0.09f, 0.09f, 0.1f).Lerp(color.Darkened(0.25f), light * 0.85f));
             canvas.Rect(new UiRect(body.X - 14f, body.Y - 16f, LanternWidth + 28f, 14f), Wood);
-            canvas.Line(new Vector2(center.X, body.Y), new Vector2(center.X, body.End.Y), Wood.WithAlpha(0.55f), 3f);
+            float sill = body.End.Y - CountPane;
+            Rgba frame = Wood.WithAlpha(0.55f);
+            canvas.Line(new Vector2(center.X, body.Y), new Vector2(center.X, sill), frame, 3f);
+            canvas.Line(new Vector2(body.X, sill), new Vector2(body.End.X, sill), frame, 3f);
             Rgba sign = lantern.IsDark ? UiPalette.TextFaint : UiPalette.Backdrop;
             Sign(canvas, lantern.Kind, center + new Vector2(0f, -16f), 17f, sign);
 
             string count = lantern.Fireflies.ToString(System.Globalization.CultureInfo.InvariantCulture);
             float width = canvas.MeasureText(count, CountSize).X;
-            canvas.Text(new Vector2(center.X - (width / 2f), body.End.Y - 14f), count, CountSize, sign);
+            canvas.Text(new Vector2(center.X - (width / 2f), body.End.Y - 10f), count, CountSize, sign);
         }
 
         private void DrawBackdrop(IUiCanvas canvas)
