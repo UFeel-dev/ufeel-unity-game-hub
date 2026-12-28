@@ -66,7 +66,7 @@ namespace GameHub.Common
             float x = (u - 0.5f) * 2.6f;
             float y = ((v - 0.5f) * 2.6f) + 0.15f;
             float a = (x * x) + (y * y) - 1f;
-            return (a * a * a) - (x * x * y * y * y) <= 0f;
+            return a * a * a <= x * x * y * y * y;
         }
 
         public static bool InTriangle(float u, float v)

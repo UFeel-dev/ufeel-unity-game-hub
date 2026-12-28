@@ -102,7 +102,8 @@ namespace GameHub.Survivor
             if (benchmarkFrames.Count == 0)
                 return;
 
-            List<double> sorted = benchmarkFrames.OrderBy(value => value).ToList();
+            List<double> sorted = new(benchmarkFrames);
+            sorted.Sort();
             double average = sorted.Average();
             double p99 = sorted[Math.Min(sorted.Count - 1, (int)(sorted.Count * 0.99))];
             double worst = sorted[^1];

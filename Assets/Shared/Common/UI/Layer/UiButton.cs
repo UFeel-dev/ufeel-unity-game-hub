@@ -34,7 +34,11 @@ namespace GameHub.Common
 
         public UiRect Rect
         {
-            get => background.Rect;
+            get
+            {
+                return background.Rect;
+            }
+
             set
             {
                 background.Rect = value;

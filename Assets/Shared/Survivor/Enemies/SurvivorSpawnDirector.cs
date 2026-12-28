@@ -76,7 +76,7 @@ namespace GameHub.Survivor
             }
         }
 
-        public override void Tick(float delta)
+        public override void Tick(float deltaTime)
         {
             if (!Manager.IsRunInProgress)
             {
@@ -90,7 +90,7 @@ namespace GameHub.Survivor
             if (!Manager.IsPlaying)
                 return;
 
-            ReturnStrays(delta);
+            ReturnStrays(deltaTime);
             float time = Manager.SurvivalTime;
             SpawnScripted(time);
             if (!SpawningEnabled || SurvivorWaves.IsBreak(time))
@@ -99,7 +99,7 @@ namespace GameHub.Survivor
                 return;
             }
 
-            enemyTimer -= delta;
+            enemyTimer -= deltaTime;
             if (enemyTimer > 0f)
                 return;
 

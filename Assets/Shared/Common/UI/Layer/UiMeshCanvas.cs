@@ -55,38 +55,38 @@ namespace GameHub.Common
 
         public void PopModulate() => modulates.RemoveAt(modulates.Count - 1);
 
-        public void Polygon(ReadOnlySpan<Vector2> shape, Rgba color)
+        public void Polygon(ReadOnlySpan<Vector2> points, Rgba color)
         {
-            if (shape.Length < 3 || Hidden(color))
+            if (points.Length < 3 || Hidden(color))
                 return;
 
-            Fill(shape, Premultiply(Tint(color), false), default);
+            Fill(points, Premultiply(Tint(color), false), default);
         }
 
-        public void Polygon(ReadOnlySpan<Vector2> shape, ReadOnlySpan<Rgba> shades)
+        public void Polygon(ReadOnlySpan<Vector2> points, ReadOnlySpan<Rgba> colors)
         {
-            if (shape.Length < 3 || shades.Length == 0)
+            if (points.Length < 3 || colors.Length == 0)
                 return;
 
-            if (shades.Length != shape.Length)
+            if (colors.Length != points.Length)
             {
-                Polygon(shape, shades[0]);
+                Polygon(points, colors[0]);
                 return;
             }
 
-            Fill(shape, default, shades);
+            Fill(points, default, colors);
         }
 
-        public void Polyline(ReadOnlySpan<Vector2> line, Rgba color, float width = -1f, bool antialiased = false)
+        public void Polyline(ReadOnlySpan<Vector2> points, Rgba color, float width = -1f, bool antialiased = false)
         {
-            if (line.Length < 2 || Hidden(color))
+            if (points.Length < 2 || Hidden(color))
                 return;
 
-            bool closed = line.Length > 3 && line[0] == line[^1];
-            int count = closed ? line.Length - 1 : line.Length;
+            bool closed = points.Length > 3 && points[0] == points[^1];
+            int count = closed ? points.Length - 1 : points.Length;
             Span<Vector2> world = Points(count);
             for (int i = 0; i < count; i++)
-                world[i] = Vector2.Transform(line[i], transforms[^1]);
+                world[i] = Vector2.Transform(points[i], transforms[^1]);
 
             Stroke(world, closed, width, Premultiply(Tint(color), false), antialiased);
         }

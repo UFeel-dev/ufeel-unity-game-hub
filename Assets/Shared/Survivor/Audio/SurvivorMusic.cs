@@ -29,7 +29,11 @@ namespace GameHub.Survivor
 
         public bool Layered
         {
-            get => layered;
+            get
+            {
+                return layered;
+            }
+
             set
             {
                 if (value == layered)
