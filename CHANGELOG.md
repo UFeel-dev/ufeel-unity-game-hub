@@ -84,7 +84,7 @@
 - `GAMEHUB_AUTOMATED=1` runs the hub for a script. See [Contributing](CONTRIBUTING.md).
 - The assets of the Unity Asset Store are removed.
 - The rules of every game, the hub door menu, the welcome screen, the key bindings, the menu lists and the painted icons moved from engine scripts to the shared code, with tests.
-- Play mode tests load every scene and walk through the doors. CI runs them.
+- Play mode tests load every scene and walk through the doors. CI runs them on demand.
 - `RoomExitTrigger` and the `RoomReturn` anchor are removed.
 
 ## [2.3.0] - 2026-12-08

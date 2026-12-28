@@ -38,7 +38,7 @@ Add a test for every bug you fix and every rule you add. Name it after the behav
 A pull request to `main` runs three workflows:
 
 - **Lint**: C# formatting, analyzers on the shared code, workflows, the same ufeel version in the hub, package and adapter, and the `.meta` files.
-- **Test**: the shared tests with their coverage, and the play mode tests.
+- **Test**: the shared tests with their coverage. The play mode tests only run when the workflow is started by hand, so run them in Unity before you open the pull request.
 - **Build**: the game for Linux and Windows.
 
 The play mode tests and the builds need the `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD` secrets.
