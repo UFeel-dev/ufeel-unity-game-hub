@@ -80,7 +80,6 @@ namespace GameHub.Horror
             Enter(MonsterState.Retreat);
         }
 
-        /// <summary>Returns true when the monster catches the player.</summary>
         public bool Update(in MonsterSenses senses, float aggression, float deltaTime)
         {
             StateTime += deltaTime;

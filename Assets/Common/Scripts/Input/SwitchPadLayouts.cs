@@ -4,10 +4,7 @@ using UnityEngine.InputSystem.Layouts;
 
 namespace GameHub.Common
 {
-    /// <summary>
-    /// Makes wired Nintendo Switch pads full gamepads. The Input System knows the PowerA NSW Wired controller only
-    /// as a generic joystick on Linux, where B, the D-pad, - and + do not work, and as an unknown HID elsewhere.
-    /// </summary>
+    // Without these layouts, the Input System reads the PowerA pad as a generic joystick with buttons missing.
 #if UNITY_EDITOR
     [UnityEditor.InitializeOnLoad]
 #endif
@@ -20,8 +17,7 @@ namespace GameHub.Common
         private const int PowerAVendorId = 0x20d6;
         private const int PowerAProductId = 0xa713;
 
-        // The SDL joystick state of the pad: buttons in SDL order in bytes 0 and 1, then 32-bit sticks and D-pad.
-        // The D-pad holds -1, 0 or 1, which the 32-bit normalization rounds to 0, so it is read from its low signed byte.
+        // The 32-bit normalization rounds the D-pad's -1, 0 and 1 to 0, so it is read from its low signed byte.
         private const string LinuxLayoutJson = @"{
   ""name"": ""SwitchWiredGamepadLinux"",
   ""extend"": ""Gamepad"",

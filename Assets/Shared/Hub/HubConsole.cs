@@ -117,7 +117,6 @@ namespace GameHub.Hub
             }
         }
 
-        // Columns count from the right, which keeps the first one from being the tallest.
         private static int[] ColumnsWithin(float[] heights, float limit)
         {
             int[] columns = new int[heights.Length];

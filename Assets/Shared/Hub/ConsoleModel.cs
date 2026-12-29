@@ -52,7 +52,6 @@ namespace GameHub.Hub
             return new UiRect(Vector2.Zero, HubConsole.ScreenSize).Contains(point) ? point : null;
         }
 
-        // The profile goes from the bottom front over the top to the bottom back.
         private static void Slab(SolidMeshBuilder builder, float halfWidth, params Vector3[] profile)
         {
             Vector3 side = new(halfWidth, 0f, 0f);

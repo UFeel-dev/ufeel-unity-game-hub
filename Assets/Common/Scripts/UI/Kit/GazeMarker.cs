@@ -23,7 +23,6 @@ namespace GameHub.Common
             ring.gameObject.SetActive(false);
         }
 
-        /// <param name="point">Normalized to the screen, origin top-left. Null hides the marker.</param>
         public void Set((float X, float Y)? point, float progress, float deltaTime)
         {
             bool wasShown = ring.gameObject.activeSelf;

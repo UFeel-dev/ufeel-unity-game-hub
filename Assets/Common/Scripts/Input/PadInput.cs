@@ -7,7 +7,6 @@ using UnityEngine.InputSystem.Utilities;
 
 namespace GameHub.Common
 {
-    /// <summary>Gamepad state merged across connected pads, read from the Input System.</summary>
     public static class PadInput
     {
         private const float MouseSwitchDistance = 8f;
@@ -18,16 +17,12 @@ namespace GameHub.Common
 
         public static bool IsConnected => Gamepad.all.Count > 0;
 
-        /// <summary>Gets whether the last input came from a gamepad rather than the keyboard or mouse.</summary>
         public static bool IsActive { get; private set; }
 
-        /// <summary>Gets a number that changes each time <see cref="IsActive"/> does, so labels know to refresh.</summary>
         public static int ActiveVersion { get; private set; }
 
-        /// <summary>Gets the label layout of the pad used last.</summary>
         public static PadStyle Style => Gamepad.current is Gamepad pad ? StyleOf(pad) : PadStyle.Xbox;
 
-        /// <summary>Gets the movement, from the D-pad when pressed or else the left stick, with up as positive Y.</summary>
         public static Vector2 Move
         {
             get
@@ -46,7 +41,6 @@ namespace GameHub.Common
             }
         }
 
-        /// <summary>Gets the right stick, with up as positive Y.</summary>
         public static Vector2 Look
         {
             get
@@ -85,7 +79,6 @@ namespace GameHub.Common
                 SetActive(false);
         }
 
-        /// <summary>Switches to the gamepad when a stick moves, and back to the keyboard when the mouse moves.</summary>
         private static void OnAfterUpdate()
         {
             if (Mouse.current is Mouse mouse && mouse.delta.ReadValue().sqrMagnitude > MouseSwitchDistance * MouseSwitchDistance)
@@ -128,7 +121,7 @@ namespace GameHub.Common
             return candidate.sqrMagnitude > current.sqrMagnitude ? candidate : current;
         }
 
-        /// <summary>Gets the button at the label's place. The Input System names buttons by position, so A is the south one.</summary>
+        // The Input System names buttons by position, so A is the south one.
         private static ButtonControl Control(Gamepad pad, PadButton button)
         {
             bool nintendo = StyleOf(pad) == PadStyle.Nintendo;

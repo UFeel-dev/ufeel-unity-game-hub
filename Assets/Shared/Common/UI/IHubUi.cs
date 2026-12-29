@@ -24,7 +24,6 @@ namespace GameHub.Common
 
         string Bold(string text);
 
-        /// <summary>Shows the cursor and returns the state to restore.</summary>
         object CaptureCursor();
 
         void RestoreCursor(object state);

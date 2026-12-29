@@ -61,7 +61,6 @@ namespace GameHub.Common
             screen.Show("Privacy", Entries, AcceptRow);
         }
 
-        /// <returns>True on the frame the player accepted.</returns>
         public bool Tick(float deltaTime, IPointer mouse)
         {
             scrim.Tick(deltaTime);

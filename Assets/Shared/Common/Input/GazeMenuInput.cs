@@ -22,7 +22,6 @@ namespace GameHub.Common
         private float closedTime;
         private bool wentBack;
 
-        /// <summary>The gaze relative to where the eyes rest, normalized to the screen with the origin top-left.</summary>
         public (float X, float Y)? Point { get; private set; }
 
         public int Direction { get; private set; }

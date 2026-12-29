@@ -13,7 +13,6 @@ namespace GameHub.Common
 
         public bool IsReserved { get; }
 
-        /// <summary>Gets the action that had the key, now bound to the key the action had.</summary>
         public KeyAction? Swapped { get; }
     }
 }

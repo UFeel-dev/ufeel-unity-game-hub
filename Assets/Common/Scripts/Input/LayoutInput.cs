@@ -63,14 +63,12 @@ namespace GameHub.Common
             return key != null ? key.wasPressedThisFrame : Input.GetKeyDown(code);
         }
 
-        /// <summary>Gets the sideways movement: -1 to 1 from the keys, or the gamepad's analog value when no key is held.</summary>
         public static float GetHorizontalAxis()
         {
             float keys = GetAxis(KeyAction.MoveLeft, KeyAction.MoveRight, Key.LeftArrow, Key.RightArrow);
             return keys != 0f || KeyBinds.IsCapturing ? keys : PadInput.Move.x;
         }
 
-        /// <summary>Gets the forward movement: -1 to 1 from the keys, or the gamepad's analog value when no key is held.</summary>
         public static float GetVerticalAxis()
         {
             float keys = GetAxis(KeyAction.MoveBack, KeyAction.MoveForward, Key.DownArrow, Key.UpArrow);

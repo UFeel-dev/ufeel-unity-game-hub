@@ -78,7 +78,7 @@ namespace GameHub.Common
             return image;
         }
 
-        /// <summary>Measures text from the font metrics, since an inactive TextMeshPro object reports no preferred size.</summary>
+        // An inactive TextMeshPro object reports no preferred size.
         public float TextWidth(string text, float size, bool isBold)
         {
             TMP_FontAsset? font = (isBold ? bold : regular) ?? TMP_Settings.defaultFontAsset;

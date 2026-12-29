@@ -84,7 +84,6 @@ namespace GameHub.Common
                 Pause();
         }
 
-        /// <summary>Resumes the game without restoring the cursor, for a scene being unloaded.</summary>
         public void Close()
         {
             if (!paused)

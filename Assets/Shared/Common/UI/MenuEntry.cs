@@ -18,7 +18,7 @@ namespace GameHub.Common
 
         public string Caption { get; }
 
-        /// <summary>Gets the engine image: a Sprite in Unity, a Texture2D in Godot.</summary>
+        // A Sprite in Unity, a Texture2D in Godot.
         public object? Icon { get; }
 
         public bool IsEnabled { get; }

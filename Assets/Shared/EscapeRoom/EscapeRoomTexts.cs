@@ -67,7 +67,6 @@ namespace GameHub.EscapeRoom
             Vocabulary = Voice.GrammarPhrases();
         }
 
-        /// <summary>Gets the phrases of every step, so the other steps' commands are not heard as the current one.</summary>
         public VoiceVocabulary Voice { get; }
 
         public IReadOnlyList<string> Vocabulary { get; }
@@ -82,7 +81,6 @@ namespace GameHub.EscapeRoom
 
         public string TvClue { get; }
 
-        /// <summary>Gets the texts for the language, French for a language the room does not speak.</summary>
         public static EscapeRoomTexts For(SpeechLanguage language)
         {
             return language == SpeechLanguage.English ? English : French;

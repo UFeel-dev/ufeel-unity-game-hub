@@ -4,7 +4,7 @@ using UFeel;
 
 namespace GameHub.Speech
 {
-    /// <summary>The recognizer maps any speech onto its vocabulary, so without these words everyday talk turns into commands.</summary>
+    // The recognizer maps any speech onto its vocabulary, so without these words everyday talk turns into commands.
     public static class VoiceFillers
     {
         public static readonly IReadOnlyList<string> French = new[]

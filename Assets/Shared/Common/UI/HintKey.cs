@@ -3,10 +3,6 @@ using GameHub.Platform;
 
 namespace GameHub.Common
 {
-    /// <summary>
-    /// A key shown in a key bar, drawn for the device used last: a menu key, a bound action, the rhythm lanes,
-    /// or a fixed text such as 0-9 that shows on both devices.
-    /// </summary>
     public readonly struct HintKey
     {
         private readonly string text;
@@ -40,19 +36,16 @@ namespace GameHub.Common
 
         public static HintKey Lanes => new("Lane keys", lanes: true);
 
-        /// <summary>Gets the direction of an arrow key, which a gamepad shows on its stick.</summary>
         public CapDirections Direction => action == null && button == null && !lanes ? HintCap.DirectionOf(text) : CapDirections.None;
 
         public static implicit operator HintKey(string text) => FromString(text);
 
-        /// <summary>Gets a fixed text that shows on both devices.</summary>
         public static HintKey FromString(string text) => new(text);
 
         public static HintKey Of(KeyAction action) => new(string.Empty, action: action);
 
         public static HintKey Of(string key, PadButton button) => new(key, button);
 
-        /// <summary>Adds one cap per key: two for the tab buttons and three for the lanes on a gamepad.</summary>
         public void AddCaps(IHubKeys keys, List<HintCap> caps)
         {
             PadStyle style = keys.PadStyle;

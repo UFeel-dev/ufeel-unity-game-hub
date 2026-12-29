@@ -1,6 +1,5 @@
 namespace GameHub.Platform
 {
-    /// <summary>The engine parts the shared code uses. Each engine installs its own at startup.</summary>
     public static class HubServices
     {
         public static IPreferences Preferences { get; private set; } = new MemoryPreferences();

@@ -96,7 +96,6 @@ namespace GameHub.Common
 
         public static void ResetEmotionCalibration() => current?.emotionCalibration.Reset();
 
-        /// <summary>Shows the startup check again on the next start, for engines keeping static state between play sessions.</summary>
         public static void ResetSession()
         {
             startupCheckShown = false;
