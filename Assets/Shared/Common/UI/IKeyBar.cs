@@ -8,7 +8,6 @@ namespace GameHub.Common
 
         void SetHints(IReadOnlyList<KeyHint> hints);
 
-        /// <returns>The action of the clicked hint, 0 without a click.</returns>
         int Clicked(IPointer mouse);
     }
 }

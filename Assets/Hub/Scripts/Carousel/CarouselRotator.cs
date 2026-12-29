@@ -42,6 +42,12 @@ namespace GameHub.Hub
 
         public void RotateToDoor(int doorIndex) => motion.RotateTo(doorIndex);
 
+        public void PlaceDoor(int doorIndex)
+        {
+            motion.Place(doorIndex);
+            PositionDoors();
+        }
+
         private void PositionDoors()
         {
             for (int i = 0; i < doorHolders.Length; i++)

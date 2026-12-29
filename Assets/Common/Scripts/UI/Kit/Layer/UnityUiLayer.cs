@@ -10,9 +10,14 @@ namespace GameHub.Common
         private readonly PointerInput pointer = new();
 
         public UnityUiLayer(UiKit kit, Transform owner, string name, UiLayerOrder order, bool hideUnderMenus = true)
+            : this(kit, UiCanvas.Create(name, owner, Order(order), hideUnderMenus))
+        {
+        }
+
+        public UnityUiLayer(UiKit kit, RectTransform canvas)
         {
             this.kit = kit;
-            Canvas = UiCanvas.Create(name, owner, Order(order), hideUnderMenus);
+            Canvas = canvas;
             Hub = new UnityHubUi(kit, Canvas);
         }
 

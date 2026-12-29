@@ -23,7 +23,6 @@ namespace GameHub.Common
 
         public IReadOnlyList<HintKey> Keys { get; }
 
-        /// <summary>Adds the caps of the keys for the device used last. A gamepad shows the arrow keys as one stick.</summary>
         public void AddCaps(IHubKeys keys, List<HintCap> caps)
         {
             int stickIndex = -1;

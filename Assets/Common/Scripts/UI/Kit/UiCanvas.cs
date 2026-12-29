@@ -22,10 +22,8 @@ namespace GameHub.Common
             GameObject root = new(name, typeof(RectTransform)) { layer = UiKit.UiLayer };
             root.transform.SetParent(parent, false);
 
-            Canvas canvas = root.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            Canvas canvas = AddCanvas(root, RenderMode.ScreenSpaceOverlay);
             canvas.sortingOrder = sortingOrder;
-            canvas.additionalShaderChannels = AdditionalCanvasShaderChannels.TexCoord1 | AdditionalCanvasShaderChannels.Normal | AdditionalCanvasShaderChannels.Tangent;
 
             CanvasScaler scaler = root.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -37,6 +35,23 @@ namespace GameHub.Common
                 root.AddComponent<MenuCover>();
 
             return (RectTransform)root.transform;
+        }
+
+        public static RectTransform CreateInWorld(string name, Transform parent, Vector2 size, float metersPerUnit)
+        {
+            RectTransform rect = UiKit.NewRect(name, parent);
+            AddCanvas(rect.gameObject, RenderMode.WorldSpace);
+            rect.sizeDelta = size;
+            rect.localScale = Vector3.one * metersPerUnit;
+            return rect;
+        }
+
+        private static Canvas AddCanvas(GameObject root, RenderMode mode)
+        {
+            Canvas canvas = root.AddComponent<Canvas>();
+            canvas.renderMode = mode;
+            canvas.additionalShaderChannels = AdditionalCanvasShaderChannels.TexCoord1 | AdditionalCanvasShaderChannels.Normal | AdditionalCanvasShaderChannels.Tangent;
+            return canvas;
         }
     }
 }

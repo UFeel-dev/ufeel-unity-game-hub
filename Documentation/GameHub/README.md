@@ -2,7 +2,9 @@
 
 > [<- Back to README](../../README.md)
 
-Pick a room in the menu, climb the stairs to its door and press **E**. You can use the keyboard, a gamepad, your eyes or a hand.
+The console in front of you lists the rooms and has a keypad. Aim at a room and press **E**, climb the stairs to its door and press **E** again. You can use the keyboard, a gamepad, your eyes or a hand.
+
+To skip the walk, press **Enter now** on the console, or **Q** from anywhere in the hub.
 
 ## Keyboard
 
@@ -13,7 +15,9 @@ These are the default keys. **Settings > Controls > Key bindings** changes them,
 | **WASD**, arrows | Move |
 | **Mouse** | Look around |
 | **Space** | Jump |
+| **E**, left click | Press what you aim at on the console |
 | **E** | Enter the door in front of you |
+| **Q** | Enter the chosen room without walking |
 | **Tab** | Switch between looking around and using the menus |
 | **0-9**, then **Enter** | Go to the door with this number |
 | **F** | Turn the doors faster |
@@ -68,7 +72,7 @@ The buttons cannot be changed. They follow the printed labels, so A is on the ri
 | --- | --- | --- |
 | **Left stick**, **D-pad** | same | Move, in rooms and in menus |
 | **Right stick** | same | Look around |
-| **A** | **A** | Confirm, enter the door in front of you |
+| **A** | **A** | Confirm, press what you aim at on the console, enter the door in front of you |
 | **B** | **B** | Go back in menus, jump in the hub |
 | **Y** | **Y** | Flashlight. Options and clear a key in Rhythm Game |
 | **X** | **X** | Faster doors in the hub, level select in Maze, hint in Escape Room, back on the wheels in Car, retry in Rhythm Game |
@@ -76,7 +80,7 @@ The buttons cannot be changed. They follow the printed labels, so A is on the ri
 | **L** | **LB** | Hand control in the hub |
 | **L**, **R** | **LB**, **RB** | Change tab in the settings |
 | **ZL** | **LT** | Brake in Car, fine steps in menus |
-| **ZR** | **RT** | Accelerate in Car |
+| **ZR** | **RT** | Enter the chosen room without walking in the hub, accelerate in Car |
 | **-** | **Select** | Switch between looking around and using the menus |
 | **+** | **Start** | Pause menu, go back in menus |
 | **D-pad** left and right, **Y**, **A** | **D-pad** left and right, **X**, **B** | Lanes of Rhythm Game |

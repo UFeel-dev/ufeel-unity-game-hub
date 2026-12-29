@@ -5,7 +5,6 @@ namespace GameHub.Speech
 {
     public static class VoiceWords
     {
-        /// <summary>Empty for an article.</summary>
         public static string Key(string word)
         {
             string normalized = SpeechNormalizer.NormalizeForComparison(word);

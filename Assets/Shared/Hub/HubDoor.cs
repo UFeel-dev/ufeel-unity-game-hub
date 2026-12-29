@@ -34,6 +34,10 @@ namespace GameHub.Hub
 
         public bool HasRoom { get; }
 
+        public bool CanEnter => HasRoom && !IsInProgress;
+
         public string? EnterLabel => IsInProgress ? null : $"Enter {Room}".TrimEnd();
+
+        public string? SkipLabel => CanEnter ? $"Enter {Room} now" : null;
     }
 }

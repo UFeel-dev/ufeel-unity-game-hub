@@ -34,7 +34,6 @@ namespace GameHub.Horror
 
         public float ScareCooldown { get; private set; } = FirstScareDelay;
 
-        /// <summary>Returns true when a scare is due.</summary>
         public bool Update(in AffectState affect, float deltaTime)
         {
             PhaseTime += deltaTime;

@@ -7,7 +7,6 @@ using GameHub.Common;
 using GameHub.Hub;
 using GameHub.Platform;
 using NUnit.Framework;
-using UFeel;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -18,13 +17,6 @@ namespace GameHub.Tests
     public sealed class HubTourTests
     {
         private const float StepSeconds = 60f;
-
-        [OneTimeSetUp]
-        public void TurnUFeelOff()
-        {
-            foreach (UFeelAPI api in Object.FindObjectsByType<UFeelAPI>(FindObjectsSortMode.None))
-                Object.DestroyImmediate(api.gameObject);
-        }
 
         [UnityTest]
         public IEnumerator WalksIntoARoomAndComesBack([Values("Car", "EscapeRoom")] string room)
@@ -39,6 +31,18 @@ namespace GameHub.Tests
             yield return Until(() => PlayerScene.Name == SceneNames.Hub && SceneManager.sceneCount == 1, "the hub comes back");
             Assert.That(SceneLoader.Instance!.HasPendingRoom, Is.False);
             Assert.That(Time.timeScale, Is.EqualTo(1f));
+        }
+
+        [UnityTest]
+        public IEnumerator EntersARoomWithoutWalking()
+        {
+            yield return OpenHub();
+            WalkTo("Car");
+            yield return Until(() => SceneLoader.Instance!.HasPendingRoom, "the door opens");
+
+            Choose("EnterNow", DoorOf("EscapeRoom"));
+            yield return Until(() => PlayerScene.Name == "EscapeRoom" && !SceneLoader.Instance!.IsEntering, "the player enters the other room");
+            Assert.That(SceneManager.GetSceneByName("Car").isLoaded, Is.False);
         }
 
         [UnityTest]
@@ -111,13 +115,19 @@ namespace GameHub.Tests
             yield return null;
         }
 
-        private static void WalkTo(string room)
+        private static void WalkTo(string room) => Choose("GoTo", DoorOf(room), true);
+
+        private static HubDoor DoorOf(string room)
         {
-            DoorSelectionManager manager = Object.FindAnyObjectByType<DoorSelectionManager>();
             DoorIdentifier door = Object.FindObjectsByType<DoorIdentifier>(FindObjectsSortMode.None)
                 .First(door => door.TryGetComponent(out DoorReferences references) && references.Trigger != null && references.Trigger.TargetSceneName == room);
-            MethodInfo goTo = typeof(DoorSelectionManager).GetMethod("GoTo", BindingFlags.Instance | BindingFlags.NonPublic)!;
-            goTo.Invoke(manager, new object[] { new HubDoor(door.DoorId, door.Number, door.DoorName, default, false), true });
+            return new HubDoor(door.DoorId, door.Number, door.DoorName, default, false);
+        }
+
+        private static void Choose(string method, params object[] arguments)
+        {
+            DoorSelectionManager manager = Object.FindAnyObjectByType<DoorSelectionManager>();
+            typeof(DoorSelectionManager).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(manager, arguments);
         }
 
         private static IEnumerator Until(Func<bool> condition, string step)

@@ -17,7 +17,6 @@ namespace GameHub.Speech
 
         public VoiceParse Parse { get; }
 
-        /// <summary>Gets the actions decided, including a held command it released.</summary>
         public IReadOnlyList<string> Actions { get; }
 
         public bool Early { get; }

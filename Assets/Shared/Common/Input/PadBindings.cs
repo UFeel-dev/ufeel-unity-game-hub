@@ -1,11 +1,9 @@
 namespace GameHub.Common
 {
-    /// <summary>The fixed gamepad layout: menu buttons, the button of each action, rhythm lanes and button labels.</summary>
     public static class PadBindings
     {
         public const PadButton Confirm = PadButton.A;
 
-        /// <summary>Gets the back button. Pause goes back too, like Esc. B alone does not pause, since it jumps in the hub.</summary>
         public const PadButton Back = PadButton.B;
         public const PadButton Pause = PadButton.Start;
         public const PadButton Fine = PadButton.LeftTrigger;
@@ -15,7 +13,6 @@ namespace GameHub.Common
         public const PadButton Options = PadButton.Y;
         public const PadButton Clear = PadButton.Y;
 
-        /// <summary>Gets the button bound to the action, or null when the action has no gamepad button.</summary>
         public static PadButton? Of(KeyAction action)
         {
             return action switch
@@ -32,11 +29,11 @@ namespace GameHub.Common
                 KeyAction.EyeControl or KeyAction.EyeDrivingMode or KeyAction.RestartListening or KeyAction.ToggleVoiceInput
                     => PadButton.RightShoulder,
                 KeyAction.HandControl => PadButton.LeftShoulder,
+                KeyAction.EnterRoom => PadButton.RightTrigger,
                 _ => null,
             };
         }
 
-        /// <summary>Gets the button of a rhythm lane: the D-pad sides for the left hand, the side face buttons for the right.</summary>
         public static PadButton Lane(int lane, PadStyle style)
         {
             return lane switch

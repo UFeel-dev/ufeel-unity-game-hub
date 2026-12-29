@@ -61,14 +61,16 @@ public sealed class UFeelScreenTests : IDisposable
     }
 
     [Fact]
-    public void AnAutomatedRunSkipsTheStartupCheck()
+    public void AnAutomatedRunSkipsThePrivacyScreenAndTheStartupCheck()
     {
+        services.UFeel.HasConsent = false;
         services.Preferences.Delete("GameHub.Settings.HideStartupCheck");
         AutomatedRun.IsOn = true;
         try
         {
             Start();
-            Assert.False(Check.IsVisible);
+            Assert.False(UFeelOverlay.IsShowingStartup);
+            Assert.False(services.UFeel.HasConsent);
         }
         finally
         {

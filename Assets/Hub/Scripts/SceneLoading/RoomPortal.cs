@@ -34,6 +34,8 @@ namespace GameHub.Hub
         private bool settled;
         private bool hooked;
 
+        public static int HubLayer => LayerMask.NameToLayer(HubLayerName);
+
         public event Action<bool>? Crossed;
 
         public event Action<bool>? Settled;
@@ -52,9 +54,8 @@ namespace GameHub.Hub
 
         private void Awake()
         {
-            int hubLayer = LayerMask.NameToLayer(HubLayerName);
-            hubMask = 1 << hubLayer;
-            SetLayer(hubRoot, hubLayer);
+            hubMask = 1 << HubLayer;
+            SetLayer(hubRoot, HubLayer);
             foreach (Light hubLight in hubRoot.GetComponentsInChildren<Light>(true))
                 hubLight.cullingMask = hubMask;
 
@@ -133,7 +134,7 @@ namespace GameHub.Hub
             roomSettings = null;
         }
 
-        private static void SetLayer(Transform root, int layer)
+        public static void SetLayer(Transform root, int layer)
         {
             foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
                 child.gameObject.layer = layer;

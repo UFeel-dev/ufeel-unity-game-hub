@@ -8,7 +8,6 @@ namespace GameHub.Common
 
         void SelectTab(int index);
 
-        /// <returns>True when a click changed the tab.</returns>
         bool HandleInput(IPointer mouse);
 
         void Tick(float deltaTime);

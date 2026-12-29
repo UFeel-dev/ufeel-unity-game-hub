@@ -19,7 +19,11 @@ namespace GameHub.Hub
 
         private void Update()
         {
-            float scaleDelta = chainExtensionSpeed * Time.deltaTime * 0.5f;
+            Stretch(chainExtensionSpeed * Time.deltaTime * 0.5f);
+        }
+
+        private void Stretch(float scaleDelta)
+        {
             Vector3 scale = chain.localScale;
             float targetScaleY = extended
                 ? Mathf.Min(scale.y + scaleDelta, maxChainLength)
@@ -32,6 +36,12 @@ namespace GameHub.Hub
             chain.localScale = new Vector3(scale.x, targetScaleY, scale.z);
             chain.position += Vector3.down * appliedDelta;
             door.position += Vector3.down * (appliedDelta * 2f);
+        }
+
+        public void Place()
+        {
+            extended = true;
+            Stretch(maxChainLength);
         }
 
         public void Extend()

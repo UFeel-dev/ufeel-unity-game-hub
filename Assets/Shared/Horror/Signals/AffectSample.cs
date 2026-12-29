@@ -19,7 +19,7 @@ namespace GameHub.Horror
 
         public FaceReading? Face { get; }
 
-        /// <summary>Gets the mean camera luminance (0..1), negative when unknown.</summary>
+        // Negative when unknown.
         public float CameraBrightness { get; }
 
         public bool EyesClosed { get; }

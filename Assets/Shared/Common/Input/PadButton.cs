@@ -1,6 +1,6 @@
 namespace GameHub.Common
 {
-    /// <summary>A gamepad button named after the label printed on it, so one binding fits Nintendo and Xbox pads.</summary>
+    // Named after the printed label, not the position.
     public enum PadButton
     {
         A,

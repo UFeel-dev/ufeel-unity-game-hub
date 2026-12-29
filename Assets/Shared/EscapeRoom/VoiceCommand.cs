@@ -5,7 +5,6 @@ using GameHub.Speech;
 
 namespace GameHub.EscapeRoom
 {
-    /// <summary>A spoken command: the parts in speaking order, each with its alternatives.</summary>
     public sealed class VoiceCommand
     {
         private const string ElidedArticle = "l'";
@@ -34,7 +33,6 @@ namespace GameHub.EscapeRoom
                     .ToArray());
         }
 
-        /// <summary>Gets every phrase the command accepts, for the speech vocabulary.</summary>
         public IEnumerable<string> Phrases()
         {
             IEnumerable<string> phrases = new[] { string.Empty };

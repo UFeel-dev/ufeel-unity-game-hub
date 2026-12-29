@@ -17,10 +17,8 @@ namespace GameHub.Horror
 
         void MovePlayer(Vector3 feet, float yaw);
 
-        /// <summary>Stops the player's movement and look, and hides the lantern until unfrozen.</summary>
         void FreezePlayer(bool frozen);
 
-        /// <summary>Shows the monster there. It stays hidden until the first call.</summary>
         void PlaceMonster(Vector3 feet);
 
         void DriveMonster(Vector3 target, float speed, float deltaTime);

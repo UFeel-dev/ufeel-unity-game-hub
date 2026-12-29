@@ -5,11 +5,14 @@ namespace GameHub.Hub
 {
     public static class DoorHints
     {
-        public static List<KeyHint> Build(bool usingMenu, bool inCategory, bool eyeControl, bool handControl, string? enterLabel, string on)
+        public static List<KeyHint> Build(bool usingMenu, bool inCategory, bool eyeControl, bool handControl, string? enterLabel, string? skipLabel, string on)
         {
             List<KeyHint> hints = new();
             if (enterLabel != null)
                 hints.Add(new KeyHint(enterLabel, 0, HintKey.Of(KeyAction.Interact)));
+
+            if (skipLabel != null)
+                hints.Add(new KeyHint(skipLabel, 0, HintKey.Of(KeyAction.EnterRoom)));
 
             if (usingMenu)
             {

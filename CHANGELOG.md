@@ -4,6 +4,25 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Hub**: a console in front of the player lists the rooms and has a keypad. Aim at it and press **E**.
+- **Hub**: **Enter now** on the console, or **Q**, goes straight into the chosen room without the walk.
+
+### Changed
+
+- **Hub**: the room menu on the left shows only when it is in use.
+- **Animals**: the tiger is smaller and looks closer to a real one.
+
+### Fixed
+
+- **Car**: the floating sphere is higher and no longer blocks the way to the car.
+- **Fireflies**: the number on each lantern is readable, the bar no longer crosses it.
+
+### Internal
+
+- `GAMEHUB_AUTOMATED=1` also skips the privacy screen, without giving consent.
+
 ## [2.4.0] - 2026-12-28
 
 ### Breaking

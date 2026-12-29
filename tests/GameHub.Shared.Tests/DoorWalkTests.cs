@@ -16,6 +16,7 @@ public sealed class DoorWalkTests
     private Vector2? arrival;
     private float waitForStairs;
     private int asked;
+    private float nearest = float.MaxValue;
 
     [Theory]
     [InlineData(0f, 0f)]
@@ -32,6 +33,20 @@ public sealed class DoorWalkTests
         Assert.Equal(1, asked);
         Assert.False(walk.IsWalking);
         Assert.InRange(position.Y, DoorWalk.Inside - 0.3f, DoorWalk.Inside + 0.3f);
+    }
+
+    [Theory]
+    [InlineData(0f, 0f)]
+    [InlineData(0.4f, 1f)]
+    [InlineData(-0.2f, -6f)]
+    [InlineData(-2f, 1f)]
+    public void ThePlayerWalksAroundTheConsole(float x, float depth)
+    {
+        position = new Vector2(x, depth);
+        Run(20f);
+
+        Assert.Equal(1, asked);
+        Assert.True(nearest > 1.1f, $"{nearest} m from the console");
     }
 
     [Fact]
@@ -92,7 +107,7 @@ public sealed class DoorWalkTests
     public void AnOpenRoomIsReachedByTheStairs()
     {
         walk.Start();
-        Vector2 way = walk.Tick(Frame, new DoorWalkView { Room = RoomState.Open, StairsReady = true }, out _);
+        Vector2 way = walk.Tick(Frame, new DoorWalkView { Position = new Vector2(0f, 4f), Room = RoomState.Open, StairsReady = true }, out _);
         Assert.Equal(new Vector2(0f, 1f), way);
         Assert.Equal("Games", new DoorCategory<int>("Games") { Doors = { 1 } }.Name);
     }
@@ -126,6 +141,7 @@ public sealed class DoorWalkTests
 
             if (!blocked)
                 position += way * Speed * Frame;
+            nearest = MathF.Min(nearest, Vector2.Distance(position, new Vector2(0f, DoorWalk.ConsoleDepth)));
         }
     }
 }

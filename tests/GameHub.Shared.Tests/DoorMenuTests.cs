@@ -8,6 +8,7 @@ public sealed class DoorMenuTests : IDoorMenuView
     private static readonly Rgba Red = new(1f, 0f, 0f);
 
     private readonly List<(HubDoor Door, bool WalkIn)> chosen = new();
+    private readonly List<HubDoor> entered = new();
     private readonly DoorMenu menu;
     private IReadOnlyList<MenuEntry> entries = Array.Empty<MenuEntry>();
     private string title = string.Empty;
@@ -15,7 +16,7 @@ public sealed class DoorMenuTests : IDoorMenuView
 
     public DoorMenuTests()
     {
-        menu = new DoorMenu(this, Doors(), (door, walkIn) => chosen.Add((door, walkIn)));
+        menu = new DoorMenu(this, Doors(), (door, walkIn) => chosen.Add((door, walkIn)), entered.Add);
     }
 
     public int Selected { get; private set; }
@@ -148,7 +149,7 @@ public sealed class DoorMenuTests : IDoorMenuView
     [Fact]
     public void AHubWithoutRoomsHasNothingToOpen()
     {
-        DoorMenu empty = new(this, new[] { Door(0, string.Empty) }, (door, walkIn) => chosen.Add((door, walkIn)));
+        DoorMenu empty = new(this, new[] { Door(0, string.Empty) }, (door, walkIn) => chosen.Add((door, walkIn)), entered.Add);
         empty.Handle(MenuAction.Confirmed, false);
         Assert.False(empty.IsInCategory);
         Assert.Empty(entries);
@@ -156,6 +157,50 @@ public sealed class DoorMenuTests : IDoorMenuView
         empty.Type(1);
         empty.Handle(MenuAction.Confirmed, false);
         Assert.False(chosen.Single().Door.HasRoom);
+    }
+
+    [Fact]
+    public void TheTargetIsTheTypedDoorThenTheLastOne()
+    {
+        Assert.Null(menu.Target);
+        menu.Call();
+        Assert.Empty(chosen);
+
+        menu.Type(2);
+        Assert.Equal(1, menu.Target!.Id);
+        menu.Call();
+        Assert.Equal(1, menu.Target!.Id);
+        Assert.False(menu.IsTyping);
+
+        menu.Type(8);
+        Assert.Null(menu.Target);
+        menu.Go(Door(0, "Eyes - Car"));
+        Assert.Equal((0, string.Empty), (menu.Target!.Id, menu.Typed));
+        menu.Call();
+        Assert.Equal(new[] { 1, 0, 0 }, chosen.Select(choice => choice.Door.Id));
+    }
+
+    [Fact]
+    public void OnlyAFinishedRoomIsEnteredRightAway()
+    {
+        Assert.Null(menu.Highlighted);
+        menu.Handle(MenuAction.Confirmed, false);
+        Assert.Equal(0, menu.Highlighted!.Id);
+        Selected = 2;
+        Assert.Null(menu.Highlighted);
+
+        menu.Enter(null);
+        menu.Enter(Door(4, "Eyes - Fireflies", true));
+        menu.Enter(Door(2, string.Empty));
+        Assert.Empty(entered);
+
+        menu.Type(1);
+        menu.Enter(menu.Target);
+        Assert.Equal(0, entered.Single().Id);
+        Assert.Equal((0, false), (menu.Target!.Id, menu.IsTyping));
+        Assert.Empty(chosen);
+        Assert.Equal("Enter Car now", menu.Target.SkipLabel);
+        Assert.Null(Door(0, "Eyes - Car", true).SkipLabel);
     }
 
     [Fact]
@@ -176,13 +221,14 @@ public sealed class DoorMenuTests : IDoorMenuView
         Assert.Equal(
             new[] { "Enter Car", "Select", "Open", "Look around", "Door number", "Eye control ON", "Hand control off", "Pause" },
             Hints(true, false, true, false, "Enter Car"));
+        Assert.Equal(new[] { "Enter Car", "Enter Voice now" }, DoorHints.Build(false, false, false, false, "Enter Car", "Enter Voice now", "ON").Take(2).Select(hint => hint.Label));
         Assert.Equal(
             new[] { "Select", "Go", "Back", "Look around", "Door number", "Eye control off", "Hand control ON", "Pause" },
             Hints(true, true, false, true, null));
     }
 
     private static IEnumerable<string> Hints(bool usingMenu, bool inCategory, bool eyes, bool hands, string? enter) =>
-        DoorHints.Build(usingMenu, inCategory, eyes, hands, enter, "ON").Select(hint => hint.Label);
+        DoorHints.Build(usingMenu, inCategory, eyes, hands, enter, null, "ON").Select(hint => hint.Label);
 
     private static HubDoor Door(int id, string name, bool isInProgress = false) => new(id, id + 1, name, Red, isInProgress);
 

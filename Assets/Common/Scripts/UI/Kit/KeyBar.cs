@@ -96,7 +96,6 @@ namespace GameHub.Common
             };
         }
 
-        /// <summary>Lays out the hints again, labelled for the device used last.</summary>
         private void Build()
         {
             if (root == null)
@@ -225,7 +224,6 @@ namespace GameHub.Common
             UiLayout.Place(bar.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -TriggerBarMargin), new Vector2(width, TriggerBarHeight));
         }
 
-        /// <summary>Adds the centred text of a cap below <paramref name="topInset"/> and returns its width.</summary>
         private float AddText(RectTransform cap, string value, float topInset = 0f)
         {
             TextMeshProUGUI text = kit.NewText("Text", cap, Theme.Tiny, true, TextAlignmentOptions.Center, Theme.Text);

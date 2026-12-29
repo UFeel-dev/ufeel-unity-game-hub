@@ -6,7 +6,6 @@ using UFeel;
 
 namespace GameHub.Platform
 {
-    /// <summary>UFeel before the engine installs its own: every feature reports no result.</summary>
     public sealed class StoppedUFeel : IUFeel
     {
         public bool IsAvailable => false;

@@ -41,6 +41,8 @@ public sealed class HubMotionTests : IDoorStage
         AreStairsRaised = false;
     }
 
+    public void Place(int door) => events.Add($"place {door}");
+
     public void UnloadRoom() => events.Add("unload");
 
     [Fact]
@@ -111,6 +113,39 @@ public sealed class HubMotionTests : IDoorStage
         IsRotating = false;
         selection.Tick();
         Expect("rotate 3", "lower 3", "stairs up");
+    }
+
+    [Fact]
+    public void APlacedDoorIsThereAtOnce()
+    {
+        selection.Select(2);
+        selection.Place(3);
+        Expect("rotate 2", "place 3");
+        IsRotating = false;
+        AreStairsRaised = true;
+        selection.Tick();
+        Expect();
+        Assert.True(selection.IsReady(3));
+
+        selection.Place(3);
+        Expect("place 3");
+        selection.Place(4);
+        Expect("lift 3", "unload", "place 4");
+    }
+
+    [Fact]
+    public void TheCarouselAndTheStairsCanBePlaced()
+    {
+        CarouselMotion carousel = new(8, 0.5f, 30f, true);
+        carousel.Place(7);
+        Assert.Equal(0f, MathF.IEEERemainder(carousel.AngleOf(7), 360f), 3);
+        Assert.True(carousel.Tick(Frame));
+        Assert.False(carousel.IsRotatingToDoor);
+
+        StairsMotion stairs = new(new[] { (1f, 0.2f), (1.2f, 0.4f), (1.4f, 0.6f) });
+        stairs.Place();
+        Assert.True(stairs.Tick(Frame));
+        Assert.True(stairs.IsRaised);
     }
 
     [Fact]

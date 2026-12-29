@@ -21,7 +21,6 @@ namespace GameHub.Common
 
         public IReadOnlyList<MenuEntry> Entries { get; }
 
-        /// <summary>Gets the id each row selects, null for the default device.</summary>
         public IReadOnlyList<string?> Ids { get; }
 
         public int InUseRow { get; }

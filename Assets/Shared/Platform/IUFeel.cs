@@ -6,7 +6,7 @@ using UFeel;
 
 namespace GameHub.Platform
 {
-    /// <summary>The engine's UFeelAPI. Reading a result keeps its feature running.</summary>
+    // Reading a result keeps its feature running.
     public interface IUFeel
     {
         bool IsAvailable { get; }
@@ -19,7 +19,7 @@ namespace GameHub.Platform
 
         string? StatusMessage { get; }
 
-        /// <summary>Gets the newest snapshot without keeping any feature running, null while UFeel is stopped.</summary>
+        // Does not keep any feature running.
         UFeelSnapshot? Latest { get; }
 
         EmotionResult Emotions { get; }
@@ -28,7 +28,6 @@ namespace GameHub.Platform
 
         bool IsEmotionCalibrating { get; }
 
-        /// <summary>Gets whether a game read the emotions in the last seconds.</summary>
         bool IsEmotionInUse { get; }
 
         EyeTrackingResult EyeTracking { get; }
@@ -37,7 +36,6 @@ namespace GameHub.Platform
 
         bool IsEyeTrackingCalibrating { get; }
 
-        /// <summary>Gets whether a game read the eye tracking in the last seconds.</summary>
         bool IsEyeTrackingInUse { get; }
 
         HandTrackingResult HandTracking { get; }
@@ -60,7 +58,6 @@ namespace GameHub.Platform
 
         bool IsSpeechRunning { get; }
 
-        /// <summary>Gets the recognized text, null while speech detection is stopped.</summary>
         string? Speech { get; }
 
         string? SelectedMicrophoneId { get; }
@@ -81,11 +78,9 @@ namespace GameHub.Platform
 
         float CameraBrightness { get; }
 
-        /// <summary>Gets the size of the frames the camera delivers, which can differ from the requested one.</summary>
-        /// <remarks>Updated while <see cref="IsCapturingCamera"/> is true.</remarks>
+        // Updated only while IsCapturingCamera is true.
         (int Width, int Height)? CameraFrameSize { get; }
 
-        /// <summary>Gets or sets whether the camera frames are copied for display.</summary>
         bool IsCapturingCamera { get; set; }
 
         PerformanceMode Performance { get; set; }
@@ -110,7 +105,7 @@ namespace GameHub.Platform
 
         void CancelEmotionCalibration();
 
-        /// <summary>Returns false when the calibration was reset but its profile could not be deleted.</summary>
+        // False when the profile could not be deleted. The calibration is reset either way.
         Task<bool> ResetEmotionCalibrationAsync();
 
         Task<uint> RememberPlayerAsync();
@@ -133,7 +128,6 @@ namespace GameHub.Platform
 
         Task<bool> SelectMicrophoneAsync(string? id);
 
-        /// <summary>Loads the speech model of the language, false when it is missing or failed to load.</summary>
         Task<bool> SetSpeechLanguageAsync(SpeechLanguage language);
 
         bool TryDequeueSpeechUtterance([NotNullWhen(true)] out SpeechUtterance? utterance);
@@ -146,7 +140,7 @@ namespace GameHub.Platform
 
         void ClearSpeechVocabulary();
 
-        /// <summary>Expects a lowercase word.</summary>
+        // Expects a lowercase word.
         Task<bool> IsSpeechWordKnownAsync(string word);
 
         string RenewPairingCode();

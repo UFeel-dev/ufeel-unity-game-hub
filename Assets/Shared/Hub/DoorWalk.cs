@@ -33,6 +33,10 @@ namespace GameHub.Hub
         public const float DoorFront = 19.7f;
         public const float Inside = 23f;
 
+        public const float ConsoleDepth = 2.2f;
+
+        private const float ConsoleReach = 1.3f;
+        private const float ConsoleLane = 1.6f;
         private const float StairsHalfWidth = 0.8f;
         private const float Lane = 1.6f;
         private const float Reach = 0.25f;
@@ -130,10 +134,18 @@ namespace GameHub.Hub
             }
 
             if (Vector2.Distance(position, foot) >= Reach)
-                return foot;
+                return IsBehindConsole(position, foot) ? new Vector2(position.X < 0f ? -ConsoleLane : ConsoleLane, ConsoleDepth) : foot;
 
             climbing = view.StairsReady;
             return climbing ? new Vector2(0f, DoorFront) : null;
+        }
+
+        private static bool IsBehindConsole(Vector2 position, Vector2 foot)
+        {
+            Vector2 console = new(0f, ConsoleDepth);
+            Vector2 way = foot - position;
+            float along = Vector2.Dot(console - position, way) / way.LengthSquared();
+            return along > 0f && Vector2.Distance(position + (way * along), console) < ConsoleReach;
         }
 
         private bool IsStuck(float deltaTime, Vector2 position)

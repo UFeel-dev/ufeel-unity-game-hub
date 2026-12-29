@@ -24,7 +24,6 @@ namespace GameHub.Common
         Right = 1 << 3,
     }
 
-    /// <summary>One key cap of a key bar: its shape, its text, and the directions an arrow, stick or D-pad shows.</summary>
     public readonly struct HintCap
     {
         public HintCap(CapShape shape, string text, CapDirections directions = CapDirections.None)

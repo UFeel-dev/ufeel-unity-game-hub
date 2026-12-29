@@ -96,7 +96,6 @@ namespace GameHub.Common
 
         public static void ResetEmotionCalibration() => current?.emotionCalibration.Reset();
 
-        /// <summary>Shows the startup check again on the next start, for engines keeping static state between play sessions.</summary>
         public static void ResetSession()
         {
             startupCheckShown = false;
@@ -110,10 +109,10 @@ namespace GameHub.Common
             current = this;
             HubServices.UFeel.MicrophonesChanged += microphone.OnDevicesChanged;
             HubServices.UFeel.PlayerChanged += OnPlayerChanged;
-            if (!HubServices.UFeel.HasConsent)
-                consent.Show();
-            else
+            if (HubServices.UFeel.HasConsent || AutomatedRun.IsOn)
                 ShowStartupCheckOnce();
+            else
+                consent.Show();
         }
 
         public void Stop()

@@ -10,7 +10,7 @@ namespace GameHub.Hub
 
         private const float ScrimOpacity = 0.85f;
         private const float Width = 1100f;
-        private const float Height = 624f;
+        private const float Height = 672f;
         private const float ControlsTop = 196f;
         private const float RowHeight = 48f;
         private const int ContinueAction = 1;
@@ -98,7 +98,8 @@ namespace GameHub.Hub
                 (keys.Label(KeyAction.Jump), "Jump"),
                 (gamepad ? "Right stick" : "Mouse", "Look around"),
                 (keys.Label(KeyAction.FreeMouse), "Use the room menu"),
-                (keys.Label(KeyAction.Interact), "Enter the door in front of you"),
+                (keys.Label(KeyAction.Interact), "Use the console, enter a door"),
+                (keys.Label(KeyAction.EnterRoom), "Enter the chosen room without walking"),
                 (gamepad ? PadBindings.Label(PadBindings.Pause, keys.PadStyle) : "Esc", "Pause, settings and controls"),
                 (keys.Label(KeyAction.EmotionCalibration), "Calibrate emotions"),
                 (keys.Label(KeyAction.EyeTrackingCalibration), "Calibrate eye tracking"),
@@ -108,7 +109,7 @@ namespace GameHub.Hub
 
         private void ShowKeys()
         {
-            subtitle.Text = $"Pick a room in the menu, walk to its door and press {HubServices.Keys.Label(KeyAction.Interact)}.";
+            subtitle.Text = $"Pick a room on the console, walk to its door and press {HubServices.Keys.Label(KeyAction.Interact)}.";
             (string Keys, string Action)[] controls = Controls();
             for (int i = 0; i < controls.Length; i++)
                 controlKeys[i].Text = controls[i].Keys;

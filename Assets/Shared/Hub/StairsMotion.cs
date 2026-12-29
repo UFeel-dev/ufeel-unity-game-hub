@@ -9,6 +9,7 @@ namespace GameHub.Hub
         private const float StepStagger = 0.05f;
         private const float SinkMargin = 0.05f;
         private const float CarryTolerance = 0.1f;
+        private const float AlmostRaised = 0.999f;
 
         private readonly IReadOnlyList<(float Raised, float Height)> steps;
         private readonly float totalSeconds;
@@ -39,6 +40,12 @@ namespace GameHub.Hub
         }
 
         public void Rise() => target = 1f;
+
+        public void Place()
+        {
+            target = 1f;
+            progress = AlmostRaised;
+        }
 
         public void Sink() => target = 0f;
 

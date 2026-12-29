@@ -9,7 +9,6 @@ namespace GameHub.Common
     {
         private static readonly KeyBindings Bindings = new(action => (int)Default(action), key => !IsReserved((Key)key) && Enum.IsDefined(typeof(Key), key));
 
-        /// <summary>Gets a number that changes with the bindings, the keyboard layout and the device used last.</summary>
         public static int Version => Bindings.Version + KeyLayout.Version + PadInput.ActiveVersion;
 
         public static bool IsCapturing { get; set; }
@@ -47,7 +46,6 @@ namespace GameHub.Common
             return Control(action)?.isPressed == true;
         }
 
-        /// <summary>Gets the label for the device used last: the gamepad button when bound, otherwise the key.</summary>
         public static string Label(KeyAction action)
         {
             return PadInput.IsActive && PadBindings.Of(action) is PadButton button ? PadInput.Label(button) : KeyLabel(action);
@@ -123,6 +121,7 @@ namespace GameHub.Common
                 KeyAction.EyeControl => Key.N,
                 KeyAction.HandControl => Key.X,
                 KeyAction.FastCarousel => Key.F,
+                KeyAction.EnterRoom => Key.Q,
                 KeyAction.LevelSelect => Key.L,
                 KeyAction.Hint => Key.H,
                 KeyAction.RestartListening => Key.V,
