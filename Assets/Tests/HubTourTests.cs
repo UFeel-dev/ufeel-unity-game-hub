@@ -7,7 +7,6 @@ using GameHub.Common;
 using GameHub.Hub;
 using GameHub.Platform;
 using NUnit.Framework;
-using UFeel;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -18,13 +17,6 @@ namespace GameHub.Tests
     public sealed class HubTourTests
     {
         private const float StepSeconds = 60f;
-
-        [OneTimeSetUp]
-        public void TurnUFeelOff()
-        {
-            foreach (UFeelAPI api in Object.FindObjectsByType<UFeelAPI>(FindObjectsSortMode.None))
-                Object.DestroyImmediate(api.gameObject);
-        }
 
         [UnityTest]
         public IEnumerator WalksIntoARoomAndComesBack([Values("Car", "EscapeRoom")] string room)

@@ -3,11 +3,9 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using NUnit.Framework;
-using UFeel;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
-using Object = UnityEngine.Object;
 
 namespace GameHub.Tests
 {
@@ -26,13 +24,6 @@ namespace GameHub.Tests
                         yield return Path.GetFileNameWithoutExtension(path);
                 }
             }
-        }
-
-        [OneTimeSetUp]
-        public void TurnUFeelOff()
-        {
-            foreach (UFeelAPI api in Object.FindObjectsByType<UFeelAPI>(FindObjectsSortMode.None))
-                Object.DestroyImmediate(api.gameObject);
         }
 
         [UnityTest]

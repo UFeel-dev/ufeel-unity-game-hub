@@ -19,6 +19,10 @@
 - **Car**: the floating sphere is higher and no longer blocks the way to the car.
 - **Fireflies**: the number on each lantern is readable, the bar no longer crosses it.
 
+### Internal
+
+- `GAMEHUB_AUTOMATED=1` also skips the privacy screen, without giving consent.
+
 ## [2.4.0] - 2026-12-28
 
 ### Breaking

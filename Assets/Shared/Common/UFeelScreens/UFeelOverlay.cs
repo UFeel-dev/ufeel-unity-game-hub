@@ -110,10 +110,10 @@ namespace GameHub.Common
             current = this;
             HubServices.UFeel.MicrophonesChanged += microphone.OnDevicesChanged;
             HubServices.UFeel.PlayerChanged += OnPlayerChanged;
-            if (!HubServices.UFeel.HasConsent)
-                consent.Show();
-            else
+            if (HubServices.UFeel.HasConsent || AutomatedRun.IsOn)
                 ShowStartupCheckOnce();
+            else
+                consent.Show();
         }
 
         public void Stop()
