@@ -5,6 +5,19 @@ public class RhythmSettingsTests
 {
     private readonly FakeServices services = new();
 
+    [Theory]
+    [InlineData(52u)]
+    [InlineData(190u)]
+    public void TheMonitorPreservesReadingsOutsideTheTempoRange(uint bpm)
+    {
+        services.UFeel.HeartRate = bpm;
+        HeartRateMonitor monitor = new();
+        monitor.Tick(0.25f);
+
+        Assert.True(monitor.HasReading);
+        Assert.Equal((float)bpm, monitor.SmoothedBpm);
+    }
+
     [Fact]
     public void TheMonitorSmoothsTheHeartRate()
     {
@@ -85,8 +98,8 @@ public class RhythmSettingsTests
 
         Observe(resting, monitor, 110, 60);
         Assert.Equal(82f, resting.Bpm, 1);
-        Observe(resting, monitor, 64, 60);
-        Assert.Equal(64f, resting.Bpm, 1);
+        Observe(resting, monitor, 52, 60);
+        Assert.Equal(52f, resting.Bpm, 1);
     }
 
     [Fact]

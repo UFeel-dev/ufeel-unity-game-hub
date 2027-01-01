@@ -16,6 +16,7 @@
 
 ### Fixed
 
+- **Rhythm Game**: heart rates below 60 or above 180 BPM are now shown and recorded at their measured values.
 - **Car**: the floating sphere is higher and no longer blocks the way to the car.
 - **Fireflies**: the number on each lantern is readable, the bar no longer crosses it.
 

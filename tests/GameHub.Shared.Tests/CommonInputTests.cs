@@ -201,15 +201,15 @@ public sealed class CommonInputTests : IDisposable
     }
 
     [Theory]
-    [InlineData(0u, false, 0u)]
-    [InlineData(40u, true, 60u)]
-    [InlineData(90u, true, 90u)]
-    [InlineData(230u, true, 180u)]
-    public void TheHeartRateTempoIsClamped(uint heartRate, bool known, uint expected)
+    [InlineData(0u, false)]
+    [InlineData(40u, true)]
+    [InlineData(90u, true)]
+    [InlineData(230u, true)]
+    public void OnlyZeroMeansTheHeartRateIsUnknown(uint heartRate, bool known)
     {
         services.UFeel.HeartRate = heartRate;
         Assert.Equal(known, HeartRateTempo.TryGetBpm(out uint bpm));
-        Assert.Equal(expected, bpm);
+        Assert.Equal(heartRate, bpm);
     }
 
     [Fact]
