@@ -39,7 +39,7 @@ A pull request to `main` runs three workflows:
 
 - **Lint**: C# formatting, analyzers on the shared code, workflows, the same ufeel version in the hub, package and adapter, and the `.meta` files.
 - **Test**: the shared tests with their coverage. The play mode tests only run when the workflow is started by hand, so run them in Unity before you open the pull request.
-- **Build**: the game for Linux and Windows.
+- **Build**: the game for Linux and Windows. Pull requests from forks skip this build because the Unity credentials are unavailable. Lint and shared tests still run.
 
 The play mode tests and the builds need the `UNITY_EMAIL` and `UNITY_PASSWORD` secrets.
 

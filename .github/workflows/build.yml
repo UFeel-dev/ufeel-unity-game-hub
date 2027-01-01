@@ -20,6 +20,8 @@ concurrency:
 
 jobs:
   build:
+    # Fork pull requests cannot access the Unity license secrets.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     name: Build (${{ matrix.name }})
     runs-on: ubuntu-latest
 
